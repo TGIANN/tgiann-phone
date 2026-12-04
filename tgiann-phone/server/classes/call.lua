@@ -19,7 +19,7 @@
 ---@field video boolean placed as a video call
 ---@field hideNumber? boolean script call placed with a hidden caller number
 ---@field voicemail? { for: string, recording: boolean, source?: number } caller left alone with the answering machine
-PhoneCall = lib.class("PhoneCall")
+PhoneCall = Class("PhoneCall")
 
 ---Registry of live calls.
 Calls = {

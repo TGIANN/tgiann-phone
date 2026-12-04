@@ -1,7 +1,7 @@
 fx_version "cerulean"
 game "gta5"
 lua54 "yes"
-version '2.0.2'
+version '2.0.3'
 
 -- Lets scripts made for lb-phone find this phone (exports["lb-phone"], GetResourceState("lb-phone")).
 -- Delete this line if you also run the real lb-phone, then set config.compat.lbPhone = false

@@ -13,7 +13,7 @@
 ---@field hiddenApps string[]
 ---@field hiddenWidgets string[]
 ---@field dockApps string[]|nil nil = client default dock
-PhoneAccount = lib.class("PhoneAccount")
+PhoneAccount = Class("PhoneAccount")
 
 ---@param value any raw column value (JSON string or already-decoded table)
 ---@return table

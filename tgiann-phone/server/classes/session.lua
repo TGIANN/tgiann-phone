@@ -15,7 +15,7 @@
 ---@field status PhoneSessionStatus
 ---@field activeChat? { app: string, conversationId: number } conversation the open phone is looking at (no notification for it)
 ---@field busyUntil number game timer until which an account/SIM action is still running
-PhoneSession = lib.class("PhoneSession")
+PhoneSession = Class("PhoneSession")
 
 local BUSY_TIMEOUT_MS = 15000
 
