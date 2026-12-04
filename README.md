@@ -352,6 +352,8 @@ groups on ESX, the `command` ACE on QBCore and Qbox. Change it there for your ow
 Every change is checked, saved to the resource's `data/*.json` and sent to the players who need it at once, without a
 restart.
 
+<p align="center"><img src=".github/media/admin.gif" width="800" alt="The /phoneadmin panel: apps, app settings, phone store, job lines and billing tabs"></p>
+
 | Tab | What you set there |
 |---|---|
 | Phone | Carrier and number prefixes, TDrop and show-phone ranges, key binds, the phone's look, TGI Key defaults, battery, ringtones and text tones |
