@@ -1,0 +1,47 @@
+---Install state of every app on the player's phone (built-ins, registered custom apps and explicit choices).
+---@param source number
+---@return table<string, boolean>
+local function getPhoneAppInstalls(source)
+    local session = PhoneExports.sessionOf(source)
+    if not session then return {} end
+    return AppMarket.getEffectiveInstalls(session.account.id)
+end
+PhoneExports.getPhoneAppInstalls = getPhoneAppInstalls
+Export("GetPhoneAppInstalls", getPhoneAppInstalls)
+
+---@param source number
+---@param appId string
+---@return boolean
+local function isPhoneAppInstalled(source, appId)
+    local id = AppMarket.validId(appId)
+    local session = id and PhoneExports.sessionOf(source)
+    if not session then return false end
+    return AppMarket.isInstalled(session.account.id, id --[[@as string]])
+end
+PhoneExports.isPhoneAppInstalled = isPhoneAppInstalled
+Export("IsPhoneAppInstalled", isPhoneAppInstalled)
+
+---Installs or removes an app on the player's phone for free (core and non-removable apps can not be removed).
+---@param source number
+---@param appId string
+---@param installed boolean
+---@return boolean ok, string? error
+local function setPhoneAppInstalled(source, appId, installed)
+    local id = AppMarket.validId(appId)
+    if not id then return false, "UI_APPMARKET_ERR_UNAVAILABLE" end
+    local session = PhoneExports.sessionOf(source)
+    if not session then return false, "UI_APPMARKET_ERR_UNAVAILABLE" end
+    local ok, err = AppMarket.setInstalled(session.account.id, id, installed == true)
+    return ok, err
+end
+PhoneExports.setPhoneAppInstalled = setPhoneAppInstalled
+Export("SetPhoneAppInstalled", setPhoneAppInstalled)
+
+---Whether the server has the app turned on (admin panel, Apps tab). Custom app ids are always on.
+---@param appId string
+---@return boolean
+local function isPhoneAppEnabled(appId)
+    return type(appId) == "string" and PhoneApps.isEnabled(appId)
+end
+PhoneExports.isPhoneAppEnabled = isPhoneAppEnabled
+Export("IsPhoneAppEnabled", isPhoneAppEnabled)

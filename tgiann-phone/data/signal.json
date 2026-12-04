@@ -1,0 +1,12 @@
+{
+  "records": {
+    "main": {
+      "active": true,
+      "checkInterval": 2000,
+      "fullRange": 500,
+      "interiorPenalty": 1,
+      "maxRange": 1500
+    }
+  },
+  "version": 1
+}

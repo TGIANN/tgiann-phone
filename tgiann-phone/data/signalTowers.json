@@ -1,0 +1,518 @@
+{
+  "records": {
+    "100": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Senora Fwy, San Chianski Mountain Range",
+      "maxRange": 1500,
+      "x": 2601.136,
+      "y": 5032.5552,
+      "z": 44.8804
+    },
+    "101": {
+      "customLabel": true,
+      "fullRange": 500,
+      "label": "Senora Fwy, San Chianski Mountain Range",
+      "maxRange": 1500,
+      "x": 2828.8787,
+      "y": 4156.5957,
+      "z": 48.2632
+    },
+    "102": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Senora Fwy, Grand Senora Desert",
+      "maxRange": 1500,
+      "x": 2467.6133,
+      "y": 3038.7227,
+      "z": 46.0666
+    },
+    "103": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Los Santos Freeway, Vinewood Hills",
+      "maxRange": 1500,
+      "x": 1571.0028,
+      "y": 1233.8522,
+      "z": 96.9722
+    },
+    "104": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Senora Way, Tataviam Mountains",
+      "maxRange": 1500,
+      "x": 2598.771,
+      "y": 1015.1808,
+      "z": 66.0674
+    },
+    "105": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Capital Blvd, La Mesa",
+      "maxRange": 1500,
+      "x": 963.7183,
+      "y": -1400.9333,
+      "z": 32.079
+    },
+    "106": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "South Shambles St, El Burro Heights",
+      "maxRange": 1500,
+      "x": 1068.8742,
+      "y": -2294.5028,
+      "z": 0
+    },
+    "107": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Great Ocean Hwy, Lago Zancudo",
+      "maxRange": 1500,
+      "x": -2686.3491,
+      "y": 2308.427,
+      "z": 19.2207
+    },
+    "108": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Calafia Rd, Zancudo River",
+      "maxRange": 1500,
+      "x": 238.9034,
+      "y": 3375.5171,
+      "z": 39.9582
+    },
+    "12": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Elgin Ave, Hawick",
+      "maxRange": 1500,
+      "x": 552,
+      "y": -28.2,
+      "z": 93.86
+    },
+    "14": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Occupation Ave, Alta",
+      "maxRange": 1500,
+      "x": 80.3874,
+      "y": -292.8489,
+      "z": 0
+    },
+    "15": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Mirror Park Blvd, Mirror Park",
+      "maxRange": 1500,
+      "x": 1176.5738,
+      "y": -559.5768,
+      "z": 0
+    },
+    "152": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Magellan Ave, Del Perro Beach",
+      "maxRange": 1500,
+      "x": -1635.1023,
+      "y": -898.2034,
+      "z": 0
+    },
+    "16": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Chupacabra St, Elysian Island",
+      "maxRange": 1500,
+      "x": -418.45,
+      "y": -2804.49,
+      "z": 14.81
+    },
+    "17": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Buccaneer Way, Terminal",
+      "maxRange": 1500,
+      "x": 802.34,
+      "y": -2996.21,
+      "z": 27.37
+    },
+    "19": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Chupacabra St, Elysian Island 2",
+      "maxRange": 1500,
+      "x": 206.4783,
+      "y": -2599.4385,
+      "z": 0
+    },
+    "20": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Buccaneer Way, Elysian Island",
+      "maxRange": 1500,
+      "x": 207.65,
+      "y": -3307.4,
+      "z": 39.52
+    },
+    "22": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Davis Ave, Davis",
+      "maxRange": 1500,
+      "x": 268.7073,
+      "y": -1566.2204,
+      "z": 0
+    },
+    "23": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Carson Ave, Cypress Flats",
+      "maxRange": 1500,
+      "x": 548.35,
+      "y": -2219.76,
+      "z": 67.95
+    },
+    "26": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "West Eclipse Blvd, Rockford Hills",
+      "maxRange": 1500,
+      "x": -769.82,
+      "y": 255.01,
+      "z": 134.74
+    },
+    "30": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Runway1, Los Santos International Airpor",
+      "maxRange": 1500,
+      "x": -1921.9798,
+      "y": -3032.1732,
+      "z": 0
+    },
+    "33": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "New Empire Way, Los Santos International",
+      "maxRange": 1500,
+      "x": -1125.1205,
+      "y": -3432.8961,
+      "z": 0
+    },
+    "35": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Runway1, Los Santos International Airpor",
+      "maxRange": 1500,
+      "x": -1168.6105,
+      "y": -2587.897,
+      "z": 0
+    },
+    "39": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Del Perro Fwy, Little Seoul",
+      "maxRange": 1500,
+      "x": -597.4975,
+      "y": -500.1997,
+      "z": 0
+    },
+    "4": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Vespucci Blvd, Pillbox Hill",
+      "maxRange": 1500,
+      "x": 98.89,
+      "y": -870.87,
+      "z": 136.92
+    },
+    "49": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Palomino Ave, Little Seoul",
+      "maxRange": 1500,
+      "x": -598.83,
+      "y": -917.81,
+      "z": 35.84
+    },
+    "52": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "West Eclipse Blvd, Richman",
+      "maxRange": 1500,
+      "x": -1421.7524,
+      "y": -30.7139,
+      "z": 0
+    },
+    "53": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Bay City Ave, Del Perro",
+      "maxRange": 1500,
+      "x": -1525.9,
+      "y": -596.8,
+      "z": 66.52
+    },
+    "55": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Ace Jones Dr, Vinewood Hills",
+      "maxRange": 1500,
+      "x": -1711.98,
+      "y": 478.33,
+      "z": 127.19
+    },
+    "56": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Kortz Dr, Pacific Bluffs",
+      "maxRange": 1500,
+      "x": -2311.6,
+      "y": 335.44,
+      "z": 187.6
+    },
+    "60": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Baytree Canyon Rd, Vinewood Hills 2",
+      "maxRange": 1500,
+      "x": 217.06,
+      "y": 1140.44,
+      "z": 230.26
+    },
+    "61": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Mt Haan Dr, Galileo Park",
+      "maxRange": 1500,
+      "x": 758.47,
+      "y": 1273.72,
+      "z": 405.94
+    },
+    "62": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Marlowe Dr, Vinewood Hills",
+      "maxRange": 1500,
+      "x": 668.78,
+      "y": 590.32,
+      "z": 136.99
+    },
+    "66": {
+      "customLabel": false,
+      "fullRange": 250,
+      "label": "Vinewood Park Dr, Vinewood Racetrack",
+      "maxRange": 800,
+      "x": 1164.3147,
+      "y": 124.5914,
+      "z": 0
+    },
+    "67": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Great Ocean Hwy, Mount Chiliad",
+      "maxRange": 1500,
+      "x": 450.93,
+      "y": 5566.45,
+      "z": 795.44
+    },
+    "68": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Procopio Promenade, Paleto Bay",
+      "maxRange": 1500,
+      "x": -449.06,
+      "y": 6019.92,
+      "z": 35.57
+    },
+    "69": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Great Ocean Hwy, Paleto Bay",
+      "maxRange": 1500,
+      "x": 41.179,
+      "y": 6553.4279,
+      "z": 0
+    },
+    "76": {
+      "customLabel": false,
+      "fullRange": 200,
+      "label": "Chianski Passage, Humane Labs and Resear",
+      "maxRange": 1200,
+      "x": 3535.3207,
+      "y": 3750.3547,
+      "z": 0
+    },
+    "79": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Fort Zancudo Approach Rd, Fort Zancudo",
+      "maxRange": 1500,
+      "x": -2139.8681,
+      "y": 3115.5765,
+      "z": 0
+    },
+    "81": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Zancudo Ave, Sandy Shores",
+      "maxRange": 1500,
+      "x": 1695.49,
+      "y": 3614.86,
+      "z": 37.8
+    },
+    "82": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Route 68, Grand Senora Desert",
+      "maxRange": 1500,
+      "x": 715.3,
+      "y": 2582.81,
+      "z": 81.21
+    },
+    "84": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Route 68, Bolingbroke Penitentiary",
+      "maxRange": 1500,
+      "x": 1701.5554,
+      "y": 2595.124,
+      "z": 0
+    },
+    "86": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Senora Rd, Grand Senora Desert",
+      "maxRange": 1500,
+      "x": 1407.91,
+      "y": 2117.49,
+      "z": 104.1
+    },
+    "87": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Dutch London St, La Puerta",
+      "maxRange": 1500,
+      "x": -699.6883,
+      "y": -1909.7414,
+      "z": 0
+    },
+    "88": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Davis Ave, Maze Bank Arena",
+      "maxRange": 1500,
+      "x": -307.9414,
+      "y": -1817.1467,
+      "z": 0
+    },
+    "89": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Palomino Fwy, Tataviam Mountains",
+      "maxRange": 1500,
+      "x": 2579.5579,
+      "y": 410.2249,
+      "z": 108.4568
+    },
+    "9": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Kimble Hill Dr, Vinewood Hills",
+      "maxRange": 1500,
+      "x": -99.3531,
+      "y": 596.7311,
+      "z": 0
+    },
+    "90": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Senora Way, Palmer-Taylor Power Station",
+      "maxRange": 1500,
+      "x": 2690.3967,
+      "y": 1642.7449,
+      "z": 24.5805
+    },
+    "91": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Sustancia Rd, N.O.O.S.E",
+      "maxRange": 1500,
+      "x": 2492.786,
+      "y": -435.4958,
+      "z": 0
+    },
+    "92": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Great Ocean Hwy, Mount Chiliad 2",
+      "maxRange": 1500,
+      "x": 1182.3922,
+      "y": 6411.7212,
+      "z": 48.586
+    },
+    "93": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Great Ocean Hwy, Chiliad Mountain State ",
+      "maxRange": 1500,
+      "x": -1356.5483,
+      "y": 4849.8281,
+      "z": 138.0838
+    },
+    "94": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Banham Canyon Dr, Tongva Hills",
+      "maxRange": 1500,
+      "x": -3008.5544,
+      "y": 1704.0256,
+      "z": 44.6332
+    },
+    "95": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Ineseno Road, Chumash",
+      "maxRange": 1500,
+      "x": -3094.9658,
+      "y": 863.9202,
+      "z": 36.5924
+    },
+    "96": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Palomino Ave, San Andreas",
+      "maxRange": 1500,
+      "x": -1255.6421,
+      "y": -1396.9091,
+      "z": 0
+    },
+    "97": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "North Sheldon Ave, Vinewood Hills",
+      "maxRange": 1500,
+      "x": -836.7013,
+      "y": 850.1918,
+      "z": 202.886
+    },
+    "98": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Seaview Rd, Grapeseed",
+      "maxRange": 1500,
+      "x": 2026.7595,
+      "y": 4729.8237,
+      "z": 41.6302
+    },
+    "99": {
+      "customLabel": false,
+      "fullRange": 500,
+      "label": "Senora Fwy, Mount Chiliad",
+      "maxRange": 1500,
+      "x": 2016.9045,
+      "y": 6270.7261,
+      "z": 46.3074
+    }
+  },
+  "version": 1
+}

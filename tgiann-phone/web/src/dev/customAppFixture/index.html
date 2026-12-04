@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>LB fixture</title>
+    <style>
+      html, body { visibility: hidden; margin: 0; font-family: Inter, system-ui, sans-serif; }
+      body { --bg: #f2f2f7; --card: #ffffff; --text: #111; --muted: #6b6b70; }
+      body[data-theme="dark"] { --bg: #000; --card: #1c1c1e; --text: #fff; --muted: #9a9aa0; }
+      .app { box-sizing: border-box; height: 100%; padding: 3.6rem 1rem 2rem; background: var(--bg); color: var(--text); display: flex; flex-direction: column; gap: 0.6rem; overflow: auto; }
+      h1 { margin: 0; font-size: 1.6rem; }
+      .meta { font-size: 0.75rem; color: var(--muted); }
+      .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+      button { font: inherit; font-size: 0.8rem; padding: 0.55rem 0.4rem; border: 0; border-radius: 0.6rem; background: var(--card); color: var(--text); cursor: pointer; }
+      input { font: inherit; font-size: 0.9rem; padding: 0.6rem; border-radius: 0.6rem; border: 1px solid var(--muted); background: var(--card); color: var(--text); }
+      pre { margin: 0; flex: 1; min-height: 8rem; font-size: 0.65rem; background: var(--card); border-radius: 0.6rem; padding: 0.5rem; white-space: pre-wrap; overflow: auto; }
+    </style>
+  </head>
+  <body>
+    <div class="app" id="app" hidden>
+      <h1 id="title">LB fixture</h1>
+      <div class="meta" id="meta"></div>
+      <input id="field" placeholder="Type here (toggleInput)" />
+      <div class="grid">
+        <button id="b-fetch">fetchNui</button>
+        <button id="b-popup">components.setPopUp</button>
+        <button id="b-popup-legacy">setPopUp (legacy)</button>
+        <button id="b-menu">components.setContextMenu</button>
+        <button id="b-menu-legacy">setContextMenu (legacy)</button>
+        <button id="b-contact">setContactSelector</button>
+        <button id="b-gallery">setGallery</button>
+        <button id="b-gallery-legacy">selectGallery (legacy)</button>
+        <button id="b-emoji">setEmojiPickerVisible</button>
+        <button id="b-color">colorPicker (legacy)</button>
+        <button id="b-settings">getSettings</button>
+        <button id="b-notify">sendNotification</button>
+        <button id="b-indicator">toggle home indicator</button>
+        <button id="b-fullscreen">setFullscreenImage</button>
+        <button id="b-map">GameMap (toggle)</button>
+        <button id="b-map-style">GameMap cycleStyle</button>
+        <button id="b-locale">getLocale</button>
+      </div>
+      <div id="map" hidden style="width: 100%; height: 14rem; flex-shrink: 0; border-radius: 0.6rem; overflow: hidden"></div>
+      <pre id="log"></pre>
+    </div>
+    <script>
+      const realFetch = window.fetch.bind(window);
+      window.fetch = (url, init) => {
+        if (typeof url === "string" && url.startsWith("https://dev_fixture")) {
+          const event = url.split("/").pop();
+          return Promise.resolve(new Response(JSON.stringify({ ok: true, event, echo: init && init.body ? JSON.parse(init.body) : null }), { status: 200 }));
+        }
+        return realFetch(url, init);
+      };
+
+      const logEl = document.getElementById("log");
+      const log = (...args) => {
+        const line = args.map((a) => (typeof a === "string" ? a : JSON.stringify(a))).join(" ");
+        console.log("[fixture]", line);
+        logEl.textContent = line + "\n" + logEl.textContent;
+      };
+
+      window.addEventListener("message", (e) => {
+        if (e.data === "componentsLoaded") start();
+        else if (e.data && e.data.type === "updateDirection") log("raw message", e.data);
+      });
+
+      let indicatorVisible = true;
+      function start() {
+        const { components, fetchNui, onNuiEvent, onSettingsChange, getSettings, sendNotification, selectGallery, colorPicker, setPopUp, setContextMenu, getLocale } = window;
+        const fetchPhone = components.fetchPhone;
+        components.fetchPhone = (event, data) => {
+          log("fetchPhone", event, event === "toggleInput" ? data : "");
+          return fetchPhone(event, data);
+        };
+        document.getElementById("app").hidden = false;
+        document.getElementById("meta").textContent = `appName=${window.appName} id=${window.appIdentifier} resource=${window.resourceName} theme=${document.body.dataset.theme} device=${document.body.dataset.device} rem=${getComputedStyle(document.documentElement).fontSize} vw=${innerWidth}x${innerHeight}`;
+        log("componentsLoaded", Object.keys(components).join(","));
+        log("settings.display", window.settings && window.settings.display);
+
+        onNuiEvent("ping", (data) => log("onNuiEvent ping", data));
+        onSettingsChange((s) => log("onSettingsChange theme", s.display.theme));
+
+        const on = (id, fn) => document.getElementById(id).addEventListener("click", fn);
+        on("b-fetch", async () => log("fetchNui", await fetchNui("getDirection", { a: 1 })));
+        on("b-popup", () =>
+          components.setPopUp({
+            title: "Direct popup",
+            description: "Buttons call cb across frames",
+            input: { placeholder: "Name", onChange: (v) => log("popup input", v) },
+            buttons: [
+              { title: "Cancel", color: "red", cb: () => log("popup cancel cb") },
+              { title: "OK", bold: true, cb: () => log("popup ok cb") },
+            ],
+          })
+        );
+        on("b-popup-legacy", () =>
+          setPopUp({
+            title: "Legacy popup",
+            input: { placeholder: "Legacy input", onChange: (v) => log("legacy popup input", v) },
+            buttons: [{ title: "Yes", cb: () => log("legacy popup yes cb") }, { title: "No" }],
+          })
+        );
+        on("b-menu", () =>
+          components.setContextMenu({ title: "Direct menu", buttons: [{ title: "First", cb: () => log("menu first cb") }, { title: "Delete", color: "red", cb: () => log("menu delete cb") }] })
+        );
+        on("b-menu-legacy", () => setContextMenu({ title: "Legacy menu", buttons: [{ title: "Legacy item", cb: () => log("legacy menu cb") }] }));
+        on("b-contact", () => components.setContactSelector({ onSelect: (c) => log("contact", c), options: { allowPhoneNumber: true } }));
+        on("b-gallery", () => components.setGallery({ multiSelect: true, onSelect: (p) => log("gallery", p), onCancel: () => log("gallery cancel") }));
+        on("b-gallery-legacy", () => selectGallery({ includeImages: true, cb: (p) => log("legacy gallery", p) }));
+        on("b-emoji", () => components.setEmojiPickerVisible({ onSelect: (e) => log("emoji", e) }));
+        on("b-color", () => colorPicker((c) => log("legacy color", c), { defaultColor: "#36ff9f" }));
+        on("b-settings", async () => log("getSettings theme", (await getSettings()).display.theme));
+        on("b-notify", () => sendNotification({ title: "Fixture", content: "Hello from the iframe" }));
+        on("b-indicator", () => {
+          indicatorVisible = !indicatorVisible;
+          components.setHomeIndicatorVisible(indicatorVisible);
+          log("home indicator", indicatorVisible);
+        });
+        on("b-fullscreen", () => components.setFullscreenImage("https://picsum.photos/seed/lb/600/900"));
+        let gameMap = null;
+        on("b-map", async () => {
+          const box = document.getElementById("map");
+          if (gameMap) {
+            gameMap.destroy();
+            gameMap = null;
+            box.hidden = true;
+            log("GameMap destroyed");
+            return;
+          }
+          box.hidden = false;
+          gameMap = new components.GameMap(box, { center: { x: 428.9, y: -984.5 }, defaultZoom: 4 });
+          await gameMap.ready;
+          const lspd = gameMap.addLocation({ title: "LSPD", image: "https://picsum.photos/seed/lspd/64/64", coords: { x: 428.9, y: -984.5 } });
+          gameMap.addLocation({ title: "Pillbox", coords: [-584.5, 298.6] });
+          await gameMap.setShowSelf(true);
+          log("GameMap ready", { zoom: gameMap.getZoom(), maps: gameMap.getMaps(), styles: gameMap.getStyles(), location: lspd, coords: gameMap.currentCoords });
+        });
+        on("b-map-style", () => log("GameMap cycleStyle", gameMap ? gameMap.cycleStyle() : "no map"));
+        on("b-locale", async () => log("getLocale", await getLocale("UI_DONE")));
+        document.getElementById("field").addEventListener("focus", () => log("field focus"));
+      }
+
+    </script>
+  </body>
+</html>

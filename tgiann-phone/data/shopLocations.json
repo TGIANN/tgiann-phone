@@ -1,0 +1,24 @@
+{
+  "records": {
+    "vespucci": {
+      "name": {
+        "en": "Phone Store",
+        "tr": "Telefon Mağazası"
+      },
+      "ped": {
+        "model": "a_m_y_business_02",
+        "coord": {
+          "x": -824.7956,
+          "y": -1352.4769,
+          "z": 4.1503,
+          "w": 353.217
+        },
+        "idle": {
+          "type": "scenario",
+          "name": "WORLD_HUMAN_CLIPBOARD"
+        }
+      }
+    }
+  },
+  "version": 1
+}

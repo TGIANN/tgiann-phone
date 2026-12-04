@@ -1,0 +1,49 @@
+{
+  "records": {
+    "main": {
+      "camera": {
+        "dragSensitivity": 1.0,
+        "invertX": false,
+        "invertY": false,
+        "lens": {
+          "back": {
+            "aimDistance": 4.5,
+            "forward": 0.4,
+            "height": 0.6,
+            "hideSelf": true,
+            "side": 0.0,
+            "turnSpeed": 4.0
+          },
+          "front": {
+            "aimHeight": 0.05,
+            "fallback": {
+              "bone": 57005,
+              "offset": {
+                "x": 0,
+                "y": 0.15,
+                "z": 0.4
+              }
+            },
+            "lift": 0.15,
+            "pull": 0.08,
+            "side": 0.0
+          }
+        },
+        "tripod": {
+          "active": true,
+          "maxDistance": 15.0,
+          "prop": "tgiann_phone_tripod",
+          "propBack": 0.0,
+          "propHeading": 180.0
+        },
+        "selfieStick": {
+          "active": true
+        }
+      },
+      "weather": {
+        "temperatureUnit": "C"
+      }
+    }
+  },
+  "version": 1
+}

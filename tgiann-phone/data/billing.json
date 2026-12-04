@@ -1,0 +1,113 @@
+{
+  "records": {
+    "main": {
+      "brandApproval": true,
+      "cityLabel": "City Hall",
+      "cityTaxes": [
+        {
+          "active": true,
+          "amount": 100,
+          "dueDays": 3,
+          "id": "company",
+          "kind": "custom",
+          "label": "company",
+          "periodDays": 1
+        },
+        {
+          "active": true,
+          "amount": 20,
+          "dueDays": 3,
+          "id": "vehicle",
+          "kind": "vehicle",
+          "label": "vehicle",
+          "periodDays": 1
+        }
+      ],
+      "collection": {
+        "defaultDueDays": 3,
+        "installmentMinDays": 1,
+        "installmentsMax": 10,
+        "maxDueDays": 30,
+        "overdueMode": "partial",
+        "penaltyMultiplier": 2.0,
+        "signatures": true
+      },
+      "disputes": {
+        "active": true,
+        "reasonMax": 200
+      },
+      "esxBridge": true,
+      "frameworkPayment": [
+        "bank",
+        "cash"
+      ],
+      "jobBosses": false,
+      "jobs": [
+        {
+          "job": "police"
+        },
+        {
+          "job": "ambulance"
+        }
+      ],
+      "limits": {
+        "createCooldown": 5,
+        "maxAmount": 1000000,
+        "maxItems": 20,
+        "maxPhotos": 5,
+        "maxPriceItems": 60,
+        "maxQuantity": 99,
+        "nearbyDistance": 5.0
+      },
+      "officials": [
+        {
+          "job": "police",
+          "minGrade": 0
+        }
+      ],
+      "ownables": [
+        {
+          "requireAccept": true,
+          "rule": "@tgiann-food-jobs"
+        },
+        {
+          "requireAccept": true,
+          "rule": "@tgiann-mechanic"
+        }
+      ],
+      "paperItem": {
+        "active": true,
+        "itemName": "invoice",
+        "viewMinutes": 10
+      },
+      "personal": {
+        "active": true,
+        "requireAccept": true
+      },
+      "pos": {
+        "active": true,
+        "itemName": "pos_terminal",
+        "range": 3.0,
+        "timeout": 30
+      },
+      "refunds": {
+        "active": true,
+        "reasonMax": 120
+      },
+      "resolvers": [
+        {
+          "job": "police",
+          "minGrade": 0
+        }
+      ],
+      "tax": {
+        "treasuryActive": false,
+        "vatActive": true,
+        "vatPersonal": true,
+        "vatRate": 5.0
+      },
+      "trusted": []
+    }
+  },
+  "version": 1
+}

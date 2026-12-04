@@ -1,0 +1,121 @@
+{
+  "records": {
+    "main": {
+      "avatarUrlBlacklist": [
+        "discordapp.com",
+        "discordapp.net",
+        "discord.com",
+        "discord.gg"
+      ],
+      "battery": {
+        "active": false,
+        "charge": 3.0,
+        "drain": {
+          "call": 0.6,
+          "idle": 0.05,
+          "open": 0.4
+        },
+        "lowWarning": [
+          20,
+          10,
+          5
+        ],
+        "powerbank": {
+          "active": true,
+          "consume": true,
+          "item": "powerbank",
+          "minutes": 20
+        }
+      },
+      "dead": {
+        "blockAnswer": true,
+        "blockPhone": true,
+        "endCallsOnDeath": true
+      },
+      "displayDefaults": {
+        "glassQuality": "auto",
+        "motionLevel": "full"
+      },
+      "foldPhoneKey": "F7",
+      "locationSharing": true,
+      "lookWhileOpen": {
+        "active": true,
+        "holdToLook": {
+          "active": true,
+          "key": "LMENU"
+        },
+        "invertY": false,
+        "sensitivity": 1.0
+      },
+      "notifications": {
+        "peek": {
+          "active": true,
+          "seconds": 5
+        }
+      },
+      "openPhoneKey": "F1",
+      "phoneNumberPrefixes": [
+        "212",
+        "310",
+        "404",
+        "555",
+        "702"
+      ],
+      "ringtones": [
+        {
+          "id": "ringing",
+          "label": "Classic"
+        },
+        {
+          "id": "night",
+          "label": "Night"
+        },
+        {
+          "id": "blup",
+          "label": "Blup"
+        },
+        {
+          "id": "radles",
+          "label": "Radles"
+        }
+      ],
+      "showPhoneNearby": {
+        "active": true,
+        "maxViewers": 6,
+        "range": 2.5
+      },
+      "simOperator": "TgiCell",
+      "tDrop": {
+        "active": true,
+        "range": 10.0,
+        "requestTimeout": 15
+      },
+      "textTones": [
+        {
+          "id": "blup",
+          "label": "Blup"
+        },
+        {
+          "id": "night",
+          "label": "Night"
+        }
+      ],
+      "tgiKeyDefaults": {
+        "double": {
+          "action": "none"
+        },
+        "hold": {
+          "action": "silent"
+        },
+        "press": {
+          "action": "none"
+        }
+      },
+      "weapons": {
+        "blockArmed": false,
+        "holster": true
+      }
+    }
+  },
+  "version": 1
+}

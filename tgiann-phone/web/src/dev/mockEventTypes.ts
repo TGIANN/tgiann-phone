@@ -1,0 +1,52 @@
+import type { CalendarCategory } from "@/types/calendar";
+
+const PALETTE = ["#FF9500", "#5856D6", "#34C759", "#FF2D55", "#5AC8FA", "#A2845E", "#AF52DE", "#FFCC00", "#007AFF", "#FF3B30", "#00C7BE", "#BF5AF2", "#30B0C7", "#FF6B22", "#6E8B3D", "#E0457B"];
+
+const TYPES: [id: string, icon: string, en: string, tr: string][] = [
+  ["event", "calendar-check", "Event", "Etkinlik"],
+  ["meetup", "users", "Meetup", "Buluşma"],
+  ["party", "champagne-glasses", "Party", "Parti"],
+  ["carmeet", "car", "Car Meet", "Araç Buluşması"],
+  ["race", "flag-checkered", "Race", "Yarış"],
+  ["concert", "music", "Concert", "Konser"],
+  ["wedding", "ring", "Wedding", "Düğün"],
+  ["engagement", "gem", "Engagement", "Nişan / Söz"],
+  ["birthday", "cake-candles", "Birthday", "Doğum Günü"],
+  ["bachelorparty", "martini-glass-citrus", "Bachelor Party", "Bekarlığa Veda"],
+  ["anniversary", "heart", "Anniversary", "Yıl Dönümü"],
+  ["graduation", "graduation-cap", "Graduation", "Mezuniyet Töreni"],
+  ["funeral", "dove", "Funeral", "Cenaze Töreni"],
+  ["protest", "bullhorn", "Protest", "Protesto"],
+  ["auction", "gavel", "Auction", "Açık Artırma"],
+  ["market", "store", "Market / Bazaar", "Pazar / Kermes"],
+  ["opening", "scissors", "Grand Opening", "İşletme Açılışı"],
+  ["sports", "futbol", "Sports Event", "Spor Etkinliği"],
+  ["fightclub", "hand-fist", "Fight Tournament", "Dövüş Turnuvası"],
+  ["gamenight", "dice", "Game Night", "Oyun Gecesi"],
+  ["cinema", "film", "Movie Night", "Sinema Gecesi"],
+  ["fashion", "shirt", "Fashion Show", "Moda / Defile"],
+  ["bbq", "drumstick-bite", "BBQ / Picnic", "Mangal / Piknik"],
+  ["jobfair", "briefcase", "Job Fair", "İş / Kariyer Fuarı"],
+  ["charity", "hand-holding-heart", "Charity Event", "Yardım Etkinliği"],
+  ["festival", "tent", "Festival", "Festival"],
+  ["nightclub", "headphones", "DJ Night", "DJ Gecesi"],
+  ["karaoke", "microphone", "Karaoke Night", "Karaoke Gecesi"],
+  ["comedy", "face-laugh-beam", "Comedy Night", "Stand-up Gecesi"],
+  ["art", "palette", "Art Exhibition", "Sanat Sergisi"],
+  ["business", "handshake", "Business Meeting", "İş Toplantısı"],
+  ["press", "newspaper", "Press Conference", "Basın Toplantısı"],
+  ["rally", "check-to-slot", "Campaign Rally", "Seçim Mitingi"],
+  ["recruitment", "id-badge", "Recruitment Day", "İşe Alım Günü"],
+  ["workshop", "chalkboard-user", "Workshop / Class", "Atölye / Eğitim"],
+  ["casino", "coins", "Casino Night", "Kumarhane Gecesi"],
+  ["drift", "road", "Drift Event", "Drift Etkinliği"],
+  ["motorcycle", "motorcycle", "Motorcycle Ride", "Motor Turu"],
+  ["offroad", "mountain", "Off-road Trip", "Arazi Turu"],
+  ["boatparty", "ship", "Boat Party", "Tekne Partisi"],
+  ["fishing", "fish", "Fishing Trip", "Balık Tutma Gezisi"],
+  ["treasurehunt", "map", "Treasure Hunt", "Hazine Avı"],
+  ["cleanup", "broom", "Community Cleanup", "Çevre Temizliği"],
+];
+
+export const mockEventTypes = (): CalendarCategory[] =>
+  TYPES.map(([id, icon, en, tr], i) => ({ id, icon, label: en, labels: { en, tr }, color: PALETTE[i % PALETTE.length] }));

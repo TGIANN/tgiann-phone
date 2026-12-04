@@ -1,0 +1,73 @@
+# A GitHub release for every new version of each resource.
+# The version is the one in <resource>/fxmanifest.lua; a release is made once per version (tag <resource>-v<version>).
+# Release notes: the body of the "<resource> <version>" commit (FiveM Portal Push writes the changelog there),
+# else the commits that touched the resource since its previous release.
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths: ['*/fxmanifest.lua']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Release new versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for name in tgiann-phone tgiann-phone-lib tgiann-phone-assets; do
+            version=$(sed -nE "s/^\s*version\s*\(?\s*['\"]([^'\"]+)['\"].*/\1/p" "$name/fxmanifest.lua" | head -n1)
+            if [ -z "$version" ]; then echo "$name: no version in fxmanifest.lua"; exit 1; fi
+            tag="$name-v$version"
+            if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+              echo "$tag already released"
+              continue
+            fi
+
+            previous=$(git tag --list "$name-v*" --sort=-creatordate | head -n1)
+            commit=$(git log -n1 --format=%H --grep="^$name $version\$" -- "$name" || true)
+            body=""
+            if [ -n "$commit" ]; then body=$(git log -n1 --format=%b "$commit"); fi
+            {
+              if [ -n "$body" ]; then
+                echo "$body"
+              elif [ -n "$previous" ]; then
+                git log --no-merges --format='- %s' "$previous..HEAD" -- "$name"
+              else
+                echo "First open source release."
+              fi
+              echo
+              echo "**Install:** download \`$name.zip\`, or \`tgiann-phone-all.zip\` for all three resources, and see the [README](https://github.com/${GITHUB_REPOSITORY}#installation)."
+            } > notes.md
+
+            # Tracked files only, each zip with the resource folders at its root.
+            rm -rf pack ./*.zip && mkdir pack
+            git archive HEAD tgiann-phone tgiann-phone-lib tgiann-phone-assets | tar -x -C pack
+            (cd pack && zip -qr "../$name.zip" "$name")
+            (cd pack && zip -qr ../tgiann-phone-all.zip tgiann-phone tgiann-phone-lib tgiann-phone-assets)
+
+            flags=()
+            if echo "$version" | grep -qiE -- '-(b|beta|rc)[0-9]*$'; then flags+=(--prerelease); fi
+            if [ "$name" != "tgiann-phone" ]; then flags+=(--latest=false); fi
+            gh release create "$tag" "$name.zip" tgiann-phone-all.zip \
+              --target "$GITHUB_SHA" --title "$name $version" --notes-file notes.md "${flags[@]}"
+            # The README sends people to the latest phone release for tgiann-phone-all.zip: keep its copy current too.
+            latest=$(gh release view --json tagName --jq .tagName 2>/dev/null || true)
+            if [ -n "$latest" ] && [ "$latest" != "$tag" ]; then gh release upload "$latest" tgiann-phone-all.zip --clobber; fi
+            rm -rf pack ./*.zip notes.md
+          done

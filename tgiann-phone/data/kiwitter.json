@@ -1,0 +1,112 @@
+{
+  "records": {
+    "main": {
+      "business": {
+        "bodyMax": 1000,
+        "edit": false,
+        "editMinutes": 60,
+        "highlight": false,
+        "longPosts": false,
+        "mediaMax": 4,
+        "moreMedia": false
+      },
+      "discordFeed": {
+        "avatarUrl": "",
+        "color": "#1D9BF0",
+        "deleteOnAccountDelete": true,
+        "deleteOnBan": true,
+        "deleteOnPostDelete": true,
+        "footerText": "Kiwitter",
+        "iconUrl": "",
+        "includeQuotes": true,
+        "includeReplies": false,
+        "premiumColor": "#F4B400",
+        "premiumColorActive": true,
+        "username": "Kiwitter"
+      },
+      "extraPerks": {
+        "premium": [],
+        "verified": [
+          {
+            "text": {
+              "en": "Share ad posts for your business",
+              "tr": "İşletmen için reklam gönderisi paylaşabilme"
+            }
+          }
+        ]
+      },
+      "government": {
+        "bodyMax": 1000,
+        "edit": false,
+        "editMinutes": 60,
+        "highlight": false,
+        "longPosts": false,
+        "mediaMax": 4,
+        "moreMedia": false
+      },
+      "limits": {
+        "bioMax": 160,
+        "bodyMax": 280,
+        "dmRequests": true,
+        "maxProfilesPerAccount": 3,
+        "mediaMax": 2,
+        "pollMaxDays": 7,
+        "pollMaxOptions": 4,
+        "postCooldown": 10,
+        "searchMax": 60,
+        "trendDays": 7
+      },
+      "posting": {
+        "notifyAllPosts": false,
+        "reportReasons": [
+          "spam",
+          "harassment",
+          "hate",
+          "violence",
+          "nudity",
+          "scam",
+          "other"
+        ]
+      },
+      "premium": {
+        "active": true,
+        "currencySymbol": "",
+        "customAccount": "",
+        "features": {
+          "bodyMax": 1000,
+          "edit": true,
+          "editMinutes": 60,
+          "highlight": true,
+          "longPosts": true,
+          "mediaMax": 4,
+          "moreMedia": true
+        },
+        "graceDays": 3,
+        "mode": "subscription",
+        "moneyType": "bank",
+        "periodDays": 30,
+        "price": 2500
+      },
+      "verified": {
+        "active": false,
+        "currencySymbol": "",
+        "customAccount": "",
+        "features": {
+          "bodyMax": 1000,
+          "edit": false,
+          "editMinutes": 60,
+          "highlight": false,
+          "longPosts": false,
+          "mediaMax": 4,
+          "moreMedia": false
+        },
+        "graceDays": 3,
+        "mode": "once",
+        "moneyType": "bank",
+        "periodDays": 30,
+        "price": 500
+      }
+    }
+  },
+  "version": 1
+}

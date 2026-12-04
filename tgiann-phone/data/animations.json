@@ -1,0 +1,121 @@
+{
+  "records": {
+    "main": {
+      "animations": {
+        "active": true,
+        "blend": 3.0,
+        "call": {
+          "base": "cellphone_call_listen_base",
+          "enter": "cellphone_call_in",
+          "exit": "cellphone_call_out",
+          "fromText": "cellphone_text_to_call",
+          "toText": "cellphone_call_to_text"
+        },
+        "checkInterval": 500,
+        "dicts": {
+          "driver": "cellphone@in_car@ds",
+          "driverFirstPerson": "cellphone@in_car@ds@first_person",
+          "female": "cellphone@female",
+          "firstPerson": "cellphone@first_person",
+          "onFoot": "cellphone@",
+          "passenger": "cellphone@in_car@ps",
+          "stealth": "cellphone@stealth"
+        },
+        "hideWhen": {
+          "aiming": true,
+          "cuffed": true,
+          "falling": true,
+          "ragdoll": true,
+          "scenario": true,
+          "swimming": true,
+          "vehicleClasses": [
+            8,
+            13
+          ]
+        },
+        "inVehicle": true,
+        "landscape": {
+          "base": "cellphone_horizontal_base",
+          "enter": "",
+          "exit": "cellphone_horizontal_exit",
+          "fromText": "cellphone_horizontal_intro",
+          "toText": "cellphone_horizontal_outro"
+        },
+        "photo": {
+          "base": "cellphone_photo_idle",
+          "enter": "",
+          "exit": "",
+          "fromText": "cellphone_photo_ent",
+          "toText": "cellphone_photo_exit"
+        },
+        "prop": {
+          "active": true,
+          "bone": 28422,
+          "itemModels": [],
+          "model": "tgiann_phone",
+          "offset": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "openModel": "tgiann_phone_open",
+          "openOffset": {
+            "x": 0.0,
+            "y": -0.005,
+            "z": 0.0
+          },
+          "openRotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 18.0
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "stickOffset": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "stickRotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          }
+        },
+        "selfie": {
+          "base": "selfie",
+          "dict": "cellphone@self",
+          "enter": "selfie_in",
+          "exit": "selfie_out",
+          "fromText": "selfie_in_from_text",
+          "toText": "selfie_out_to_text"
+        },
+        "speaker": {
+          "base": "cellphone_text_read_base",
+          "enter": "",
+          "exit": "",
+          "fromText": "",
+          "toText": ""
+        },
+        "text": {
+          "base": "cellphone_text_read_base",
+          "enter": "cellphone_text_in",
+          "exit": "cellphone_text_out",
+          "fromText": "",
+          "toText": ""
+        },
+        "typing": {
+          "base": "cellphone_text_read_base",
+          "enter": "",
+          "exit": "",
+          "fromText": "",
+          "toText": ""
+        }
+      }
+    }
+  },
+  "version": 1
+}

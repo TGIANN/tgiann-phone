@@ -1,0 +1,268 @@
+@import "tailwindcss";
+@custom-variant hover (&:hover);
+/* latin + latin-ext only (Turkish incl.) — the full imports ship cyrillic/greek/viet subsets too */
+@import "@fontsource/inter/latin-300.css";
+@import "@fontsource/inter/latin-400.css";
+@import "@fontsource/inter/latin-500.css";
+@import "@fontsource/inter/latin-600.css";
+@import "@fontsource/inter/latin-700.css";
+@import "@fontsource/inter/latin-ext-300.css";
+@import "@fontsource/inter/latin-ext-400.css";
+@import "@fontsource/inter/latin-ext-500.css";
+@import "@fontsource/inter/latin-ext-600.css";
+@import "@fontsource/inter/latin-ext-700.css";
+
+/* Panel headline font shared by every tgiann panel (store page) */
+@font-face {
+  font-family: "Agrandir";
+  src: url("./font/Agrandir-TextBold.woff2") format("woff2"), url("./font/Agrandir-TextBold.woff") format("woff");
+  font-weight: bold;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* 10px = 1vh scale — every spacing/text/radius token derives from vh so the UI scales with resolution */
+@theme {
+  --spacing: 0.4vh;
+
+  --text-xs: 1.2vh;
+  --text-xs--line-height: 1.6vh;
+  --text-sm: 1.4vh;
+  --text-sm--line-height: 2vh;
+  --text-base: 1.6vh;
+  --text-base--line-height: 2.4vh;
+  --text-lg: 1.8vh;
+  --text-lg--line-height: 2.8vh;
+  --text-xl: 2vh;
+  --text-xl--line-height: 2.8vh;
+  --text-2xl: 2.4vh;
+  --text-2xl--line-height: 3.2vh;
+
+  --animate-jiggle: ph-jiggle 0.3s ease-in-out infinite;
+  --animate-menu-in: ph-menu-in 0.16s cubic-bezier(0.2, 0, 0, 1);
+  --animate-menu-out: ph-menu-out 0.12s ease-in forwards;
+  @keyframes ph-menu-in {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes ph-menu-out {
+    from { opacity: 1; transform: scale(1); }
+    to { opacity: 0; transform: scale(0.97); }
+  }
+  @keyframes ph-jiggle {
+    0% { transform: rotate(-2deg); }
+    50% { transform: rotate(2deg); }
+    100% { transform: rotate(-2deg); }
+  }
+
+  --radius-xs: 0.2vh;
+  --radius-sm: 0.4vh;
+  --radius-md: 0.6vh;
+  --radius-lg: 0.8vh;
+  --radius-xl: 1.2vh;
+  --radius-2xl: 1.6vh;
+  --radius-3xl: 2.4vh;
+}
+
+@theme inline {
+  --color-ph-bg: oklch(0.13 0.008 260);
+  --color-ph-surface: oklch(0.17 0.01 260);
+  --color-ph-surface-2: oklch(0.21 0.012 260);
+  --color-ph-border: oklch(1 0 0 / 0.12);
+  --color-ph-text: oklch(0.96 0.005 260);
+  --color-ph-muted: oklch(0.68 0.01 260);
+  --color-ph-danger: #ff453a;
+  /* TGIANN accent — game-wide panels outside the phone frame (SIM store) */
+  --color-tgi-green: #36ff9f;
+  --color-tgi-green-hover: #2bcc7f;
+  --color-tgi-green-text: #252525;
+  --color-tgi-green-soft: rgba(54, 255, 159, 0.12);
+  --color-tgi-green-line: rgba(54, 255, 159, 0.5);
+  --color-tgi-secondary: rgba(255, 255, 255, 0.4);
+  --color-tgi-light: rgba(255, 255, 255, 0.7);
+  --font-inter: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-agrandir: "Agrandir", "Inter", sans-serif;
+}
+
+/* Marker class: portals and overlays locate the screen root with .phone-screen */
+@utility phone-screen {
+  --phone-screen: 1;
+}
+
+@layer base {
+  /* Font Awesome base without its unlayered stylesheet: size utilities keep winning */
+  svg.svg-inline--fa {
+    display: inline-block;
+    height: 1em;
+    overflow: visible;
+    box-sizing: content-box;
+    vertical-align: -0.125em;
+  }
+  body {
+    @apply m-0 p-0 overflow-hidden text-white antialiased;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+}
+
+html,
+body,
+#root {
+  background: transparent !important;
+  width: 100vw;
+  height: 100vh;
+}
+
+#root {
+  pointer-events: none;
+}
+
+.phone-active {
+  pointer-events: auto;
+}
+
+.phone-root {
+  user-select: none;
+  -webkit-user-select: none;
+  /* Screen-first sizing: --u = 1 design px on a 390x844 canvas, phone is 75vh
+     tall. NOT the plain 10px=1vh scale — always write calc(var(--u)*N). */
+  --u: calc(75vh / 844);
+  --screen-h: calc(var(--u) * 844);
+  --screen-w: calc(var(--u) * 390);
+  --screen-r: calc(var(--screen-h) * 0.058);
+  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: calc(var(--u) * 0.1);
+  /* Transparent CEF disables subpixel AA — force smooth grayscale rendering */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* motion leaves will-change:transform on rested wrappers — a promoted ancestor
+   of any backdrop-filter child paints square corners in old CEF */
+.phone-root,
+.phone-root * {
+  will-change: auto !important;
+}
+
+/* Motion level "off" also covers CSS transitions and keyframe loops (motion presets handle their own);
+   the Animations page demo tiles keep running because they preview each level */
+.phone-root[data-motion="off"] *:not([class*="motion-demo-tile"]) {
+  transition-duration: 0s !important;
+  animation: none !important;
+}
+
+/* Animations settings page: staggered tile wave previewing each motion level */
+@keyframes phone-demo-tile-full {
+  0%, 42%, 100% { transform: translateY(0) scale(1); background-color: rgba(255, 255, 255, 0.1); }
+  14% { transform: translateY(calc(var(--u) * -7)) scale(1.4); background-color: #0089ff; }
+  28% { transform: translateY(calc(var(--u) * 2)) scale(0.94); background-color: #2f9dff; }
+}
+@keyframes phone-demo-tile-reduced {
+  0%, 34%, 100% { transform: scale(1); background-color: rgba(255, 255, 255, 0.1); }
+  14% { transform: scale(1.16); background-color: #0089ff; }
+}
+@keyframes phone-demo-tile-off {
+  0%, 13.9% { background-color: rgba(255, 255, 255, 0.1); }
+  14%, 34% { background-color: #0089ff; }
+  34.1%, 100% { background-color: rgba(255, 255, 255, 0.1); }
+}
+.motion-demo-tile-full { animation: phone-demo-tile-full 2.2s ease-in-out infinite; }
+.motion-demo-tile-reduced { animation: phone-demo-tile-reduced 2.2s ease-out infinite; }
+.motion-demo-tile-off { animation: phone-demo-tile-off 2.2s linear infinite; }
+
+/* Pulse pet: sprite strip frames (--pet-from / --pet-to set per animation), hop, hearts and sleep z's */
+@keyframes pet-strip {
+  from { background-position-x: var(--pet-from); }
+  to { background-position-x: var(--pet-to); }
+}
+@keyframes pet-hop {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(calc(var(--u) * -7)); }
+  70% { transform: translateY(calc(var(--u) * 1)); }
+}
+@keyframes pet-heart {
+  0% { transform: translate(0, 0) scale(0.4); opacity: 0; }
+  20% { transform: translate(calc(var(--u) * var(--dx) * 0.3), calc(var(--u) * -4)) scale(1); opacity: 1; }
+  100% { transform: translate(calc(var(--u) * var(--dx)), calc(var(--u) * -18)) scale(0.8); opacity: 0; }
+}
+@keyframes pet-z {
+  0% { transform: translate(0, 0) scale(0.6); opacity: 0; }
+  30% { opacity: 0.9; }
+  100% { transform: translate(calc(var(--u) * 6), calc(var(--u) * -12)) scale(1.1); opacity: 0; }
+}
+
+/* old CEF: backdrop-filter layers escape ancestor clipping — hard-clip each
+   blur element itself; --bb-r overrides the radius where 14u doesn't match.
+   The backdrop itself only follows the element's own border-radius (not clip-path):
+   full-screen blur layers also carry rounded-[var(--screen-r)] */
+.phone-root [class*="backdrop-blur"],
+.phone-root .tgi-glass {
+  -webkit-clip-path: inset(calc(var(--u) * -2) round calc(var(--bb-r, calc(var(--u) * 14)) + var(--u) * 2));
+  clip-path: inset(calc(var(--u) * -2) round calc(var(--bb-r, calc(var(--u) * 14)) + var(--u) * 2));
+}
+
+/* TGI Glass rim light: lit top-left edge, shaded bottom-right edge, inset only (outer shadows would be cut by
+   the clip above). --rim-light / --rim-dark tune it per surface */
+.glass-rim::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 calc(var(--u) * 1) rgba(255, 255, 255, calc(var(--rim-light, 0.35) * 0.2)),
+    inset calc(var(--u) * 1.8) calc(var(--u) * 3) 0 calc(var(--u) * -2) rgba(255, 255, 255, var(--rim-light, 0.35)),
+    inset calc(var(--u) * -2) calc(var(--u) * -2) 0 calc(var(--u) * -2) rgba(255, 255, 255, calc(var(--rim-light, 0.35) * 0.85)),
+    inset calc(var(--u) * -3) calc(var(--u) * -8) calc(var(--u) * 1) calc(var(--u) * -6) rgba(255, 255, 255, calc(var(--rim-light, 0.35) * 0.6)),
+    inset calc(var(--u) * -0.3) calc(var(--u) * -1) calc(var(--u) * 4) 0 rgba(0, 0, 0, var(--rim-dark, 0.12)),
+    inset calc(var(--u) * -1.5) calc(var(--u) * 2.5) 0 calc(var(--u) * -2) rgba(0, 0, 0, calc(var(--rim-dark, 0.12) * 1.6)),
+    inset calc(var(--u) * 2) calc(var(--u) * -6.5) calc(var(--u) * 1) calc(var(--u) * -4) rgba(0, 0, 0, calc(var(--rim-dark, 0.12) * 0.8));
+}
+
+/* Slim modern scrollbar (FiveM defaults are ugly) */
+.ph-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
+}
+.ph-scroll::-webkit-scrollbar {
+  width: 0.6vh;
+}
+.ph-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.ph-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+}
+.ph-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* Kill default focus outlines inside the phone: it is used with the mouse, a click must never leave a ring
+   (buttons, menu items, tabs, links, custom focusable divs) */
+.phone-root *,
+.phone-root *:focus,
+.phone-root *:focus-visible,
+.phone-root *:active {
+  outline: none !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* react-colorful inside the bank card color section, sized in phone units */
+.bank-color-picker .react-colorful {
+  width: 100%;
+  height: calc(var(--u) * 160);
+}
+.bank-color-picker .react-colorful__saturation {
+  border-radius: calc(var(--u) * 10) calc(var(--u) * 10) 0 0;
+  border-bottom: 1px solid #000;
+}
+.bank-color-picker .react-colorful__hue {
+  height: calc(var(--u) * 20);
+  border-radius: 0 0 calc(var(--u) * 10) calc(var(--u) * 10);
+}
+.bank-color-picker .react-colorful__pointer {
+  width: calc(var(--u) * 20);
+  height: calc(var(--u) * 20);
+  border: 2px solid #fff;
+}

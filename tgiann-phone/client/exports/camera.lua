@@ -1,0 +1,60 @@
+---@return boolean open the phone camera is in use
+local function isPhoneCameraOpen()
+    return PhoneCamera.active == true
+end
+
+---@return boolean selfie the phone camera is in use with the front lens
+local function isPhoneSelfieCam()
+    return PhoneCamera.active == true and PhoneCamera.front == true
+end
+
+---Opens the phone (when closed) and the Camera app.
+local function openPhoneCamera()
+    CreateThread(function()
+        if not Phone.isOpen then Phone:open() end
+        if Phone.isOpen then UiUtility.sendNuiMessage("lbOpenApp", { app = "camera" }) end
+    end)
+end
+
+---Leaves the Camera app when it is on screen.
+local function closePhoneCamera()
+    PhoneExports.closePhoneApp("camera", false)
+end
+
+---Camera of another resource's video call (tgiann-phone-apps calls): the phone's own lens, prop and poses.
+---@param open boolean
+local function setVideoCamera(open)
+    PhoneCamera.setStreaming(GetInvokingResource() or "export", open == true)
+end
+
+local VIDEO_EXTENSIONS = { "%.mp4", "%.webm", "%.mov", "%.m4v" }
+
+---@param url string https link of an image or video
+---@return boolean saved
+local function saveToPhoneGallery(url)
+    if type(url) ~= "string" then return false end
+    local lower = url:lower()
+    local isVideo = false
+    for _, ext in ipairs(VIDEO_EXTENSIONS) do
+        if lower:find(ext) then
+            isVideo = true
+            break
+        end
+    end
+    local saved = lib.callback.await(isVideo and "tgiann-phone:saveVideo" or "tgiann-phone:savePhoto", false, { url = url })
+    return saved ~= nil
+end
+
+PhoneExports.isPhoneCameraOpen = isPhoneCameraOpen
+PhoneExports.isPhoneSelfieCam = isPhoneSelfieCam
+PhoneExports.openPhoneCamera = openPhoneCamera
+PhoneExports.closePhoneCamera = closePhoneCamera
+PhoneExports.saveToPhoneGallery = saveToPhoneGallery
+PhoneExports.setVideoCamera = setVideoCamera
+
+Export("IsPhoneCameraOpen", isPhoneCameraOpen)
+Export("IsPhoneSelfieCam", isPhoneSelfieCam)
+Export("OpenPhoneCamera", openPhoneCamera)
+Export("ClosePhoneCamera", closePhoneCamera)
+Export("SaveToPhoneGallery", saveToPhoneGallery)
+Export("SetVideoCamera", setVideoCamera)

@@ -1,0 +1,32 @@
+{
+  "records": {
+    "main": {
+      "admin": {
+        "noticeDelay": 5000
+      },
+      "reportModeration": {
+        "apps": [],
+        "banAccount": {
+          "days": 7,
+          "enabled": false,
+          "permanent": false,
+          "purgePosts": false,
+          "reason": "Too many reports from other players",
+          "reports": 25
+        },
+        "by": "Auto moderation",
+        "deletePost": {
+          "enabled": false,
+          "reports": 10
+        }
+      },
+      "socialAuth": {
+        "codeTtlMinutes": 10,
+        "maxPerHour": 5,
+        "maxTries": 5,
+        "resendSeconds": 60
+      }
+    }
+  },
+  "version": 1
+}

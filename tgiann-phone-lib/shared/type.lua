@@ -1,0 +1,552 @@
+---A message inside a conversation (Messenger core, app-agnostic).
+---@class PhoneMessage
+---@field id number
+---@field conversationId number
+---@field sender string address of the sender (sms: raw phone number)
+---@field body? string
+---@field media? string[] image urls (one message can carry several)
+---@field attachment? PhoneMessageAttachment shared contact, note, voice memo or map point
+---@field time number epoch ms
+---@field editedAt? number epoch ms of the last edit
+---@field deleted? boolean content removed by the sender (placeholder stays in the thread)
+---@field kind? "system" group change line, `body` is JSON { key, by, ... }
+---@field replyTo? PhoneMessageReplyTo quoted message
+---@field forwarded? boolean
+---@field expiresAt? number epoch ms a disappearing message leaves the thread
+---@field reactions? { address: string, emoji: string }[]
+
+---@class PhoneMessageReplyTo
+---@field id number
+---@field sender? string
+---@field body? string first 120 characters
+---@field media? boolean the quoted message carries pictures
+---@field attachment? string attachment type of the quoted message
+---@field deleted? boolean the quoted message is gone
+
+---@class PhoneMessageAttachment
+---@field mode? "send"|"request" money cards
+---@field amount? number money cards
+---@field type "contact"|"note"|"voice"|"location"|"sticker"|"gif"|"post"|"listing"|"money"
+---@field kind? "location"
+---@field id? number shared social post / story id (type "post"), classified ad id (type "listing")
+---@field story? boolean the shared post is a story
+---@field name? string contact display name, voice memo name
+---@field number? string contact phone number
+---@field avatarUrl? string contact picture
+---@field title? string note title, post author handle
+---@field body? string note text, post caption
+---@field url? string voice memo file, post thumbnail
+---@field duration? number voice memo length in ms
+---@field x? number location attachment world x
+---@field y? number location attachment world y
+---@field label? string location attachment place name
+---@field seller? number profile id that owns the ad (type "listing")
+---@field price? number asking price of the ad
+---@field offer? number price offered on the ad
+---@field status? "accepted"|"declined" seller answer to an offer
+
+---A conversation summary row (Messenger core).
+---@class PhoneConversation
+---@field id number
+---@field kind? "group" nil = direct chat
+---@field address? string the other member's address (direct chats)
+---@field title? string group name
+---@field avatarUrl? string group picture
+---@field description? string group description
+---@field memberCount? number groups
+---@field role? "owner"|"admin"|"member" caller's role in a group
+---@field pinned? boolean
+---@field archived? boolean
+---@field mutedUntil? number -1 = muted for good, epoch ms = muted until
+---@field ttl? number disappearing messages in seconds
+---@field lastMessage? PhoneMessage
+---@field unread number
+---@field peerReadId? number highest message id the other member has read
+---@field time? number epoch ms of the last activity
+---@field request? boolean kiwitter: pending DM request the caller has not accepted yet
+---@field declined? boolean kiwitter: the caller declined this DM request
+
+---Hooks a messaging app plugs into the Messenger core.
+---@class MessengerHooks
+---@field resolveAddress fun(source: number): string? the player's address inside the app (nil = app unavailable)
+---@field resolveTarget fun(fromAddress: string, target: string): string? validates/normalizes a new-chat target typed in the UI
+---@field sourcesOf? fun(address: string): number[] open phones answering to the address (live delivery)
+---@field notify? fun(address: string, message: PhoneMessage, group?: { title: string, avatarUrl?: string }) phone notification for the receiving address
+---@field canMessage? fun(fromAddress: string, toAddress: string, source: number): boolean, string? checked on every send after the target is resolved (source = the sending player); false + lang key refuses it
+---@field decorateConversation? fun(address: string, conversation: PhoneConversation): PhoneConversation? returns the row with app fields added (arguments cross resources as copies)
+---@field canMessageGroup? fun(fromAddress: string, conversationId: number): boolean, string? checked on every group send
+---@field canCreateGroup? fun(address: string): boolean, string?
+---@field maxGroupMembers? fun(): number
+---@field onSent? fun(fromAddress: string, toAddress: string, message: PhoneMessage, isFirst: boolean) runs after a message is stored, before delivery and notify
+---@field onUpdated? fun(message: PhoneMessage, members: string[]) runs after an edited / deleted / reacted message reached the members' phones
+---@field readReceipts? fun(address: string): boolean false = the address neither shares nor sees read ticks in 1-on-1 chats (groups always do)
+
+---Client event names a Messenger instance pushes to (consumer resource events).
+---@class MessengerEvents
+---@field message string (app, message) new message
+---@field updated string (app, message) edited / deleted / reacted message
+---@field read string (app, { conversationId, readId, reader }) read receipt
+---@field conversation? string (app, conversation | { id, removed = true }) group info / membership change
+
+---@class ChatConversationsResult
+---@field ok boolean
+---@field address? string caller's own address inside the app
+---@field conversations? PhoneConversation[]
+---@field hasMore? boolean
+
+---@class ChatMessagesResult
+---@field ok boolean
+---@field messages? PhoneMessage[]
+---@field hasMore? boolean
+
+---@class ChatSendResult
+---@field ok boolean
+---@field error? string lang key from MessengerHooks.canMessage
+---@field message? PhoneMessage
+
+---@class SocialLimits
+---@field bodyMax number post characters without a badge that raises it
+---@field mediaMax number images per post without a badge that raises it
+---@field bioMax number
+---@field handleMin number
+---@field handleMax number
+---@field postCooldown? number seconds between two posts (server only, not sent to the NUI)
+---@field replyCooldown? number seconds between two comments (server only, default 3)
+---@field editMinutes? number edit window every profile gets, plans can raise it (0/nil = only plans)
+---@field pollMaxOptions? number
+---@field pollMaxDays? number
+
+---Hooks a social app plugs into the social core.
+---@class SocialHooks
+---@field payerOf? fun(accountId: number): string? citizen who pays an auto renewal when the profile row has none
+---@field onRevenue? fun(amount: number, plan: SocialPlan) money a plan sale brought in (treasury / billing ledger)
+---@field imageAllowed? fun(url: any): string? image link check (url, "" = clear, nil = refused); default http(s) only
+---@field authSettings? fun(): table code rules overriding config.socialAuth (codeTtlMinutes, maxTries, resendSeconds, maxPerHour)
+---@field limits fun(): SocialLimits
+---@field badgeFeatures? fun(badge: SocialBadge): SocialBadgeFeatures? what holding a badge unlocks (nil = nothing)
+---@field notify? fun(receiverId: number, kind: SocialNotificationKind, actor: SocialProfileRow, post?: { id: number }) stores + pushes a social notification
+---@field reportReasons? fun(): string[] reasons a report may carry
+---@field plan? fun(plan: SocialPlan): SocialPlanSettings? settings of a paid plan (nil = the plan is not sold)
+---@field onPlan? fun(plan: SocialPlan, profileId: number, event: SocialPlanEvent, amount?: number) renewal loop state change
+
+---@alias SocialPlan "premium"|"verified"
+---@alias SocialPlanMode "once"|"timed"|"subscription" once = bought for good, timed = one period without renewal, subscription = renews every period
+
+---@class SocialPlanSettings
+---@field plan SocialPlan
+---@field active boolean
+---@field price number
+---@field mode SocialPlanMode
+---@field periodDays number
+---@field graceDays number
+---@field moneyType "bank"|"cash"|"custom"
+---@field customAccount string framework money account for moneyType "custom"
+---@field features SocialBadgeFeatures what holding the plan unlocks
+---@field reason string bank history text of a charge
+---@field app? string app the settings belong to, set by SocialPlans.settingsOf
+
+---Plan offer the phone shows (snapshot + "config" delta).
+---@class SocialPlanConfig
+---@field active boolean
+---@field price number
+---@field mode SocialPlanMode
+---@field periodDays number
+---@field features SocialBadgeFeatures what holding the plan unlocks
+---@field currencySymbol? string custom currency sign, nil = the default money format
+
+---@alias SocialPlanEvent "renewed"|"failed"|"expired"|"ended"
+---@alias SocialPlanLogKind "buy"|"renew"|"fail"|"cancel"|"grant"|"revoke"|"expire"
+
+---@class SocialPlanStatus
+---@field on boolean held right now (grace included)
+---@field admin boolean granted by an admin, never charged
+---@field lifetime boolean bought for good (mode "once")
+---@field auto boolean renews automatically
+---@field until? number epoch ms the paid period ends
+---@field since? number epoch ms of the first purchase or grant
+---@field inGrace boolean renewal failed, still held while it retries
+
+---tgiann_phone_social_profiles row.
+---@class SocialProfileRow
+---@field id number
+---@field app string
+---@field account_id number
+---@field handle string lowercase
+---@field display_name string
+---@field bio? string
+---@field avatar_url? string
+---@field banner_url? string
+---@field location? string
+---@field verified boolean|number
+---@field premium_until? number epoch ms
+---@field premium_admin boolean|number
+---@field premium_since? number epoch ms of the first premium
+---@field premium_auto? boolean|number renews automatically
+---@field premium_citizenid? string payer
+---@field premium_lifetime? boolean|number bought for good
+---@field verified_admin? boolean|number verified badge set by an admin
+---@field verified_until? number epoch ms
+---@field verified_since? number epoch ms of the first verified plan
+---@field verified_auto? boolean|number renews automatically
+---@field verified_citizenid? string payer
+---@field verified_lifetime? boolean|number bought for good
+---@field badge_government? boolean|number
+---@field badge_business? boolean|number
+---@field badge_pref? SocialBadge badge shown next to the name while held
+---@field signed_out? boolean|number seeds the owner's login row as inactive
+---@field password? string plaintext; anyone who knows it can log in from another phone
+---@field email? string login / recovery mail address (lowercase), unique per app
+---@field posts_count number
+---@field followers_count number
+---@field following_count number
+---@field created_at number epoch ms
+
+---tgiann_phone_social_posts row, joined with the author's profile columns.
+---@class SocialPostRow
+---@field id number
+---@field app string
+---@field profile_id number
+---@field kind SocialPostKind
+---@field parent_id? number
+---@field quote_id? number
+---@field body? string
+---@field media? string JSON string[]
+---@field created_at number epoch ms
+---@field edited_at? number epoch ms
+---@field deleted boolean|number
+---@field like_count number
+---@field reply_count number
+---@field repost_count number
+---@field quote_count number
+---@field view_count number
+---@field bookmark_count number
+---@field edit_count? number
+---@field poll? string JSON SocialPollStored
+---@field parent_handle? string handle of the live parent post author (replies)
+---@field author_handle? string
+---@field author_display_name? string
+---@field author_avatar_url? string
+---@field author_verified? boolean|number
+---@field author_premium_until? number
+---@field author_premium_admin? boolean|number
+---@field author_premium_auto? boolean|number
+---@field author_premium_lifetime? boolean|number
+---@field author_badge_government? boolean|number
+---@field author_badge_business? boolean|number
+---@field author_badge_pref? SocialBadge
+
+---@alias SocialPostKind "post"|"reply"|"quote"|"repost"
+
+---@alias SocialBadge "government"|"business"|"verified"|"premium"
+
+---@class SocialProfileSummary
+---@field id number
+---@field handle string
+---@field displayName string
+---@field avatarUrl? string
+---@field verified boolean
+---@field premium boolean
+---@field badges SocialBadge[] held badges, government > business > verified > premium
+---@field badge? SocialBadge shown next to the name
+
+---@class SocialProfile : SocialProfileSummary
+---@field bio? string
+---@field bannerUrl? string
+---@field location? string
+---@field createdAt number epoch ms
+---@field postsCount number
+---@field followersCount number
+---@field followingCount number
+---@field viewer? SocialProfileViewer
+---@field mine? boolean the caller's own profile
+---@field premiumUntil? number own profile: epoch ms the paid period ends
+---@field premiumAdmin? boolean own profile: granted by an admin
+---@field premiumAuto? boolean own profile: renews automatically
+---@field premiumSince? number own profile: epoch ms of the first premium
+---@field premiumLifetime? boolean own profile: premium bought for good
+---@field verifiedAdmin? boolean own profile: verified badge granted by an admin
+---@field verifiedLifetime? boolean own profile: verified badge bought for good
+---@field verifiedUntil? number own profile: epoch ms the verified plan ends
+---@field badgePref? SocialBadge|false own profile: chosen badge, false for automatic
+---@field hasPassword? boolean own profile: a login password is set
+---@field hasEmail? boolean own profile: an e-mail is set
+---@field email? string own profile: full address for the owner's phone, masked (j***@domain) for others
+
+---Remembered profile of a phone account (switcher / signed-out list).
+---@class SocialLoginAccount : SocialProfileSummary
+---@field owned boolean created by this phone account
+---@field active boolean the phone is signed into it
+
+---@alias SocialAuthPurpose "signup"|"reset"|"email"
+
+---Per-app side of the shared e-mail account flow (server/social/authFlow.lua).
+---@class SocialAuthAdapter
+---@field name string brand shown as the mail sender and inside the mail texts
+---@field mail SocialAuthMailer the phone's own mail system
+---@field context fun(source: number): SocialAuthContext?, string? phone state, or nil + error key when the app is unavailable
+---@field canSignup fun(accountId: number): string? error key that blocks a new profile (limit, ban)
+---@field signedUp fun(source: number, accountId: number, row: SocialProfileRow): table signs the new profile in, answers with the app snapshot
+---@field setPassword fun(row: SocialProfileRow, password: string) stores the password and signs the other phones out
+---@field emailChanged fun(row: SocialProfileRow) pushes the new e-mail to the phones signed into the profile
+---@field signIn fun(source: number, accountId: number, row: SocialProfileRow): table "Log in with Mail" into an existing profile, answers with the app snapshot
+---@field suggestName? fun(source: number): string? display name offered for a new profile (character / phone owner name)
+
+---Mail system of the phone an app runs on; every text is built by the app (its language file).
+---@class SocialAuthMailer
+---@field enabled fun(): boolean mails can be sent right now
+---@field normalize fun(value: any): string? lower-case address, nil when it is not an address
+---@field exists fun(address: string): boolean the address is a real mailbox of this phone system
+---@field addressesOf fun(ctx: SocialAuthContext, source: number): string[] addresses the player can pick
+---@field sendCode fun(purpose: SocialAuthPurpose, to: string, code: string, vars: { displayName?: string, handle?: string }, minutes: number): boolean
+---@field sendNotice fun(kind: "welcome"|"mailWelcome"|"password"|"emailChanged", to: string, vars: { displayName?: string, handle?: string, maskedEmail?: string })
+
+---@class SocialAuthContext
+---@field accountId number phone account
+---@field profile? SocialProfileRow profile the phone is signed into
+---@field owner boolean the phone account created that profile
+---@field banned boolean that profile is banned
+
+---tgiann_phone_social_codes row (payload decoded).
+---@class SocialAuthCodeRow
+---@field id number
+---@field app string
+---@field purpose SocialAuthPurpose
+---@field address string
+---@field profile_id? number
+---@field code string 6 digits
+---@field tries number tries spent
+---@field payload? table pending sign up data { accountId, handle, displayName, avatarUrl?, password }
+---@field created_at number epoch ms
+---@field expires_at number epoch ms, 0 = used or replaced
+
+---E-mail codes of the social apps (config.socialAuth: this lib's admin panel tab "Social rules", tgiann-phone's "App settings").
+---@class SocialAuthConfig
+---@field codeTtlMinutes number
+---@field maxTries number
+---@field resendSeconds number
+---@field maxPerHour number
+
+---@class SocialPostCounts
+---@field likes number
+---@field replies number
+---@field reposts number
+---@field quotes number
+---@field views number
+---@field bookmarks number
+
+---@class SocialPost
+---@field id number
+---@field kind SocialPostKind
+---@field author SocialProfileSummary
+---@field body? string
+---@field media string[]
+---@field createdAt number epoch ms
+---@field editedAt? number epoch ms
+---@field editCount number
+---@field parentId? number
+---@field replyTo? SocialReplyTo kind "reply" only
+---@field quote? SocialPost original post for kind "quote" / "repost" (one level)
+---@field poll? SocialPoll
+---@field counts SocialPostCounts
+---@field viewer SocialViewerFlags
+---@field mentions SocialProfileSummary[]
+---@field deleted? boolean admin report view of a removed post
+---@field location? string set by the app that owns the post
+---@field pinned? boolean
+---@field commentsOff? boolean
+---@field followingAuthor? boolean
+---@field reel? boolean
+---@field hideLikes? boolean
+---@field archived? boolean
+---@field tagged? SocialProfileSummary[]
+---@field visibility? string
+---@field sound? string
+
+---@class SocialDelta
+---@field type "post"|"postRemoved"|"profile"|"counts"|"poll"|"feedHint"|"notif"|"banned"|"unbanned"|"profileDeleted"|"presence"|"config"|"signedOut"
+---@field reason? "password" type "signedOut": the owner changed the password
+---@field post? SocialPost type "post"
+---@field id? number type "postRemoved" / "counts" / "poll" / "feedHint" / "profileDeleted" / "presence"
+---@field profile? SocialProfile type "profile"
+---@field counts? table<string, number> type "counts" (partial)
+---@field poll? SocialPoll type "poll" (without myVote)
+---@field item? SocialNotification type "notif"
+---@field unread? number type "notif"
+---@field ban? SocialBan type "banned"
+---@field online? boolean type "presence": DM partner `id` came online / went offline
+---@field limits? SocialLimits type "config"
+---@field plans? table<SocialPlan, SocialPlanConfig> type "config"
+---@field features? table<SocialBadge, SocialBadgeFeatures> type "config"
+
+---@class SocialReplyTo
+---@field id number parent post id
+---@field handle string parent author handle, "" when the parent is deleted
+
+---Poll as stored in tgiann_phone_social_posts.poll.
+---@class SocialPollStored
+---@field options string[]
+---@field endsAt number epoch ms
+
+---@class SocialPollOption
+---@field text string
+---@field votes number
+
+---@class SocialPoll
+---@field options SocialPollOption[]
+---@field total number
+---@field endsAt number epoch ms
+---@field ended boolean
+---@field myVote? number zero-based choice of the viewer
+
+---@class SocialViewerFlags
+---@field liked boolean
+---@field reposted boolean
+---@field bookmarked boolean
+
+---Batch-loaded data shared by every payload of a page.
+---@class SocialPostContext
+---@field mentions table<number, SocialProfileSummary[]>
+---@field flags table<number, SocialViewerFlags>
+---@field polls table<number, SocialPoll>
+
+---@alias SocialReactionKind "like"|"bookmark"
+---@alias SocialNotificationKind "like"|"reply"|"repost"|"quote"|"mention"|"follow"
+
+---@class SocialNotification
+---@field id number
+---@field kind SocialNotificationKind
+---@field actor SocialProfileSummary
+---@field post? SocialPost
+---@field createdAt number epoch ms
+---@field seen boolean
+
+---@class SocialPollDraft
+---@field options string[]
+---@field durationMinutes number
+
+---@class SocialCreateInput
+---@field body? string
+---@field media? string[]
+---@field kind? SocialPostKind
+---@field parentId? number
+---@field quoteId? number
+---@field poll? SocialPollDraft
+
+---@class SocialProfileViewer
+---@field following boolean
+---@field followedBy boolean
+---@field blocked? boolean the viewer blocked this profile
+---@field blockedBy? boolean this profile blocked the viewer (payload carries the summary fields only)
+
+---@class SocialFollowItem : SocialProfileSummary
+---@field following boolean the viewer follows this profile
+
+---@class SocialTrend
+---@field tag string
+---@field count number
+
+---@alias SocialReportKind "post"|"profile"|"message"
+---@alias SocialDmStatus "pending"|"accepted"|"declined"
+
+---@class SocialReport
+---@field id number
+---@field kind SocialReportKind
+---@field targetId number post id, profile id or message id
+---@field reason string
+---@field note? string
+---@field status "open"|"dismissed"|"removed"|"banned"
+---@field createdAt number epoch ms
+---@field resolvedAt? number epoch ms, closed reports only
+---@field resolvedBy? string admin name, closed reports only
+---@field reporter SocialProfileSummary
+
+---What holding a badge unlocks; a profile holding several badges gets the widest of each.
+---@class SocialBadgeFeatures
+---@field edit boolean own posts can be edited
+---@field editMinutes number edit window after posting
+---@field longPosts boolean posts up to bodyMax characters
+---@field bodyMax number
+---@field moreMedia boolean up to mediaMax images per post
+---@field mediaMax number
+---@field highlight boolean replies are shown first and highlighted
+
+---@class SocialPerks
+---@field edit? number edit window in minutes, nil = no editing
+---@field bodyMax? number raised post length, nil = the normal limit
+---@field mediaMax? number raised images per post, nil = the normal limit
+---@field highlight boolean
+
+---@class SocialBanRow
+---@field reason? string
+---@field banned_by string
+---@field banned_at number epoch ms
+---@field until_at? number epoch ms, nil = permanent
+
+---@class SocialBan
+---@field reason? string shown to the player
+---@field bannedAt number epoch ms
+---@field until? number epoch ms, nil = permanent
+---@field permanent boolean
+
+---@class PhoneSocialAdminHooks
+---@field citizenOf? fun(row: SocialProfileRow): string? citizen id shown on the account card
+---@field profileChanged? fun(profileId: number) verified, password or purge changed the profile: push it to the app
+---@field verifiedChanged? fun(profileId: number, handle: string, verified: boolean)
+---@field banned? fun(profileId: number, ban: table) tell the open apps of the profile
+---@field unbanned? fun(profileId: number)
+---@field presence? fun(profileId: number) refresh online state after a ban, unban or password change
+---@field postRemoved? fun(row: SocialPostRow) a moderator removed the post (counters, live feeds)
+---@field purgePosts? fun(profileId: number) takes over the purge of a banned profile's posts
+---@field loginsDropped? fun(profileId: number, accountIds: number[]) a new password signed these accounts out
+
+---@class PhoneSocialAdminModule
+---@field app? string social app id, the module name by default
+---@field label string lang key of the shown name, or plain text
+---@field description? string
+---@field icon? string Font Awesome icon name
+---@field order? number
+---@field lang? table<string, table<string, string>> texts per language code
+---@field enabled? fun(): boolean false hides the pending count
+---@field hooks? PhoneSocialAdminHooks
+---@field snapshot? fun(): table the app's own config sections (limits, premium, verified, badges), merged with the report count and stats
+---@field applyPatch? fun(patch: { module: string, section: string, value: any }, source: number, by: string): boolean, string?, (string|table)? sections the lib does not handle (by = the admin's character name); an answer { profileId = id } is sent back as that fresh account
+---@field request? fun(name: string, data: table, source: number): table reads other than "password"
+---@field actions? table<string, fun(value: table, by: string): boolean, string?, table?> the app's own account buttons in the phone admin panel (by = the admin's character name); an answer { profileId = id } refreshes that account
+
+
+---@class PhoneLibCameraLensConfig
+---@field front { lift: number, pull: number, side: number, aimHeight: number, fallback: { bone: number, offset: { x: number, y: number, z: number } } }
+---@field back { forward: number, height: number, side: number, aimDistance: number, turnSpeed: number, hideSelf: boolean }
+
+---@class PhoneLibCameraConfig
+---@field dragSensitivity number drag speed multiplier
+---@field invertX boolean dragging right turns the camera left
+---@field invertY boolean dragging up tilts the camera down
+---@field lens PhoneLibCameraLensConfig
+---@field tripod { active: boolean, maxDistance: number, prop: string|false, propBack: number, propHeading: number }
+
+---@alias PhoneLibVideoRelayType "none"|"cloudflare"|"coturn"|"custom"
+
+---@class PhoneLibVideoRelayConfig
+---@field type PhoneLibVideoRelayType
+---@field stun string[]
+---@field credentialTtl number
+---@field cloudflare { turnKeyId: string, apiToken: string }
+---@field coturn { secret: string, urls: string[] }
+---@field custom { iceServers: table[] }
+
+---@class PhoneLibReportRule
+---@field enabled boolean
+---@field reports number
+
+---@class PhoneLibBanRule: PhoneLibReportRule
+---@field permanent boolean
+---@field days number
+---@field purgePosts boolean
+---@field reason string
+
+---@class PhoneLibReportModerationConfig
+---@field by string
+---@field deletePost PhoneLibReportRule
+---@field banAccount PhoneLibBanRule
+---@field apps { app: string, deletePost: PhoneLibReportRule, banAccount: PhoneLibBanRule }[] an app's own rules instead of the general ones

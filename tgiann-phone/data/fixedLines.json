@@ -1,0 +1,33 @@
+{
+  "records": {
+    "311": {
+      "label": "Ambulance",
+      "jobs": [
+        {
+          "job": "ambulance"
+        }
+      ],
+      "onDuty": false,
+      "showInContacts": true,
+      "calls": true,
+      "messages": true,
+      "revealName": true,
+      "revealNumber": true
+    },
+    "911": {
+      "label": "Police",
+      "jobs": [
+        {
+          "job": "police"
+        }
+      ],
+      "onDuty": false,
+      "showInContacts": true,
+      "calls": true,
+      "messages": true,
+      "revealName": true,
+      "revealNumber": true
+    }
+  },
+  "version": 1
+}

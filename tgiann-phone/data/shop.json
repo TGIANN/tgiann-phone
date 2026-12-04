@@ -1,0 +1,28 @@
+{
+  "records": {
+    "main": {
+      "shop": {
+        "active": true,
+        "blip": {
+          "active": true,
+          "color": 2,
+          "scale": 0.7,
+          "sprite": 459
+        },
+        "interact": {
+          "maxDistance": 6.0,
+          "pressDistance": 2.0
+        },
+        "phones": [
+          {
+            "itemName": "phone",
+            "price": 250
+          }
+        ],
+        "simPrice": 50,
+        "simReplacePrice": 250
+      }
+    }
+  },
+  "version": 1
+}

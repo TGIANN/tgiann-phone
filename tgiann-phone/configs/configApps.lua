@@ -1,0 +1,48 @@
+-- Turning built-in apps on or off and which ones new phones get on the home screen is in the admin panel
+-- (/phoneadmin, Apps tab).
+
+-- Your own apps without writing a script, same format as lb-phone's Config.CustomApps.
+-- Apps made for lb-phone that call AddCustomApp work on their own, they do not need a line here.
+---@type table<string, PhoneCustomAppConfig>
+config.customApps = {
+    -- ["my_app"] = {
+    --     -- Name on the home screen and in the App Market
+    --     name = "My App",
+    --     -- Text on the App Market page
+    --     description = "What my app does",
+    --     -- Shown as the developer on the App Market page
+    --     developer = "My Server",
+    --     -- true = every phone has it and it can not be removed
+    --     defaultApp = false,
+    --     -- true = listed under Games in the App Market
+    --     game = false,
+    --     -- Size shown in the App Market, in kB
+    --     size = 59812,
+    --     -- App Market screenshots (full links)
+    --     images = { "https://example.com/screenshot1.png" },
+    --     -- Page the app opens ("resource-name/ui/index.html" or a full link). Leave it out for an app that only runs onUse
+    --     ui = "my-resource/ui/index.html",
+    --     -- App icon (full link)
+    --     icon = "https://cfx-nui-my-resource/ui/icon.png",
+    --     -- Or let the phone draw the icon in every look (Default, Dark, Clear, Tinted) like its own apps:
+    --     -- a white glyph on a transparent square plus the background colors (top to bottom) and the Dark look glyph color
+    --     -- iconGlyph = "https://cfx-nui-my-resource/ui/glyph.svg",
+    --     -- iconColors = { background = { "#3fb47a", "#22806e" }, accent = "#3fb47a" },
+    --     -- One time price to get it from the App Market, taken from the bank (0 = free)
+    --     price = 0,
+    --     -- true = the phone turns sideways while the app is open
+    --     landscape = false,
+    --     -- Only for apps without ui: true = the phone stays open after onUse runs
+    --     keepOpen = false,
+    --     -- App Market category: social, productivity, utilities, finance, entertainment, photo, communication, games...
+    --     category = "utilities",
+    --     -- Age rating shown in the App Market (leave it out to show none)
+    --     ageRating = 12,
+    --     -- Runs on the player's side when the app is opened
+    --     onUse = function() end,
+    --     -- Runs on the server when the app is opened
+    --     onServerUse = function(source) end,
+    -- },
+}
+
+-- Home screen widget weather unit is set in the admin panel (/phoneadmin > Phone camera > Weather)

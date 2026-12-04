@@ -1,0 +1,106 @@
+{
+  "records": {
+    "main": {
+      "calls": {
+        "maxParticipants": 32,
+        "recording": {
+          "active": true,
+          "bitrate": 24000,
+          "notifyOthers": true,
+          "radius": 4.0
+        },
+        "ringSeconds": 60,
+        "sounds": {
+          "busy": {
+            "active": true,
+            "file": "busy.ogg",
+            "volume": 0.6
+          },
+          "connect": {
+            "active": true,
+            "file": "call_connect.ogg",
+            "volume": 0.5
+          },
+          "ended": {
+            "active": true,
+            "file": "call_end.ogg",
+            "volume": 0.5
+          },
+          "operatorBusy": {
+            "active": true,
+            "file": "operator_busy.ogg",
+            "volume": 0.7
+          },
+          "operatorUnavailable": {
+            "active": true,
+            "file": "operator_unavailable.ogg",
+            "volume": 0.7
+          },
+          "ringback": {
+            "active": true,
+            "file": "ringback.ogg",
+            "volume": 0.6
+          },
+          "ringtone": {
+            "active": true,
+            "volume": 1.0
+          },
+          "voicemailBeep": {
+            "active": true,
+            "file": "voicemail_beep.ogg",
+            "volume": 0.6
+          },
+          "voicemailGreeting": {
+            "active": true,
+            "file": "operator_voicemail.ogg",
+            "volume": 0.7
+          }
+        },
+        "summaryNotification": true,
+        "voice": {
+          "callVolume": 1.0,
+          "effect": {
+            "active": true,
+            "freq_hi": 3400.0,
+            "freq_low": 300.0,
+            "fudge": 0.0,
+            "rm_mix": 0.0
+          },
+          "speakerBidirectional": true,
+          "speakerRadius": 3.0,
+          "speakerSettings": {
+            "edgeVolume": 0.25,
+            "effect": true,
+            "effectOverride": {
+              "freq_hi": 3000.0,
+              "freq_low": 400.0
+            },
+            "fullVolumeDistance": 1.0,
+            "panStrength": 0.7
+          },
+          "speakerVolume": 0.6
+        },
+        "voicemail": {
+          "active": true,
+          "bitrate": 24000,
+          "maxSeconds": 60
+        }
+      },
+      "videoCalls": {
+        "active": true,
+        "effects": {
+          "active": true,
+          "fps": 10
+        },
+        "maxParticipants": 4,
+        "quality": {
+          "fps": 20,
+          "height": 360,
+          "maxBitrate": 800000,
+          "width": 640
+        }
+      }
+    }
+  },
+  "version": 1
+}

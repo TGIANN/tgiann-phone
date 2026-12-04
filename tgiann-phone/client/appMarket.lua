@@ -1,0 +1,89 @@
+AppMarket = {}
+
+---Explicit install choices of the phone in use; ids missing here follow the default rule.
+---@type table<string, boolean>
+local installs = {}
+
+---@param state any
+function AppMarket.setInstalls(state)
+    installs = type(state) == "table" and state or {}
+end
+
+---@param id string
+---@return boolean
+function AppMarket.isInstalled(id)
+    if PhoneApps.CORE[id] then return true end
+    local app = CustomApps.get(id)
+    if not app and not CustomApps.isBuiltin(id) then return false end
+    if not app and not PhoneApps.isEnabled(id) then return false end
+    local explicit = installs[id]
+    if explicit ~= nil then return explicit == true end
+    if app then return app.entry.removable == false end
+    return PhoneApps.isDefaultInstalled(id)
+end
+
+---@param result any
+local function applyInstallResult(result)
+    if type(result) == "table" and type(result.installedState) == "table" then
+        AppMarket.setInstalls(result.installedState)
+    end
+end
+
+---@param id string
+---@param installed boolean
+---@return boolean ok, string? errKey
+function AppMarket.setInstalled(id, installed)
+    local name = installed and "tgiann-phone:appMarketInstall" or "tgiann-phone:appMarketUninstall"
+    local result = lib.callback.await(name, false, { id = id })
+    if type(result) ~= "table" then return false, "UI_DEVICE_ACTION_FAILED" end
+    if not result.ok then return false, result.error end
+    applyInstallResult(result)
+    UiUtility.sendNuiMessageAsync("appInstallsChanged", { installedState = installs })
+    local app = CustomApps.get(id)
+    if app then
+        local handler = app.handlers[installed and "onInstall" or "onDelete"]
+        if handler then CreateThread(function() handler() end) end
+    end
+    return true
+end
+
+AddEventHandler("tgiann-phone:hook:phoneState", function(payload)
+    if type(payload) ~= "table" then return end
+    if payload.status ~= "ready" then
+        AppMarket.setInstalls(nil)
+        return
+    end
+    if type(payload.appInstalls) == "table" then AppMarket.setInstalls(payload.appInstalls) end
+end)
+
+RegisterNetEvent("tgiann-phone:appInstallsChanged")
+AddEventHandler("tgiann-phone:appInstallsChanged", function(installedState)
+    AppMarket.setInstalls(installedState)
+    UiUtility.sendNuiMessageAsync("appInstallsChanged", { installedState = installs })
+end)
+
+RegisterNuiCallback("appMarketBoot", function(data, cb)
+    local result = lib.callback.await("tgiann-phone:appMarketBoot", false, data)
+    if type(result) == "table" and type(result.installed) == "table" then AppMarket.setInstalls(result.installed) end
+    cb(result)
+end)
+
+RegisterNuiCallback("appMarketInstall", function(data, cb)
+    local result = lib.callback.await("tgiann-phone:appMarketInstall", false, data)
+    applyInstallResult(result)
+    cb(result)
+end)
+
+RegisterNuiCallback("appMarketUninstall", function(data, cb)
+    local result = lib.callback.await("tgiann-phone:appMarketUninstall", false, data)
+    applyInstallResult(result)
+    cb(result)
+end)
+
+RegisterNuiCallback("appMarketReviews", function(data, cb)
+    cb(lib.callback.await("tgiann-phone:appMarketReviews", false, data))
+end)
+
+RegisterNuiCallback("appMarketRate", function(data, cb)
+    cb(lib.callback.await("tgiann-phone:appMarketRate", false, data))
+end)

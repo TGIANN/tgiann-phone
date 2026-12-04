@@ -1,0 +1,22 @@
+---Notification for every phone: save = stored for every account (offline ones see it later), otherwise a live banner for online players only.
+---@param data PhoneNotificationData
+---@param save? boolean
+---@return boolean ok
+local function addNotificationToEveryone(data, save)
+    if type(data) ~= "table" or type(data.app) ~= "string" then return false end
+    if save then
+        Notifications.addToEveryAccount(data)
+    else
+        -- players whose phone session shows a dropped phone get no banner (and no sound)
+        local targets = {}
+        for _, player in ipairs(GetPlayers()) do
+            local source = tonumber(player) --[[@as number]]
+            local session = Sessions.get(source)
+            if not session or session:carriesPhone() then targets[#targets + 1] = source end
+        end
+        if #targets > 0 then lib.triggerClientEvent("tgiann-phone:addNotification", targets, data) end
+    end
+    return true
+end
+PhoneExports.addNotificationToEveryone = addNotificationToEveryone
+Export("AddNotificationToEveryone", addNotificationToEveryone)
