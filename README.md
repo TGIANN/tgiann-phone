@@ -397,12 +397,13 @@ The same three folders are what the [Cfx.re Portal](https://portal.cfx.re) ships
 ## Installation
 
 1. **Requirements:** [ox_lib](https://github.com/overextended/ox_lib), [oxmysql](https://github.com/overextended/oxmysql),
-   `tgiann-core` and `tgiann-media-lib`. The two TGIANN libraries are free but stay encrypted: get them by claiming
-   [TGIANN Phone on tgiann.com](https://www.tgiann.com/package/fivem-phone), they arrive in your
-   [Cfx.re Portal](https://portal.cfx.re) account. Calls need [pma-voice](https://github.com/AvarianKnight/pma-voice)
-   with the module in [`tgiann-phone/INSTALL/pma-voice`](tgiann-phone/INSTALL/pma-voice).
-   Voice memos, call recordings and voice in video calls also need `tgiann-voice-lib` from tgiann.com; without it the
-   rest of the phone works and the server console says what is off.
+   `tgiann-core` and `tgiann-media-lib`. Claim [TGIANN Phone on tgiann.com](https://www.tgiann.com/package/fivem-phone)
+   (free): it puts these two, `tgiann-voice-lib` and `tgiann-vehicle-images` in your [Cfx.re Portal](https://portal.cfx.re)
+   account. These TGIANN libraries are free but stay encrypted. Calls need
+   [pma-voice](https://github.com/AvarianKnight/pma-voice) with the module in
+   [`tgiann-phone/INSTALL/pma-voice`](tgiann-phone/INSTALL/pma-voice). Voice memos, call recordings and voice in video
+   calls also need `tgiann-voice-lib`; without it the rest of the phone works and the server console says what is off.
+   `tgiann-vehicle-images` gives the Garage app its vehicle pictures.
 2. Download `tgiann-phone-all.zip` from the [latest release](https://github.com/TGIANN/tgiann-phone/releases/latest)
    and put the three folders in your `resources` (or clone this repo as `resources/[tgiann-phone]`).
 3. Add the items: [`items_ox.md`](tgiann-phone/INSTALL/items_ox.md) for ox_inventory,
