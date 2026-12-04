@@ -13,7 +13,7 @@ config.langs = {}
 -- Keys, TDrop, battery, tones, notifications, cell signal, billing and the other settings a server owner tunes are set in game:
 -- /phoneadmin (the command is config.admin.command in tgiann-phone-lib/configs/config.lua)
 
-config.debug = true              -- Prints debug logs to the console (F8/server)
+config.debug = false             -- Prints debug logs to the console (F8/server)
 config.devPanel = false          -- Shows a test panel next to the open phone (fake notifications, calls, pulse states...). For testing only, keep it off on a live server
 
 config.emailDomain = "tgi.mail"  -- Domain part of phone account emails (players only type the name before the @)
