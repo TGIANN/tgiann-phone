@@ -1,4 +1,4 @@
-tgiCore.VersionCheck('tgiann-core', '4.99.0')
+tgiCore.VersionCheck('tgiann-core', '4.112.0')
 tgiCore.VersionCheck('tgiann-phone-lib', '1.0.0-b8')
 tgiCore.VersionCheck('tgiann-phone-assets', '1.3.0')
 tgiCore.VersionCheck('tgiann-media-lib', '1.6.0')
