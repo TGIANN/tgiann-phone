@@ -7,7 +7,7 @@
 ---@field hooks MessengerHooks
 ---@field events MessengerEvents
 ---@field owner string resource that created the instance
-Messenger = lib.class("Messenger")
+Messenger = Class("Messenger")
 
 ---@type table<string, Messenger>
 Messenger.instances = {}

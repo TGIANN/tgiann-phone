@@ -4,7 +4,7 @@
 ---@field app string
 ---@field hooks SocialHooks
 ---@field owner string resource that registered the app
-SocialApp = lib.class("SocialApp")
+SocialApp = Class("SocialApp")
 
 ---@type table<string, SocialApp>
 SocialApp.instances = {}
