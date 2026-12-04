@@ -1,4 +1,4 @@
-tgiCore.VersionCheck('tgiann-core', '4.95.0')
+tgiCore.VersionCheck('tgiann-core', '4.112.0')
 
 ---Service API of the lib. Consumers (tgiann-phone, tgiann-phone-apps) never load lib files: they fetch
 ---function tables through these exports and hand their hooks over as functions (funcrefs).
