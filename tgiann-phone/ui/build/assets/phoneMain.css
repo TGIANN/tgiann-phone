@@ -1,0 +1,1 @@
+@keyframes home-jiggle-rot{0%{transform:rotate(calc(var(--jig-a,1.2deg) * -1))}to{transform:rotate(var(--jig-a,1.2deg))}}@keyframes home-jiggle-bob{0%{transform:translateY(0)}to{transform:translateY(calc(var(--u) * .6))}}

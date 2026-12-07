@@ -121,6 +121,12 @@ function stripMockData(): Plugin {
   };
 }
 
+// Game build output (TGIANN NUI standard): fixed file names instead of content hashes, so a release only changes
+// the files whose code changed. Demo builds keep hashed names (demo.tgiann.com caches assets as immutable).
+const nuiNames = { entryFileNames: "assets/[name].js", chunkFileNames: "assets/[name].js", assetFileNames: "assets/[name][extname]" };
+// npm packages go to vendor.js, which stays the same between releases; the script's own code is index.js
+const nuiOutput = { ...nuiNames, manualChunks: (id: string) => (id.includes("node_modules") ? "vendor" : undefined) };
+
 export default defineConfig(({ command, mode }) => ({
   plugins: [
     react(),
@@ -138,6 +144,8 @@ export default defineConfig(({ command, mode }) => ({
       "@lib-shared": LIB_SHARED,
     },
   },
+  // Web workers are bundled apart from the page: same fixed names in the game build
+  worker: mode === "demo" ? undefined : { rollupOptions: { output: nuiNames } },
   base: "./",
   build: {
     emptyOutDir: true,
@@ -146,7 +154,7 @@ export default defineConfig(({ command, mode }) => ({
     // Game build: src/dev keeps only what the dev panel uses
     rollupOptions:
       command === "build" && mode !== "demo"
-        ? { treeshake: { moduleSideEffects: (id: string) => !DEV_MODULE.test(id) } } : undefined,
+        ? { treeshake: { moduleSideEffects: (id: string) => !DEV_MODULE.test(id) }, output: nuiOutput } : undefined,
   },
   server: {
     fs: { allow: [__dirname, LIB_SHARED] },
