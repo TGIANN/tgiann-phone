@@ -296,7 +296,7 @@ local function tripodFrame(now, timers)
     timers.tripod = now + TRIPOD_CHECK_MS
     if #(GetEntityCoords(cache.ped) - tripod.coords) > tripodCfg.maxDistance then
         pickUpTripod()
-        tgiCore.notif(t("TRIPOD_TOO_FAR"), "error")
+        tgiLib.notif(t("TRIPOD_TOO_FAR"), "error")
     end
 end
 

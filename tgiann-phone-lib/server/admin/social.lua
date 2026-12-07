@@ -2,7 +2,7 @@
 ---post removal. An app registers with exports["tgiann-phone-lib"]:RegisterSocialAdminModule(app, def): label and lang
 ---(the admin login notice), enabled(), hooks, and actions = { name = fun(value, adminName): ok, errKey? } (its
 ---own account buttons, Kiwitter premium and badges; nothing after errKey: values after a nil are lost when a function
----of another resource returns, the panel reads the account again itself). The phone admin panel (tgiann-core admin lib) shows it through the
+---of another resource returns, the panel reads the account again itself). The phone admin panel (tgiann-lib admin lib) shows it through the
 ---tabs adminPanel/social/*.lua builds inside tgiann-phone and tgiann-phone-apps, which read and act through the
 ---SocialAdmin* exports below. Every export trusts its caller: the panel checks the admin first.
 
@@ -45,8 +45,8 @@ end
 ---@param source number
 ---@return string
 local function adminName(source)
-    local xPlayer = source and tgiCore.getPlayer(source)
-    local name = xPlayer and tgiCore.getCharacterName(xPlayer)
+    local xPlayer = source and tgiLib.getPlayer(source)
+    local name = xPlayer and tgiLib.getCharacterName(xPlayer)
     if type(name) == "string" and name:match("%S") then return name:sub(1, 60) end
     return "admin:" .. tostring(source)
 end

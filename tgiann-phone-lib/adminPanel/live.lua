@@ -2,7 +2,7 @@
 -- tgiann-phone-apps): every section of such a file is config.<section>, filled from the file's defaults when the file
 -- is declared (so code that runs before the data is read sees real values) and refilled in place on every edit. In
 -- place = the same tables stay, so a file top `local cfg = config.battery` keeps seeing the panel's values.
--- Included by each resource after @tgiann-core/adminPanel/init.lua (its own config global, its own AdminPanel).
+-- Included by each resource after @tgiann-lib/adminPanel/init.lua (its own config global, its own AdminPanel).
 
 ---@param target table
 ---@param source table

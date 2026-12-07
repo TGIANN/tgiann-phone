@@ -1,14 +1,14 @@
 fx_version "cerulean"
-game "gta5"
+games { "gta5", "gta5enhanced" }
 lua54 "yes"
-version '1.0.2'
+version '1.1.0'
 author 'TGIANN'
 description 'Shared services of tgiann-phone and tgiann-phone-apps: messaging, social core, money, video calls, the phone camera, the phone admin panel'
 
 dependencies {
 	"ox_lib",
 	"oxmysql",
-	"tgiann-core",
+	"tgiann-lib",
 }
 
 files {
@@ -25,17 +25,21 @@ escrow_ignore {
 
 shared_scripts {
 	"@ox_lib/init.lua",
-	"@tgiann-core/shared/functions/export.lua",
+	"@tgiann-lib/init.lua",
+	"@tgiann-lib/lib/resources.lua",
+	"@tgiann-lib/shared/functions/export.lua",
 	"configs/config.lua",
 	"languages/*.lua",
+	"@tgiann-lib/lib/lang.lua",
 	"shared/*.lua",
-	"@tgiann-core/adminPanel/init.lua",
+	"@tgiann-lib/adminPanel/init.lua",
 	"adminPanel/live.lua",
 	"shared/admin/settings.lua",
 	"shared/admin/define.lua",
 }
 
 client_scripts {
+	"@tgiann-lib/lib/events.lua",
 	"client/admin.lua",
 	"client/camera.lua",
 	"client/world.lua",
@@ -43,7 +47,7 @@ client_scripts {
 
 server_scripts {
 	"@oxmysql/lib/MySQL.lua",
-	"@tgiann-core/server/databaseCreator/main.lua",
+	"@tgiann-lib/server/databaseCreator/main.lua",
 	"configs/configServer.lua",
 	"server/database.lua",
 	"server/editable.lua",

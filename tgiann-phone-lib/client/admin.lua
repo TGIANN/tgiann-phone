@@ -8,7 +8,7 @@ local HAND_BONE = 28422
 
 local playerLoaded = false
 
-RegisterNetEvent("tgiCore:Client:OnPlayerLoaded", function()
+OnPlayerLoaded(function()
     if playerLoaded then return end
     playerLoaded = true
     TriggerServerEvent("tgiann-phone-lib:admin:playerLoaded")
@@ -66,7 +66,7 @@ local function tune(list, values, onChange, opts)
     end
     onChange(v)
     local selected, lastHelp = 1, 0
-    tgiCoreExports:OpenKeyHelpMenu(rows(list, v, selected, opts.mouse == true))
+    tgiLibExports:OpenKeyHelpMenu(rows(list, v, selected, opts.mouse == true))
     local result
     while true do
         DisableAllControlActions(0)
@@ -97,11 +97,11 @@ local function tune(list, values, onChange, opts)
         if opts.frame then opts.frame() end
         if changed and GetGameTimer() - lastHelp > 120 then
             lastHelp = GetGameTimer()
-            tgiCoreExports:OpenKeyHelpMenu(rows(list, v, selected, opts.mouse == true))
+            tgiLibExports:OpenKeyHelpMenu(rows(list, v, selected, opts.mouse == true))
         end
         Wait(0)
     end
-    tgiCoreExports:CloseKeyHelpMenu()
+    tgiLibExports:CloseKeyHelpMenu()
     return result
 end
 

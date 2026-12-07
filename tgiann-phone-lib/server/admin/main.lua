@@ -1,4 +1,4 @@
----Admin helpers of the phone resources. The panel itself is the tgiann-core admin lib (shared/admin/*.lua, /phoneadmin);
+---Admin helpers of the phone resources. The panel itself is the tgiann-lib admin lib (shared/admin/*.lua, /phoneadmin);
 ---this file keeps the admin check, the business pickers' helpers and the "waiting work" notice.
 
 PhoneLibAdmin = {}
@@ -50,12 +50,12 @@ function PhoneLibAdmin.ownableRuleMatches(rule, keyName, ownerResource)
     return false
 end
 
----Every tgiann-core ownable business for the admin pickers, named in the server language.
+---Every tgiann-lib ownable business for the admin pickers, named in the server language.
 ---@return { keyName: string, label: string, resource: string? }[]
 function PhoneLibAdmin.ownableBusinesses()
     local list = {}
-    if GetResourceState("tgiann-core") ~= "started" then return list end
-    for keyName, panel in pairs(exports["tgiann-core"]:GetAllControlPanels() or {}) do
+    if not IsResourceStarted("tgiann-lib") then return list end
+    for keyName, panel in pairs(exports["tgiann-lib"]:GetAllControlPanels() or {}) do
         local name = panel.tgiannShopData and panel.tgiannShopData.name
         if type(name) == "table" then name = name[config.lang] or name.en or select(2, next(name)) end
         list[#list + 1] = { keyName = keyName, label = type(name) == "string" and name or keyName, resource = panel.ownerResource }
@@ -101,7 +101,7 @@ RegisterNetEvent("tgiann-phone-lib:admin:playerLoaded", function()
         end
         if #parts == 0 then return end
         table.sort(parts)
-        tgiCore.notif(src, t("ADMIN_PENDING_NOTICE", table.concat(parts, ", "), config.admin.command), "primary", 30000)
+        tgiLib.notif(src, t("ADMIN_PENDING_NOTICE", table.concat(parts, ", "), config.admin.command), "primary", 30000)
     end)
 end)
 

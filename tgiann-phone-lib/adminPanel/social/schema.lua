@@ -1,6 +1,6 @@
--- Social app moderation (reports, closed reports, accounts) inside the tgiann-core admin panel of a phone resource.
+-- Social app moderation (reports, closed reports, accounts) inside the tgiann-lib admin panel of a phone resource.
 -- The lib social core answers through its SocialAdmin* exports; these files run inside the script that shows the tabs:
---   shared_scripts: after "@tgiann-core/adminPanel/init.lua" and the languages, before the schema files:
+--   shared_scripts: after "@tgiann-lib/adminPanel/init.lua" and the languages, before the schema files:
 --                   "@tgiann-phone-lib/adminPanel/social/schema.lua"
 --   server_scripts: "@tgiann-phone-lib/adminPanel/social/server.lua"
 --   client_scripts: "@tgiann-phone-lib/adminPanel/social/client.lua"

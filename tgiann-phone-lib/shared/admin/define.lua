@@ -1,4 +1,4 @@
--- The phone admin panel (/phoneadmin, tgiann-core admin lib). This lib runs it: tgiann-phone and tgiann-phone-apps
+-- The phone admin panel (/phoneadmin, tgiann-lib admin lib). This lib runs it: tgiann-phone and tgiann-phone-apps
 -- show their tabs in it (their schema has host = "tgiann-phone-lib"), so it opens on servers with only one of them.
 -- The command is config.admin.command (configs/config.lua). Loaded last of the admin files.
 
