@@ -2,7 +2,7 @@ local MAX_GALLERY_ITEMS = 200
 local MAX_URL = 500
 
 local function voiceLibReady()
-    return config.camera.voice.active and GetResourceState("tgiann-voice-lib") == "started"
+    return config.camera.voice.active and IsResourceStarted("tgiann-voice-lib")
 end
 
 ---@param row table
@@ -33,7 +33,7 @@ local storedHosts = {}
 ---@param contentType "image/jpeg"|"video/webm"
 ---@return string? url
 local function storeMedia(name, base64, contentType)
-    if GetResourceState(MEDIA_LIB) ~= "started" then
+    if not IsResourceStarted(MEDIA_LIB) then
         print("^1[tgiann-phone camera]^7 tgiann-media-lib is not started, photos and videos cannot be saved")
         return nil
     end
@@ -56,7 +56,7 @@ function IsPhoneUpload(url)
     if not host then return false end
     host = host:lower()
     if storedHosts[host] then return true end
-    local provider = GetResourceState(MEDIA_LIB) == "started" and exports[MEDIA_LIB]:GetStorageProvider() or nil
+    local provider = IsResourceStarted(MEDIA_LIB) and exports[MEDIA_LIB]:GetStorageProvider() or nil
     for _, own in ipairs(PROVIDER_HOSTS[provider] or {}) do
         if host == own or host:sub(-(#own + 1)) == "." .. own then return true end
     end
@@ -264,7 +264,7 @@ local snippetBusy = {}
 ---@param eventName string
 ---@return boolean started
 Export("RecordVoiceSnippet", function(source, ms, eventName)
-    if GetResourceState("tgiann-voice-lib") ~= "started" or snippetBusy[source] or type(eventName) ~= "string" then return false end
+    if not IsResourceStarted("tgiann-voice-lib") or snippetBusy[source] or type(eventName) ~= "string" then return false end
     if not Sessions.getReady(source) or Calls.bySource(source) then return false end
     ms = math.max(500, math.min(5000, tonumber(ms) or 2000))
     snippetBusy[source] = true

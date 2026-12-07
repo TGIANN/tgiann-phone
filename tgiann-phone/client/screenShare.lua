@@ -20,7 +20,7 @@ RegisterNuiCallback("screenEvents", function(data, cb)
     if type(data) ~= "table" or type(data.data) ~= "string" then return end
     if data.full then DebugLog(("[screenShare] client: sending full snapshot seq %s, %d bytes, latent %s"):format(tostring(data.seq), #data.data, tostring(#data.data > LATENT_FROM))) end
     if #data.data > LATENT_FROM then
-        tgiCore.TriggerLatentServerEvent("tgiann-phone:screenEvents", data)
+        tgiLib.TriggerLatentServerEvent("tgiann-phone:screenEvents", data)
     else
         TriggerServerEvent("tgiann-phone:screenEvents", data)
     end

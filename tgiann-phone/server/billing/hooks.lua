@@ -28,6 +28,6 @@ end
 
 CreateThread(function()
     for _, event in ipairs({ "businessBought", "businessOwnerChanged", "businessEmployeeAdded", "businessEmployeeRemoved", "businessClosed" }) do
-        exports["tgiann-core"]:RegisterOwnableHook(event, onMembershipChanged)
+        exports["tgiann-lib"]:RegisterOwnableHook(event, onMembershipChanged)
     end
 end)

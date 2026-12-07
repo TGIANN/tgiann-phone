@@ -226,7 +226,7 @@ RegisterNuiCallback("serverUploadFinish", function(data, cb)
     local p = promise.new()
     serverUpload.promises[id] = p
 
-    tgiCore.TriggerLatentServerEvent("tgiann-phone:serverUpload", id, data.kind, data.filename, base64)
+    tgiLib.TriggerLatentServerEvent("tgiann-phone:serverUpload", id, data.kind, data.filename, base64)
     local url = Citizen.Await(p)
     serverUpload.promises[id] = nil
     cb({ url = url })

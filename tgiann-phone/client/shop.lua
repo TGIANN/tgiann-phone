@@ -33,11 +33,11 @@ local function openShop(key)
     if not data or not data.ok then return end
     -- Item labels come from the inventory's item list
     for _, phone in ipairs(data.phones) do
-        phone.label = tgiCore.itemName(phone.itemName)
+        phone.label = tgiLib.itemName(phone.itemName)
     end
 
     Shop.isOpen = true
-    local clerk = tgiCoreExports:pedget(clerkName(key))
+    local clerk = tgiLibExports:pedget(clerkName(key))
     if clerk then
         clerk:startTalk({ turn = true, playerLook = true })
         Shop.clerk = clerk
@@ -52,15 +52,15 @@ end
 ---@param ... any
 local function notifyResult(result, successKey, ...)
     if result and result.ok then
-        tgiCore.notif(t(successKey, ...), "success")
+        tgiLib.notif(t(successKey, ...), "success")
     else
-        tgiCore.notif(t(result and result.error or "SHOP_FAILED"), "error")
+        tgiLib.notif(t(result and result.error or "SHOP_FAILED"), "error")
     end
 end
 
 -- The HUD is hidden while the store is open: every core notification is mirrored into the store panel
-RegisterNetEvent("tgiann-core:notifData")
-AddEventHandler("tgiann-core:notifData", function(text, msgType, time)
+RegisterNetEvent("tgiann-lib:notifData")
+AddEventHandler("tgiann-lib:notifData", function(text, msgType, time)
     if not Shop.isOpen then return end
     UiUtility.sendNuiMessage("shopNotif", { text = text, type = msgType, time = time or 5000 })
 end)
@@ -74,11 +74,11 @@ RegisterNuiCallback("shopBuy", function(data, cb)
     if not Shop.isOpen then return cb({ ok = false, error = "SHOP_FAILED" }) end
     local result = lib.callback.await("tgiann-phone:shopBuy", false, data)
     if result and result.bought and result.bought > 0 then
-        tgiCore.notif(t("SHOP_BOUGHT", result.bought), "success")
+        tgiLib.notif(t("SHOP_BOUGHT", result.bought), "success")
     end
     -- A partial delivery (inventory filled up) still reports what went wrong
     if not result or not result.ok or result.error then
-        tgiCore.notif(t(result and result.error or "SHOP_FAILED"), "error")
+        tgiLib.notif(t(result and result.error or "SHOP_FAILED"), "error")
     end
     cb(result or { ok = false, error = "SHOP_FAILED" })
 end)
@@ -97,7 +97,7 @@ local built = {}
 
 local function destroyStores()
     for key, blip in pairs(built) do
-        tgiCoreExports:RemoveDrawTextUi(clerkName(key))
+        tgiLibExports:RemoveDrawTextUi(clerkName(key))
         AdminPanel.Ped.Apply(clerkName(key), nil)
         if blip and DoesBlipExist(blip) then RemoveBlip(blip) end
     end
@@ -113,7 +113,7 @@ local function buildStores()
         if coords and coords.x then
             AdminPanel.Ped.Apply(clerkName(key), location.ped)
             -- the prompt sits at the clerk's chest, the coord is the ground under it
-            tgiCoreExports:AddDrawTextUi({
+            tgiLibExports:AddDrawTextUi({
                 name = clerkName(key),
                 coords = vector3(coords.x, coords.y, coords.z + 1.0),
                 button = "E",

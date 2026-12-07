@@ -3,9 +3,9 @@ GarageKeys = {}
 
 local QBX_GRANT_TTL = 30000
 
----@return string? resource name of the key script in use (tgiann-core's choice under the phone's garage setting)
+---@return string? resource name of the key script in use (tgiann-lib's choice under the phone's garage setting)
 function GarageKeys.system()
-    return tgiCore.VehicleKeySystem(config.garage.keys)
+    return tgiLib.VehicleKeySystem(config.garage.keys)
 end
 
 ---@param source number
@@ -13,7 +13,7 @@ end
 ---@param entity? number
 ---@return boolean
 function GarageKeys.has(source, plate, entity)
-    return tgiCore.HasVehicleKey(source, plate, entity, config.garage.keys)
+    return tgiLib.HasVehicleKey(source, plate, entity, config.garage.keys)
 end
 
 ---Gives a player keys of a vehicle (share without realparking).
@@ -22,7 +22,7 @@ end
 ---@param entity? number needed by qbx_vehiclekeys
 ---@return boolean
 function GarageKeys.give(source, plate, entity)
-    return tgiCore.GiveVehicleKeyTo(source, plate, entity, "temporary", config.garage.keys)
+    return tgiLib.GiveVehicleKeyTo(source, plate, entity, "temporary", config.garage.keys)
 end
 
 ---@param entity number
@@ -53,7 +53,7 @@ RegisterNetEvent("tgiann-phone:garageGiveKeys", function(netId)
     local grant = qbxGrants[source]
     qbxGrants[source] = nil
     if not grant or grant.netId ~= netId or GetGameTimer() > grant.expires then return end
-    if GarageKeys.system() ~= "qbx_vehiclekeys" or not GarageUtil.hasExport("qbx_vehiclekeys", "GiveKeys") then return end
+    if GarageKeys.system() ~= "qbx_vehiclekeys" or not HasExport("qbx_vehiclekeys", "GiveKeys") then return end
     local entity = NetworkGetEntityFromNetworkId(netId)
     if not entity or entity == 0 or not DoesEntityExist(entity) then return end
     exports.qbx_vehiclekeys:GiveKeys(source, entity)

@@ -96,7 +96,7 @@ lib.addCommand("phonefillsms", {
 }, function(source, args)
     local number = numberOf(source)
     if not number then
-        tgiCore.notif(source, "Open your phone first (SIM required)", "error")
+        tgiLib.notif(source, "Open your phone first (SIM required)", "error")
         return
     end
 
@@ -108,5 +108,5 @@ lib.addCommand("phonefillsms", {
             SmsMessenger.send(from, number, { body = ("Test message %d from conversation %d"):format(m, i), silent = true })
         end
     end
-    tgiCore.notif(source, ("Created %d test conversations"):format(count), "success")
+    tgiLib.notif(source, ("Created %d test conversations"):format(count), "success")
 end)

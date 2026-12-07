@@ -33,7 +33,7 @@ function SetUseableItem(id, item, handler)
     owners[id] = { item = item, handler = handler }
     if not item or registered[item] then return end
     registered[item] = true
-    tgiCore.CreateUseableItem(item, function(source, itemData)
+    tgiLib.CreateUseableItem(item, function(source, itemData)
         for _, owner in pairs(owners) do
             if owner.item == item then return owner.handler(source, itemData) end
         end

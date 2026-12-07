@@ -41,7 +41,7 @@ end
 local function displayName(session)
     local profileName = session.account.settings.profileName
     if type(profileName) == "string" and profileName ~= "" then return profileName end
-    return tgiCore.getCharacterName(session.xPlayer)
+    return tgiLib.getCharacterName(session.xPlayer)
 end
 
 ---@param a number

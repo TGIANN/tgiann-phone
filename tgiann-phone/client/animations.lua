@@ -856,7 +856,7 @@ AddEventHandler("tgiann-phone:deadChanged", function()
     evaluate()
 end)
 
-AddEventHandler("tgiCore:Client:OnPlayerLogout", function()
+OnPlayerLogout(function()
     resetInput()
     stopNow()
 end)

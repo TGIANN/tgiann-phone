@@ -61,9 +61,9 @@ end
 ---@return number?
 function PhoneExports.sourceOfIdentifier(identifier)
     if type(identifier) ~= "string" or identifier == "" then return nil end
-    local xPlayer = tgiCore.getPlayerById(identifier)
+    local xPlayer = tgiLib.getPlayerById(identifier)
     if not xPlayer then return nil end
-    return tgiCore.getSource(xPlayer)
+    return tgiLib.getSource(xPlayer)
 end
 
 ---@param phoneNumber any

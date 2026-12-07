@@ -46,7 +46,7 @@ end
 
 ---@return boolean
 local function bankReady()
-    return GetResourceState(BANK) == "started"
+    return IsResourceStarted(BANK)
 end
 
 ---@param source number
@@ -129,7 +129,7 @@ end
 ---@return table[]
 local function ledgerHistory(session, period)
     local seconds = PERIOD_SECONDS[period]
-    local page = tgiCore.GetMoneyHistory({ source = session.source, account = "bank" }, {
+    local page = tgiLib.GetMoneyHistory({ source = session.source, account = "bank" }, {
         since = seconds and os.time() - seconds or nil,
         limit = HISTORY_LIMIT,
     })

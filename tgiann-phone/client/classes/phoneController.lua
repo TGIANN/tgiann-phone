@@ -12,7 +12,7 @@
 ---@field phoneNumber? string number of the phone in use, known once the phone state was loaded
 ---@field email? string account email of the phone in use
 ---@field settings PhoneSettings last known settings of the phone in use
----@field isDead boolean mirrors tgiCore:playerdead
+---@field isDead boolean mirrors tgiLib:playerdead
 PhoneController = Class("PhoneController")
 
 ---Ended call keeps the lifted phone up for a beat before it drops back.
@@ -88,10 +88,10 @@ function PhoneController:open(silent)
     self.opening = true
     local payload = lib.callback.await("tgiann-phone:requestOpen", false)
     -- the player opening it puts the weapon away first (its animation waits); a call or alarm opening it does not
-    -- disarm them. Still `opening`, so a key press or death meanwhile is checked below. Nil on a tgiann-core older
-    -- than tgiCore.HolsterWeapon.
-    if payload and not silent and cache.weapon and config.weapons.holster and not config.weapons.blockArmed and tgiCore.HolsterWeapon then
-        tgiCore.HolsterWeapon()
+    -- disarm them. Still `opening`, so a key press or death meanwhile is checked below. Nil on a tgiann-lib older
+    -- than tgiLib.HolsterWeapon.
+    if payload and not silent and cache.weapon and config.weapons.holster and not config.weapons.blockArmed and tgiLib.HolsterWeapon then
+        tgiLib.HolsterWeapon()
     end
     self.opening = false
     if not payload or self.isOpen or self.disabled or self:blockedByDeath() then return end
@@ -312,25 +312,25 @@ lib.onCache("weapon", function(weapon)
     elseif config.weapons.holster then
         -- the cache updates after this handler: wait a frame so the swap is not undone
         SetTimeout(0, function()
-            if Phone.isOpen and tgiCore.HolsterWeapon then tgiCore.HolsterWeapon() end
+            if Phone.isOpen and tgiLib.HolsterWeapon then tgiLib.HolsterWeapon() end
         end)
     end
 end)
 
 local deadEvents = 0
 
-AddEventHandler("tgiCore:playerdead", function(dead)
+AddEventHandler("tgiLib:playerdead", function(dead)
     deadEvents = deadEvents + 1
     Phone:setDead(dead and true or false)
 end)
 
-AddEventHandler("tgiCore:Client:OnPlayerLoaded", function()
+OnPlayerLoaded(function()
     local seen = deadEvents
-    local dead = tgiCore.IsTargetDead(cache.serverId)
+    local dead = tgiLib.IsTargetDead(cache.serverId)
     if seen ~= deadEvents then return end
     Phone:setDead(dead and true or false)
 end)
 
-AddEventHandler("tgiCore:Client:OnPlayerLogout", function()
+OnPlayerLogout(function()
     Phone.isDead = false
 end)

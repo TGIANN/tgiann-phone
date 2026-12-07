@@ -1,5 +1,5 @@
-tgiCoreExports = exports["tgiann-core"]
-config = tgiCoreExports:getConfig()
+tgiLibExports = exports["tgiann-lib"]
+config = tgiLibExports:getConfig()
 
 config.langs = {}
 

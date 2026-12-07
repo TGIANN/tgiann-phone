@@ -139,10 +139,10 @@ function BillingService.pushBusinessSenders(senderType, senderId)
     if senderType == "player" then return end
     BillingService.pushSenders(function(session)
         if senderType == "job" then
-            local job = tgiCore.GetJobData(session.xPlayer)
+            local job = tgiLib.GetJobData(session.xPlayer)
             return job ~= nil and job.name == senderId
         end
-        local panels = exports["tgiann-core"]:GetPlayerControlPanelKeyNames(session.citizenid, true)
+        local panels = exports["tgiann-lib"]:GetPlayerControlPanelKeyNames(session.citizenid, true)
         return panels ~= nil and panels[senderId] ~= nil
     end)
 end
@@ -186,8 +186,8 @@ function BillingService.nearby(source, range)
     for _, id in ipairs(GetPlayers()) do
         local target = tonumber(id) --[[@as number]]
         if target ~= source and withinReach(source, target, range) then
-            local xPlayer = tgiCore.getPlayer(target)
-            if xPlayer then list[#list + 1] = { source = target, name = tgiCore.getCharacterName(xPlayer) } end
+            local xPlayer = tgiLib.getPlayer(target)
+            if xPlayer then list[#list + 1] = { source = target, name = xPlayer:getCharacterName() } end
         end
     end
     return list
@@ -203,10 +203,10 @@ local function resolveReceiver(issuer, target)
         local src = tonumber(target.value)
         if not src then return nil, "UI_BILLING_MSG_NO_TARGET" end
         if issuer and not withinReach(issuer.source, src) then return nil, "UI_BILLING_MSG_TOO_FAR" end
-        local xPlayer = tgiCore.getPlayer(src)
+        local xPlayer = tgiLib.getPlayer(src)
         if not xPlayer then return nil, "UI_BILLING_MSG_NO_TARGET" end
         local session = Sessions.get(src)
-        return { citizenid = tostring(tgiCore.getCid(xPlayer)), name = tgiCore.getCharacterName(xPlayer), number = session and session:getNumber() or nil }
+        return { citizenid = tostring(xPlayer:getCid()), name = xPlayer:getCharacterName(), number = session and session:getNumber() or nil }
     end
     if target.kind == "number" then
         local number = tostring(target.value or ""):gsub("%D", "")
@@ -216,8 +216,8 @@ local function resolveReceiver(issuer, target)
         return { citizenid = row.holder_citizenid, name = row.holder_name or number, number = number }
     end
     if target.kind == "citizenid" and type(target.value) == "string" and target.value ~= "" then
-        local xPlayer = tgiCore.getPlayerById(target.value)
-        return { citizenid = target.value, name = xPlayer and tgiCore.getCharacterName(xPlayer) or target.value }
+        local xPlayer = tgiLib.getPlayerById(target.value)
+        return { citizenid = target.value, name = xPlayer and tgiLib.getCharacterName(xPlayer) or target.value }
     end
     return nil, "UI_BILLING_MSG_NO_TARGET"
 end
@@ -364,7 +364,7 @@ function BillingService.overdueModeOf(sender)
         local rules = config.billing.ownableOverdue or {}
         mode = rules[sender.id]
         if not mode and next(rules) then
-            local panel = exports["tgiann-core"]:GetControlPanelData(sender.id)
+            local panel = exports["tgiann-lib"]:GetControlPanelData(sender.id)
             for rule, value in pairs(rules) do
                 if OwnableRuleMatches(rule, sender.id, panel and panel.ownerResource) then
                     mode = value
@@ -484,7 +484,7 @@ function BillingService.create(session, input)
     local invoice = BillingService.insert({
         sender = sender,
         issuerCitizenid = session.citizenid,
-        issuerName = tgiCore.getCharacterName(session.xPlayer),
+        issuerName = tgiLib.getCharacterName(session.xPlayer),
         receiver = receiver,
         items = items,
         subtotal = subtotal,
@@ -563,7 +563,7 @@ local function payInstallment(session, invoice, optionId)
         return { ok = false, error = err }
     end
     BillingStore.addPaid(invoice.id, amount)
-    local payerName = tgiCore.getCharacterName(session.xPlayer)
+    local payerName = tgiLib.getCharacterName(session.xPlayer)
     BillingMoney.credit(invoice, amount, payerName)
     BillingStore.addEvent(invoice.id, "installment", session.citizenid, amount, optionId)
     local last = not BillingStore.hasOpenParts(invoice.id)
@@ -600,7 +600,7 @@ local function payLocked(session, invoiceId, optionId, signature)
         end
         BillingStore.addPaid(invoice.id, amount)
     end
-    local payerName = tgiCore.getCharacterName(session.xPlayer)
+    local payerName = tgiLib.getCharacterName(session.xPlayer)
     BillingMoney.credit(invoice, amount, payerName)
     BillingStore.addEvent(invoice.id, "paid", session.citizenid, amount, optionId)
     local fresh = BillingStore.get(invoice.id) --[[@as BillingInvoice]]
@@ -667,7 +667,7 @@ local function settleParts(session, invoice, optionId)
         return { ok = false, error = err }
     end
     BillingStore.addPaid(invoice.id, amount)
-    local payerName = tgiCore.getCharacterName(session.xPlayer)
+    local payerName = tgiLib.getCharacterName(session.xPlayer)
     BillingMoney.credit(invoice, amount, payerName)
     BillingStore.transition(invoice.id, "paid", { "unpaid" })
     BillingStore.addEvent(invoice.id, "paid", session.citizenid, amount, optionId)
@@ -786,7 +786,7 @@ end
 function BillingService.cancel(session, id)
     local invoice = BillingStore.get(tonumber(id) or 0)
     if not invoice or not BillingAuth.canCancel(session, invoice) then return { ok = false, error = "UI_BILLING_MSG_NOT_FOUND" } end
-    local ok, err = BillingService.cancelInvoice(invoice, session.citizenid, tgiCore.getCharacterName(session.xPlayer))
+    local ok, err = BillingService.cancelInvoice(invoice, session.citizenid, tgiLib.getCharacterName(session.xPlayer))
     if not ok then return { ok = false, error = err or "UI_BILLING_MSG_NOT_CANCELLABLE" } end
     return { ok = true, message = "UI_BILLING_MSG_CANCELLED" }
 end
@@ -810,7 +810,7 @@ AddEventHandler("tgiann-food-jobs:workerCutChanged", function(job)
     BillingService.pushBusinessSenders("ownable", "food_job_" .. job)
 end)
 
-AddEventHandler("tgiCore:server:jobStateChanged", function(src)
+AddEventHandler("tgiLib:server:jobStateChanged", function(src)
     if not loaded[src] then return end
     local session = BillingService.readySession(src)
     if not session then return end

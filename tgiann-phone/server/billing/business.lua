@@ -71,7 +71,7 @@ end
 ---@return BillingMenuItem[]?
 local function foodMenu(senderType, senderId)
     local key = menuKey(senderType, senderId)
-    if not key or GetResourceState("tgiann-food-jobs") ~= "started" then return nil end
+    if not key or not IsResourceStarted("tgiann-food-jobs") then return nil end
     local menu = exports["tgiann-food-jobs"]:GetMenuPrices(key, true)
     if type(menu) ~= "table" or #menu == 0 then return nil end
     return menu
@@ -128,7 +128,7 @@ end
 ---@return number?
 local function ownableRuleValue(rules, keyName)
     if rules[keyName] then return rules[keyName] end
-    local panel = exports["tgiann-core"]:GetControlPanelData(keyName)
+    local panel = exports["tgiann-lib"]:GetControlPanelData(keyName)
     for rule, value in pairs(rules) do
         if OwnableRuleMatches(rule, keyName, panel and panel.ownerResource) then return value end
     end
@@ -173,8 +173,8 @@ end
 local function sharedCommissionJob(sender)
     if sender.type ~= "ownable" then return nil end
     local job = sender.id:match("^food_job_(.+)$")
-    if not job or GetResourceState("tgiann-food-jobs") ~= "started" then return nil end
-    local panel = exports["tgiann-core"]:GetControlPanelData(sender.id)
+    if not job or not IsResourceStarted("tgiann-food-jobs") then return nil end
+    local panel = exports["tgiann-lib"]:GetControlPanelData(sender.id)
     if not panel or panel.ownerResource ~= "tgiann-food-jobs" then return nil end
     return job
 end
@@ -236,7 +236,7 @@ function BillingBusiness.members(sender)
         local grades = Editable.getJobGrades(sender.id)
         for i = 1, #grades do list[i] = { key = tostring(grades[i].grade), label = grades[i].label } end
     elseif sender.type == "ownable" then
-        local panel = exports["tgiann-core"]:GetControlPanelData(sender.id)
+        local panel = exports["tgiann-lib"]:GetControlPanelData(sender.id)
         local employees = panel and panel.employeeList or {}
         for i = 1, #employees do list[i] = { key = employees[i].citizenId, label = employees[i].name or employees[i].citizenId } end
     end
@@ -495,7 +495,7 @@ local function senderLabel(senderType, senderId)
         end
         return senderId
     end
-    local panel = exports["tgiann-core"]:GetControlPanelData(senderId)
+    local panel = exports["tgiann-lib"]:GetControlPanelData(senderId)
     local name = panel and panel.tgiannShopData and panel.tgiannShopData.name
     if type(name) == "table" then name = name[config.lang] or name.en or select(2, next(name)) end
     return type(name) == "string" and name or senderId

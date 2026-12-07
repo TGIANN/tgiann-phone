@@ -4,9 +4,9 @@
 ---@return string? citizenid
 ---@return string? name
 local function playerOf(src)
-    local xPlayer = tgiCore.getPlayer(src)
+    local xPlayer = tgiLib.getPlayer(src)
     if not xPlayer then return nil end
-    return tostring(tgiCore.getCid(xPlayer)), tgiCore.getCharacterName(xPlayer)
+    return tostring(xPlayer:getCid()), xPlayer:getCharacterName()
 end
 
 ---@param target { kind: "source"|"number"|"citizenid", value: string|number }
@@ -27,7 +27,7 @@ local function receiverOf(target)
     end
     if target.kind == "citizenid" and type(target.value) == "string" then
         local cid = target.value --[[@as string]]
-        return { citizenid = cid, name = tgiCore.GetCharacterNameByCid(cid) or cid }
+        return { citizenid = cid, name = tgiLib.GetCharacterNameByCid(cid) or cid }
     end
     return nil
 end
@@ -49,7 +49,7 @@ local function CreateInvoice(data)
     local issuer = data.issuer
     if type(issuer) == "number" then issuerCid, issuerName = playerOf(issuer) end
     -- a citizenid: the character's name is shown as the issuer, online or not
-    if type(issuer) == "string" then issuerCid, issuerName = issuer, tgiCore.GetCharacterNameByCid(issuer) or issuer end
+    if type(issuer) == "string" then issuerCid, issuerName = issuer, tgiLib.GetCharacterNameByCid(issuer) or issuer end
     local items, total = {}, 0
     for i = 1, math.min(#(data.items or {}), config.billing.maxItems) do
         local item = data.items[i]
@@ -102,7 +102,7 @@ Export("SendInvoice", function(src, targetSrc, amount, reason, senderType)
     for i = 1, #senders do
         if senders[i].type == (senderType or "job") then sender = senders[i] break end
     end
-    sender = sender or { type = "player", id = session.citizenid, label = tgiCore.getCharacterName(session.xPlayer) }
+    sender = sender or { type = "player", id = session.citizenid, label = tgiLib.getCharacterName(session.xPlayer) }
     return CreateInvoice({
         sender = sender,
         issuer = src,

@@ -36,7 +36,7 @@ RegisterNuiCallback("calendarWaypoint", function(data, cb)
         return cb({ ok = false })
     end
     SetNewWaypoint(coords.x + 0.0, coords.y + 0.0)
-    tgiCore.notif(t("CALENDAR_WAYPOINT_SET"), "success")
+    tgiLib.notif(t("CALENDAR_WAYPOINT_SET"), "success")
     cb({ ok = true })
 end)
 

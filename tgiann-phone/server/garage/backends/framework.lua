@@ -13,7 +13,7 @@ end
 ---@return boolean
 local function jgActive()
     local tableName = tableOf()
-    return GarageUtil.started(JG) and GarageUtil.columns(tableName).in_garage == true
+    return IsResourceStarted(JG) and GarageUtil.columns(tableName).in_garage == true
 end
 
 ---@param value any
@@ -160,7 +160,7 @@ function GarageFramework.takeOut(entry, entity)
     local changed = MySQL.update.await(sql:format(tableName, ownerColumn), { plate, entry.ownerCid })
     if (tonumber(changed) or 0) < 1 then return false end
 
-    if jgActive() and GarageUtil.hasExport(JG, "registerVehicleOutside") then
+    if jgActive() and HasExport(JG, "registerVehicleOutside") then
         exports[JG]:registerVehicleOutside(entry.vehicle.plate, NetworkGetNetworkIdFromEntity(entity))
     end
     if entry.vehicleId then

@@ -51,7 +51,7 @@ lib.callback.register("tgiann-phone:garageShare", function(source, data)
     local target = holderOf(data.number)
     if not target then return { ok = false, error = "no_target" } end
     if target.citizenid == session.citizenid then return { ok = false, error = "self" } end
-    local ownerName = tgiCore.getCharacterName(session.xPlayer)
+    local ownerName = tgiLib.getCharacterName(session.xPlayer)
     local name = entry.vehicle.label and ("%s (%s)"):format(entry.vehicle.label, plate) or plate
 
     local ok, code = GarageRealparking.share(session.citizenid, plate, target.citizenid)

@@ -17,7 +17,7 @@ local activeBySource = {}
 function LineInbox.lineOf(source)
     local session = Sessions.getReady(source)
     if not session then return nil end
-    local job = tgiCore.GetJobData(session.xPlayer)
+    local job = tgiLib.GetJobData(session.xPlayer)
     if not job then return nil end
     for _, line in ipairs(config.calls.fixedLines or {}) do
         if line.messages and (not line.onDuty or job.onDuty) then
@@ -34,7 +34,7 @@ end
 ---@return number[]
 local function memberSources(line)
     local sources = {}
-    for _, source in ipairs(tgiCore.GetJobPlayers(line.jobs, line.onDuty == true)) do
+    for _, source in ipairs(tgiLib.GetJobPlayers(line.jobs, line.onDuty == true)) do
         local served = LineInbox.lineOf(source)
         if served and served.number == line.number then sources[#sources + 1] = source end
     end

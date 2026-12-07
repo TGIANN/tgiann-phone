@@ -7,7 +7,7 @@ local PAGE_SIZE = 30
 local MAX_URL = 500
 
 local function libReady()
-    return config.calls.voicemail.active and GetResourceState("tgiann-voice-lib") == "started"
+    return config.calls.voicemail.active and IsResourceStarted("tgiann-voice-lib")
 end
 
 ---A ringing 1-on-1 call can turn into a voicemail session for the caller.
@@ -148,7 +148,7 @@ lib.callback.register("tgiann-phone:voicemailDelete", function(source, data)
     local row = MySQL.single.await("SELECT url FROM tgiann_phone_voicemails WHERE id = ? AND number = ?", { data.id, number })
     if not row then return false end
     MySQL.update.await("DELETE FROM tgiann_phone_voicemails WHERE id = ? AND number = ?", { data.id, number })
-    if GetResourceState("tgiann-voice-lib") == "started" then
+    if IsResourceStarted("tgiann-voice-lib") then
         exports["tgiann-voice-lib"]:DeleteStoredVoice(row.url)
     end
     return true

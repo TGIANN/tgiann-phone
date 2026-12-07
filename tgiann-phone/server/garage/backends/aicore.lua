@@ -7,7 +7,7 @@ local SPAWN_TIMEOUT = 10000
 
 ---@return boolean
 function GarageAiCore.active()
-    return config.framework == "aicore" and GarageUtil.started(VEHICLES)
+    return config.framework == "aicore" and IsResourceStarted(VEHICLES)
 end
 
 local STATES = { garage = "garaged", out = "out", impound = "impounded" }

@@ -5,7 +5,7 @@
 CallRecording = {}
 
 local function libReady()
-    return config.calls.recording.active and GetResourceState("tgiann-voice-lib") == "started"
+    return config.calls.recording.active and IsResourceStarted("tgiann-voice-lib")
 end
 
 ---@param call PhoneCall

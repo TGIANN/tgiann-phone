@@ -1030,7 +1030,7 @@ SocialAuthFlow.register(APP, {
         if not session then return nil end
         local profileName = session.account.settings.profileName
         if type(profileName) == "string" and profileName ~= "" then return profileName end
-        return tgiCore.getCharacterName(session.xPlayer)
+        return tgiLib.getCharacterName(session.xPlayer)
     end,
     setPassword = function(row, password)
         KiwitterService.setPassword(row.id, password)
@@ -1483,7 +1483,7 @@ lib.callback.register("tgiann-phone:kiwitterReport", function(source, data)
         if err == "UI_SOCIAL_MSG_REPORTED_ALREADY" then return { ok = true, message = err } end
         if not id then return { ok = false, error = err } end
         local note = SocialApp.trim(data.note)
-        tgiCore.Log("kiwitterReports", t("LOG_KIWITTER_REPORT", id), {
+        tgiLib.Log("kiwitterReports", t("LOG_KIWITTER_REPORT", id), {
             source = source,
             metadata = {
                 profile = ("@%s (#%d)"):format(profile.handle, profile.id),

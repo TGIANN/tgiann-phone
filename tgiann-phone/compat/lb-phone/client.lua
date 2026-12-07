@@ -224,7 +224,7 @@ end
 
 resetStates()
 
-AddEventHandler("tgiCore:Client:OnPlayerLogout", resetStates)
+OnPlayerLogout(resetStates)
 
 AddEventHandler("onResourceStop", function(resource)
     if resource == cache.resource then

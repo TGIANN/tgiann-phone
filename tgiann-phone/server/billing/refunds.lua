@@ -119,7 +119,7 @@ function BillingService.refund(session, id, amount, reason)
         note = BillingRefunds.cleanText(reason, settings.reasonMax or 120)
         if not note and type(reason) == "string" and reason:find("%S") then return { ok = false, error = "UI_BILLING_MSG_REFUND_INVALID" } end
     end
-    local actor = { citizenid = session.citizenid, name = tgiCore.getCharacterName(session.xPlayer) }
+    local actor = { citizenid = session.citizenid, name = tgiLib.getCharacterName(session.xPlayer) }
     local ok, err = BillingRefunds.run(invoice.id, math.floor(value), actor, note)
     if not ok then return { ok = false, error = err } end
     return { ok = true, message = "UI_BILLING_MSG_REFUNDED", params = { math.floor(value) } }

@@ -70,7 +70,7 @@ end
 
 ---@return boolean
 local function eventsEnabled()
-    return config.calendar.useTgiannEvent and GetResourceState("tgiann-event") == "started"
+    return config.calendar.useTgiannEvent and IsResourceStarted("tgiann-event")
 end
 
 ---@param value any

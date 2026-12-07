@@ -7,9 +7,9 @@ local STORE_RANGE = 6.0
 ---@return table? xPlayer, string? citizenid
 local function getPlayer(source)
     if not config.shop.active then return nil end
-    local xPlayer = tgiCore.getPlayer(source)
+    local xPlayer = tgiLib.getPlayer(source)
     if not xPlayer then return nil end
-    return xPlayer, tostring(tgiCore.getCid(xPlayer))
+    return xPlayer, tostring(xPlayer:getCid())
 end
 
 ---@param source number
@@ -70,7 +70,7 @@ end
 local function buildShopData(xPlayer, citizenid)
     return {
         ok = true,
-        money = { cash = tgiCore.getMoney(xPlayer, "cash"), bank = tgiCore.getMoney(xPlayer, "bank") },
+        money = { cash = tgiLib.getMoney(xPlayer, "cash"), bank = tgiLib.getMoney(xPlayer, "bank") },
         simEnabled = config.simCard.active,
         simPrice = config.shop.simPrice,
         simReplacePrice = config.shop.simReplacePrice,
@@ -101,10 +101,10 @@ end
 ---@param metadata table?
 ---@return string? errorLangKey
 local function sellItem(xPlayer, moneyType, price, itemName, metadata)
-    if tgiCore.getMoney(xPlayer, moneyType) < price then return "SHOP_NO_MONEY" end
-    if not tgiCore.addItem(xPlayer, itemName, 1, nil, metadata) then return "SHOP_INVENTORY_FULL" end
-    if not tgiCore.removeMoney(xPlayer, moneyType, price) then
-        tgiCore.removeItem(xPlayer, itemName, 1)
+    if tgiLib.getMoney(xPlayer, moneyType) < price then return "SHOP_NO_MONEY" end
+    if not tgiLib.addItem(xPlayer, itemName, 1, nil, metadata) then return "SHOP_INVENTORY_FULL" end
+    if not tgiLib.removeMoney(xPlayer, moneyType, price) then
+        tgiLib.removeItem(xPlayer, itemName, 1)
         return "SHOP_NO_MONEY"
     end
     return nil
@@ -148,10 +148,10 @@ lib.callback.register("tgiann-phone:shopBuy", function(source, data)
     if not moneyType then return { ok = false, error = "SHOP_FAILED" } end
     local lines, total = readCart(data.items)
     if not lines then return { ok = false, error = "SHOP_FAILED" } end
-    if tgiCore.getMoney(xPlayer, moneyType) < total then return { ok = false, error = "SHOP_NO_MONEY" } end
+    if tgiLib.getMoney(xPlayer, moneyType) < total then return { ok = false, error = "SHOP_NO_MONEY" } end
 
     local bought, numbers = 0, {}
-    local characterName = tgiCore.getCharacterName(xPlayer)
+    local characterName = tgiLib.getCharacterName(xPlayer)
     for _, line in ipairs(lines) do
         for _ = 1, line.count do
             local err

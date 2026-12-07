@@ -1,4 +1,4 @@
--- Server-only logs: where each one goes (Discord, Fivemanage, FiveM Stats) is chosen in tgiann-core configs/logConfig.lua.
+-- Server-only logs: where each one goes (Discord, Fivemanage, FiveM Stats) is chosen in tgiann-lib configs/logConfig.lua.
 -- discord = webhook link ("" sends nothing to Discord)
 ---@type table<string, LogChannel>
 config.logs = {

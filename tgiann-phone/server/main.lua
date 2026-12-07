@@ -1,9 +1,9 @@
-tgiCore.VersionCheck('tgiann-core', '4.115.3')
-tgiCore.VersionCheck('tgiann-phone-lib', '1.0.0-b8')
-tgiCore.VersionCheck('tgiann-phone-assets', '1.3.0')
-tgiCore.VersionCheck('tgiann-media-lib', '1.6.0')
-tgiCore.VersionCheckFromApi(cache.resource, '7698296')
-tgiCore.LogChannels(config.logs)
+tgiLib.VersionCheck('tgiann-lib', '5.0.0')
+tgiLib.VersionCheck('tgiann-phone-lib', '1.0.0-b8')
+tgiLib.VersionCheck('tgiann-phone-assets', '1.3.0')
+tgiLib.VersionCheck('tgiann-media-lib', '1.6.0')
+tgiLib.VersionCheckFromApi(cache.resource, '7698296')
+tgiLib.LogChannels(config.logs)
 
 local MIN_PASSWORD = 6
 local MAX_PASSWORD = 40
@@ -664,7 +664,7 @@ lib.callback.register("tgiann-phone:tgiFaceEnroll", function(source)
 
     tgiFaces[#tgiFaces + 1] = {
         id = session.citizenid,
-        name = tgiCore.getCharacterName(session.xPlayer),
+        name = tgiLib.getCharacterName(session.xPlayer),
         addedAt = os.time() * 1000,
     }
     settings.tgiFaces = tgiFaces
@@ -729,7 +729,7 @@ CreateThread(function()
     if not config.usePhoneItem then return end
     local itemMetadataMode = config.usePhoneAsMetadata
     for _, itemName in ipairs(config.phoneItemNames) do
-        tgiCore.CreateUseableItem(itemName, function(source, itemData)
+        tgiLib.CreateUseableItem(itemName, function(source, itemData)
             local session = Sessions.getOrCreate(source)
             if not session or type(itemData) ~= "table" then return end
             if itemMetadataMode and not itemData.slot then

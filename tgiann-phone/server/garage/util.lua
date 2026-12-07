@@ -14,7 +14,7 @@ end
 ---@return string? plate trimmed upper case, nil when empty
 function GarageUtil.plate(plate)
     if type(plate) ~= "string" and type(plate) ~= "number" then return nil end
-    local value = tgiCore.trim(tostring(plate)):upper()
+    local value = tgiLib.trim(tostring(plate)):upper()
     if value == "" or #value > 15 then return nil end
     return value
 end
@@ -51,23 +51,6 @@ function GarageUtil.hash(hash)
     return number
 end
 
----Whether a started resource registered the export, checked through the export event itself
----(reading exports[res].name throws when it is missing).
----@param resource string
----@param name string
----@return boolean
-function GarageUtil.hasExport(resource, name)
-    if GetResourceState(resource) ~= "started" then return false end
-    local found = false
-    TriggerEvent(("__cfx_export_%s_%s"):format(resource, name), function() found = true end)
-    return found
-end
-
----@param resource string
----@return boolean
-function GarageUtil.started(resource)
-    return GetResourceState(resource) == "started"
-end
 
 ---Every vehicle entity in the world by normalised plate (OneSync).
 ---@return table<string, number>

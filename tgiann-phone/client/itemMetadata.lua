@@ -1,5 +1,5 @@
 if config.usePhoneItem then
-    -- Phone items in and out of the inventory (tgiann-core item hooks): the server checks again whether this player
+    -- Phone items in and out of the inventory (tgiann-lib item hooks): the server checks again whether this player
     -- still carries a phone, so a dropped phone stops ringing without asking the inventory on every ring
     local phoneItems = {}
     for _, name in ipairs(config.phoneItemNames) do phoneItems[name] = true end
@@ -12,8 +12,8 @@ if config.usePhoneItem then
             TriggerServerEvent("tgiann-phone:phoneItemChanged")
         end)
     end
-    AddEventHandler("tgiCore:Client:OnItemAdded", phoneItemChanged)
-    AddEventHandler("tgiCore:Client:OnItemRemoved", phoneItemChanged)
+    AddEventHandler("tgiLib:Client:OnItemAdded", phoneItemChanged)
+    AddEventHandler("tgiLib:Client:OnItemRemoved", phoneItemChanged)
 
     local label = t("INVENTORY_PHONE_NUMBER")
     -- SIM mode keeps the number on the sim key, plain mode on number

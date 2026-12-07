@@ -62,7 +62,7 @@ local function writeItemKeys(session, values, keys)
         metadata[key] = values[key]
     end
     session.itemInfo = metadata
-    tgiCore.SetMetadata(session.xPlayer, session.itemName, session.itemSlot, metadata)
+    tgiLib.SetMetadata(session.xPlayer, session.itemName, session.itemSlot, metadata)
     return true
 end
 

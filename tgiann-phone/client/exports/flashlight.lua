@@ -76,7 +76,7 @@ AddEventHandler("tgiann-phone:hook:visibility", function(_, onScreen)
     if flashlightOn and not onScreen then setPhoneFlashlight(false) end
 end)
 
-AddEventHandler("tgiCore:Client:OnPlayerLogout", function()
+OnPlayerLogout(function()
     setPhoneFlashlight(false)
 end)
 

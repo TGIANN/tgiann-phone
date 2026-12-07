@@ -1,3 +1,10 @@
+OnLanguageChange(function(lang)
+    UiUtility.changeUiLang({
+        lang = GetLang(),
+        currentLang = lang,
+    })
+end)
+
 ClientState = {
     uiLoaded = false
 }
@@ -16,7 +23,7 @@ end
 ---checks again on every request).
 ---@return { number: string, label: string }|false
 local function lineInbox()
-    local job = tgiCore.GetJobData()
+    local job = tgiLib.GetJobData()
     for _, line in ipairs(config.calls.fixedLines) do
         if line.messages and (not line.onDuty or job.onDuty) then
             for _, name in ipairs(line.jobs) do
@@ -128,7 +135,7 @@ local function loadUiData()
         fixedLines = pinnedFixedLines(),
         lineInbox = lineInbox(),
         voiceMaxSeconds = config.voiceRecorder.maxSeconds,
-        itemImageUrl = ("https://cfx-nui-%s/"):format((tgiCore.GetItemImageLocation())), -- tgiann-core config.itemImages
+        itemImageUrl = ("https://cfx-nui-%s/"):format((tgiLib.GetItemImageLocation())), -- tgiann-lib config.itemImages
         devPanel = config.devPanel == true,
         unavailableApps = unavailableApps(),
         appConfig = appConfig(),
@@ -196,7 +203,7 @@ AdminPanel.OnChange("calls", nil, function()
         },
     })
 end)
-AddEventHandler("tgiCore:Client:OnJobUpdate", resendLines)
+OnJobUpdate(resendLines)
 AdminPanel.OnChange("appSettings", nil, function()
     if not ClientState.uiLoaded then return end
     UiUtility.sendNuiMessage("loadUiData", { voiceMaxSeconds = config.voiceRecorder.maxSeconds })
@@ -241,7 +248,7 @@ AddEventHandler("tgiann-phone:forceClose", function()
     Phone:forceClose()
 end)
 
-AddEventHandler("tgiCore:Client:OnPlayerLoaded", function()
+OnPlayerLoaded(function()
     if not ClientState.uiLoaded then return end -- loadUiData preloads once the UI is up
     resendLines() -- the UI loaded before the character: its job line was "none" then
     CreateThread(function()
@@ -251,7 +258,7 @@ AddEventHandler("tgiCore:Client:OnPlayerLoaded", function()
     end)
 end)
 
-AddEventHandler("tgiCore:Client:OnPlayerLogout", function()
+OnPlayerLogout(function()
     Phone:forceClose()
     Phone.phoneNumber = nil
     Phone.callOngoing = false

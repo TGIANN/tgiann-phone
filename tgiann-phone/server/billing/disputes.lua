@@ -117,7 +117,7 @@ local function settle(session, invoice, resolution, newTotal)
     end
     local refundable = BillingRefunds.refundable(invoice)
     if refundable > 0 then
-        local ok, err = BillingRefunds.apply(invoice, refundable, { citizenid = session.citizenid, name = tgiCore.getCharacterName(session.xPlayer) }, nil)
+        local ok, err = BillingRefunds.apply(invoice, refundable, { citizenid = session.citizenid, name = tgiLib.getCharacterName(session.xPlayer) }, nil)
         if not ok then return false, err end
     end
     BillingStore.transition(invoice.id, "cancelled", { "disputed" })
@@ -148,7 +148,7 @@ function BillingService.resolveDispute(session, id, resolution, note, newTotal)
         return { ok = false, error = "UI_BILLING_MSG_NOT_PENDING" }
     end
     local ok, err = settle(session, invoice, resolution, total and math.floor(total) or nil)
-    if ok then BillingStore.closeDispute(invoiceId, resolution, cleanNote, session.citizenid, tgiCore.getCharacterName(session.xPlayer)) end
+    if ok then BillingStore.closeDispute(invoiceId, resolution, cleanNote, session.citizenid, tgiLib.getCharacterName(session.xPlayer)) end
     BillingService.unlock(invoiceId)
     if not ok then return { ok = false, error = err } end
     BillingStore.addEvent(invoiceId, "resolved", session.citizenid, resolution == "reduced" and total or nil, resolution)

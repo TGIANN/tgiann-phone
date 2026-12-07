@@ -7,7 +7,7 @@ local BANK = "tgiann-bank"
 
 ---@return boolean
 function PhoneMoney.bankActive()
-    return GetResourceState(BANK) == "started"
+    return IsResourceStarted(BANK)
 end
 
 ---@param amount number
@@ -46,7 +46,7 @@ function PhoneMoney.balance(session)
         local iban = exports[BANK]:GetMainIban(session.citizenid)
         return iban and math.floor(tonumber(exports[BANK]:GetAccountBalance(iban)) or 0) or 0
     end
-    return math.floor(tonumber(tgiCore.getMoney(session.xPlayer, "bank")) or 0)
+    return math.floor(tonumber(tgiLib.getMoney(session.xPlayer, "bank")) or 0)
 end
 
 ---@param citizenid string
@@ -69,20 +69,20 @@ local function sendAiCore(session, target, amount)
     local senderName = session:getDisplayName()
     local reason = t("MONEY_LEDGER_TRANSFER", senderName, target.name):sub(1, 64)
     local notification = { app = "bank", category = "transfer", title = t("BANK_NOTIF_TITLE"), message = t("MONEY_NOTIF_RECEIVED", senderName, PhoneMoney.format(amount)) }
-    local xSender = tgiCore.getPlayer(session.source)
+    local xSender = tgiLib.getPlayer(session.source)
     if not xSender then return false, "UI_MONEY_FAILED" end
-    local xTarget = tgiCore.getPlayerById(target.citizenid)
+    local xTarget = tgiLib.getPlayerById(target.citizenid)
     if xTarget then
-        if not tgiCore.TransferMoney(xSender, xTarget, "bank", amount, reason) then
+        if not tgiLib.TransferMoney(xSender, xTarget, "bank", amount, reason) then
             return false, "UI_MONEY_NO_MONEY"
         end
         PhoneMoney.forEachSession(target.citizenid, function(source) AddPhoneNotification(source, notification) end)
         return true, nil, target
     end
 
-    if not tgiCore.removeMoney(xSender, "bank", amount, reason) then return false, "UI_MONEY_NO_MONEY" end
-    if not tgiCore.AddMoneyByCid(target.citizenid, "bank", amount, reason) then
-        tgiCore.addMoney(xSender, "bank", amount, reason)
+    if not xSender:removeMoney("bank", amount, reason) then return false, "UI_MONEY_NO_MONEY" end
+    if not tgiLib.AddMoneyByCid(target.citizenid, "bank", amount, reason) then
+        xSender:addMoney("bank", amount, reason)
         return false, "UI_MONEY_FAILED"
     end
     AddPhoneNotificationToNumber(target.number, notification)
@@ -118,11 +118,11 @@ function PhoneMoney.send(session, number, amount, note)
 
     if config.framework == "aicore" then return sendAiCore(session, target, amount) end
 
-    if not tgiCore.removeMoney(session.xPlayer, "bank", amount) then return false, "UI_MONEY_NO_MONEY" end
-    local xTarget = tgiCore.getPlayerById(target.citizenid)
+    if not tgiLib.removeMoney(session.xPlayer, "bank", amount) then return false, "UI_MONEY_NO_MONEY" end
+    local xTarget = tgiLib.getPlayerById(target.citizenid)
     local senderName = session:getDisplayName()
     if xTarget then
-        tgiCore.addMoney(xTarget, "bank", amount)
+        tgiLib.addMoney(xTarget, "bank", amount)
         PhoneMoney.forEachSession(target.citizenid, function(source)
             AddPhoneNotification(source, { app = "bank", category = "transfer", title = t("BANK_NOTIF_TITLE"), message = t("MONEY_NOTIF_RECEIVED", senderName, PhoneMoney.format(amount)) })
         end)
@@ -148,6 +148,6 @@ function PhoneMoney.claim(session)
         end
     end
     if total <= 0 then return end
-    tgiCore.addMoney(session.xPlayer, "bank", total)
+    tgiLib.addMoney(session.xPlayer, "bank", total)
     AddPhoneNotification(session.source, { app = "bank", category = "transfer", title = t("BANK_NOTIF_TITLE"), message = t("MONEY_NOTIF_AWAY", PhoneMoney.format(total)) })
 end

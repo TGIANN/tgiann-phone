@@ -1,4 +1,4 @@
--- Phone admin panel (/phoneadmin, tgiann-core admin lib). Each topic file adds its data files and tabs here, then
+-- Phone admin panel (/phoneadmin, tgiann-lib admin lib). Each topic file adds its data files and tabs here, then
 -- shared/admin/define.lua hands them to AdminPanel.Define. tgiann-phone-apps and tgiann-phone-lib show their tabs in
 -- the same panel (their schema has host = "tgiann-phone").
 ---@class PhoneAdminSchemaParts

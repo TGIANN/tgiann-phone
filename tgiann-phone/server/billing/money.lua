@@ -5,7 +5,7 @@ local BANK = "tgiann-bank"
 
 ---@return boolean
 function BillingMoney.bankActive()
-    return GetResourceState(BANK) == "started"
+    return IsResourceStarted(BANK)
 end
 
 ---@param account table tgiann-bank client account data
@@ -39,7 +39,7 @@ function BillingMoney.options(session)
     end
     for i = 1, #config.billing.frameworkPayment do
         local moneyType = config.billing.frameworkPayment[i]
-        list[#list + 1] = { id = moneyType, kind = moneyType, balance = tgiCore.getMoney(session.xPlayer, moneyType) }
+        list[#list + 1] = { id = moneyType, kind = moneyType, balance = tgiLib.getMoney(session.xPlayer, moneyType) }
     end
     return list
 end
@@ -69,7 +69,7 @@ function BillingMoney.debit(session, optionId, amount, invoice)
         if left == false or left == nil then return false, "UI_BILLING_MSG_NO_MONEY" end
         return true
     end
-    if not tgiCore.removeMoney(session.xPlayer, optionId, amount) then return false, "UI_BILLING_MSG_NO_MONEY" end
+    if not tgiLib.removeMoney(session.xPlayer, optionId, amount) then return false, "UI_BILLING_MSG_NO_MONEY" end
     return true
 end
 
@@ -90,10 +90,10 @@ function BillingMoney.collect(invoice, amount)
         if left == false or left == nil then return 0 end
         return take
     end
-    local xPlayer = tgiCore.getPlayerById(citizenid)
+    local xPlayer = tgiLib.getPlayerById(citizenid)
     if not xPlayer then return 0 end
-    local take = math.min(math.floor(tonumber(tgiCore.getMoney(xPlayer, "bank")) or 0), amount)
-    if take <= 0 or not tgiCore.removeMoney(xPlayer, "bank", take) then return 0 end
+    local take = math.min(math.floor(tonumber(tgiLib.getMoney(xPlayer, "bank")) or 0), amount)
+    if take <= 0 or not tgiLib.removeMoney(xPlayer, "bank", take) then return 0 end
     return take
 end
 
@@ -115,9 +115,9 @@ end
 local function payCitizen(citizenid, amount, reason, invoice, channel)
     if amount <= 0 then return end
     if BillingMoney.bankActive() and bankDeposit(exports[BANK]:GetMainIban(citizenid), amount, reason, invoice, channel) then return end
-    local xPlayer = tgiCore.getPlayerById(citizenid)
+    local xPlayer = tgiLib.getPlayerById(citizenid)
     if xPlayer then
-        tgiCore.addMoney(xPlayer, "bank", amount)
+        tgiLib.addMoney(xPlayer, "bank", amount)
     else
         BillingStore.addPayout(citizenid, amount, invoice.id)
     end
@@ -131,7 +131,7 @@ end
 local function payJob(job, amount, reason, invoice, channel)
     if amount <= 0 then return end
     if BillingMoney.bankActive() and bankDeposit(exports[BANK]:GetJobIbanFromName(job) or nil, amount, reason, invoice, channel) then return end
-    tgiCore.AddJobMoney(job, amount)
+    tgiLib.AddJobMoney(job, amount)
 end
 
 ---@return string?
@@ -158,7 +158,7 @@ end
 local function payOwnable(keyName, amount, reason, invoice)
     if amount <= 0 then return end
     if BillingMoney.bankActive() and bankDeposit(exports[BANK]:GetOwnableIban(keyName), amount, reason, invoice, "invoice") then return end
-    exports["tgiann-core"]:ControlPanelAddMoney(keyName, amount)
+    exports["tgiann-lib"]:ControlPanelAddMoney(keyName, amount)
 end
 
 ---Splits one payment of an invoice: its share of the VAT leaves the economy (only the ledger records it),
@@ -212,9 +212,9 @@ local function takeCitizen(citizenid, amount, reason, invoice)
         local iban = exports[BANK]:GetMainIban(citizenid)
         if iban then return bankWithdraw(iban, amount, reason, invoice) end
     end
-    local xPlayer = tgiCore.getPlayerById(citizenid)
+    local xPlayer = tgiLib.getPlayerById(citizenid)
     if not xPlayer then return false end
-    return tgiCore.removeMoney(xPlayer, "bank", amount) and true or false
+    return tgiLib.removeMoney(xPlayer, "bank", amount) and true or false
 end
 
 ---@param job string
@@ -228,7 +228,7 @@ local function takeJob(job, amount, reason, invoice)
         local iban = exports[BANK]:GetJobIbanFromName(job)
         if iban then return bankWithdraw(iban, amount, reason, invoice) end
     end
-    return tgiCore.RemoveJobMoney(job, amount) and true or false
+    return tgiLib.RemoveJobMoney(job, amount) and true or false
 end
 
 ---@param amount number
@@ -254,7 +254,7 @@ local function takeOwnable(keyName, amount, reason, invoice)
         local iban = exports[BANK]:GetOwnableIban(keyName)
         if iban then return bankWithdraw(iban, amount, reason, invoice) end
     end
-    return exports["tgiann-core"]:ControlPanelRemoveMoney(keyName, amount) == true
+    return exports["tgiann-lib"]:ControlPanelRemoveMoney(keyName, amount) == true
 end
 
 ---@param invoice BillingInvoice
@@ -312,5 +312,5 @@ end
 ---@param session PhoneSession
 function BillingMoney.claimPayouts(session)
     local amount = BillingStore.takePayouts(session.citizenid)
-    if amount > 0 then tgiCore.addMoney(session.xPlayer, "bank", amount) end
+    if amount > 0 then tgiLib.addMoney(session.xPlayer, "bank", amount) end
 end

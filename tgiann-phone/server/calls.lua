@@ -20,7 +20,7 @@ lib.callback.register("tgiann-phone:callStart", function(source, data)
 end)
 
 lib.callback.register("tgiann-phone:callAccept", function(source)
-    if config.dead.blockAnswer and tgiCore.IsTargetDead(source) then return false end
+    if config.dead.blockAnswer and tgiLib.IsTargetDead(source) then return false end
     local call = Calls.bySource(source)
     return call ~= nil and call:accept(source)
 end)
@@ -182,7 +182,7 @@ lib.addCommand("phonefillcalls", {
 }, function(source, args)
     local _, number = getCallSession(source)
     if not number then
-        tgiCore.notif(source, "Open your phone first (SIM required)", "error")
+        tgiLib.notif(source, "Open your phone first (SIM required)", "error")
         return
     end
     local directions = { "incoming", "outgoing", "missed", "outgoing" }
@@ -195,5 +195,5 @@ lib.addCommand("phonefillcalls", {
             { number, ("555%07d"):format(1000000 + (i % 6)), direction, started, direction ~= "missed" and started + 5000 or nil, started + 65000, direction == "missed" and 12 or 30 + i }
         )
     end
-    tgiCore.notif(source, ("Created %d call logs"):format(count), "success")
+    tgiLib.notif(source, ("Created %d call logs"):format(count), "success")
 end)

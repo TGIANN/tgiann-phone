@@ -23,8 +23,8 @@ function BillingTaxes.countFor(kind, citizenid)
     if kind == "house" then return math.max(0, math.floor(tonumber(Editable.countHouses(citizenid)) or 0)) end
     if kind == "business" then
         local count = 0
-        for keyName in pairs(exports["tgiann-core"]:GetPlayerControlPanelKeyNames(citizenid, false) or {}) do
-            local panel = exports["tgiann-core"]:GetControlPanelData(keyName)
+        for keyName in pairs(exports["tgiann-lib"]:GetPlayerControlPanelKeyNames(citizenid, false) or {}) do
+            local panel = exports["tgiann-lib"]:GetControlPanelData(keyName)
             if panel and panel.isBought then count = count + 1 end
         end
         return count

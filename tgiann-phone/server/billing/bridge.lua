@@ -13,8 +13,8 @@ local function sourceOf(citizenid)
     local players = GetPlayers()
     for i = 1, #players do
         local src = tonumber(players[i]) --[[@as number]]
-        local xPlayer = tgiCore.getPlayer(src)
-        if xPlayer and tostring(tgiCore.getCid(xPlayer)) == citizenid then return src end
+        local xPlayer = tgiLib.getPlayer(src)
+        if xPlayer and tostring(xPlayer:getCid()) == citizenid then return src end
     end
     return nil
 end
@@ -52,13 +52,13 @@ end
 ---@param sharedAccountName any
 ---@return BillingSender?
 local function senderOfPlayer(src, sharedAccountName)
-    local xPlayer = tgiCore.getPlayer(src)
+    local xPlayer = tgiLib.getPlayer(src)
     if not xPlayer then return nil end
     local job = societyJob(sharedAccountName)
     if not job then
-        return { type = "player", id = tostring(tgiCore.getCid(xPlayer)), label = tgiCore.getCharacterName(xPlayer) }
+        return { type = "player", id = tostring(xPlayer:getCid()), label = xPlayer:getCharacterName() }
     end
-    local jobData = tgiCore.GetJobData(xPlayer)
+    local jobData = xPlayer:GetJobData()
     if not jobData or jobData.name ~= job then
         print(("[tgiann-phone] esx_billing bill from %s dropped: %s is not the job of the issuer"):format(src, job))
         return nil
@@ -72,8 +72,8 @@ end
 local function senderOfIdentifier(senderIdentifier, sharedAccountName)
     local job = societyJob(sharedAccountName)
     if job then return { type = "job", id = job, label = job } end
-    local xPlayer = tgiCore.getPlayerById(senderIdentifier)
-    return { type = "player", id = senderIdentifier, label = xPlayer and tgiCore.getCharacterName(xPlayer) or senderIdentifier }
+    local xPlayer = tgiLib.getPlayerById(senderIdentifier)
+    return { type = "player", id = senderIdentifier, label = xPlayer and tgiLib.getCharacterName(xPlayer) or senderIdentifier }
 end
 
 RegisterNetEvent("esx_billing:sendBill", function(targetId, sharedAccountName, label, amount)

@@ -94,7 +94,7 @@ Calls.lineCallsOff = {}
 ---@return number[] sources
 function Calls.fixedLineSources(line, exceptNumber)
     local sources = {}
-    for _, source in ipairs(tgiCore.GetJobPlayers(line.jobs, line.onDuty == true)) do
+    for _, source in ipairs(tgiLib.GetJobPlayers(line.jobs, line.onDuty == true)) do
         local session = Sessions.get(source)
         local number = session and session.status == "ready" and session:getNumber()
         local reachable = not Calls.lineCallsOff[source] and not (BatteryStore and BatteryStore.isDead(source)) and not (SignalStore and SignalStore.noService(source))

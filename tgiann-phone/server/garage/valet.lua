@@ -37,7 +37,7 @@ end
 ---@param entry GarageEntry
 ---@return boolean
 local function jobAllowed(session, entry)
-    local job = tgiCore.getJob(session.xPlayer)
+    local job = tgiLib.getJob(session.xPlayer)
     local jobName = job and job.name
     if entry.vehicle.job and entry.vehicle.job ~= jobName then return false end
     local garage = entry.vehicle.garage
@@ -100,12 +100,12 @@ end
 ---@param amount number
 function GarageValet.refund(citizenid, amount)
     if amount <= 0 then return end
-    if GetResourceState(BANK) == "started" then
+    if IsResourceStarted(BANK) then
         local iban = exports[BANK]:GetMainIban(citizenid)
         if iban and exports[BANK]:AddMoney(iban, amount, t("GARAGE_BANK_REFUND")) ~= false then return end
     end
-    local xPlayer = tgiCore.getPlayerById(citizenid)
-    if xPlayer then tgiCore.addMoney(xPlayer, "bank", amount) end
+    local xPlayer = tgiLib.getPlayerById(citizenid)
+    if xPlayer then tgiLib.addMoney(xPlayer, "bank", amount) end
 end
 
 lib.callback.register("tgiann-phone:garageValetQuote", function(source, data)

@@ -32,18 +32,18 @@ function VoiceMemos.insert(accountId, name, url, duration)
 end
 
 local function libReady()
-    return config.voiceRecorder.active and GetResourceState("tgiann-voice-lib") == "started"
+    return config.voiceRecorder.active and IsResourceStarted("tgiann-voice-lib")
 end
 
 ---Voice memos, call recordings and camera video voice all go through the lib.
 SetTimeout(2500, function()
     local wanted = config.voiceRecorder.active or config.calls.recording.active or config.camera.voice.active
     if not wanted then return end
-    if GetResourceState("tgiann-voice-lib") ~= "started" then
+    if not IsResourceStarted("tgiann-voice-lib") then
         print("^1[tgiann-phone] tgiann-voice-lib is not started, voice memos, call recordings and video voice will NOT work!^0")
         return
     end
-    tgiCore.VersionCheck("tgiann-voice-lib", "1.2.0")
+    tgiLib.VersionCheck("tgiann-voice-lib", "1.4.0")
 end)
 
 ---@param row table
@@ -218,7 +218,7 @@ lib.callback.register("tgiann-phone:voiceDelete", function(source, ids)
         "DELETE FROM tgiann_phone_voice_memos WHERE account_id = ? AND id IN (" .. placeholders .. ")",
         { session.account.id, table.unpack(list) }
     )
-    if GetResourceState("tgiann-voice-lib") == "started" then
+    if IsResourceStarted("tgiann-voice-lib") then
         for i = 1, #rows do
             exports["tgiann-voice-lib"]:DeleteStoredVoice(rows[i].url)
         end
@@ -277,7 +277,7 @@ end)
 lib.callback.register("tgiann-phone:voiceFetch", function(source, url)
     local session = Sessions.getReady(source)
     if not session or type(url) ~= "string" then return false end
-    if GetResourceState("tgiann-voice-lib") ~= "started" then return false end
+    if not IsResourceStarted("tgiann-voice-lib") then return false end
     return exports["tgiann-voice-lib"]:SendStoredVoiceToClient(source, url, "tgiann-phone:voiceFileData") == true
 end)
 

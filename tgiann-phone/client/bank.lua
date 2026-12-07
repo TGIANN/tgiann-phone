@@ -19,7 +19,7 @@ end)
 
 ---Puts a waypoint on the closest ATM (tgiann-bank scans its ATM props and coords).
 RegisterNuiCallback("bankMarkAtm", function(_, cb)
-    if GetResourceState("tgiann-bank") ~= "started" then return cb({ ok = false }) end
+    if not IsResourceStarted("tgiann-bank") then return cb({ ok = false }) end
     local coords = exports["tgiann-bank"]:GetNearestAtmCoords()
     if not coords then return cb({ ok = false }) end
     SetNewWaypoint(coords.x, coords.y)

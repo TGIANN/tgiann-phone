@@ -89,10 +89,10 @@ lib.callback.register("tgiann-phone:posCharge", function(source, data)
     local target = tonumber(data.target)
     if not target then return { ok = false, error = "UI_BILLING_MSG_NO_TARGET" } end
     if target == source then return { ok = false, error = "UI_BILLING_MSG_SELF" } end
-    local xTarget = tgiCore.getPlayer(target)
+    local xTarget = tgiLib.getPlayer(target)
     if not xTarget then return { ok = false, error = "UI_BILLING_MSG_NO_TARGET" } end
     if not BillingService.withinReach(source, target, config.billing.pos.range + 2.0) then return { ok = false, error = "UI_BILLING_MSG_TOO_FAR" } end
-    local receiverCid = tostring(tgiCore.getCid(xTarget))
+    local receiverCid = tostring(xTarget:getCid())
     if receiverCid == session.citizenid then return { ok = false, error = "UI_BILLING_MSG_SELF" } end
     local vatRate, commission = BillingService.senderMoney(sender, amount)
     if amount + BillingService.vatOf(amount, vatRate) > config.billing.maxAmount then return { ok = false, error = "UI_BILLING_MSG_INVALID" } end
@@ -100,8 +100,8 @@ lib.callback.register("tgiann-phone:posCharge", function(source, data)
     local invoice = BillingService.insert({
         sender = sender,
         issuerCitizenid = session.citizenid,
-        issuerName = tgiCore.getCharacterName(session.xPlayer),
-        receiver = { citizenid = receiverCid, name = tgiCore.getCharacterName(xTarget), number = targetSession and targetSession:getNumber() or nil },
+        issuerName = tgiLib.getCharacterName(session.xPlayer),
+        receiver = { citizenid = receiverCid, name = xTarget:getCharacterName(), number = targetSession and targetSession:getNumber() or nil },
         items = { { label = label, price = amount, quantity = 1 } },
         subtotal = amount,
         vatRate = vatRate,

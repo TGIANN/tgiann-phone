@@ -1,6 +1,6 @@
 ---@class UiLoadData
----@field moneyLocale string tgiann-core config.locale.moneyLocale
----@field moneyCurrency string tgiann-core config.locale.moneyCurrency
+---@field moneyLocale string tgiann-lib config.locale.moneyLocale
+---@field moneyCurrency string tgiann-lib config.locale.moneyCurrency
 ---@field lang table<string, string>
 ---@field currentLang string
 ---@field languages string[]
@@ -15,7 +15,7 @@
 ---@field fixedLines { number: string, label: string }[] fixed lines pinned in the contacts list
 ---@field voiceMaxSeconds number config.voiceRecorder.maxSeconds
 ---@field videoCalls { active: boolean, maxParticipants: number, effects: { active: boolean, fps: number }, quality: { width: number, height: number, fps: number, maxBitrate: number } }
----@field itemImageUrl string picture folder of tgiann-core config.itemImages
+---@field itemImageUrl string picture folder of tgiann-lib config.itemImages
 ---@field unavailableApps string[] app ids turned off in the admin panel
 ---@field appConfig table<string, PhoneAppUiConfig> built-in app settings from the admin panel
 ---@field callSounds PhoneCallSoundsUi config.calls.sounds, validated
@@ -647,7 +647,7 @@
 ---Weapon in hand rules (admin panel, Phone > Defaults).
 ---@class PhoneWeaponsConfig
 ---@field blockArmed boolean the phone can not be opened or lifted with a weapon in hand; drawing one closes it
----@field holster boolean opening the phone puts the weapon in hand away (tgiCore.HolsterWeapon), when not blocked
+---@field holster boolean opening the phone puts the weapon in hand away (tgiLib.HolsterWeapon), when not blocked
 
 ---@class PhoneDeadConfig
 ---@field blockPhone boolean the phone can not be opened or lifted while dead

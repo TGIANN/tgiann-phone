@@ -40,9 +40,9 @@ end
 ---@param source number
 ---@return BillingViewer?
 local function viewerOf(source)
-    local xPlayer = tgiCore.getPlayer(source)
+    local xPlayer = tgiLib.getPlayer(source)
     if not xPlayer then return nil end
-    local citizenid = tostring(tgiCore.getCid(xPlayer))
+    local citizenid = tostring(tgiLib.getCid(xPlayer))
     if type(citizenid) ~= "string" or citizenid == "" then return nil end
     return { citizenid = citizenid, xPlayer = xPlayer }
 end

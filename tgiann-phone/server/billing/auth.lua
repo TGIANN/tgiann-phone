@@ -24,7 +24,7 @@ local function anyRuleMatches(rules, keyName, ownerResource)
     return false
 end
 
----@param data table tgiann-core control panel data
+---@param data table tgiann-lib control panel data
 ---@return string
 local function ownableLabel(data)
     local name = data.tgiannShopData and data.tgiannShopData.name
@@ -38,9 +38,9 @@ end
 local function ownableSenders(session)
     local list = {}
     if next(config.billing.ownables) == nil then return list end
-    local panels = exports["tgiann-core"]:GetPlayerControlPanelKeyNames(session.citizenid, true) or {}
+    local panels = exports["tgiann-lib"]:GetPlayerControlPanelKeyNames(session.citizenid, true) or {}
     for keyName, info in pairs(panels) do
-        local data = exports["tgiann-core"]:GetControlPanelData(keyName)
+        local data = exports["tgiann-lib"]:GetControlPanelData(keyName)
         if data and anyRuleMatches(config.billing.ownables, keyName, data.ownerResource) then
             local sender = { type = "ownable", id = keyName, label = ownableLabel(data), manager = info.owner == true }
             sender.role = BillingBusiness.role(sender, session)
@@ -56,9 +56,9 @@ end
 function BillingAuth.senders(session)
     local list = {}
     if config.billing.personal.active or BillingAuth.isCitizenAuthorized(session.citizenid) then
-        list[1] = { type = "player", id = session.citizenid, label = tgiCore.getCharacterName(session.xPlayer), manager = true, role = { create = true, cancelAny = true, viewAll = true, commission = 0 } }
+        list[1] = { type = "player", id = session.citizenid, label = tgiLib.getCharacterName(session.xPlayer), manager = true, role = { create = true, cancelAny = true, viewAll = true, commission = 0 } }
     end
-    local job = tgiCore.GetJobData(session.xPlayer)
+    local job = tgiLib.GetJobData(session.xPlayer)
     if job and job.name then
         local boss = job.isBoss == true
         if BillingAuth.isJobAuthorized(job.name) or (config.billing.jobBosses and boss) then
@@ -111,7 +111,7 @@ end
 function BillingAuth.isResolver(session)
     local resolvers = config.billing.disputes and config.billing.disputes.resolvers or {}
     if next(resolvers) == nil then return false end
-    local job = tgiCore.GetJobData(session.xPlayer)
+    local job = tgiLib.GetJobData(session.xPlayer)
     if job == nil or job.name == nil then return false end
     local entry = resolvers[job.name]
     if type(entry) ~= "table" then return false end
@@ -124,7 +124,7 @@ end
 function BillingAuth.isOfficial(session)
     local officials = config.billing.city and config.billing.city.officials or {}
     if next(officials) == nil then return false end
-    local job = tgiCore.GetJobData(session.xPlayer)
+    local job = tgiLib.GetJobData(session.xPlayer)
     if job == nil or job.name == nil then return false end
     local entry = officials[job.name]
     if type(entry) ~= "table" then return false end
@@ -183,7 +183,7 @@ function BillingAuth.needsAccept(sender)
     if sender.type == "job" then return config.billing.jobAccept[sender.id] == true end
     if sender.type == "ownable" then
         if next(config.billing.ownableAccept) == nil then return false end
-        local panel = exports["tgiann-core"]:GetControlPanelData(sender.id)
+        local panel = exports["tgiann-lib"]:GetControlPanelData(sender.id)
         return anyRuleMatches(config.billing.ownableAccept, sender.id, panel and panel.ownerResource)
     end
     if sender.type ~= "player" then return false end

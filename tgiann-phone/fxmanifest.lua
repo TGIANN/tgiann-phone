@@ -1,7 +1,7 @@
 fx_version "cerulean"
-game "gta5"
+games { "gta5", "gta5enhanced" }
 lua54 "yes"
-version '2.0.3'
+version '2.1.0'
 
 -- Lets scripts made for lb-phone find this phone (exports["lb-phone"], GetResourceState("lb-phone")).
 -- Delete this line if you also run the real lb-phone, then set config.compat.lbPhone = false
@@ -9,7 +9,7 @@ provide 'lb-phone'
 
 dependencies {
     "ox_lib",
-    "tgiann-core",
+    "tgiann-lib",
     "tgiann-phone-lib",
     "tgiann-phone-assets",
     "tgiann-media-lib",
@@ -42,14 +42,17 @@ escrow_ignore {
 }
 
 shared_scripts {
-    "@tgiann-core/shared/functions/export.lua",
+    "@tgiann-lib/shared/functions/export.lua",
     "@ox_lib/init.lua",
+    "@tgiann-lib/init.lua",
+    "@tgiann-lib/lib/resources.lua",
     "configs/config.lua",
     "configs/configApps.lua",
     "configs/apps/configCalls.lua",
     "languages/*.lua",
+    "@tgiann-lib/lib/lang.lua",
     "shared/*.lua",
-    "@tgiann-core/adminPanel/init.lua",
+    "@tgiann-lib/adminPanel/init.lua",
     "@tgiann-phone-lib/adminPanel/social/schema.lua",
     "shared/admin/main.lua",
     "@tgiann-phone-lib/adminPanel/live.lua",
@@ -72,6 +75,7 @@ shared_scripts {
 }
 
 client_scripts {
+    "@tgiann-lib/lib/events.lua",
     "client/utilty/*.lua",
     "client/classes/*.lua",
     "client/editable.lua",
@@ -136,7 +140,7 @@ client_scripts {
 
 server_scripts {
     "@oxmysql/lib/MySQL.lua",
-    "@tgiann-core/server/databaseCreator/main.lua",
+    "@tgiann-lib/server/databaseCreator/main.lua",
     "configs/configServer.lua",
     "server/utilty/*.lua",
     "server/phoneLib.lua",

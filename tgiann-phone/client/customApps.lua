@@ -273,7 +273,7 @@ AddEventHandler("tgiann-phone:hook:phoneState", function(payload)
     end
 end)
 
-AddEventHandler("tgiCore:Client:OnPlayerLogout", function()
+OnPlayerLogout(function()
     sessionReady = false
 end)
 

@@ -125,7 +125,7 @@ end
 ---@param citizenid string
 ---@return number
 function Editable.countVehicles(citizenid)
-    return tgiCore.Vehicles.count(citizenid)
+    return tgiLib.Vehicles.count(citizenid)
 end
 
 -- Houses a character owns, for the "Owned house" city tax. tgiann-house-old and esx_property are read
@@ -133,7 +133,7 @@ end
 ---@param citizenid string
 ---@return number
 function Editable.countHouses(citizenid)
-    if GetResourceState("esx_property") ~= "missing" then
+    if IsResourceStarted("esx_property") then
         local properties = exports.esx_property:GetPlayerProperties(citizenid)
         local count = 0
         for _ in pairs(properties or {}) do count = count + 1 end
@@ -146,5 +146,5 @@ end
 ---@param jobName string
 ---@return { grade: number, label: string }[]
 function Editable.getJobGrades(jobName)
-    return tgiCore.GetJobGrades(jobName)
+    return tgiLib.GetJobGrades(jobName)
 end

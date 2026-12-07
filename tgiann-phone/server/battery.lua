@@ -103,8 +103,8 @@ local function usePowerbank(source)
     local powerbank = config.battery.powerbank
     if not config.battery.active or not powerbank.active or not currentDevice(source) then return end
     if powerbank.consume then
-        local xPlayer = tgiCore.getPlayer(source)
-        if not xPlayer or not tgiCore.removeItem(xPlayer, powerbank.item, 1) then return end
+        local xPlayer = tgiLib.getPlayer(source)
+        if not xPlayer or not xPlayer:removeItem(powerbank.item, 1) then return end
     end
     TriggerClientEvent("tgiann-phone:batteryCharge", source, powerbank.minutes)
 end

@@ -21,7 +21,10 @@
 
 <p align="center">
   <a href="https://tgiann.gitbook.io/tgiann/scripts/tgiann-phone">Documentation</a> ·
-  <a href="https://github.com/TGIANN/tgiann-phone/releases">Download</a> ·
+  <a href="https://github.com/TGIANN/tgiann-phone/releases/latest">Download</a> ·
+  <a href="https://github.com/TGIANN/tgiann-lib/releases/latest">tgiann-lib</a> ·
+  <a href="https://github.com/TGIANN/tgiann-media-lib/releases/latest">tgiann-media-lib</a> ·
+  <a href="https://github.com/TGIANN/tgiann-voice-lib/releases/latest">tgiann-voice-lib</a> ·
   <a href="https://www.tgiann.com/package/fivem-phone">tgiann.com</a>
 </p>
 
@@ -62,7 +65,7 @@
   number lives on a SIM card item that can be moved, lost or replaced.
 - **Runs lb-phone apps.** The phone answers to `exports["lb-phone"]`, so apps and scripts written for lb-phone keep
   working ([details](#apps-for-lb-phone-work-here)).
-- **ESX, QBCore and Qbox** through `tgiann-core`, with ox_inventory and qb-inventory item lists in
+- **ESX, QBCore and Qbox** through the open source [`tgiann-lib`](https://github.com/TGIANN/tgiann-lib), with ox_inventory and qb-inventory item lists in
   [`INSTALL`](tgiann-phone/INSTALL).
 - **English and Turkish** language files, every text of the UI included.
 
@@ -398,14 +401,21 @@ The same three folders are what the [Cfx.re Portal](https://portal.cfx.re) ships
 
 ## Installation
 
-1. **Requirements:** [ox_lib](https://github.com/overextended/ox_lib), [oxmysql](https://github.com/overextended/oxmysql),
-   `tgiann-core` and `tgiann-media-lib`. Claim [TGIANN Phone on tgiann.com](https://www.tgiann.com/package/fivem-phone)
-   (free): it puts these two, `tgiann-voice-lib` and `tgiann-vehicle-images` in your [Cfx.re Portal](https://portal.cfx.re)
-   account. These TGIANN libraries are free but stay encrypted. Calls need
+1. **Requirements:** [ox_lib](https://github.com/overextended/ox_lib), [oxmysql](https://github.com/overextended/oxmysql)
+   and the TGIANN libraries below. They are free and open source too (LGPL-3.0); download each one from its latest
+   release:
+
+   | Resource | Needed for | Download |
+   |---|---|---|
+   | `tgiann-lib` | everything: framework, inventory, menus, admin panel | [tgiann-lib.zip](https://github.com/TGIANN/tgiann-lib/releases/latest) |
+   | `tgiann-media-lib` | photos, videos and where they are stored | [tgiann-media-lib.zip](https://github.com/TGIANN/tgiann-media-lib/releases/latest) |
+   | `tgiann-voice-lib` | voice memos, call recordings, voice in video calls (optional) | [tgiann-voice-lib.zip](https://github.com/TGIANN/tgiann-voice-lib/releases/latest) |
+   | `tgiann-vehicle-images` | vehicle pictures of the Garage app (optional) | [Claim TGIANN Phone on tgiann.com](https://www.tgiann.com/package/fivem-phone) (free), then your [Cfx.re Portal](https://portal.cfx.re) |
+
+   If you still have an old `tgiann-core` folder, delete it: `tgiann-lib` replaced it. Calls need
    [pma-voice](https://github.com/AvarianKnight/pma-voice) with the module in
-   [`tgiann-phone/INSTALL/pma-voice`](tgiann-phone/INSTALL/pma-voice). Voice memos, call recordings and voice in video
-   calls also need `tgiann-voice-lib`; without it the rest of the phone works and the server console says what is off.
-   `tgiann-vehicle-images` gives the Garage app its vehicle pictures.
+   [`tgiann-phone/INSTALL/pma-voice`](tgiann-phone/INSTALL/pma-voice). Without `tgiann-voice-lib` the rest of the phone
+   works and the server console says what is off.
 2. Download `tgiann-phone-all.zip` from the [latest release](https://github.com/TGIANN/tgiann-phone/releases/latest)
    and put the three folders in your `resources` (or clone this repo as `resources/[tgiann-phone]`).
 3. Add the items: [`items_ox.md`](tgiann-phone/INSTALL/items_ox.md) for ox_inventory,
@@ -415,8 +425,9 @@ The same three folders are what the [Cfx.re Portal](https://portal.cfx.re) ships
    ```cfg
    ensure ox_lib
    ensure oxmysql
-   ensure tgiann-core
+   ensure tgiann-lib
    ensure tgiann-media-lib
+   ensure tgiann-voice-lib   # optional
    ensure tgiann-phone-assets
    ensure tgiann-phone-lib
    ensure tgiann-phone

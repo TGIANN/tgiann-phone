@@ -79,7 +79,7 @@ local function hasPhone(number)
     for _, name in ipairs(config.phoneItemNames) do
         names[name] = true
     end
-    for _, item in pairs(tgiCore.getPlayerItems() or {}) do
+    for _, item in pairs(tgiLib.getPlayerItems() or {}) do
         if type(item) == "table" and names[item.name] and (item.count or item.amount or 1) > 0 then
             if wanted == "" then return true end
             local meta = item.metadata or item.info

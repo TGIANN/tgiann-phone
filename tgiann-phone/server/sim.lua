@@ -14,7 +14,7 @@ end
 local function getSimItems(xPlayer)
     local sims = {}
     ---@type table<any, any>
-    local items = tgiCore.getPlayerItems(xPlayer) or {}
+    local items = tgiLib.getPlayerItems(xPlayer) or {}
     for _, item in pairs(items) do
         if item and item.name == config.simCard.itemName and (item.amount or item.count or 0) > 0 and item.slot then
             local info = item.info or item.metadata or {}
@@ -62,12 +62,12 @@ local function insertSim(session, slot)
     local generation = simItem.generation or 1
     local fresh = not number
     if fresh then
-        number = NumberUtility.generate(session.citizenid, tgiCore.getCharacterName(session.xPlayer))
+        number = NumberUtility.generate(session.citizenid, tgiLib.getCharacterName(session.xPlayer))
         if not number then return { ok = false, error = "UI_SIM_INSERT_FAILED" } end
         generation = 1
     end
 
-    if not tgiCore.removeItem(session.xPlayer, config.simCard.itemName, 1, simItem.slot) then
+    if not tgiLib.removeItem(session.xPlayer, config.simCard.itemName, 1, simItem.slot) then
         if fresh then NumberUtility.release(number) end
         return { ok = false, error = "UI_SIM_INSERT_FAILED" }
     end
@@ -75,15 +75,15 @@ local function insertSim(session, slot)
     -- An outdated copy still goes in: the phone shows it as disabled until it is swapped
     if not session:setSim(number, generation) then
         if fresh then
-            tgiCore.addItem(session.xPlayer, config.simCard.itemName, 1)
+            tgiLib.addItem(session.xPlayer, config.simCard.itemName, 1)
             NumberUtility.release(number)
         else
-            tgiCore.addItem(session.xPlayer, config.simCard.itemName, 1, nil, { number = number, gen = generation })
+            tgiLib.addItem(session.xPlayer, config.simCard.itemName, 1, nil, { number = number, gen = generation })
         end
         return { ok = false, error = "UI_SIM_INSERT_FAILED" }
     end
     if not fresh then
-        NumberUtility.setOwnerIfEmpty(number, session.citizenid, tgiCore.getCharacterName(session.xPlayer))
+        NumberUtility.setOwnerIfEmpty(number, session.citizenid, tgiLib.getCharacterName(session.xPlayer))
     end
     Editable.onSimInserted(session, number)
     return { ok = true, number = number, sim = session:getSimPayload() }
@@ -107,7 +107,7 @@ local function removeSim(session)
     local number, generation = session.simNumber, session.simGen or 1
     local result = { ok = false, error = "UI_SIM_REMOVE_FAILED" }
     if number and session:setSim(nil) then
-        if tgiCore.addItem(session.xPlayer, config.simCard.itemName, 1, nil, { number = number, gen = generation }) then
+        if tgiLib.addItem(session.xPlayer, config.simCard.itemName, 1, nil, { number = number, gen = generation }) then
             Editable.onSimRemoved(session, number)
             result = { ok = true }
         else
@@ -143,7 +143,7 @@ lib.addCommand("phonegivesim", {
     },
 }, function(source, args)
     if not config.simCard.active then return end
-    local xPlayer = tgiCore.getPlayer(args.id or source)
+    local xPlayer = tgiLib.getPlayer(args.id or source)
     if not xPlayer then return end
-    tgiCore.addItem(xPlayer, config.simCard.itemName, 1)
+    xPlayer:addItem(config.simCard.itemName, 1)
 end)

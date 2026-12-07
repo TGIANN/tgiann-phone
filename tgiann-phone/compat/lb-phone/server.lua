@@ -145,7 +145,7 @@ end)
 ---@return boolean handled false when tgiann-phone-apps is not running
 ---@return ... any the export's results
 function LbServer.apps(name, ...)
-    if GetResourceState("tgiann-phone-apps") ~= "started" then return false end
+    if not IsResourceStarted("tgiann-phone-apps") then return false end
     return true, exports["tgiann-phone-apps"]:LbPhone(name, ...)
 end
 

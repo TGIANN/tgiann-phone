@@ -70,12 +70,12 @@ end
 
 ---@param list table<string, GarageLocation>
 local function loadFramework(list)
-    if GarageUtil.hasExport("jg-advancedgarages", "getAllGarages") then
+    if HasExport("jg-advancedgarages", "getAllGarages") then
         loadGeneric(list, exports["jg-advancedgarages"]:getAllGarages())
     end
-    if config.qbx and GarageUtil.hasExport("qbx_garages", "GetGarages") then
+    if config.qbx and HasExport("qbx_garages", "GetGarages") then
         loadGeneric(list, exports.qbx_garages:GetGarages())
-    elseif GarageUtil.hasExport("qb-garages", "getAllGarages") then
+    elseif HasExport("qb-garages", "getAllGarages") then
         loadGeneric(list, exports["qb-garages"]:getAllGarages())
     end
 end

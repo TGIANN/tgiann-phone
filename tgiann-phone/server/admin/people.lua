@@ -19,8 +19,8 @@ local function onlineSources()
     local map = {}
     for _, src in ipairs(GetPlayers()) do
         local id = tonumber(src) --[[@as number]]
-        local xPlayer = tgiCore.getPlayer(id)
-        if xPlayer then map[tostring(tgiCore.getCid(xPlayer))] = id end
+        local xPlayer = tgiLib.getPlayer(id)
+        if xPlayer then map[tostring(xPlayer:getCid())] = id end
     end
     return map
 end
@@ -258,8 +258,8 @@ local ACTIONS = {
         if not number or not src then return { ok = false, errKey = "UI_ADMIN_PEOPLE_ERR_OFFLINE" } end
         local info = NumberUtility.getInfo(number)
         if not info then return { ok = false, errKey = "ADMIN_ERR_INVALID" } end
-        local xPlayer = tgiCore.getPlayer(src)
-        if not xPlayer or not tgiCore.addItem(xPlayer, config.simCard.itemName, 1, nil, { number = number, gen = info.generation or 1 }) then
+        local xPlayer = tgiLib.getPlayer(src)
+        if not xPlayer or not xPlayer:addItem(config.simCard.itemName, 1, nil, { number = number, gen = info.generation or 1 }) then
             return { ok = false, errKey = "UI_ADMIN_PEOPLE_ERR_GIVE" }
         end
         return { ok = true, msgKey = "UI_ADMIN_PEOPLE_SIM_GIVEN" }

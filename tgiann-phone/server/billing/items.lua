@@ -40,7 +40,7 @@ function BillingItems.print(session, id)
         label = t("BILLING_PAPER_LABEL", invoice.ref),
         description = t("BILLING_PAPER_DESC", invoice.senderLabel, FormatMoney(invoice.total), invoice.receiverName),
     }
-    if tgiCore.addItem(session.xPlayer, paper.itemName, 1, nil, metadata) == false then
+    if tgiLib.addItem(session.xPlayer, paper.itemName, 1, nil, metadata) == false then
         return { ok = false, error = "UI_BILLING_MSG_INVENTORY_FULL" }
     end
     BillingStore.addEvent(invoice.id, "printed", session.citizenid)
@@ -55,16 +55,16 @@ function BillingItems.bind()
         local info = type(itemData) == "table" and (itemData.info or itemData.metadata) or nil
         local invoiceId = type(info) == "table" and tonumber(info.invoiceId) or nil
         if not invoiceId then return end
-        local xPlayer = tgiCore.getPlayer(source)
+        local xPlayer = tgiLib.getPlayer(source)
         if not xPlayer then return end
         if not BillingStore.get(invoiceId) then
             AddPhoneNotification(source, { app = "billing", title = t("BILLING_NOTIF_TITLE"), message = t("BILLING_PAPER_GONE") })
             return
         end
-        BillingService.grantView(tostring(tgiCore.getCid(xPlayer)), invoiceId, tonumber(config.billing.paperItem.viewMinutes) or 10)
+        BillingService.grantView(tostring(xPlayer:getCid()), invoiceId, tonumber(config.billing.paperItem.viewMinutes) or 10)
         local invoice = BillingStore.get(invoiceId)
         if not invoice then return end
         invoice.refunds = BillingStore.refundsOf and BillingStore.refundsOf(invoiceId) or {}
-        TriggerClientEvent("tgiann-phone:showPaper", source, invoice, invoice.receiverCitizenid == tostring(tgiCore.getCid(xPlayer)))
+        TriggerClientEvent("tgiann-phone:showPaper", source, invoice, invoice.receiverCitizenid == tostring(xPlayer:getCid()))
     end)
 end

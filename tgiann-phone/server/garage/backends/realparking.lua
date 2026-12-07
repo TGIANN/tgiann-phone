@@ -6,7 +6,7 @@ local RES = "tgiann-realparking"
 
 ---@return boolean
 function GarageRealparking.active()
-    return config.garage.useTgiannRealparking == true and GarageUtil.started(RES)
+    return config.garage.useTgiannRealparking == true and IsResourceStarted(RES)
 end
 
 local STATES = { garaged = true, out = true, impounded = true }

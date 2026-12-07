@@ -35,7 +35,7 @@ end
 ---@return PhoneItemRef[]
 local function listPhoneItems(xPlayer)
     local list = {}
-    for _, item in pairs(tgiCore.getPlayerItems(xPlayer) or {}) do
+    for _, item in pairs(tgiLib.getPlayerItems(xPlayer) or {}) do
         if type(item) == "table" and phoneItemSet[item.name] and (item.amount or item.count or 0) > 0 then
             list[#list + 1] = { name = item.name, slot = item.slot, info = item.info or item.metadata or {} }
         end
@@ -49,7 +49,7 @@ end
 local function findPhoneByName(xPlayer)
     for _, itemName in ipairs(config.phoneItemNames) do
         ---@type table?
-        local item = tgiCore.getItemByName(xPlayer, itemName)
+        local item = tgiLib.getItemByName(xPlayer, itemName)
         if item and (item.amount or item.count or 0) > 0 then
             item.name = item.name or itemName
             return item
@@ -79,7 +79,7 @@ end
 function PhoneSession:constructor(source, xPlayer)
     self.source = source
     self.xPlayer = xPlayer
-    self.citizenid = tostring(tgiCore.getCid(xPlayer))
+    self.citizenid = tostring(tgiLib.getCid(xPlayer))
     self.status = "setup"
     self.simDisabled = false
     self.busyUntil = 0
@@ -103,7 +103,7 @@ end
 function PhoneSession:getDisplayName()
     local profileName = self.account and self.account.settings and self.account.settings.profileName
     if type(profileName) == "string" and profileName ~= "" then return profileName end
-    return tgiCore.getCharacterName(self.xPlayer)
+    return tgiLib.getCharacterName(self.xPlayer)
 end
 
 ---Checks the inserted SIM against the number registry: an outdated copy is
@@ -130,7 +130,7 @@ function PhoneSession:syncSimValidity()
     end
     -- Numbers minted before the registry: the first character running them owns them
     if not info.ownerCitizenid then
-        NumberUtility.setOwnerIfEmpty(self.simNumber, self.citizenid, tgiCore.getCharacterName(self.xPlayer))
+        NumberUtility.setOwnerIfEmpty(self.simNumber, self.citizenid, tgiLib.getCharacterName(self.xPlayer))
     end
     local name = self:getDisplayName()
     if info.holderCitizenid ~= self.citizenid or info.holderName ~= name then
@@ -434,8 +434,8 @@ Sessions = {
 local function currentSession(source, closeClient)
     local session = Sessions.bySource[source]
     if not session then return nil end
-    local xPlayer = tgiCore.getPlayer(source)
-    if not xPlayer or tostring(tgiCore.getCid(xPlayer)) ~= session.citizenid then
+    local xPlayer = tgiLib.getPlayer(source)
+    if not xPlayer or tostring(xPlayer:getCid()) ~= session.citizenid then
         Sessions.destroy(source)
         if closeClient then TriggerClientEvent("tgiann-phone:forceClose", source) end
         return nil
@@ -465,7 +465,7 @@ function Sessions.getOrCreate(source)
     local session = currentSession(source, false)
     if session then return session end
 
-    local xPlayer = tgiCore.getPlayer(source)
+    local xPlayer = tgiLib.getPlayer(source)
     if not xPlayer then return nil end
 
     session = PhoneSession:new(source, xPlayer)

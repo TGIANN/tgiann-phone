@@ -31,7 +31,7 @@ local function add(name, label, brand, hash, vehicleType)
 end
 
 local function loadQbx()
-    if not GarageUtil.hasExport("qbx_core", "GetVehiclesByName") then return end
+    if not HasExport("qbx_core", "GetVehiclesByName") then return end
     for name, data in pairs(exports.qbx_core:GetVehiclesByName() or {}) do
         add(data.model or name, data.name, data.brand, data.hash, data.type)
     end
@@ -39,7 +39,7 @@ end
 
 local function loadQb()
     local qbName = config.frameworkConfig and config.frameworkConfig.qbScriptName or "qb-core"
-    if not GarageUtil.hasExport(qbName, "GetCoreObject") then return end
+    if not HasExport(qbName, "GetCoreObject") then return end
     local core = exports[qbName]:GetCoreObject()
     for name, data in pairs(core and core.Shared and core.Shared.Vehicles or {}) do
         add(data.model or name, data.name, data.brand, data.hash, data.type)

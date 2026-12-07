@@ -33,7 +33,7 @@ lib.callback.register("tgiann-phone:garageList", function(source)
         },
         remote = { enabled = remote.enabled == true, range = remote.range, actions = remote.actions },
         share = GarageServer.shareInfo(),
-        imageUrl = tgiCore.GetVehicleImageUrl(), -- tgiann-core config.vehicleImages, a missing picture shows a silhouette
+        imageUrl = tgiLib.GetVehicleImageUrl(), -- tgiann-lib config.vehicleImages, a missing picture shows a silhouette
     }
 end)
 

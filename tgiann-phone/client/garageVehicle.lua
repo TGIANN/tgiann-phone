@@ -27,11 +27,11 @@ function Garage.resolveKeySystem(setting)
     setting = setting or "auto"
     if setting == "none" then return nil end
     if setting ~= "auto" then
-        if KEY_SYSTEMS[setting] and GetResourceState(setting) == "started" then return setting end
+        if KEY_SYSTEMS[setting] and IsResourceStarted(setting) then return setting end
         return nil
     end
     for i = 1, #KEY_ORDER do
-        if GetResourceState(KEY_ORDER[i]) == "started" then return KEY_ORDER[i] end
+        if IsResourceStarted(KEY_ORDER[i]) then return KEY_ORDER[i] end
     end
     return nil
 end
@@ -81,9 +81,9 @@ local function applyVehicle(netId, props, fuel)
     if not vehicle or not requestControl(vehicle, CONTROL_TIMEOUT) then
         return Notify("GARAGE_VEHICLE_SETUP_FAILED", "error")
     end
-    if type(props) == "table" then tgiCore.SetVehicleProperties(vehicle, props) end
+    if type(props) == "table" then tgiLib.SetVehicleProperties(vehicle, props) end
     local level = tonumber(fuel) or (type(props) == "table" and tonumber(props.fuelLevel))
-    if level then tgiCore.SetVehicleFuel(vehicle, level) end
+    if level then tgiLib.SetVehicleFuel(vehicle, level) end
     SetVehicleOnGroundProperly(vehicle)
     SetVehicleHasBeenOwnedByPlayer(vehicle, true)
     SetVehicleNeedsToBeHotwired(vehicle, false)
@@ -125,7 +125,7 @@ end
 local function playLockSound(vehicle)
     local sound = ((Garage.config().remote or {}).lockSound) or {}
     if not sound.name or sound.name == "" then return end
-    if GetResourceState("tgiann-sounds") == "started" then
+    if IsResourceStarted("tgiann-sounds") then
         TriggerEvent("tgiann-sounds:play-sound", {
             entity = vehicle,
             soundFile = sound.name,
