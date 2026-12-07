@@ -487,7 +487,8 @@ CreateThread(registerHooks)
 AddEventHandler("onResourceStart", function(resource)
     if resource == BANK then
         hooksRegistered = false
-        registerHooks()
+        -- inside the bank's own onResourceStart its exports can fail ("Execution of function reference in script host failed"): register a tick later
+        SetTimeout(0, registerHooks)
     end
 end)
 
