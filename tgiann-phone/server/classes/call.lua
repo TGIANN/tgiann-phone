@@ -762,7 +762,7 @@ function Calls.start(source, target, video)
     if SignalStore and SignalStore.noService(source) then return "UI_CALL_ERR_NO_SIGNAL" end
     if Calls.byNumber[number] then return "UI_CALL_ERR_IN_CALL" end
     target = target:gsub("%D", "")
-    if #target < 3 or #target > 15 then return "UI_CALL_ERR_INVALID" end
+    if not NumberUtility.isNumber(target) then return "UI_CALL_ERR_INVALID" end
 
     local err, sources, line = Calls.resolveTarget(number, target)
     if err == "UI_CALL_ERR_UNAVAILABLE" and not Calls.isBlocked(target, number) and Calls.fixedLine(target) == nil and Calls.numberExists(target) then

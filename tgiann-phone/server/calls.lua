@@ -61,7 +61,7 @@ lib.callback.register("tgiann-phone:callInvite", function(source, data)
     local call = Calls.bySource(source)
     if not call or type(data) ~= "table" or type(data.number) ~= "string" then return { ok = false, error = "UI_CALL_ERR_INVALID" } end
     local number = data.number:gsub("%D", "")
-    if #number < 3 or #number > 15 then return { ok = false, error = "UI_CALL_ERR_INVALID" } end
+    if not NumberUtility.isNumber(number) then return { ok = false, error = "UI_CALL_ERR_INVALID" } end
     local err = call:invite(source, number)
     if err then return { ok = false, error = err } end
     return { ok = true }
@@ -132,7 +132,7 @@ lib.callback.register("tgiann-phone:callBlock", function(source, data)
     local _, number = getCallSession(source)
     if not number or type(data) ~= "table" or type(data.number) ~= "string" then return false end
     local target = data.number:gsub("%D", "")
-    if #target < 3 or #target > 15 or target == number then return false end
+    if not NumberUtility.isNumber(target) or target == number then return false end
     if data.blocked then
         MySQL.insert.await("INSERT IGNORE INTO tgiann_phone_blocked (number, blocked, created_at) VALUES (?, ?, ?)", { number, target, os.time() * 1000 })
     else

@@ -65,6 +65,10 @@ PhoneAdmin.tab(5, {
                           { label = "UI_ADMIN_PEOPLE_MAILS", path = "mails" },
                           { label = "UI_ADMIN_PEOPLE_APPS", path = "apps" },
                       } },
+                      { widget = "action", path = "number", action = "peopleChangeNumber", button = "UI_ADMIN_PEOPLE_CHANGE_NUMBER", icon = "hashtag", showIf = { path = "numberChangeable", equals = true },
+                        form = { title = "UI_ADMIN_PEOPLE_CHANGE_NUMBER", desc = "UI_ADMIN_PEOPLE_CHANGE_NUMBER_DESC", optional = { "newNumber" }, fields = {
+                            { widget = "text", path = "newNumber", max = 20, mono = true, label = "UI_ADMIN_PEOPLE_NEW_NUMBER", hint = "UI_ADMIN_PEOPLE_NEW_NUMBER_HINT" },
+                        } } },
                       { widget = "notice", path = "", lookup = "peoplePassword" },
                       { widget = "action", path = "email", action = "peopleRevealPassword", button = "UI_ADMIN_PEOPLE_SHOW_PASSWORD", icon = "eye" },
                       { widget = "action", path = "number", action = "peopleSetPassword", button = "UI_ADMIN_PEOPLE_SET_PASSWORD", icon = "key",

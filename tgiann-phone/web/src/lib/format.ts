@@ -1,4 +1,11 @@
 import { maskNumber, streamerHides } from "@/lib/streamer";
+
+/** Whether digits can be a phone number: a job line (911...) of any length, else from the admin panel's shortest
+ *  length (phone.numberMinLength) up to 15. */
+export function isPhoneNumber(digits: string, minLength: number, fixedLines: readonly { number: string }[]): boolean {
+  return (digits.length >= minLength && digits.length <= 15) || fixedLines.some((line) => line.number === digits);
+}
+
 /** Formats a raw 10-digit phone number as "(123) 456-7890". Non-10-digit input is returned as-is. */
 export function formatPhoneNumber(number: string | null | undefined): string {
   if (!number) return "";

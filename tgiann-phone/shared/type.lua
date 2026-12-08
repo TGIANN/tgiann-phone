@@ -19,6 +19,7 @@
 ---@field unavailableApps string[] app ids turned off in the admin panel
 ---@field appConfig table<string, PhoneAppUiConfig> built-in app settings from the admin panel
 ---@field callSounds PhoneCallSoundsUi config.calls.sounds, validated
+---@field numberMinLength integer config.numberMinLength, the shortest number the phone accepts
 
 ---@alias PhoneSessionStatus "setup"|"locked"|"ready"
 
@@ -29,6 +30,7 @@
 ---@field usePhoneAsMetadata boolean with usePhoneItem: the account lives on the item's metadata
 ---@field phoneItemNames string[] inventory items that work as a phone
 ---@field phoneNumberPrefixes string[] generated numbers start with one of these
+---@field numberMinLength integer shortest phone number the phone accepts (admin panel, 1-15)
 
 ---@class PhoneDeviceData
 ---@field id? number account id (nil = no account on this phone, only its SIM / uid)

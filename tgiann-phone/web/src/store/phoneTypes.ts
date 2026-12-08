@@ -71,6 +71,8 @@ export interface PhoneState {
   showPhoneNearby: ShowPhoneNearbyMeta;
   /** config.locationSharing: players may share where they are (Find people, location cards, TDrop). */
   locationSharing: boolean;
+  /** config.numberMinLength: the shortest number dialing, messages and contacts accept (the longest is 15). */
+  numberMinLength: number;
   /** config.calls.sounds (on/off, file, volume per call sound effect). */
   callSounds: CallSoundsMeta;
   /** Script version shown in Settings > General. */
@@ -154,6 +156,7 @@ export const initialState: PhoneState = {
   videoCalls: { active: true, maxParticipants: 4, effects: { active: true, fps: 10 }, quality: { width: 640, height: 360, fps: 20, maxBitrate: 800000 } },
   showPhoneNearby: { active: true },
   locationSharing: true,
+  numberMinLength: 3,
   callSounds: DEFAULT_CALL_SOUNDS,
   version: "",
   simOperator: "TgiCell",
@@ -176,7 +179,7 @@ export const initialState: PhoneState = {
   flashlight: false,
 };
 
-export type PhoneMeta = { ringtones?: { id: string; label: string }[]; textTones?: { id: string; label: string }[]; version?: string; simOperator?: string; simEnabled?: boolean; avatarUrlBlacklist?: string[]; fixedLines?: { number: string; label: string; pinned?: boolean }[]; lineInbox?: { number: string; label: string } | false; voiceMaxSeconds?: number; videoCalls?: VideoCallsMeta; showPhoneNearby?: ShowPhoneNearbyMeta; locationSharing?: boolean; callSounds?: Partial<CallSoundsMeta>; itemImageUrl?: string; unavailableApps?: string[]; devPanel?: boolean };
+export type PhoneMeta = { ringtones?: { id: string; label: string }[]; textTones?: { id: string; label: string }[]; version?: string; simOperator?: string; simEnabled?: boolean; avatarUrlBlacklist?: string[]; fixedLines?: { number: string; label: string; pinned?: boolean }[]; lineInbox?: { number: string; label: string } | false; voiceMaxSeconds?: number; videoCalls?: VideoCallsMeta; showPhoneNearby?: ShowPhoneNearbyMeta; locationSharing?: boolean; numberMinLength?: number; callSounds?: Partial<CallSoundsMeta>; itemImageUrl?: string; unavailableApps?: string[]; devPanel?: boolean };
 
 export const applyMeta = (s: PhoneState, p: PhoneMeta) => {
   if (p.ringtones) s.ringtones = p.ringtones;
@@ -191,6 +194,7 @@ export const applyMeta = (s: PhoneState, p: PhoneMeta) => {
   if (p.videoCalls) s.videoCalls = p.videoCalls;
   if (p.showPhoneNearby) s.showPhoneNearby = p.showPhoneNearby;
   if (typeof p.locationSharing === "boolean") s.locationSharing = p.locationSharing;
+  if (typeof p.numberMinLength === "number") s.numberMinLength = p.numberMinLength;
   if (p.callSounds) s.callSounds = mergeCallSounds(p.callSounds);
   if (typeof p.itemImageUrl === "string") s.itemImageUrl = p.itemImageUrl;
   if (p.unavailableApps) s.unavailableApps = p.unavailableApps;

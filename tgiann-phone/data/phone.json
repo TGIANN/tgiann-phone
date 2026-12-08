@@ -53,6 +53,7 @@
           "seconds": 5
         }
       },
+      "numberMinLength": 3,
       "openPhoneKey": "F1",
       "phoneNumberPrefixes": [
         "212",

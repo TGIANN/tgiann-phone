@@ -1,5 +1,6 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { PhoneCallLog, PhoneVoicemail } from "@/types/phone";
+import { numberRenamed } from "@/store/numberRenamed";
 
 export type CallDirection = PhoneCallLog["direction"];
 export type CallsFilter = "all" | "missed" | "voicemail";
@@ -116,6 +117,15 @@ const slice = createSlice({
     keypadBackspace: (s) => {
       s.keypadValue = s.keypadValue.slice(0, -1);
     },
+  },
+  extraReducers: (b) => {
+    b.addCase(numberRenamed, (s, a) => {
+      const { old, new: next } = a.payload;
+      for (const r of s.recents) if (r.number === old) r.number = next;
+      for (const v of s.voicemails) if (v.number === old) v.number = next;
+      s.blocked = s.blocked.map((n) => (n === old ? next : n)).filter((n, i, list) => list.indexOf(n) === i);
+      if (s.detailNumber === old) s.detailNumber = next;
+    });
   },
 });
 

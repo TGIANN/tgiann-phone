@@ -22,6 +22,7 @@ export interface LoadUiDataPayload {
   videoCalls?: VideoCallsMeta;
   showPhoneNearby?: ShowPhoneNearbyMeta;
   locationSharing?: boolean;
+  numberMinLength?: number;
   callSounds?: Partial<CallSoundsMeta>;
   itemImageUrl?: string;
   unavailableApps?: string[];

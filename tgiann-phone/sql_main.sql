@@ -42,7 +42,8 @@ CREATE TABLE IF NOT EXISTS `tgiann_phone_contacts` (
 	`notes` VARCHAR(500) NULL DEFAULT NULL,
 	`created_at` TIMESTAMP NOT NULL DEFAULT current_timestamp(),
 	PRIMARY KEY (`id`),
-	KEY `owner` (`owner_type`, `owner_key`)
+	KEY `owner` (`owner_type`, `owner_key`),
+	KEY `number` (`number`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE IF NOT EXISTS `tgiann_phone_numbers` (
@@ -128,14 +129,16 @@ CREATE TABLE IF NOT EXISTS `tgiann_phone_calls` (
 	`recording_url` VARCHAR(500) NULL DEFAULT NULL,
 	PRIMARY KEY (`id`),
 	KEY `number` (`number`, `id`),
-	KEY `call_id` (`call_id`)
+	KEY `call_id` (`call_id`),
+	KEY `other_number` (`other_number`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE IF NOT EXISTS `tgiann_phone_blocked` (
 	`number` VARCHAR(15) NOT NULL,
 	`blocked` VARCHAR(15) NOT NULL,
 	`created_at` BIGINT(20) NOT NULL,
-	PRIMARY KEY (`number`, `blocked`)
+	PRIMARY KEY (`number`, `blocked`),
+	KEY `blocked` (`blocked`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE IF NOT EXISTS `tgiann_phone_voice_memos` (
@@ -168,7 +171,8 @@ CREATE TABLE IF NOT EXISTS `tgiann_phone_voicemails` (
 	`created_at` BIGINT(20) NOT NULL,
 	`listened` TINYINT(1) NOT NULL DEFAULT 0,
 	PRIMARY KEY (`id`),
-	KEY `number` (`number`, `id`)
+	KEY `number` (`number`, `id`),
+	KEY `from_number` (`from_number`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE IF NOT EXISTS `tgiann_phone_invoices` (
@@ -222,7 +226,8 @@ CREATE TABLE IF NOT EXISTS `tgiann_phone_invoices` (
 	KEY `receiver` (`receiver_citizenid`, `status`),
 	KEY `sender` (`sender_type`, `sender_id`, `status`),
 	KEY `issuer` (`issuer_citizenid`),
-	KEY `due` (`status`, `due_at`)
+	KEY `due` (`status`, `due_at`),
+	KEY `receiver_number` (`receiver_number`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE IF NOT EXISTS `tgiann_phone_invoice_installments` (

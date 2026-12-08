@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Lock } from "lucide-react";
 import type { PhoneDevice } from "@/types/maps";
-import { useAppSelector } from "@/app/hooks";
+import { useAppSelector, usePhoneNumberCheck } from "@/app/hooks";
+
 import { useLang } from "@/hooks/useLang";
 import Sheet from "@/components/Sheet";
 import { mapsDeviceLostMode } from "@/components/apps/maps/mapsApi";
@@ -31,13 +32,14 @@ function Form({ device, onDone, onError }: { device: PhoneDevice; onDone: LostMo
   const t = useFindTheme();
   const lang = useLang();
   const myNumber = useAppSelector((s) => s.phone.phoneNumber);
+  const isNumber = usePhoneNumberCheck();
   const messageMax = useAppSelector((s) => s.maps.lostModeMessageMax);
   const enabled = device.lostMode != null;
   const [message, setMessage] = useState(device.lostMode?.message ?? lang("UI_MAPS_LOST_DEFAULT_MSG"));
   const [number, setNumber] = useState(device.lostMode?.number ?? myNumber ?? "");
   const [busy, setBusy] = useState(false);
   const digits = number.replace(/\D/g, "");
-  const valid = message.trim().length > 0 && (digits.length === 0 || digits.length >= 3);
+  const valid = message.trim().length > 0 && (digits.length === 0 || isNumber(digits));
 
   const submit = async (on: boolean) => {
     if (busy || (on && !valid)) return;

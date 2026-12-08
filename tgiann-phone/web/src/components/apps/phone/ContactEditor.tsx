@@ -3,10 +3,11 @@ import {
   Briefcase, Cake, ChevronDown, Mail, MessageSquareText, Music2, Phone, Quote, StickyNote, UserRound, X,
 } from "lucide-react";
 import type { ContactStore } from "@/types/phone";
-import { useAppSelector } from "@/app/hooks";
+import { useAppSelector, usePhoneNumberCheck } from "@/app/hooks";
 import { useLang } from "@/hooks/useLang";
 import { useSettingsTheme } from "@/components/apps/settings/theme";
 import { cn } from "@/lib/utils";
+
 import GlassButton from "@/components/GlassButton";
 import GlassDropdown from "@/components/GlassDropdown";
 import Dialog from "@/components/Dialog";
@@ -27,6 +28,7 @@ export default function ContactEditor() {
   const editorOpen = useAppSelector((s) => s.contacts.editorOpen);
   const prefill = useAppSelector((s) => s.contacts.editorPrefill);
   const contacts = useAppSelector((s) => s.contacts.contacts);
+  const isNumber = usePhoneNumberCheck();
   const ringtones = useAppSelector((s) => s.phone.ringtones);
   const textTones = useAppSelector((s) => s.phone.textTones);
 
@@ -54,7 +56,7 @@ export default function ContactEditor() {
     setScrolled(e.currentTarget.scrollTop > 30);
   };
 
-  const valid = name.trim().length > 0 && number.replace(/\D/g, "").length >= 3;
+  const valid = name.trim().length > 0 && isNumber(number.replace(/\D/g, ""));
 
   const save = () => {
     if (!valid) return;

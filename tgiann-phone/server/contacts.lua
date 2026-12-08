@@ -50,7 +50,7 @@ end
 local function sanitizeContact(data)
     local name = optText(data.name, 80)
     local number = type(data.number) == "string" and data.number:gsub("%D", "") or ""
-    if not name or #number < 3 or #number > 15 then return nil end
+    if not name or not NumberUtility.isNumber(number) then return nil end
     return {
         name = name,
         number = number,
@@ -241,7 +241,7 @@ end)
 ---@return number? id
 function Contacts.addToNumber(phoneNumber, data)
     local contactNumber = tostring(data.number or ""):gsub("%D", "")
-    if #contactNumber < 3 or #contactNumber > 15 then return nil end
+    if not NumberUtility.isNumber(contactNumber) then return nil end
 
     local ownerType, ownerKey
     for _, session in pairs(Sessions.bySource) do

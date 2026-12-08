@@ -167,6 +167,8 @@ local function detail(citizenid)
             id = row.id,
             email = row.email,
             number = row.phone_number or row.sim_number,
+            -- SIM cards off: the number is the account's and the panel can change it
+            numberChangeable = not config.simCard.active and row.phone_number ~= nil,
             createdAt = row.created_at,
             mails = table.concat(mailsOf[row.id] or {}, ", "),
             apps = table.concat(apps[row.id] or {}, ", "),
@@ -208,7 +210,7 @@ end
 ---@return string?
 local function numberOf(data)
     local number = type(data.number) == "string" and data.number:gsub("%D", "") or ""
-    return #number >= 3 and number or nil
+    return NumberUtility.isNumber(number) and number or nil
 end
 
 ---After a button changed a person: open panels get the fresh record.
@@ -244,6 +246,19 @@ local ACTIONS = {
         account:bumpDevice()
         return { ok = true, msgKey = "UI_ADMIN_PEOPLE_SIGNED_OUT" }
     end,
+    changeNumber = function(data)
+        local id = accountIdOf(data)
+        local account = id and Accounts.getById(id)
+        if not account then return { ok = false, errKey = "UI_ADMIN_PEOPLE_ERR_ACCOUNT" } end
+        local wanted = type(data.newNumber) == "string" and (data.newNumber:gsub("[%s%-%(%)]", "")) or ""
+        -- the log line shows the number the account really had, not the one the panel sent
+        data.number = account.phoneNumber
+        local new, errKey = NumberUtility.changeAccountNumber(account, wanted)
+        if not new then return { ok = false, errKey = errKey } end
+        data.newNumber = new
+        refresh(data.citizenid)
+        return { ok = true, msgKey = "UI_ADMIN_PEOPLE_NUMBER_CHANGED" }
+    end,
     cancelSim = function(data)
         local number = numberOf(data)
         if not number then return { ok = false, errKey = "ADMIN_ERR_INVALID" } end
@@ -272,7 +287,7 @@ lib.callback.register("tgiann-phone:admin:people", function(source, name, data)
     if not action or type(data) ~= "table" then return { ok = false, errKey = "ADMIN_ERR_INVALID" } end
     local result = action(data)
     if result.ok and name ~= "revealPassword" then
-        print(("^3[tgiann-phone] admin %s (%s) people:%s %s^7"):format(GetPlayerName(source) or source, source, name, json.encode({ accountId = data.accountId, number = data.number, citizenid = data.citizenid })))
+        print(("^3[tgiann-phone] admin %s (%s) people:%s %s^7"):format(GetPlayerName(source) or source, source, name, json.encode({ accountId = data.accountId, number = data.number, newNumber = data.newNumber, citizenid = data.citizenid })))
     end
     return result
 end)

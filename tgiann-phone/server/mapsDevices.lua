@@ -139,6 +139,20 @@ local function holderOf(deviceId, accountId, includeLocked)
     return nil
 end
 
+---A number changed (admin, SIM cards off): lock screens that ask to call it show the new one.
+---@param old string
+---@param new string
+function MapsDevices.numberMoved(old, new)
+    if not lostByDevice then return end
+    for deviceId, lost in pairs(lostByDevice) do
+        if lost.number == old then
+            lost.number = new
+            local holder = holderOf(deviceId, lost.accountId, true)
+            if holder then TriggerClientEvent("tgiann-phone:lostModeChanged", holder, { message = lost.message, number = new }) end
+        end
+    end
+end
+
 ---@param deviceId string
 ---@param accountId number
 ---@return boolean

@@ -26,6 +26,7 @@ local function peopleAction(action, name)
             accountId = row.id,
             number = row.number,
             password = form.password,
+            newNumber = form.newNumber,
         })
     end)
 end
@@ -42,6 +43,7 @@ end)
 peopleAction("peopleGiveSim", "giveSim")
 peopleAction("peopleCancelSim", "cancelSim")
 peopleAction("peopleSetPassword", "setPassword")
+peopleAction("peopleChangeNumber", "changeNumber")
 peopleAction("peopleSignOut", "signOut")
 
 -- a distance setting seen as a ring on the ground around the admin (TDrop, show phone nearby...)

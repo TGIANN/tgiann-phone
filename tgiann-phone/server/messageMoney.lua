@@ -23,7 +23,7 @@ local function peerOf(number, data)
         return SmsMessenger.getOtherMember(number, data.conversationId)
     end
     local to = type(data.to) == "string" and data.to:gsub("%D", "") or ""
-    return #to >= 3 and to ~= number and to or nil
+    return NumberUtility.isNumber(to) and to ~= number and to or nil
 end
 
 ---@param data table

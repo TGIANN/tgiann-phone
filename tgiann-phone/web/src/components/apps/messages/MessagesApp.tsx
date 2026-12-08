@@ -7,7 +7,7 @@ import {
 import { faPenToSquare } from "@fortawesome/free-solid-svg-icons";
 import { FaIcon } from "@/components/ui/FaIcon";
 import { useDebouncedValue } from "@tanstack/react-pacer/debouncer";
-import { useAppDispatch, useAppSelector } from "@/app/hooks";
+import { useAppDispatch, useAppSelector, usePhoneNumberCheck } from "@/app/hooks";
 import { setStartChatOpen } from "@/store/chatSlice";
 import { useLang } from "@/hooks/useLang";
 import { useBlurFx } from "@/hooks/useBlurFx";
@@ -28,6 +28,7 @@ import { buildSmsAdapter } from "@/components/apps/messages/smsAdapter";
 import { LINE_CHAT_ADAPTER } from "@/components/apps/messages/lineAdapter";
 import Segmented, { type SegmentedTheme } from "@/components/common/Segmented";
 import { startCall } from "@/lib/call";
+
 import { TgiGlass } from "@/components/glass/TgiGlass";
 import SmsChatMenu from "@/components/apps/messages/SmsChatMenu";
 
@@ -81,6 +82,7 @@ function MessagesHome({ line, tabs }: { line: boolean; tabs?: MessagesTabs }) {
   const dark = useAppSelector((s) => s.settings.theme) === "dark";
   const blurFx = useBlurFx();
   const contacts = useAppSelector((s) => s.contacts.contacts);
+  const isNumber = usePhoneNumberCheck();
   const { activeConversationId, draftAddress, conversations } = useChatApp();
   const chatOpen = activeConversationId !== null || draftAddress !== null;
   const chatAddress =
@@ -325,7 +327,7 @@ function MessagesHome({ line, tabs }: { line: boolean; tabs?: MessagesTabs }) {
             sanitize: (text) => text.replace(/[^\d\s()+-]/g, ""),
             parse: (text) => {
               const digits = text.replace(/\D/g, "");
-              return digits.length >= 3 ? digits : null;
+              return isNumber(digits) ? digits : null;
             },
           }}
         />

@@ -1,5 +1,6 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { ChatConversation, ChatMessage } from "@/types/phone";
+import { numberRenamed } from "@/store/numberRenamed";
 
 interface ThreadState {
   items: ChatMessage[];
@@ -186,6 +187,21 @@ const slice = createSlice({
     },
     /** SIM swap etc., the visible message set of every app changed. */
     invalidateChat: () => initialState,
+  },
+  extraReducers: (b) => {
+    // only Messages addresses are phone numbers (the job line tab shows labels)
+    b.addCase(numberRenamed, (s, a) => {
+      const sms = s.apps.sms;
+      if (!sms) return;
+      const { old, new: next } = a.payload;
+      for (const c of sms.conversations) {
+        if (c.address === old) c.address = next;
+        if (c.lastMessage?.sender === old) c.lastMessage.sender = next;
+      }
+      for (const thread of Object.values(sms.messages)) for (const m of thread.items) if (m.sender === old) m.sender = next;
+      if (sms.draftAddress === old) sms.draftAddress = next;
+      if (sms.myAddress === old) sms.myAddress = next;
+    });
   },
 });
 

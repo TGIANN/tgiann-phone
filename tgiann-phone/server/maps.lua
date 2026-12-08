@@ -33,7 +33,7 @@ end
 ---@return string? digits nil when not a usable phone number
 function MapsServer.number(value)
     local digits = PhoneExports.digits(value)
-    if not digits or #digits < 3 or #digits > 15 then return nil end
+    if not digits or not NumberUtility.isNumber(digits) then return nil end
     return digits
 end
 

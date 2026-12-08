@@ -4,7 +4,7 @@ import { addNotification } from "@/store/notifSlice";
 import { dismissLocalCall, setLocalFailedCall } from "@/store/activeCallSlice";
 import { playSound } from "@/lib/sound";
 import { resolveCallSound } from "@/lib/callSounds";
-import { formatPhoneNumber } from "@/lib/format";
+import { formatPhoneNumber, isPhoneNumber } from "@/lib/format";
 import type { CallActionResult } from "@/types/phone";
 import { mockCall } from "@/dev/mockCalls";
 
@@ -23,7 +23,7 @@ export function showCallError(key: string, number?: string) {
 /** Dials a number from anywhere (keypad, contact card, recents, chat header). */
 export async function startCall(number: string, video = false): Promise<boolean> {
   const digits = number.replace(/\D/g, "");
-  if (digits.length < 3) {
+  if (!isPhoneNumber(digits, store.getState().phone.numberMinLength, store.getState().phone.fixedLines)) {
     showCallError("UI_CALL_ERR_INVALID", digits);
     return false;
   }

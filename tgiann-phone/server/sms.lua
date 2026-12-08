@@ -41,7 +41,7 @@ SmsMessenger = CreatePhoneMessenger("sms", {
     resolveAddress = numberOf,
     resolveTarget = function(fromNumber, target)
         local number = target:gsub("%D", "")
-        if #number < 3 or #number > 15 or number == fromNumber then return nil end
+        if not NumberUtility.isNumber(number) or number == fromNumber then return nil end
         return number
     end,
     -- A number the receiver blocked never reaches them; the sending phone needs signal (a number is live on one phone at a time)

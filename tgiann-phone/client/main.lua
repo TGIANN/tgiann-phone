@@ -148,6 +148,7 @@ local function loadUiData()
         },
         showPhoneNearby = { active = config.showPhoneNearby.active, debug = config.debug == true },
         locationSharing = config.locationSharing ~= false,
+        numberMinLength = config.numberMinLength,
     }
     UiUtility.sendNuiMessage("loadUiData", uiData)
     CustomApps.sync()
@@ -163,6 +164,7 @@ local UI_SECTIONS = {
     textTones = function(out) out.textTones = toneList(config.textTones) end,
     avatarUrlBlacklist = function(out) out.avatarUrlBlacklist = config.avatarUrlBlacklist end,
     locationSharing = function(out) out.locationSharing = config.locationSharing ~= false end,
+    numberMinLength = function(out) out.numberMinLength = config.numberMinLength end,
     showPhoneNearby = function(out) out.showPhoneNearby = { active = config.showPhoneNearby.active, debug = config.debug == true } end,
 }
 
@@ -271,6 +273,21 @@ RegisterNetEvent("tgiann-phone:simState")
 AddEventHandler("tgiann-phone:simState", function(sim)
     if type(sim) == "table" and sim.disabled then Phone.phoneNumber = nil end
     UiUtility.sendNuiMessage("simState", sim)
+end)
+
+-- an admin gave the account a new number (SIM cards off)
+RegisterNetEvent("tgiann-phone:phoneNumber")
+AddEventHandler("tgiann-phone:phoneNumber", function(number)
+    if type(number) ~= "string" then return end
+    Phone.phoneNumber = number
+    UiUtility.sendNuiMessage("phoneNumber", number)
+end)
+
+-- someone this phone knows got a new number (admin, SIM cards off)
+RegisterNetEvent("tgiann-phone:numberRenamed")
+AddEventHandler("tgiann-phone:numberRenamed", function(old, new)
+    if type(old) ~= "string" or type(new) ~= "string" then return end
+    UiUtility.sendNuiMessage("numberRenamed", { old = old, new = new })
 end)
 
 RegisterNetEvent("tgiann-phone:clearUiStorage")

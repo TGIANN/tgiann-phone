@@ -9,6 +9,7 @@ import {
   closePhone,
   setEmailDomain,
   setPhoneMeta,
+  setPhoneNumber,
   setSimState,
   openApp,
   requestUnlock,
@@ -25,6 +26,7 @@ import { addGalleryItem, type GalleryItem } from "@/store/gallerySlice";
 import { isNotifBlocked } from "@/lib/notifOptions";
 import type { PhoneContact } from "@/types/phone";
 import { addMessage, setPeerRead, updateMessage } from "@/store/chatSlice";
+import { numberRenamed } from "@/store/numberRenamed";
 import { activeChatKey, isChatClickData, isViewingChat } from "@/lib/chatApps";
 import { playMessageReceived, playNotificationSound } from "@/lib/sound";
 import {
@@ -202,6 +204,7 @@ export default function App() {
           videoCalls: data?.videoCalls,
           showPhoneNearby: data?.showPhoneNearby,
           locationSharing: data?.locationSharing,
+          numberMinLength: data?.numberMinLength,
           callSounds: data?.callSounds,
           itemImageUrl: data?.itemImageUrl,
           unavailableApps: data?.unavailableApps,
@@ -406,6 +409,20 @@ export default function App() {
   useNuiEvent<SimStatePayload>("simState", (sim) => {
     if (!sim?.number) return;
     dispatch(setSimState(sim));
+  });
+
+  // An admin gave the account a new number (SIM cards off): the own address changes in place, like other people's
+  useNuiEvent<string>("phoneNumber", (number) => {
+    if (typeof number !== "string" || number === "") return;
+    const old = store.getState().phone.phoneNumber;
+    dispatch(setPhoneNumber(number));
+    if (old && old !== number) dispatch(numberRenamed({ old, new: number }));
+  });
+
+  // Someone this phone knows got a new number: contacts, calls, blocks, voicemails and Messages show the new one
+  useNuiEvent<{ old: string; new: string }>("numberRenamed", (data) => {
+    if (typeof data?.old !== "string" || typeof data?.new !== "string") return;
+    dispatch(numberRenamed(data));
   });
 
   // SIM & phone store (NPC) — a game-wide panel, opens with the phone put away

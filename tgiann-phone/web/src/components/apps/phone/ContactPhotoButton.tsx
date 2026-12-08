@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { UserRound } from "lucide-react";
 import store from "@/app/store";
-import { useAppDispatch, useAppSelector } from "@/app/hooks";
+import { useAppDispatch, useAppSelector, usePhoneNumberCheck } from "@/app/hooks";
 import { setEditorPhoto, stashEditorFields } from "@/store/contactsSlice";
 import { useLang } from "@/hooks/useLang";
 import { useProfilePhoto } from "@/hooks/useContactName";
+
 import { openCameraForCapture } from "@/lib/cameraCapture";
 import AvatarActionSheet, { type AvatarSheetTarget } from "@/components/apps/settings/avatar/AvatarActionSheet";
 import Avatar from "@/components/Avatar";
@@ -25,8 +26,9 @@ export default function ContactPhotoButton({ contact, name, number }: ContactPho
   const lang = useLang();
   const dark = useAppSelector((s) => s.settings.theme) === "dark";
   const draft = useAppSelector((s) => s.contacts.editorPhoto);
+  const isNumber = usePhoneNumberCheck();
   const digits = number.replace(/\D/g, "");
-  const sharedPhoto = useProfilePhoto(digits.length >= 3 ? digits : null);
+  const sharedPhoto = useProfilePhoto(isNumber(digits) ? digits : null);
   const [sheetOpen, setSheetOpen] = useState(false);
 
   const saved = contact?.customAvatar ? (contact.avatarUrl ?? "") : "";

@@ -57,6 +57,7 @@ PhoneAdmin.files.phone = {
         -- Discord image links expire after about a day (signed urls), so they always end up broken
         avatarUrlBlacklist = { "discordapp.com", "discordapp.net", "discord.com", "discord.gg" },
         phoneNumberPrefixes = { "212", "310", "404", "555", "702" },
+        numberMinLength = 3,
     },
     sections = {
         simOperator = { type = "text", min = 1, max = 24 },
@@ -110,6 +111,8 @@ PhoneAdmin.files.phone = {
         avatarUrlBlacklist = { type = "names", max = 100, pattern = "^[^%s]+$" },
         -- a generated number is a prefix + 7 digits (10 digits, shown as (212) 345-6789)
         phoneNumberPrefixes = { type = "names", min = 1, max = 50, pattern = "^%d%d%d$", err = "UI_ADMIN_PHONE_ERR_PREFIX" },
+        -- the shortest number a phone accepts (dialing, messages, contacts, an admin given number); the longest is 15
+        numberMinLength = { type = "number", min = 1, max = 10, integer = true },
     },
 }
 
@@ -205,6 +208,7 @@ PhoneAdmin.tab(1, {
         { group = "sharing", icon = "sim-card", title = "UI_ADMIN_PHONE_CARRIER", desc = "UI_ADMIN_PHONE_CARRIER_DESC", fields = {
             { widget = "text", path = "simOperator", max = 24, label = "UI_ADMIN_PHONE_CARRIER_NAME", hint = "UI_ADMIN_PHONE_CARRIER_NAME_HINT" },
             { widget = "tags", path = "phoneNumberPrefixes", max = 50, itemMax = 3, mono = true, placeholder = "555", label = "UI_ADMIN_PHONE_PREFIXES", hint = "UI_ADMIN_PHONE_PREFIXES_HINT" },
+            { widget = "number", path = "numberMinLength", min = 1, max = 10, integer = true, label = "UI_ADMIN_PHONE_NUMBER_MIN", hint = "UI_ADMIN_PHONE_NUMBER_MIN_HINT" },
         } },
         { group = "sharing", icon = "location-dot", title = "UI_ADMIN_PHONE_LOCATION", desc = "UI_ADMIN_PHONE_LOCATION_DESC", fields = {
             { widget = "switch", path = "locationSharing", label = "UI_ADMIN_PHONE_LOCATION_ACTIVE", hint = "UI_ADMIN_PHONE_LOCATION_ACTIVE_HINT" },

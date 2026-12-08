@@ -160,7 +160,7 @@ function TDropSend(source, data, scripted)
     else
         local number = type(data.number) == "string" and data.number:gsub("%D", "") or ""
         local name = type(data.name) == "string" and data.name:sub(1, 80) or ""
-        if #number < 3 or #number > 15 or name == "" then return { ok = false } end
+        if not NumberUtility.isNumber(number) or name == "" then return { ok = false } end
         request = { kind = "number", from = source, fromAccountId = sender.account.id, target = target, number = number, name = name }
         message = t("TDROP_NOTIF_MSG", name)
         detail = { title = name, subtitle = number }

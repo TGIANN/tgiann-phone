@@ -112,7 +112,7 @@ function ContactPhotos.profileMap(keys)
                 if not isFresh("m:" .. email) then emails[#emails + 1] = email end
             else
                 local number = key:gsub("%D", "")
-                if #number >= 3 and #number <= 15 then
+                if NumberUtility.isNumber(number) then
                     wanted[#wanted + 1] = { key = key, cache = "n:" .. number }
                     if not isFresh("n:" .. number) then numbers[#numbers + 1] = number end
                 end
@@ -176,6 +176,14 @@ function ContactPhotos.forViewer(source, number)
         if custom then return custom end
     end
     return ContactPhotos.profileOf(number)
+end
+
+---A number changed (admin, SIM cards off): both are read again, the old one may go to someone else.
+---@param old string
+---@param new string
+function ContactPhotos.numberMoved(old, new)
+    profiles["n:" .. old] = nil
+    profiles["n:" .. new] = nil
 end
 
 ---Drops the custom photo cache of a phone (its contacts changed).

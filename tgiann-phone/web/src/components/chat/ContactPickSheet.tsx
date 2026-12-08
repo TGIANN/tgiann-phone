@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { fetchNui } from "@/lib/nui";
 import { Phone } from "lucide-react";
 import type { ContactsListResult, PhoneContact } from "@/types/phone";
-import { useAppDispatch, useAppSelector } from "@/app/hooks";
+import { useAppDispatch, useAppSelector, usePhoneNumberCheck } from "@/app/hooks";
 import { setContacts } from "@/store/contactsSlice";
 import { useLang } from "@/hooks/useLang";
 import { useSettingsTheme } from "@/components/apps/settings/theme";
@@ -31,6 +31,7 @@ export default function ContactPickSheet({ open, title, onClose, onPick, onNumbe
   const t = useSettingsTheme();
   const contacts = useAppSelector((s) => s.contacts.contacts);
   const loaded = useAppSelector((s) => s.contacts.loaded);
+  const isNumber = usePhoneNumberCheck();
   const [typed, setTyped] = useState("");
   const digits = typed.replace(/\D/g, "");
 
@@ -43,7 +44,7 @@ export default function ContactPickSheet({ open, title, onClose, onPick, onNumbe
     onPick(contact);
   };
   const submitNumber = () => {
-    if (!onNumber || digits.length < 3) return;
+    if (!onNumber || !isNumber(digits)) return;
     setTyped("");
     onNumber(digits);
   };
@@ -84,7 +85,7 @@ export default function ContactPickSheet({ open, title, onClose, onPick, onNumbe
             />
             <button
               onClick={submitNumber}
-              disabled={digits.length < 3}
+              disabled={!isNumber(digits)}
               className="flex size-[calc(var(--u)*40)] shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#34c759] text-white transition duration-150 hover:brightness-110 active:scale-92 disabled:cursor-default disabled:opacity-40"
             >
               <Phone className="w-[calc(var(--u)*18)]" strokeWidth={2} />
