@@ -6,6 +6,9 @@ tgiLib.VersionCheck('tgiann-lib', '5.0.0')
 
 local MESSENGER_METHODS = {
     "addressOf",
+    "hasAddress",
+    "peersOf",
+    "renameQueries",
     "sourcesOf",
     "getOrCreateConversation",
     "isMember",
@@ -75,7 +78,7 @@ end
 exports("CreateMessenger", function(app, hooks, events)
     assert(type(app) == "string" and app ~= "", "CreateMessenger: app id required")
     assert(type(events) == "table" and events.message and events.updated and events.read, "CreateMessenger: message/updated/read event names required")
-    local instance = Messenger:new(app, hooks or {}, events, GetInvokingResource() or GetCurrentResourceName())
+    local instance = Messenger:new(app, hooks or {}, events, GetInvokingResource() or cache.resource)
     return bindMessenger(instance)
 end)
 
@@ -92,7 +95,7 @@ end)
 ---@param hooks SocialHooks
 exports("RegisterSocialApp", function(app, hooks)
     assert(type(app) == "string" and app ~= "", "RegisterSocialApp: app id required")
-    SocialApp:new(app, hooks or {}, GetInvokingResource() or GetCurrentResourceName())
+    SocialApp:new(app, hooks or {}, GetInvokingResource() or cache.resource)
     return true
 end)
 

@@ -1,7 +1,7 @@
 fx_version "cerulean"
 games { "gta5", "gta5enhanced" }
 lua54 "yes"
-version '1.1.0'
+version '1.2.0'
 author 'TGIANN'
 description 'Shared services of tgiann-phone and tgiann-phone-apps: messaging, social core, money, video calls, the phone camera, the phone admin panel'
 

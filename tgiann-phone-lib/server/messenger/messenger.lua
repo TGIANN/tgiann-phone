@@ -174,7 +174,8 @@ local function sanitizeAttachment(data, trusted)
     elseif data.type == "contact" then
         local number = type(data.number) == "string" and data.number:gsub("%D", "") or ""
         local name = type(data.name) == "string" and data.name:sub(1, MAX_ATTACH_NAME) or ""
-        if #number < 3 or #number > 15 or name == "" then return nil end
+        -- the phone decides its shortest number (admin panel), a card only has to carry 1 to 15 digits
+        if number == "" or #number > 15 or name == "" then return nil end
         local photo = type(data.avatarUrl) == "string" and data.avatarUrl or ""
         -- the shared contact's photo can be a TGI Avatar code as well as a link
         local avatarUrl = ((#photo <= 120 and photo:match("^avatar:1:[%w%.%-]+$")) or photo:match("^https?://")) and photo:sub(1, 500) or nil
@@ -836,6 +837,83 @@ function Messenger:setTtl(address, conversationId, ttl)
     self:post(address, conversationId, { kind = "system", body = json.encode({ key = "ttl", by = address, ttl = ttl }) })
     self:deliverConversation(conversationId, self:membersOf(conversationId))
     return true
+end
+
+---Any conversation of this app has the address as a member (an address taken before it is given to someone).
+---@param address string
+---@return boolean
+function Messenger:hasAddress(address)
+    return MySQL.scalar.await(
+        "SELECT 1 FROM tgiann_phone_conversation_members m JOIN tgiann_phone_conversations c ON c.id = m.conversation_id WHERE c.app = ? AND m.address = ? LIMIT 1",
+        { self.app, address }
+    ) ~= nil
+end
+
+---Addresses that share a chat of the app with this one: the phones whose chat lists show it.
+---@param address string
+---@return string[]
+function Messenger:peersOf(address)
+    local rows = MySQL.query.await([[SELECT DISTINCT o.address FROM tgiann_phone_conversation_members m
+        JOIN tgiann_phone_conversations c ON c.id = m.conversation_id AND c.app = ?
+        JOIN tgiann_phone_conversation_members o ON o.conversation_id = m.conversation_id AND o.address <> m.address
+        WHERE m.address = ?]], { self.app, address }) or {}
+    local list = {}
+    for i, row in ipairs(rows) do list[i] = row.address end
+    return list
+end
+
+-- the other address of a direct chat's key ("a:b", sorted), read in SQL; addresses are numbers, they hold no ":"
+local KEY_OTHER = "IF(SUBSTRING_INDEX(c.conv_key, ':', 1) = ?, SUBSTRING_INDEX(c.conv_key, ':', -1), SUBSTRING_INDEX(c.conv_key, ':', 1))"
+
+---The queries that move everything of an address to a new one (a phone number changed): the keys of its 1-on-1
+---chats, the messages and reactions it sent, groups it made and its memberships. They are run by the caller in one
+---transaction with the rest of the number's data. Only chats it is still in are reached (their indexed member
+---rows); the new address must not be in a chat of this app yet (hasAddress).
+---@param old string
+---@param new string
+---@return { query: string, values: any[] }[]
+function Messenger:renameQueries(old, new)
+    return {
+        -- a chat with itself keeps both sides
+        {
+            query = "UPDATE tgiann_phone_conversations SET conv_key = ? WHERE app = ? AND kind = 'direct' AND conv_key = ?",
+            values = { convKey(new, new), self.app, convKey(old, old) },
+        },
+        -- the key is rebuilt like convKey: the smaller address first (byte order, as Lua compares them)
+        {
+            query = ([[UPDATE tgiann_phone_conversations c
+                JOIN tgiann_phone_conversation_members m ON m.conversation_id = c.id AND m.address = ?
+                SET c.conv_key = IF(CAST(? AS BINARY) <= CAST(%s AS BINARY), CONCAT(?, ':', %s), CONCAT(%s, ':', ?))
+                WHERE c.app = ? AND c.kind = 'direct']]):format(KEY_OTHER, KEY_OTHER, KEY_OTHER),
+            values = { old, new, old, new, old, old, new, self.app },
+        },
+        {
+            query = [[UPDATE tgiann_phone_messages ms
+                JOIN tgiann_phone_conversation_members m ON m.conversation_id = ms.conversation_id AND m.address = ?
+                JOIN tgiann_phone_conversations c ON c.id = ms.conversation_id AND c.app = ?
+                SET ms.sender = ? WHERE ms.sender = ?]],
+            values = { old, self.app, new, old },
+        },
+        {
+            query = [[UPDATE tgiann_phone_message_reactions r
+                JOIN tgiann_phone_messages ms ON ms.id = r.message_id
+                JOIN tgiann_phone_conversation_members m ON m.conversation_id = ms.conversation_id AND m.address = ?
+                JOIN tgiann_phone_conversations c ON c.id = ms.conversation_id AND c.app = ?
+                SET r.address = ? WHERE r.address = ?]],
+            values = { old, self.app, new, old },
+        },
+        {
+            query = [[UPDATE tgiann_phone_conversations c
+                JOIN tgiann_phone_conversation_members m ON m.conversation_id = c.id AND m.address = ?
+                SET c.created_by = ? WHERE c.app = ? AND c.created_by = ?]],
+            values = { old, new, self.app, old },
+        },
+        -- last: the queries above find the chats by this membership
+        {
+            query = "UPDATE tgiann_phone_conversation_members m JOIN tgiann_phone_conversations c ON c.id = m.conversation_id SET m.address = ? WHERE c.app = ? AND m.address = ?",
+            values = { new, self.app, old },
+        },
+    }
 end
 
 -- Expired disappearing messages leave the database
