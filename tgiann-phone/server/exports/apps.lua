@@ -9,6 +9,15 @@ end
 PhoneExports.getPhoneAppInstalls = getPhoneAppInstalls
 Export("GetPhoneAppInstalls", getPhoneAppInstalls)
 
+-- App Market entry of an app the calling script adds: its price and whether every phone has it (defaultApp). The
+-- client AddPhoneApp still shows the app; it goes away when the calling resource stops.
+Export("AddPhoneApp", function(app)
+    return AppMarket.addServerApp(app, GetInvokingResource() or cache.resource)
+end)
+Export("RemovePhoneApp", function(id)
+    return AppMarket.removeServerApp(id, GetInvokingResource() or cache.resource)
+end)
+
 ---@param source number
 ---@param appId string
 ---@return boolean

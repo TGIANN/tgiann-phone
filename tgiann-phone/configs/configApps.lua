@@ -3,6 +3,8 @@
 
 -- Your own apps without writing a script, same format as lb-phone's Config.CustomApps.
 -- Apps made for lb-phone that call AddCustomApp work on their own, they do not need a line here.
+-- The App Market takes an app's price and defaultApp only from here or from the server export AddPhoneApp: an app a
+-- script adds only on the client is free and not on the home screen until the player installs it.
 ---@type table<string, PhoneCustomAppConfig>
 config.customApps = {
     -- ["my_app"] = {

@@ -119,14 +119,28 @@ local function buildEntry(app, source, owner, addedAt)
     }
 end
 
+---Price and removable state of an app as the server's App Market keeps them; the phone shows these, not its own.
+---@param id string
+---@param market any
+local function applyMarket(id, market)
+    local app = apps[id]
+    if not app or app.entry.source == "config" or type(market) ~= "table" then return end
+    local entry = app.entry
+    local price = math.max(0, math.floor(tonumber(market.price) or 0))
+    local removable = market.removable ~= false
+    if entry.price == price and entry.removable == removable then return end
+    entry.price, entry.removable, entry.defaultInstalled = price, removable, not removable
+    if ClientState.uiLoaded then UiUtility.sendNuiMessageAsync("customAppAdded", entry) end
+end
+
 ---@param app PhoneCustomApp
 local function registerOnServer(app)
     if app.entry.source == "config" then return end
     local entry = app.entry
-    lib.callback("tgiann-phone:appMarketRegister", false, function() end, {
+    lib.callback("tgiann-phone:appMarketRegister", false, function(market)
+        applyMarket(entry.id, market)
+    end, {
         id = entry.id,
-        price = entry.price,
-        removable = entry.removable,
         name = entry.label,
         game = entry.game,
         category = entry.category,
@@ -275,6 +289,10 @@ end)
 
 OnPlayerLogout(function()
     sessionReady = false
+end)
+
+RegisterNetEvent("tgiann-phone:appMarketCatalog", function(id, market)
+    if type(id) == "string" then applyMarket(id, market) end
 end)
 
 AddEventHandler("onResourceStop", function(resource)

@@ -16,6 +16,7 @@ function AppMarket.isInstalled(id)
     local app = CustomApps.get(id)
     if not app and not CustomApps.isBuiltin(id) then return false end
     if not app and not PhoneApps.isEnabled(id) then return false end
+    if app and app.entry.removable == false then return true end
     local explicit = installs[id]
     if explicit ~= nil then return explicit == true end
     if app then return app.entry.removable == false end
@@ -62,8 +63,8 @@ AddEventHandler("tgiann-phone:appInstallsChanged", function(installedState)
     UiUtility.sendNuiMessageAsync("appInstallsChanged", { installedState = installs })
 end)
 
-RegisterNuiCallback("appMarketBoot", function(data, cb)
-    local result = lib.callback.await("tgiann-phone:appMarketBoot", false, data)
+RegisterNuiCallback("appMarketBoot", function(_, cb)
+    local result = lib.callback.await("tgiann-phone:appMarketBoot", false)
     if type(result) == "table" and type(result.installed) == "table" then AppMarket.setInstalls(result.installed) end
     cb(result)
 end)

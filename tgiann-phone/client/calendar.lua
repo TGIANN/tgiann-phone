@@ -1,5 +1,5 @@
-RegisterNuiCallback("calendarBoot", function(data, cb)
-    cb(lib.callback.await("tgiann-phone:calendarBoot", false, data))
+RegisterNuiCallback("calendarBoot", function(_, cb)
+    cb(lib.callback.await("tgiann-phone:calendarBoot", false))
 end)
 
 RegisterNuiCallback("calendarMonth", function(data, cb)

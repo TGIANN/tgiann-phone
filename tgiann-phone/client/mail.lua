@@ -1,5 +1,5 @@
-RegisterNuiCallback("mailBoot", function(data, cb)
-    cb(lib.callback.await("tgiann-phone:mailBoot", false, data))
+RegisterNuiCallback("mailBoot", function(_, cb)
+    cb(lib.callback.await("tgiann-phone:mailBoot", false))
 end)
 
 RegisterNuiCallback("mailList", function(data, cb)

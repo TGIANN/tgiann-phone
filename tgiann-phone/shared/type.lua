@@ -712,7 +712,7 @@
 ---@field scenario boolean
 ---@field vehicleClasses number[]
 
----@alias PhoneAnimState "none"|"text"|"typing"|"speaker"|"call"|"selfie"|"photo"|"landscape"
+---@alias PhoneAnimState "none"|"text"|"typing"|"speaker"|"call"|"selfie"|"stick"|"photo"|"landscape"
 
 ---A special number that rings every online phone of a job.
 ---Cell tower, a record of data/signalTowers.json (key = its number; admin panel map)
@@ -1351,7 +1351,7 @@
 ---@field name string
 ---@field game boolean
 ---@field category? string
----@field fromConfig boolean
+---@field origin "config"|"server"|"client" where the price and removable state come from
 
 ---@class PhoneAppMarketStats
 ---@field downloads number

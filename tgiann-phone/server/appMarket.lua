@@ -12,6 +12,7 @@ local ERR_NO_LINKS = "UI_APPMARKET_ERR_NO_LINKS"
 local REVIEW_PAGE = 20
 local MAX_OFFSET = 100000
 local MAX_CATALOG = 500
+local MAX_CLIENT_APPS = 64
 local MAX_PRICE = 1000000000
 local TEXT_LIMIT = 255
 local BUSY_MS = 10000
@@ -23,15 +24,18 @@ local LINK_TLDS = {
 
 ---@type table<string, boolean>
 local builtin = {}
+---@type table<string, string> lower-case id -> the id as the catalog or the built-ins spell it
+local spelling = {}
 for _, id in ipairs(PhoneApps.BUILTIN) do
     builtin[id] = true
+    spelling[id:lower()] = id
 end
 
 ---@type table<number, number> account id -> game timer of a purchase in progress
 local busy = {}
----@type table<string, boolean>
-local priceWarned = {}
-local catalogSize = 0
+---@type table<string, number> license -> catalog entries that player's phones added
+local clientAdded = {}
+local clientCatalogSize = 0
 
 ---@return number
 local function now()
@@ -118,14 +122,46 @@ local function defaultInstalled(id)
     return entry ~= nil and not entry.removable
 end
 
----Explicit install choices of the account (absent ids follow the default rule).
+---@param id string
+---@param entry? PhoneCustomAppCatalogEntry nil removes the id
+local function setCatalogEntry(id, entry)
+    CustomAppCatalog[id] = entry
+    spelling[id:lower()] = entry and id or nil
+end
+
+---@param id string
+---@return boolean
+local function isPaid(id)
+    local entry = CustomAppCatalog[id]
+    return entry ~= nil and entry.price > 0
+end
+
+---@param accountId number
+---@return table<string, boolean>
+local function purchasedSet(accountId)
+    local rows = MySQL.query.await("SELECT app_id FROM tgiann_phone_app_purchases WHERE account_id = ?", { accountId }) or {}
+    local set = {}
+    for i = 1, #rows do
+        set[rows[i].app_id] = true
+    end
+    return set
+end
+
+---Explicit install choices of the account (absent ids follow the default rule). A paid app counts as installed only
+---once the account bought it: an install row alone never gives it.
 ---@param accountId number
 ---@return table<string, boolean>
 function AppMarket.getInstalls(accountId)
     local rows = MySQL.query.await("SELECT app_id, installed FROM tgiann_phone_app_installs WHERE account_id = ?", { accountId }) or {}
     local map = {}
+    local purchased
     for i = 1, #rows do
-        map[rows[i].app_id] = isTrue(rows[i].installed)
+        local id, installed = rows[i].app_id, isTrue(rows[i].installed)
+        if installed and isPaid(id) then
+            purchased = purchased or purchasedSet(accountId)
+            installed = purchased[id] == true
+        end
+        map[id] = installed
     end
     return map
 end
@@ -143,7 +179,7 @@ function AppMarket.isInstalled(accountId, id, installs)
         explicit = installs[id]
     else
         local value = MySQL.scalar.await("SELECT installed FROM tgiann_phone_app_installs WHERE account_id = ? AND app_id = ?", { accountId, id })
-        if value ~= nil then explicit = isTrue(value) end
+        if value ~= nil then explicit = isTrue(value) and (not isPaid(id) or AppMarket.isPurchased(accountId, id)) end
     end
     if explicit ~= nil then return explicit end
     return defaultInstalled(id)
@@ -304,45 +340,98 @@ for id, app in pairs(config.customApps or {}) do
     if not AppMarket.validId(id) or builtin[id] or type(app) ~= "table" then
         print(("^1[tgiann-phone] config.customApps[%s] skipped: the id is invalid or belongs to a built-in app^7"):format(tostring(id)))
     else
-        CustomAppCatalog[id] = {
+        setCatalogEntry(id, {
             price = toPrice(app.price),
             removable = app.defaultApp ~= true,
             resource = resourceOfUi(app.ui),
             name = cleanLabel(app.name, 60) or id,
             game = app.game == true,
             category = cleanLabel(app.category, 30),
-            fromConfig = true,
-        }
-        catalogSize = catalogSize + 1
+            origin = "config",
+        })
     end
 end
 
-lib.callback.register("tgiann-phone:appMarketRegister", function(source, data)
-    if type(data) ~= "table" then return false end
-    local id = AppMarket.validId(data.id)
-    if not id or builtin[id] then return false end
-    local price = toPrice(data.price)
+---What the phones show of an app: the price and whether it can be removed come from the catalog, never from a phone.
+---@param entry PhoneCustomAppCatalogEntry
+---@return { price: number, removable: boolean }
+local function marketOf(entry)
+    return { price = entry.price, removable = entry.removable }
+end
+
+---App a script adds from its server side. Its price and whether every phone has it are taken only from here and from
+---config.customApps; an app only a phone reports is free and removable.
+---@param app any PhoneCustomAppInput
+---@param owner string resource that adds the app, it goes away when that resource stops
+---@return boolean ok, string? err
+function AppMarket.addServerApp(app, owner)
+    if type(app) ~= "table" then return false, "missing identifier" end
+    local id = AppMarket.validId(app.identifier)
+    if not id then return false, "invalid identifier" end
+    if builtin[id] or (spelling[id:lower()] and spelling[id:lower()] ~= id) then return false, "app already exists" end
     local existing = CustomAppCatalog[id]
-    if existing then
-        if existing.price ~= price and not priceWarned[id] then
-            priceWarned[id] = true
-            DebugLog(("[tgiann-phone] App Market: %s registered %s with price %d, keeping %d"):format(GetPlayerName(source) or source, id, price, existing.price))
-        end
-        return true
+    if existing and existing.origin ~= "client" and not (existing.origin == "server" and existing.resource == owner) then
+        return false, "app already exists"
     end
-    if catalogSize >= MAX_CATALOG then return false end
-    local resource = type(data.resourceName) == "string" and data.resourceName:match("^[%w_%-%.]+$") and data.resourceName:sub(1, 64) or nil
-    CustomAppCatalog[id] = {
-        price = price,
-        removable = data.removable ~= false,
-        resource = resource,
-        name = cleanLabel(data.name, 60) or id,
-        game = data.game == true,
-        category = cleanLabel(data.category, 30),
-        fromConfig = false,
+    if existing and existing.origin == "client" then clientCatalogSize = clientCatalogSize - 1 end
+    local entry = {
+        price = toPrice(app.price),
+        removable = app.defaultApp ~= true,
+        resource = owner,
+        name = cleanLabel(app.name, 60) or id,
+        game = app.game == true,
+        category = cleanLabel(app.category, 30),
+        origin = "server",
     }
-    catalogSize = catalogSize + 1
+    setCatalogEntry(id, entry)
+    if not existing or existing.price ~= entry.price or existing.removable ~= entry.removable then
+        TriggerClientEvent("tgiann-phone:appMarketCatalog", -1, id, marketOf(entry))
+    end
     return true
+end
+
+---@param id any
+---@param owner string only this resource's app is removed
+---@return boolean ok, string? err
+function AppMarket.removeServerApp(id, owner)
+    id = AppMarket.validId(id)
+    local entry = id and CustomAppCatalog[id]
+    if not entry or entry.origin ~= "server" or entry.resource ~= owner then return false, "app not found" end
+    setCatalogEntry(id, nil)
+    return true
+end
+
+AddEventHandler("onResourceStop", function(resource)
+    for id, entry in pairs(CustomAppCatalog) do
+        if entry.origin == "server" and entry.resource == resource then setCatalogEntry(id, nil) end
+    end
+end)
+
+-- A phone reports an app a script added on the client. A new id joins the catalog free and removable; the answer is
+-- the catalog's price and removable state, which the phone shows instead of its own.
+lib.callback.register("tgiann-phone:appMarketRegister", function(source, data)
+    if type(data) ~= "table" or not Sessions.getReady(source) then return nil end
+    local id = AppMarket.validId(data.id)
+    -- ids are matched without case in the database: one spelling per app
+    if not id or builtin[id] or (spelling[id:lower()] and spelling[id:lower()] ~= id) then return nil end
+    local entry = CustomAppCatalog[id]
+    if not entry then
+        local license = GetPlayerIdentifierByType(source, "license") or tostring(source)
+        local added = clientAdded[license] or 0
+        if added >= MAX_CLIENT_APPS or clientCatalogSize >= MAX_CATALOG then return nil end
+        clientAdded[license] = added + 1
+        clientCatalogSize = clientCatalogSize + 1
+        entry = {
+            price = 0,
+            removable = true,
+            name = cleanLabel(data.name, 60) or id,
+            game = data.game == true,
+            category = cleanLabel(data.category, 30),
+            origin = "client",
+        }
+        setCatalogEntry(id, entry)
+    end
+    return marketOf(entry)
 end)
 
 lib.callback.register("tgiann-phone:appMarketBoot", function(source)
@@ -385,7 +474,7 @@ lib.callback.register("tgiann-phone:appMarketInstall", function(source, data)
     local charged = nil
     local entry = CustomAppCatalog[id]
     local price = entry and entry.price or 0
-    if price > 0 and not AppMarket.isInstalled(accountId, id) and not AppMarket.isPurchased(accountId, id) then
+    if price > 0 and not AppMarket.isPurchased(accountId, id) then
         if not MoneyUtility.chargeBank(session.citizenid, price, ("App Market: %s"):format(entry.name), "app-market", "shop") then
             busy[accountId] = nil
             return { ok = false, error = ERR_NO_MONEY, installedState = AppMarket.getInstalls(accountId) }
