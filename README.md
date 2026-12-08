@@ -90,6 +90,8 @@ What does not carry over:
 
 - The music and live trays (`ShowMusicTray`, `ShowLiveTray`) are accepted but not drawn, and `IsLive` always returns
   `false`.
+- The App Market takes an app's `price` and `defaultApp` only from the server: from `config.customApps` or from the
+  server export `AddPhoneApp`. An app added only from the client is free and players install it from the App Market.
 - InstaPic, Trendy, DarkChat and crypto exports need `tgiann-phone-apps` (a separate, paid pack); without it they
   return empty values.
 - If you also run the real lb-phone, set `lbPhone = false` and delete the `provide 'lb-phone'` line in
@@ -383,7 +385,9 @@ Server-only secrets (log webhooks, the GIPHY key, the TURN relay for video calls
   more. The full list is in the [documentation](https://tgiann.gitbook.io/tgiann/scripts/tgiann-phone).
 - **Hooks** (`tgiann-phone:hook:*` events) for messages sent, calls started, posts created and other actions, to log
   or react in your own scripts.
-- **Custom apps** run in the phone as a page of your resource; the same bridge serves TGIANN and lb-phone apps.
+- **Custom apps** run in the phone as a page of your resource; the same bridge serves TGIANN and lb-phone apps. The
+  client `AddPhoneApp` puts the app on the phone; to sell it or put it on every phone, also call the server export
+  `AddPhoneApp({ identifier, name, price, defaultApp })` from your resource (removed when your resource stops).
 - **Garage backends** for the framework, `tgiann-realparking` and ai-core, in
   [`server/garage/backends`](tgiann-phone/server/garage/backends).
 - **The UI** is React 19, Vite and Tailwind CSS 4; `bun run dev` opens it in a browser with mock data
