@@ -23,8 +23,11 @@ function SignalStore.active()
 end
 
 ---@param source number
----@return number bars 0-4 (always 4 with the signal system off)
+---@return number bars 0-4 (always 4 with the signal system off); tgiann-voice measures them while it runs, jammers included
 function SignalStore.bars(source)
+    if PhoneVoice.running() then return PhoneVoice.bars(source) end
+    -- checked at the server position: a client cannot leave a jammer out of its report
+    if JammerServer.covers(source, "phone") then return 0 end
     if not SignalStore.active() then return 4 end
     return barsOf[source] or 4
 end
@@ -43,6 +46,31 @@ end)
 
 AddEventHandler("playerDropped", function()
     barsOf[source] = nil
+end)
+
+-- A phone that loses its signal leaves its call here too: the hang-up its own client sends is not trusted.
+-- tgiann-voice measures the bars while it runs (its jammers included) and raises this on the server for every change.
+AddEventHandler("tgiann-voice:signalChanged", function(source, kind, bars)
+    if kind == "phone" and bars == 0 then Calls.leave(source, true) end
+end)
+
+-- Without tgiann-voice the phone's own jammers are checked at the players' server positions, once a second and only
+-- while a call and a jammer both exist
+CreateThread(function()
+    while true do
+        Wait(1000)
+        if next(Calls.byId) and next(JammerShared.all()) and not PhoneVoice.running() then
+            local jammed = {}
+            for _, call in pairs(Calls.byId) do
+                for _, p in pairs(call.participants) do
+                    if p.state == "joined" and p.source and JammerServer.covers(p.source, "phone") then
+                        jammed[#jammed + 1] = p.source
+                    end
+                end
+            end
+            for i = 1, #jammed do Calls.leave(jammed[i], true) end
+        end
+    end
 end)
 
 -- Map editor (admin panel)
@@ -159,6 +187,7 @@ end
 ---@param value table|nil nil deletes
 local function commit(file, key, value)
     AdminPanel.Commit({ file = file, action = value and "create" or "delete", key = key, value = value })
+    PhoneVoice.push()
 end
 
 ---Where the edit puts the place: the admin's own position (here) or the map point with the ground height their game read.

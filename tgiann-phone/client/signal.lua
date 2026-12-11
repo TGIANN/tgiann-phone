@@ -21,6 +21,14 @@ PhoneSignal = {
     bars = 4,
 }
 
+-- while tgiann-voice runs it measures the bars from this phone's towers (server/voiceBridge.lua), jammers included
+local VOICE = "tgiann-voice"
+
+---@return boolean
+local function voiceRunning()
+    return GetResourceState(VOICE) == "started"
+end
+
 ---@type { interiorPenalty: number, towers: { x: number, y: number, z: number, full: number, max: number }[], zones: { type: string, x: number, y: number, z: number, radius?: number, penalty: number }[] }
 local settings = { interiorPenalty = 1, towers = {}, zones = {} }
 
@@ -76,13 +84,19 @@ local function measure()
     return math.max(0, best - penalty)
 end
 
+---The phone shows and checks the signal: the panel's switch, or a jammer cut it with the switch off
+---@return boolean
+local function signalOn()
+    return config.signal.active == true or PhoneSignal.bars < 4
+end
+
 local function send()
-    UiUtility.sendNuiMessageAsync("signal", { active = config.signal.active == true, bars = PhoneSignal.bars })
+    UiUtility.sendNuiMessageAsync("signal", { active = signalOn(), bars = PhoneSignal.bars })
 end
 
 ---@return boolean
 function PhoneSignal.noService()
-    return config.signal.active == true and PhoneSignal.bars <= 0
+    return signalOn() and PhoneSignal.bars <= 0
 end
 
 ---@param bars number
@@ -314,10 +328,27 @@ local measuring = false
 -- tower / zone patches applied here: a write waits for its own before it answers the editor
 local applied = 0
 
+---Bars measured here: 0 in a jammer, 4 with the signal off
+local function measureHere()
+    if JammerClient.covered("phone") then return setBars(0) end
+    setBars(config.signal.active and measure() or 4)
+end
+
+---Bars from tgiann-voice, or measured here; while tgiann-voice is stopping its state still reads started but the
+---export call fails, and the bars are measured here
+local function remeasure()
+    if voiceRunning() then
+        local ok, bars = pcall(function() return exports[VOICE]:getSignal("phone") end)
+        if ok and tonumber(bars) then return setBars(tonumber(bars) --[[@as number]]) end
+    end
+    measureHere()
+end
+
 AdminPanel.OnReady(function()
     rebuild()
     -- measured only once the towers are known: an empty list would read 0 bars and drop the call on join
     measuring = true
+    remeasure()
     send()
 end)
 
@@ -325,15 +356,31 @@ end)
 CreateThread(function()
     while true do
         Wait(config.signal.checkInterval)
-        if measuring and config.signal.active then setBars(measure()) end
+        if measuring and config.signal.active and not voiceRunning() and not JammerClient.covered("phone") then setBars(measure()) end
     end
+end)
+
+JammerClient.onChange(function(kind)
+    if kind == "phone" and measuring then remeasure() end
+end)
+
+AddEventHandler("tgiann-voice:signalChanged", function(kind, bars)
+    if kind == "phone" and measuring and tonumber(bars) then setBars(tonumber(bars)) end
+end)
+
+AddEventHandler("onClientResourceStart", function(resource)
+    if resource == VOICE and measuring then remeasure() end
+end)
+
+AddEventHandler("onClientResourceStop", function(resource)
+    if resource == VOICE and measuring then measureHere() end
 end)
 
 for _, file in ipairs({ TOWERS, ZONES, "signal" }) do
     AdminPanel.OnChange(file, nil, function(_, patch)
         if file ~= "signal" then applied = applied + 1 end
         if file == "signal" and patch and patch.section == "active" then
-            if config.signal.active and measuring then setBars(measure()) end
+            if measuring then remeasure() end
             return send()
         end
         if file == "signal" and patch and patch.section and patch.section ~= "interiorPenalty" then return end
@@ -374,7 +421,7 @@ end
 ---@param z number
 ---@return string
 local function placeName(x, y, z)
-    local area = GetLabelText(GetNameOfZone(x, y, z))
+    local area = GetFilenameForAudioConversation(GetNameOfZone(x, y, z))
     if area == "NULL" then area = "" end
     local streetHash = GetStreetNameAtCoord(x, y, z)
     local street = streetHash ~= 0 and GetStreetNameFromHashKey(streetHash) or ""
@@ -456,5 +503,5 @@ AdminPanel.OnAction("signal", function(data)
     return { ok = result.ok == true, value = result }
 end)
 
-Export("GetSignalBars", function() return config.signal.active and PhoneSignal.bars or 4 end)
+Export("GetSignalBars", function() return signalOn() and PhoneSignal.bars or 4 end)
 Export("HasNoSignal", PhoneSignal.noService)

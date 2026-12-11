@@ -166,6 +166,47 @@ function LbServer.setState(source, key, value)
     if state[key] ~= value then state:set(key, value, true) end
 end
 
+-- the player bag values lb-phone sets from its client, by their type; anything else is refused
+---@type table<string, "boolean" | "number">
+local CLIENT_STATES = { phoneOpen = "boolean", instapicIsLive = "boolean", phoneLandscape = "boolean", lbPhoneVariation = "number" }
+local CLIENT_STATE_SETS = 20
+local CLIENT_STATE_WINDOW_MS = 2000
+---@type table<number, { count: number, ends: number }> source -> client state sets in the current window
+local clientStateWindows = {}
+
+RegisterNetEvent("tgiann-phone:lbCompat:setState", function(key, value)
+    local src = source
+    local kind = type(key) == "string" and CLIENT_STATES[key]
+    if not kind or (value ~= false and type(value) ~= kind) then return end
+    if kind == "number" and value and (value ~= math.floor(value) or value < 0 or value > 255) then return end
+    -- clearing is always taken, so a limited set never leaves a state on
+    if value == false then return LbServer.setState(src, key, false) end
+    local now = GetGameTimer()
+    local w = clientStateWindows[src]
+    if not w or now >= w.ends then
+        w = { count = 0, ends = now + CLIENT_STATE_WINDOW_MS }
+        clientStateWindows[src] = w
+    end
+    if w.count >= CLIENT_STATE_SETS then return end
+    w.count = w.count + 1
+    LbServer.setState(src, key, value)
+end)
+
+AddEventHandler("playerDropped", function()
+    clientStateWindows[source] = nil
+end)
+
+AddEventHandler("onResourceStop", function(resource)
+    if resource ~= cache.resource then return end
+    local players = GetPlayers()
+    for i = 1, #players do
+        local state = Player(players[i]).state
+        for key in pairs(CLIENT_STATES) do
+            if state[key] then state:set(key, false, true) end
+        end
+    end
+end)
+
 ---@param source number
 function LbServer.refreshPhoneState(source)
     local number, name = PhoneExports.currentPhone(source)

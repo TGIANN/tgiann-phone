@@ -1,7 +1,7 @@
 fx_version "cerulean"
 games { "gta5", "gta5enhanced" }
 lua54 "yes"
-version '2.3.0'
+version '2.4.0'
 
 -- Lets scripts made for lb-phone find this phone (exports["lb-phone"], GetResourceState("lb-phone")).
 -- Delete this line if you also run the real lb-phone, then set config.compat.lbPhone = false
@@ -96,6 +96,7 @@ client_scripts {
     "client/chat.lua",
     "client/call.lua",
     "client/battery.lua",
+    "client/jammer.lua",
     "client/signal.lua",
     "client/appCall.lua",
     "client/voice.lua",
@@ -188,6 +189,8 @@ server_scripts {
     "server/calls.lua",
     "server/battery.lua",
     "server/admin/phone.lua",
+    "server/voiceBridge.lua",
+    "server/jammer.lua",
     "server/signal.lua",
     "server/company.lua",
     "server/callVoice.lua",
@@ -202,6 +205,7 @@ server_scripts {
     "server/messageMoney.lua",
     "server/giphy.lua",
     "server/camera.lua",
+    "server/flashlight.lua",
     "server/notes.lua",
     "server/mail.lua",
     "server/calendar.lua",

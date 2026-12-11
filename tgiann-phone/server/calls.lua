@@ -35,11 +35,15 @@ lib.callback.register("tgiann-phone:callDecline", function(source)
     return true
 end)
 
-lib.callback.register("tgiann-phone:callHangup", function(source)
+---The player's phone leaves its call: hang-up button, or the server finding it without signal (server/signal.lua)
+---@param source number
+---@param joinedOnly? boolean leave a phone that is still ringing alone
+---@return boolean left
+function Calls.leave(source, joinedOnly)
     local call = Calls.bySource(source)
     if not call then return false end
     local p = call:participantOf(source)
-    if not p then return false end
+    if not p or (joinedOnly and p.state ~= "joined") then return false end
     if call.status == "voicemail" then
         Voicemail.finish(call)
         return true
@@ -55,6 +59,10 @@ lib.callback.register("tgiann-phone:callHangup", function(source)
         call:hangup(source)
     end
     return true
+end
+
+lib.callback.register("tgiann-phone:callHangup", function(source)
+    return Calls.leave(source)
 end)
 
 lib.callback.register("tgiann-phone:callInvite", function(source, data)

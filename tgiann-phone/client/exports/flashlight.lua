@@ -5,6 +5,8 @@ local DRAW_RANGE = 60.0
 local lit = {}
 local drawInterval = nil
 local flashlightOn = false
+---@type boolean what the server was last asked to show other players
+local published = false
 
 local function drawLights()
     local myCoords = GetEntityCoords(cache.ped)
@@ -48,8 +50,9 @@ end)
 
 ---@param on boolean
 local function publish(on)
-    if LocalPlayer.state.flashlight == on then return end
-    LocalPlayer.state:set("flashlight", on, true)
+    if published == on then return end
+    published = on
+    TriggerServerEvent("tgiann-phone:server:setFlashlight", on)
 end
 
 ---@param on boolean true lights the phone flashlight (nearby players see it too)
@@ -65,8 +68,6 @@ local function isPhoneFlashlightOn()
     return flashlightOn
 end
 
-publish(false)
-
 RegisterNuiCallback("setFlashlight", function(data, cb)
     setPhoneFlashlight(type(data) == "table" and data.on == true)
     cb(flashlightOn)
@@ -78,10 +79,6 @@ end)
 
 OnPlayerLogout(function()
     setPhoneFlashlight(false)
-end)
-
-AddEventHandler("onResourceStop", function(resource)
-    if resource == cache.resource then publish(false) end
 end)
 
 PhoneExports.setPhoneFlashlight = setPhoneFlashlight

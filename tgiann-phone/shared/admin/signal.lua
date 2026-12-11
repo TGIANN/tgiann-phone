@@ -11,7 +11,10 @@ PhoneAdmin.files.signal = {
     kind = "settings",
     path = "data/signal.json",
     sync = "all",
-    defaults = { active = true, checkInterval = 2000, interiorPenalty = 1, fullRange = 500, maxRange = 1500 },
+    defaults = {
+        active = true, checkInterval = 2000, interiorPenalty = 1, fullRange = 500, maxRange = 1500,
+        jammer = true, jammerRadius = 30, jammerDuration = 30, jammerPerPlayer = 1,
+    },
     sections = {
         active = { type = "bool" },
         checkInterval = { type = "number", min = 500, max = 10000, integer = true },
@@ -19,8 +22,16 @@ PhoneAdmin.files.signal = {
         -- ranges a new tower starts with
         fullRange = { type = "number", min = 50, max = 19950, integer = true },
         maxRange = { type = "number", min = 100, max = 20000, integer = true },
+        -- the jammer item while tgiann-voice does not run (shared/jammer.lua)
+        jammer = { type = "bool" },
+        jammerRadius = { type = "number", min = 5, max = 500, integer = true },
+        jammerDuration = { type = "number", min = 0, max = 1440, integer = true },
+        jammerPerPlayer = { type = "number", min = 1, max = 20, integer = true },
     },
 }
+
+---@type { active: boolean, radius: number, duration: number, perPlayer: number }
+config.jammer = { active = true, radius = 30, duration = 30, perPlayer = 1 }
 
 -- config.signal = { active, checkInterval } from the panel, the same table refilled on every edit
 ---@type PhoneSignalConfig
@@ -29,6 +40,10 @@ AdminPanel.OnApply("signal", function(_, record)
     if not record then return end
     config.signal.active = record.active ~= false
     config.signal.checkInterval = tonumber(record.checkInterval) or 2000
+    config.jammer.active = record.jammer ~= false
+    config.jammer.radius = tonumber(record.jammerRadius) or 30
+    config.jammer.duration = tonumber(record.jammerDuration) or 30
+    config.jammer.perPlayer = tonumber(record.jammerPerPlayer) or 1
 end)
 
 PhoneAdmin.files.signalTowers = {
@@ -82,6 +97,12 @@ PhoneAdmin.tab(45, {
             { widget = "number", path = "interiorPenalty", min = 0, max = 4, integer = true, label = "UI_ADMIN_SIGNAL_INTERIOR", hint = "UI_ADMIN_SIGNAL_INTERIOR_HINT" },
             { widget = "number", path = "fullRange", min = 50, max = 19950, integer = true, label = "UI_ADMIN_SIGNAL_DEFAULT_FULL", hint = "UI_ADMIN_SIGNAL_DEFAULT_FULL_HINT" },
             { widget = "number", path = "maxRange", min = 100, max = 20000, integer = true, label = "UI_ADMIN_SIGNAL_DEFAULT_MAX", hint = "UI_ADMIN_SIGNAL_DEFAULT_MAX_HINT" },
+        } },
+        { group = "settings", icon = "tower-cell", title = "UI_ADMIN_SIGNAL_JAMMER", desc = "UI_ADMIN_SIGNAL_JAMMER_DESC", fields = {
+            { widget = "switch", path = "jammer", label = "UI_ADMIN_SIGNAL_JAMMER_ACTIVE", hint = "UI_ADMIN_SIGNAL_JAMMER_ACTIVE_HINT" },
+            { widget = "number", path = "jammerRadius", min = 5, max = 500, integer = true, label = "UI_ADMIN_SIGNAL_JAMMER_RADIUS", hint = "UI_ADMIN_SIGNAL_JAMMER_RADIUS_HINT", showIf = { path = "jammer", equals = true } },
+            { widget = "number", path = "jammerDuration", min = 0, max = 1440, integer = true, unit = "UI_ADMIN_UNIT_MINUTES", label = "UI_ADMIN_SIGNAL_JAMMER_DURATION", hint = "UI_ADMIN_SIGNAL_JAMMER_DURATION_HINT", showIf = { path = "jammer", equals = true } },
+            { widget = "number", path = "jammerPerPlayer", min = 1, max = 20, integer = true, label = "UI_ADMIN_SIGNAL_JAMMER_LIMIT", hint = "UI_ADMIN_SIGNAL_JAMMER_LIMIT_HINT", showIf = { path = "jammer", equals = true } },
         } },
     },
 })

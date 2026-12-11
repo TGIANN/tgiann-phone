@@ -26,7 +26,7 @@ if config.usePhoneItem then
         for _, name in ipairs(config.phoneItemNames) do
             exports["tgiann-inventory"]:DisplayItemMetadata(name, phoneKey, label)
         end
-    elseif config["ox_inventory"] then
+    elseif config.ox_inventory then
         SetTimeout(1000, function()
             exports.ox_inventory:displayMetadata({ number = label, [phoneKey] = label })
         end)

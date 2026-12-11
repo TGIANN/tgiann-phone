@@ -214,8 +214,8 @@ function PhoneController:holdPeek(holdMs)
         self.peekUntil = nil
         return
     end
-    local until_ = GetGameTimer() + holdMs
-    if self.peekUntil == nil or until_ > self.peekUntil then self.peekUntil = until_ end
+    local untilMs = GetGameTimer() + holdMs
+    if self.peekUntil == nil or untilMs > self.peekUntil then self.peekUntil = untilMs end
 end
 
 ---A call ended while lifted: drop back shortly.

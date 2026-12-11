@@ -39,7 +39,7 @@ local function guardPauseMenu()
 end
 
 ---Freed while hold-to-look is active so the game turns the camera itself (on foot and in vehicles).
-local LOOK_CONTROLS = { [1] = true, [2] = true, [3] = true, [4] = true, [5] = true, [6] = true }
+local LOOK_CONTROLS = { true, true, true, true, true, true }
 
 function UiUtility.sendNuiMessage(action, data)
     while not ClientState.uiLoaded do Wait(100) end

@@ -15,15 +15,7 @@ local PIN_TEXT_MAX = 200
 local STYLES = { "day", "night" }
 
 ---@type table<integer, MapTurn>
-local TURN_BY_DIRECTION = {
-    [1] = "uturn",
-    [2] = "straight",
-    [3] = "left",
-    [4] = "right",
-    [5] = "straight",
-    [6] = "left",
-    [7] = "right",
-}
+local TURN_BY_DIRECTION = { "uturn", "straight", "left", "right", "straight", "left", "right" }
 
 local CATEGORY_ICONS = {
     health = "hospital",
@@ -167,7 +159,7 @@ local function areaAt(x, y, z)
     local zoneCode = GetNameOfZone(x, y, z)
     local zone = nil
     if type(zoneCode) == "string" and zoneCode ~= "" then
-        zone = GetLabelText(zoneCode)
+        zone = GetFilenameForAudioConversation(zoneCode)
         if not zone or zone == "" or zone == "NULL" then zone = zoneCode end
     end
     return { street = street, zone = zone, postal = Maps.nearestPostal(x, y) }

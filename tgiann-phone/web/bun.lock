@@ -17,7 +17,6 @@
         "@fontsource-variable/oswald": "^5.3.0",
         "@fontsource-variable/playfair-display": "^5.3.0",
         "@fontsource-variable/roboto-slab": "^5.3.0",
-        "@fontsource/inter": "^5.3.0",
         "@fortawesome/fontawesome-svg-core": "^7.3.1",
         "@fortawesome/free-solid-svg-icons": "^7.3.1",
         "@fortawesome/react-fontawesome": "^3.5.0",
@@ -36,7 +35,7 @@
         "@tanstack/react-pacer": "^0.23.0",
         "@tanstack/react-virtual": "^3.14.13",
         "clsx": "^2.1.1",
-        "fivem-nui-react": "^1.2.0",
+        "fivem-nui-react": "^1.4.0",
         "frimousse": "^0.3.0",
         "lexical": "^0.52.0",
         "lucide-react": "^0.577.0",
@@ -164,8 +163,6 @@
     "@fontsource-variable/playfair-display": ["@fontsource-variable/playfair-display@5.3.0", "", {}, "sha512-IHdzTvE8eGIXHteZql7KXoqdc3Gfm+Zs1u4XlSC3MeplkwviT3sx/P6gI0tLwg/xIYLF4ZJYveZ5V+bl9cnDwA=="],
 
     "@fontsource-variable/roboto-slab": ["@fontsource-variable/roboto-slab@5.3.0", "", {}, "sha512-eByKAjLM9td0qsXCOZhlUGfhsjen//epd6/cAJOg+o73RtYBijrI1jz+lTp2X0ebwTCLmKB1+Kt/QiRMgmNPTw=="],
-
-    "@fontsource/inter": ["@fontsource/inter@5.3.0", "", {}, "sha512-RofMylZmjlJEfELXeNHFWBRcSs75rGU/6bV2S2jfnvv/3rPXPGe0LgUJTklcHZ9lM4OZmAVFhcJPnACfb91A3g=="],
 
     "@fortawesome/fontawesome-common-types": ["@fortawesome/fontawesome-common-types@7.3.1", "", {}, "sha512-k0C0sdHmZtAo6dRDtd1Z/qcpyHbL0CKsjV8seMY/21xGhY5Wsv0XRmiI/xEEH4y2c9b1+jvgNs/3EqhV27yUEA=="],
 
@@ -671,7 +668,7 @@
 
     "find-up": ["find-up@5.0.0", "", { "dependencies": { "locate-path": "^6.0.0", "path-exists": "^4.0.0" } }, "sha512-78/PXT1wlLLDgTzDs7sjq9hzz0vXD+zn+7wypEe4fXQxCmdmqfGsEPQxmiCSQI3ajFV91bVSsvNtrJRiW6nGng=="],
 
-    "fivem-nui-react": ["fivem-nui-react@1.2.0", "", { "peerDependencies": { "react": ">=19.0.0" } }, "sha512-BwE6F57YAT0CQH9q3Skv0AO2KF1P6mdeCVP21ChY6m4sRz5lXHAFSU27ErjqP3vfXTmPsW7NsBvYDpFnoyedMQ=="],
+    "fivem-nui-react": ["fivem-nui-react@1.4.0", "", { "peerDependencies": { "react": ">=18.0.0" } }, "sha512-P3/fjVBgq/MFulNOEJ6M5qx1YCZ5Q3DwjKMzmiTDJJvst9ANF3C6OFYnUoLX1L3GxGJ01niIUCeG2FeHDvT+Uw=="],
 
     "flat-cache": ["flat-cache@4.0.1", "", { "dependencies": { "flatted": "^3.2.9", "keyv": "^4.5.4" } }, "sha512-f7ccFPK3SXFHpx15UIGyRJ/FJQctuKZ0zVuN3frBo4HnK3cay9VEW0R6yPYFHC0AgqhukPzKjq22t5DmAyqGyw=="],
 

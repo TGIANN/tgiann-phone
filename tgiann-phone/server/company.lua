@@ -58,7 +58,7 @@ function PhoneCompany.send(source, company, message, coords, anonymous)
     TriggerEvent("tgiann-phone:newCompanyMessage", {
         id = id,
         company = company,
-        sender = anonymous and nil or sender,
+        sender = not anonymous and sender or nil,
         sentByEmployee = false,
         message = text or "",
         coords = point and vector2(point.x, point.y) or nil,

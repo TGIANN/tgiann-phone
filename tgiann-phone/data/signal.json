@@ -5,6 +5,10 @@
       "checkInterval": 2000,
       "fullRange": 500,
       "interiorPenalty": 1,
+      "jammer": true,
+      "jammerDuration": 30,
+      "jammerPerPlayer": 1,
+      "jammerRadius": 30,
       "maxRange": 1500
     }
   },

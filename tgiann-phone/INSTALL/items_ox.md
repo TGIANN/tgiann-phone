@@ -34,3 +34,12 @@
     consume = 0,
     description = 'Card terminal to charge nearby customers',
 },
+-- Signal jammer: put down, phones and radios around it lose their signal (settings: /phoneadmin > Signal)
+['jammer'] = {
+    label = 'Signal Jammer',
+    weight = 1500,
+    stack = true,
+    close = true,
+    consume = 0,
+    description = 'Put it down to cut phone and radio signal around it',
+},

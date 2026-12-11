@@ -56,7 +56,7 @@ end
 ---@param heading number traffic direction of the node
 ---@return vector3?
 local function curbside(pos, heading)
-    local found, side = GetRoadSidePointWithHeading(pos.x, pos.y, pos.z, heading)
+    local found, side = GetRoadBoundaryUsingHeading(pos.x, pos.y, pos.z, heading)
     if not found or not side or #(side - pos) < 0.5 then
         found, side = GetPointOnRoadSide(pos.x, pos.y, pos.z, -1)
     end
@@ -117,7 +117,7 @@ end)
 ---@return string?
 local function labelOrKey(text)
     if not text or text == "" or text == "CARNOTFOUND" then return nil end
-    local label = GetLabelText(text)
+    local label = GetFilenameForAudioConversation(text)
     if label == "NULL" then return text end
     return label
 end

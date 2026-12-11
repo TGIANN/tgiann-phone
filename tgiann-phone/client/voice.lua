@@ -12,6 +12,7 @@
 ---direction and distance of that phone.
 
 local SPATIAL_TICK_MS = 100
+local VOICE = "tgiann-voice"
 local SPATIAL_EPSILON = 0.02
 
 ---@type table<number, PhoneVoiceHear>
@@ -21,6 +22,8 @@ local submixes = {}
 local spatialHolder = nil
 local spatialThread = false
 local lastLeft, lastRight = -1.0, -1.0
+---@type number[] players my voice reaches (the last send set)
+local sending = {}
 
 local RADIO_FX_PARAMS = {
     freq_low = true,
@@ -170,13 +173,23 @@ local function applyVoice(data)
     end
     hearing = newHearing
 
+    sending = data.send or {}
+    if GetResourceState(VOICE) == "started" then
+        exports[VOICE]:setVoiceTargets(sending)
+        return
+    end
     local targets = {}
-    for _, source in ipairs(data.send or {}) do
+    for _, source in ipairs(sending) do
         targets[source] = true
     end
     -- pma-voice re-adds these channels to the voice target on every refresh
     TriggerEvent("tgiann-phone:voiceTargets", targets)
 end
+
+-- tgiann-voice drops a script's targets when it stops: a new run gets the current set again
+AddEventHandler("onClientResourceStart", function(resource)
+    if resource == VOICE and #sending > 0 then exports[VOICE]:setVoiceTargets(sending) end
+end)
 
 RegisterNetEvent("tgiann-phone:voiceSync")
 AddEventHandler("tgiann-phone:voiceSync", function(data)

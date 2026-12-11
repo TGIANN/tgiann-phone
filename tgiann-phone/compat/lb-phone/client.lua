@@ -63,14 +63,20 @@ function LbPhoneCompat.event(name, lbName, ...)
     if LbPhoneCompat.active then TriggerEvent(("lb-phone:%s"):format(lbName or name), ...) end
 end
 
----Replicated player state bag write (lb-phone sets these on the player's own bag, only with the layer on). Never writes nil.
----@param key string
+---@type table<string, any> the value the server was last asked to set per key
+local sentStates = {}
+
+---Replicated player state bag value lb-phone keeps on the player's own bag, set by the server (compat/lb-phone/server.lua), only with the layer on. Never writes nil.
+---@param key "phoneOpen" | "instapicIsLive" | "phoneLandscape" | "lbPhoneVariation"
 ---@param value any
 function LbPhoneCompat.setState(key, value)
     if not LbPhoneCompat.active then return end
     if value == nil then value = false end
-    if LocalPlayer.state[key] == value then return end
-    LocalPlayer.state:set(key, value, true)
+    local current = sentStates[key]
+    if current == nil then current = LocalPlayer.state[key] or false end
+    if current == value then return end
+    sentStates[key] = value
+    TriggerServerEvent("tgiann-phone:lbCompat:setState", key, value)
 end
 
 local setState = LbPhoneCompat.setState

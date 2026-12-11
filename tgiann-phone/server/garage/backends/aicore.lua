@@ -47,6 +47,7 @@ end
 ---@param _job? string
 ---@param from? vector3
 ---@return GarageEntry[]
+---@diagnostic disable-next-line: unused-local
 function GarageAiCore.list(citizenid, _job, from)
     local owned = exports[VEHICLES]:GetVehicles({ type = "character", id = tostring(citizenid) }) or {}
     local list = {}
