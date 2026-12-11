@@ -114,7 +114,7 @@ players install it themselves. Phone, Settings, App Market and Mail always stay.
   <li><b>Call recording</b>, saved to the contact and playable later.</li>
   <li>Do Not Disturb that lets favorites and repeated calls through.</li>
   <li><b>Job lines</b>: 911, 311 or any number you add reaches the players of a job by call or message (on duty only, if you want).</li>
-  <li>Voice through <a href="https://github.com/AvarianKnight/pma-voice">pma-voice</a>.</li>
+  <li>Voice through <a href="https://github.com/TGIANN/tgiann-voice">TGIANN Voice</a> or <a href="https://github.com/AvarianKnight/pma-voice">pma-voice</a>.</li>
 </ul>
 </td>
 </tr></table>
@@ -333,7 +333,7 @@ players install it themselves. Phone, Settings, App Market and Mail always stay.
 </tr><tr>
 <td valign="top"><b>Setup</b> on a new phone: theme, account, TGI Avatar, Pulse pet, wallpaper, PIN.</td>
 <td valign="top">A <b>lost or stolen</b> phone shows its owner's message and number, and can be erased.</td>
-<td valign="top"><b>Signal</b> from cell towers: weaker far from a tower, indoors and in tunnels or subways.</td>
+<td valign="top"><b>Signal</b> from cell towers: weaker far from a tower, indoors and in tunnels or subways. Players put a <b>jammer</b> down and phones and radios around it lose their signal.</td>
 </tr></table>
 
 - **Phone items and SIM cards:** the account lives on the phone item, so phones can be traded, stolen and found. Insert
@@ -417,9 +417,10 @@ The same three folders are what the [Cfx.re Portal](https://portal.cfx.re) ships
    | `tgiann-vehicle-images` | vehicle pictures of the Garage app (optional) | [Claim TGIANN Phone on tgiann.com](https://www.tgiann.com/package/fivem-phone) (free), then your [Cfx.re Portal](https://portal.cfx.re) |
 
    If you still have an old `tgiann-core` folder, delete it: `tgiann-lib` replaced it. Calls need
-   [pma-voice](https://github.com/AvarianKnight/pma-voice) with the module in
-   [`tgiann-phone/INSTALL/pma-voice`](tgiann-phone/INSTALL/pma-voice). Without `tgiann-voice-lib` the rest of the phone
-   works and the server console says what is off.
+   [TGIANN Voice](https://github.com/TGIANN/tgiann-voice) (nothing to copy: it measures the signal from the phone's
+   towers and settings and brings its own jammers), or [pma-voice](https://github.com/AvarianKnight/pma-voice) with
+   the module in [`tgiann-phone/INSTALL/pma-voice`](tgiann-phone/INSTALL/pma-voice). Without `tgiann-voice-lib` the
+   rest of the phone works and the server console says what is off.
 2. Download `tgiann-phone-all.zip` from the [latest release](https://github.com/TGIANN/tgiann-phone/releases/latest)
    and put the three folders in your `resources` (or clone this repo as `resources/[tgiann-phone]`).
 3. Add the items: [`items_ox.md`](tgiann-phone/INSTALL/items_ox.md) for ox_inventory,
