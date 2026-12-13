@@ -417,7 +417,7 @@ local function conversationOf(row, address)
     return {
         id = row.conversation_id,
         kind = group and "group" or nil,
-        address = group and nil or (row.other_address or address),
+        address = not group and (row.other_address or address) or nil,
         title = row.title,
         avatarUrl = row.avatar_url,
         description = row.description,
