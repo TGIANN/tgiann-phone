@@ -55,11 +55,15 @@ local function spawnProp(id, jammer)
         return
     end
     -- removed while the model loaded
-    if props[id] ~= 0 then return SetModelAsNoLongerNeeded(model) end
+    if props[id] ~= 0 then
+        SetModelAsNoLongerNeeded(model)
+        return
+    end
     -- picked up while the model loaded
     if JammerShared.all()[JammerShared.key(id)] ~= jammer then
         props[id] = nil
-        return SetModelAsNoLongerNeeded(model)
+        SetModelAsNoLongerNeeded(model)
+        return
     end
     local prop = CreateObject(model, jammer.x, jammer.y, jammer.z, false, false, false)
     SetModelAsNoLongerNeeded(model)

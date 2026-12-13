@@ -71,6 +71,12 @@ function JammerShared.read(value)
 end
 
 ---Within reach of a player at px, py, pz (about 1 m above the feet): 2 m flat, height within 1 m of the feet.
+---@param px number
+---@param py number
+---@param pz number
+---@param x number
+---@param y number
+---@param z number
 ---@return boolean
 function JammerShared.inReach(px, py, pz, x, y, z)
     local dx, dy = px - x, py - y
@@ -93,6 +99,9 @@ end
 
 ---Whether a live jammer of the kind covers a point.
 ---@param kind "radio"|"phone"
+---@param x number
+---@param y number
+---@param z number
 ---@param stopping? string a resource that is stopping
 ---@return boolean
 function JammerShared.covers(kind, x, y, z, stopping)

@@ -70,6 +70,7 @@ local function add(jammer, cid, id)
 end
 
 -- the jammers of this script's last run: the server game timer goes on across a restart
+---@type table<string, string> jammer id -> placer's citizen id
 local placers = {}
 local find = StartFindKvp(PLACER_KVP)
 repeat
@@ -125,7 +126,10 @@ local function use(src)
     if not canHandle(src) then return end
     local player = tgiLib.getPlayer(src)
     if not player then return end
-    if placedCount(tostring(player:getCid())) >= config.jammer.perPlayer then return Notify(src, "JAMMER_LIMIT", "error") end
+    if placedCount(tostring(player:getCid())) >= config.jammer.perPlayer then
+        Notify(src, "JAMMER_LIMIT", "error")
+        return
+    end
     pending[src] = GetGameTimer() + 10000
     TriggerClientEvent(PLACE_EVENT, src)
 end
