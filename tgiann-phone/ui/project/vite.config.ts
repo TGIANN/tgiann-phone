@@ -7,7 +7,7 @@ import babel from "@rolldown/plugin-babel";
 import tailwindcss from "@tailwindcss/vite";
 
 
-const LIB_MAPTILES = path.resolve(__dirname, "../../tgiann-phone-lib/maptiles");
+const LIB_MAPTILES = path.resolve(__dirname, "../../../tgiann-phone-lib/maptiles");
 const PHONE_RESOURCE = path.resolve(__dirname, "..");
 /** Code shared with tgiann-phone-apps (video calls, avatars, pets...). */
 const LIB_SHARED = path.resolve(__dirname, "shared");
@@ -15,9 +15,9 @@ const LIB_SHARED = path.resolve(__dirname, "shared");
 const DEMO_MEDIA = path.resolve(LIB_SHARED, "demo-media");
 
 /** Demo build: straight into the tgiann-demos site (C:/TGIANN/tgiann-demos, demo.tgiann.com/phone/). */
-const DEMO_OUT = "../../../../../../../../../../tgiann-demos/public/phone";
+const DEMO_OUT = "../../../../../../../../../../../tgiann-demos/public/phone";
 /** Second product page of the same demo (tgiann-phone-apps): a page that loads the phone build through <base>. */
-const DEMO_APPS_PAGE = "../../../../../../../../../../tgiann-demos/public/phone-apps";
+const DEMO_APPS_PAGE = "../../../../../../../../../../../tgiann-demos/public/phone-apps";
 
 /** Demo build: the map tiles next to the page (the game reads them from tgiann-phone-lib), and the phone-apps page. */
 function demoFiles(): Plugin {
@@ -149,7 +149,7 @@ export default defineConfig(({ command, mode }) => ({
   base: "./",
   build: {
     emptyOutDir: true,
-    outDir: mode === "demo" ? DEMO_OUT : "../ui/build",
+    outDir: mode === "demo" ? DEMO_OUT : "../build",
     chunkSizeWarningLimit: 1600,
     // Game build: src/dev keeps only what the dev panel uses
     rollupOptions:

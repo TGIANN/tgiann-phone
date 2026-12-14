@@ -20,8 +20,8 @@ Image.MAX_IMAGE_PIXELS = None
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 UI_ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
-DEFAULT_SRC = os.path.normpath(os.path.join(UI_ROOT, "..", "tgiann-esc-map-nonbuild", "map"))
-DEFAULT_OUT = os.path.normpath(os.path.join(UI_ROOT, "..", "..", "[tgiann-subscription-pack]", "tgiann-phone-lib", "maptiles"))
+DEFAULT_SRC = os.path.normpath(os.path.join(UI_ROOT, "..", "..", "..", "..", "tgiann-esc-map", "ui", "project", "map"))
+DEFAULT_OUT = os.path.normpath(os.path.join(UI_ROOT, "..", "..", "..", "tgiann-phone-lib", "maptiles"))
 SEA_TILES_TS = os.path.join(UI_ROOT, "src", "lib", "maps", "seaTiles.ts")
 REPORT_PATH = os.path.join(HERE, "out", "report.json")
 

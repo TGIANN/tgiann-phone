@@ -4,5 +4,5 @@ import { execSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-const dir = fileURLToPath(new URL("../../../../../[encrypted]/tgiann-phone-apps-nonbuild/", import.meta.url));
+const dir = fileURLToPath(new URL("../../../../../tgiann-phone-apps/ui/project/", import.meta.url));
 if (existsSync(dir)) execSync("bun run build:demo", { cwd: dir, stdio: "inherit" });

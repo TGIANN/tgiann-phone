@@ -9,7 +9,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-os.environ.setdefault("TILES", os.path.join(HERE, "..", "..", "..", "..", "[tgiann-subscription-pack]", "tgiann-phone-lib", "maptiles"))
+os.environ.setdefault("TILES", os.path.join(HERE, "..", "..", "..", "..", "..", "tgiann-phone-lib", "maptiles"))
 
 import common  # noqa: E402
 import dark  # noqa: E402

@@ -2,7 +2,7 @@
 // so the demo never shows a [KEY] the game has a text for.
 import { readFileSync, writeFileSync } from "node:fs";
 
-const EN = new URL("../../languages/en.lua", import.meta.url);
+const EN = new URL("../../../languages/en.lua", import.meta.url);
 const OUT = new URL("../src/lib/devLang.ts", import.meta.url);
 
 const lua = readFileSync(EN, "utf8");
