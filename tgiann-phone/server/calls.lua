@@ -1,4 +1,3 @@
----@tlua nostrict
 ---NUI callbacks of the call system + recents/blocked lists.
 
 local RECENTS_PAGE = 30

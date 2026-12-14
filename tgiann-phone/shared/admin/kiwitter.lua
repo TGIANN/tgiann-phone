@@ -1,4 +1,3 @@
----@tlua nostrict
 -- Kiwitter in the phone admin panel: app limits, the Premium and verified badge sale, what every badge unlocks
 -- (data/kiwitter.json, server only, server/admin/kiwitter.lua) and the moderation tabs of tgiann-phone-lib (reports,
 -- closed reports, accounts with Premium and badges).

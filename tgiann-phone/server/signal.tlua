@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Cell signal: clients measure their bars (client/signal.lua) and report them; calls and messages check them here.
 ---config.signal.active turns it on. Towers and dead zones are admin lib records (shared/admin/signal.lua) that reach
 ---every player as snapshot + deltas; the map editor in the panel writes them through the callback below, which
@@ -35,7 +34,7 @@ function SignalStore.noService(source: number): boolean
     return SignalStore.bars(source) <= 0
 end
 
-RegisterNetEvent("tgiann-phone:signal", function(bars)
+RegisterNetEvent("tgiann-phone:signal", function(bars: any)
     bars = tonumber(bars)
     if not bars then return end
     barsOf[source] = math.max(0, math.min(4, math.floor(bars)))
@@ -47,7 +46,7 @@ end)
 
 -- A phone that loses its signal leaves its call here too: the hang-up its own client sends is not trusted.
 -- tgiann-voice measures the bars while it runs (its jammers included) and raises this on the server for every change.
-AddEventHandler("tgiann-voice:signalChanged", function(source, kind, bars)
+AddEventHandler("tgiann-voice:signalChanged", function(source: integer, kind: string, bars: integer)
     if kind == "phone" and bars == 0 then Calls.leave(source, true) end
 end)
 
@@ -96,9 +95,10 @@ local function cleanLabel(value: any): string
     local text = value:sub(1, LABEL_MAX * 4)
     local length, bad = utf8.len(text)
     -- invalid bytes, or the cut split the last character: keep the valid start
-    if not length then text = text:sub(1, bad - 1) end
+    if not length and bad then text = text:sub(1, bad - 1) end
     text = text:gsub("^%s+", ""):gsub("%s+$", "")
-    if utf8.len(text) > LABEL_MAX then text = text:sub(1, utf8.offset(text, LABEL_MAX + 1) - 1) end
+    local cut = (utf8.len(text) or 0) > LABEL_MAX and utf8.offset(text, LABEL_MAX + 1)
+    if cut then text = text:sub(1, cut - 1) end
     return text
 end
 
@@ -128,7 +128,7 @@ AdminPanel.OnReady(function()
 end)
 
 -- the new tower ranges keep a gap between full signal and range, like a tower's own
-AdminPanel.Rule("signal", function(record)
+AdminPanel.Rule("signal", function(record?: table)
     if record and (tonumber(record.maxRange) or 0) < (tonumber(record.fullRange) or 0) + RANGE_GAP then return false, "UI_ADMIN_SIGNAL_ERR_RANGES" end
     return true
 end)
@@ -152,7 +152,8 @@ local function freeLabel(base: any, fallback: string, except): string
     local label, count = base, 1
     while used[label] do
         count = count + 1
-        local short = utf8.len(base) > LABEL_MAX - 4 and base:sub(1, utf8.offset(base, LABEL_MAX - 3) - 1) or base
+        local cut = (utf8.len(base) or 0) > LABEL_MAX - 4 and utf8.offset(base, LABEL_MAX - 3)
+        local short = cut and base:sub(1, cut - 1) or base
         label = ("%s %d"):format(short, count)
     end
     return label
@@ -278,7 +279,7 @@ local OPS: table<string, fun(payload: table, source: number): table> = {
 local budget = AdminPanelWriteBudget:new(30, 10)
 AddEventHandler("playerDropped", function() budget:forget(source) end)
 
-lib.callback.register("tgiann-phone:admin:signal", function(source, op, payload)
+lib.callback.register("tgiann-phone:admin:signal", function(source, op: any, payload: any)
     if not AdminPanel.IsAdmin(source) then return { ok = false, msgKey = "UI_ADMIN_SIGNAL_ERR_NO_PERM" } end
     local handler = type(op) == "string" and OPS[op]
     if not handler then return { ok = false } end

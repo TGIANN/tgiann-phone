@@ -1,4 +1,3 @@
----@tlua nostrict
 ---People tab of the phone admin panel: database rows asked for one page at a time (AdminPanel.OnQuery / OnFetch),
 ---the buttons run through tgiann-phone:admin:people. Only the asking admin sees answers.
 
@@ -8,7 +7,7 @@ local LIMIT = 25
 local function uiText(key, ...)
     local text = GetLang()[key] or key
     local args = { ... }
-    return (text:gsub("{(%d+)}", function(i) return tostring(args[tonumber(i) + 1] or "") end))
+    return (text:gsub("{(%d+)}", function(i) return tostring(args[(tonumber(i) or 0) + 1] or "") end))
 end
 
 ---One pass over the players per request instead of one per looked-up character

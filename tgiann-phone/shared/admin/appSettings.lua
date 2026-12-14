@@ -1,4 +1,3 @@
----@tlua nostrict
 -- Settings of the built-in apps in the admin panel (data/appSettings.json, every player reads it): Camera, Voice
 -- Recorder, Calendar, Mail, Maps, Clock, Health, money transfers, App Market, Garage and the e-mail codes of social
 -- app accounts. The sections are config.<app> (shared/admin/live.lua), read where they are used.

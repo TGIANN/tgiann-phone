@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Video calls: WebRTC runs in the phones, tgiann-phone-lib relays the signaling and hands out the ICE servers.
 ---Every active call keeps a lib video session with its joined phones (number -> source).
 
@@ -46,7 +45,7 @@ AddEventHandler("tgiann-phone:hook:callEnded", function(callId)
 end)
 
 ---Camera on/off for the call; everyone in the call learns it through the state push.
-lib.callback.register("tgiann-phone:callVideo", function(source, data)
+lib.callback.register("tgiann-phone:callVideo", function(source, data: any)
     if not config.videoCalls.active then return { ok = false, error = "UI_CALL_ERR_VIDEO_OFF" } end
     local call = joinedIn(source)
     if not call or type(data) ~= "table" then return { ok = false, error = "UI_CALL_ERR_NOT_ACTIVE" } end

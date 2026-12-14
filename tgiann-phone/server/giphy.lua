@@ -1,4 +1,3 @@
----@tlua nostrict
 ---GIF and sticker search for Messages through GIPHY. The key stays on the server.
 ---Every answer is cached in memory and in the database (survives restarts) and shared by all players: the same search
 ---or trending page is fetched from GIPHY once. Outgoing requests are counted per hour; past config.giphy.requestsPerHour

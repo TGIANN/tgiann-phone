@@ -1,4 +1,3 @@
----@tlua nostrict
 -- Phone store (NPC shop): prices, phones sold, prompt distances and the blip in data/shop.json (config.shop), every
 -- store a record of data/shopLocations.json (config.shopLocations: its name and clerk ped). Read where used, the
 -- clerks and blips are rebuilt on every edit (client/shop.lua).

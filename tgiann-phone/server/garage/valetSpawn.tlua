@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Garage valet delivery: charge, spawn point from the client, server-side spawn, garage state, refund on failure.
 local SPAWN_POINT_TIMEOUT = 10000
 local SPAWN_WAIT = 5000
@@ -18,7 +17,7 @@ end
 ---Road point the player's client picked, checked against the player's server position.
 local function requestSpawnPoint(source: number): { x: number, y: number, z: number, h: number }?
     local p = promise.new()
-    lib.callback("tgiann-phone:garageSpawnPoint", source, function(point) p:resolve(point or false) end)
+    lib.callback("tgiann-phone:garageSpawnPoint", source, function(point: any) p:resolve(point or false) end)
     SetTimeout(SPAWN_POINT_TIMEOUT, function() p:resolve(false) end)
     local point = Citizen.Await(p)
     if type(point) ~= "table" then return nil end
@@ -99,7 +98,7 @@ local function deliver(source: number, session: PhoneSession, plate: string): { 
     return { ok = true, charged = price }
 end
 
-lib.callback.register("tgiann-phone:garageValet", function(source, data)
+lib.callback.register("tgiann-phone:garageValet", function(source, data: any)
     local session, plate = GarageServer.request(source, data)
     if not session or not plate then return { ok = false, error = "failed" } end
     local citizenid = session.citizenid

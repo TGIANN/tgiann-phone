@@ -1,4 +1,3 @@
----@tlua nostrict
 AppMarket = {}
 
 ---@type table<string, PhoneCustomAppCatalogEntry>
@@ -508,7 +507,7 @@ lib.callback.register("tgiann-phone:customAppServerUse", function(source, data)
     local session = Sessions.getReady(source)
     local id = type(data) == "table" and AppMarket.validId(data.id) or nil
     local app = id and type(config.customApps) == "table" and config.customApps[id] or nil
-    if not session or not app or not app.onServerUse then return false end
+    if not session or not id or not app or not app.onServerUse then return false end
     if not AppMarket.isInstalled(session.account.id, id) then return false end
     app.onServerUse(source)
     return true

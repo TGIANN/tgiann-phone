@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Clock app: alarms, world clock cities, saved timers and the running timer / stopwatch of an account.
 ---One row per account, every section a JSON column the UI replaces as a whole.
 
@@ -59,7 +58,7 @@ end
 
 local CLEANERS = {}
 
-function CLEANERS.alarms(value)
+function CLEANERS.alarms(value: any)
     local sounds, seen = soundSet(), {}
     return cleanList(value, config.clock.maxAlarms or 30, function(alarm)
         if type(alarm) ~= "table" then return nil end
@@ -80,7 +79,7 @@ function CLEANERS.alarms(value)
     end)
 end
 
-function CLEANERS.cities(value)
+function CLEANERS.cities(value: any)
     local seen = {}
     return cleanList(value, config.clock.maxCities or 20, function(city)
         if type(city) ~= "string" or #city > 40 or not city:match("^[%l%d_]+$") or seen[city] then return nil end
@@ -89,7 +88,7 @@ function CLEANERS.cities(value)
     end)
 end
 
-function CLEANERS.presets(value)
+function CLEANERS.presets(value: any)
     local seen = {}
     return cleanList(value, config.clock.maxPresets or 12, function(preset)
         if type(preset) ~= "table" then return nil end
@@ -101,7 +100,7 @@ function CLEANERS.presets(value)
     end)
 end
 
-function CLEANERS.timer(value)
+function CLEANERS.timer(value: any)
     if type(value) ~= "table" then return nil end
     local duration = cleanInt(value.duration, 1000, MAX_TIMER_MS)
     if not duration then return nil end
@@ -120,7 +119,7 @@ function CLEANERS.timer(value)
     return timer
 end
 
-function CLEANERS.stopwatch(value)
+function CLEANERS.stopwatch(value: any)
     if type(value) ~= "table" then return nil end
     local elapsed = tonumber(value.elapsed)
     if not elapsed or elapsed < 0 then return nil end
@@ -139,7 +138,7 @@ function CLEANERS.stopwatch(value)
     return stopwatch
 end
 
-function CLEANERS.prefs(value)
+function CLEANERS.prefs(value: any)
     local sounds = soundSet()
     value = type(value) == "table" and value or {}
     return { timerSound = cleanSound(value.timerSound, sounds) }

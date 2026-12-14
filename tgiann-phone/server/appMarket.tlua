@@ -1,4 +1,3 @@
----@tlua nostrict
 AppMarket = {}
 
 ---@type table<string, PhoneCustomAppCatalogEntry>
@@ -218,7 +217,7 @@ end
 
 function AppMarket.getStats(): table<string, PhoneAppMarketStats>
     local stats = {}
-    local function entryOf(id)
+    local function entryOf(id: string)
         local entry = stats[id]
         if not entry then
             entry = { downloads = 0, rating = 0, ratingCount = 0 }
@@ -352,7 +351,7 @@ end)
 
 -- A phone reports an app a script added on the client. A new id joins the catalog free and removable; the answer is
 -- the catalog's price and removable state, which the phone shows instead of its own.
-lib.callback.register("tgiann-phone:appMarketRegister", function(source, data)
+lib.callback.register("tgiann-phone:appMarketRegister", function(source, data: any)
     if type(data) ~= "table" or not Sessions.getReady(source) then return nil end
     local id = AppMarket.validId(data.id)
     -- ids are matched without case in the database: one spelling per app
@@ -400,7 +399,7 @@ lib.callback.register("tgiann-phone:appMarketBoot", function(source)
     }
 end)
 
-lib.callback.register("tgiann-phone:appMarketInstall", function(source, data)
+lib.callback.register("tgiann-phone:appMarketInstall", function(source, data: any)
     local session = Sessions.getReady(source)
     if not session then return { ok = false, error = ERR_UNAVAILABLE, installedState = {} } end
     local accountId = session.account.id
@@ -434,7 +433,7 @@ lib.callback.register("tgiann-phone:appMarketInstall", function(source, data)
     return { ok = ok, error = err, installedState = installs or AppMarket.getInstalls(accountId), charged = charged }
 end)
 
-lib.callback.register("tgiann-phone:appMarketUninstall", function(source, data)
+lib.callback.register("tgiann-phone:appMarketUninstall", function(source, data: any)
     local session = Sessions.getReady(source)
     if not session then return { ok = false, error = ERR_UNAVAILABLE, installedState = {} } end
     local accountId = session.account.id
@@ -444,7 +443,7 @@ lib.callback.register("tgiann-phone:appMarketUninstall", function(source, data)
     return { ok = ok, error = err, installedState = installs or AppMarket.getInstalls(accountId) }
 end)
 
-lib.callback.register("tgiann-phone:appMarketReviews", function(source, data)
+lib.callback.register("tgiann-phone:appMarketReviews", function(source, data: any)
     local session = Sessions.getReady(source)
     local id = type(data) == "table" and AppMarket.validId(data.id) or nil
     if not session or not id then return { reviews = {}, hasMore = false } end
@@ -470,7 +469,7 @@ lib.callback.register("tgiann-phone:appMarketReviews", function(source, data)
     return { reviews = reviews, hasMore = #rows > REVIEW_PAGE }
 end)
 
-lib.callback.register("tgiann-phone:appMarketRate", function(source, data)
+lib.callback.register("tgiann-phone:appMarketRate", function(source, data: any)
     local session = Sessions.getReady(source)
     local id = type(data) == "table" and AppMarket.validId(data.id) or nil
     local stars = id and type(data.stars) == "number" and math.floor(data.stars) or 0
@@ -504,11 +503,11 @@ lib.callback.register("tgiann-phone:appMarketRate", function(source, data)
     return { ok = true, rating = rating, ratingCount = count }
 end)
 
-lib.callback.register("tgiann-phone:customAppServerUse", function(source, data)
+lib.callback.register("tgiann-phone:customAppServerUse", function(source, data: any)
     local session = Sessions.getReady(source)
     local id = type(data) == "table" and AppMarket.validId(data.id) or nil
     local app = id and type(config.customApps) == "table" and config.customApps[id] or nil
-    if not session or not app or not app.onServerUse then return false end
+    if not session or not id or not app or not app.onServerUse then return false end
     if not AppMarket.isInstalled(session.account.id, id) then return false end
     app.onServerUse(source)
     return true

@@ -1,4 +1,3 @@
----@tlua nostrict
 ---@param id string|number unique pin id (per resource)
 ---@param resource? string resource that owns the pin (removed when it stops)
 ---@return boolean ok, string? err
@@ -23,12 +22,12 @@ PhoneExports.addMapPin = addMapPin
 PhoneExports.updateMapPin = updateMapPin
 PhoneExports.removeMapPin = removeMapPin
 
-Export("AddMapPin", function(id, data)
+Export("AddMapPin", function(id: any, data: any)
     return addMapPin(id, data, GetInvokingResource())
 end)
-Export("UpdateMapPin", function(id, patch)
+Export("UpdateMapPin", function(id: any, patch: any)
     return updateMapPin(id, patch, GetInvokingResource())
 end)
-Export("RemoveMapPin", function(id)
+Export("RemoveMapPin", function(id: any)
     return removeMapPin(id, GetInvokingResource())
 end)

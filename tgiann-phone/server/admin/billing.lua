@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Billing settings of the phone admin panel (data/billing.json) turned into config.billing, which the billing code reads
 ---at every use. Built from the shipped defaults at load, so code running before the data file is read sees real values.
 

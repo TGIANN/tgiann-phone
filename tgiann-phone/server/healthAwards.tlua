@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Health awards: checked after every tracker upload. Daily ones at most once a day, streaks when a ring closes, lifetime
 ---totals every few minutes. Earned awards keep a count with the first and last time, and send a notification.
 PhoneHealthAwards = {}
@@ -8,15 +7,15 @@ local STREAK_DAYS = 120
 
 ---Daily awards: repeatable, at most once per day. `test(day, goals)`.
 local DAILY = {
-    { id = "perfect_day", test = function(d, g) return d.kcal >= g.move and d.exercise >= g.exercise and d.stand >= g.stand end },
-    { id = "double_move", test = function(d, g) return d.kcal >= g.move * 2 end },
-    { id = "triple_move", test = function(d, g) return d.kcal >= g.move * 3 end },
-    { id = "steps_10k", test = function(d) return d.steps >= 10000 end },
-    { id = "steps_20k", test = function(d) return d.steps >= 20000 end },
-    { id = "heart_180", test = function(d) return d.hrMax >= 180 end, once = true },
-    { id = "first_move", test = function(d, g) return d.kcal >= g.move end, once = true },
-    { id = "first_exercise", test = function(d, g) return d.exercise >= g.exercise end, once = true },
-    { id = "first_stand", test = function(d, g) return d.stand >= g.stand end, once = true },
+    { id = "perfect_day", test = function(d: table, g: table) return d.kcal >= g.move and d.exercise >= g.exercise and d.stand >= g.stand end },
+    { id = "double_move", test = function(d: table, g: table) return d.kcal >= g.move * 2 end },
+    { id = "triple_move", test = function(d: table, g: table) return d.kcal >= g.move * 3 end },
+    { id = "steps_10k", test = function(d: table) return d.steps >= 10000 end },
+    { id = "steps_20k", test = function(d: table) return d.steps >= 20000 end },
+    { id = "heart_180", test = function(d: table) return d.hrMax >= 180 end, once = true },
+    { id = "first_move", test = function(d: table, g: table) return d.kcal >= g.move end, once = true },
+    { id = "first_exercise", test = function(d: table, g: table) return d.exercise >= g.exercise end, once = true },
+    { id = "first_stand", test = function(d: table, g: table) return d.stand >= g.stand end, once = true },
 }
 
 ---Lifetime totals (one time each).
@@ -38,7 +37,7 @@ local dayState: table<number, { day: string, got: table<string, boolean>, best: 
 ---@type table<number, number> last lifetime check per account
 local lifetimeAt = {}
 
-local function bitCount(mask)
+local function bitCount(mask: integer)
     local count = 0
     for i = 0, 23 do
         if (mask >> i) & 1 == 1 then count = count + 1 end

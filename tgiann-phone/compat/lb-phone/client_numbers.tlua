@@ -1,4 +1,3 @@
----@tlua nostrict
 -- lb-phone custom numbers: a script answers calls to a number on this client (taxi lines, hotlines...).
 -- The call runs on this phone only with the normal call screen; the script accepts, renames or ends it,
 -- the server's ForwardCall turns it into a real call (compat/lb-phone/server_calls.lua).
@@ -97,7 +96,7 @@ function StartLocalCall(data)
         deny = function()
             finish(call, "declined", false)
         end,
-        setName = function(name)
+        setName = function(name: any)
             if active ~= call or type(name) ~= "string" then return end
             call.view.fixedLine = name
             push(call)
@@ -144,7 +143,7 @@ RegisterNetEvent("tgiann-phone:lbCustomForward", function()
     active = nil
 end)
 
-export("CreateCustomNumber", function(number, data)
+export("CreateCustomNumber", function(number: any, data: any)
     local key = LbPhoneCompat.digits(number) or (type(number) == "string" and number) or nil
     if not key or type(data) ~= "table" or not data.onCall then return false, "invalid_data" end
     if numbers[key] then return false, "number_taken" end
@@ -152,7 +151,7 @@ export("CreateCustomNumber", function(number, data)
     return true
 end)
 
-export("RemoveCustomNumber", function(number)
+export("RemoveCustomNumber", function(number: any)
     local key = LbPhoneCompat.digits(number) or (type(number) == "string" and number) or nil
     local entry = key and numbers[key]
     if not entry then return false, "not_found" end
@@ -161,14 +160,14 @@ export("RemoveCustomNumber", function(number)
     return true
 end)
 
-export("CreateDynamicCustomNumber", function(validator, data)
+export("CreateDynamicCustomNumber", function(validator: any, data: any)
     if not validator or type(data) ~= "table" or not data.onCall then return nil end
     dynamicSeq += 1
     dynamic[dynamicSeq] = { resource = GetInvokingResource() or cache.resource, validator = validator, data = data }
     return dynamicSeq
 end)
 
-export("RemoveDynamicCustomNumber", function(id)
+export("RemoveDynamicCustomNumber", function(id: any)
     local entry = dynamic[tonumber(id) or -1]
     if not entry then return false, "not_found" end
     if entry.resource ~= (GetInvokingResource() or cache.resource) then return false, "not_owner" end

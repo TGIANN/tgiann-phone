@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Garage: valet vehicle setup (props, fuel, keys) and remote effects on the entity owner.
 
 local ENTITY_TIMEOUT = 10000
@@ -8,16 +7,16 @@ local FLASH_STEP = 250
 local KEY_ORDER = { "tgiann-hotwire", "qbx_vehiclekeys", "qb-vehiclekeys", "wasabi_carlock" }
 
 local KEY_SYSTEMS = {
-    ["tgiann-hotwire"] = function(vehicle)
+    ["tgiann-hotwire"] = function(vehicle: integer)
         exports["tgiann-hotwire"]:CheckKeyInIgnitionWhenSpawn(vehicle)
     end,
-    ["qbx_vehiclekeys"] = function(_, _, netId)
+    ["qbx_vehiclekeys"] = function(_: integer, _: string, netId: integer)
         TriggerServerEvent("tgiann-phone:garageGiveKeys", netId)
     end,
-    ["qb-vehiclekeys"] = function(_, plate)
+    ["qb-vehiclekeys"] = function(_: integer, plate: string)
         TriggerEvent("vehiclekeys:client:SetOwner", plate)
     end,
-    ["wasabi_carlock"] = function(_, plate)
+    ["wasabi_carlock"] = function(_: integer, plate: string)
         exports["wasabi_carlock"]:GiveKey(plate)
     end,
 }

@@ -1,8 +1,7 @@
----@tlua nostrict
 -- Checks of the Phone tab (data/phone.json) and of the item names of every panel feature.
 
 -- one key per phone action: two binds on one key would both fire
-AdminPanel.Rule("phone", function(record)
+AdminPanel.Rule("phone", function(record?: table)
     if not record then return true end
     local look = record.lookWhileOpen
     local hold = look and look.active and look.holdToLook and look.holdToLook.active and look.holdToLook.key or nil
@@ -18,7 +17,7 @@ AdminPanel.Rule("phone", function(record)
     return true
 end)
 
-AdminPanel.Rule("billing", function(record)
+AdminPanel.Rule("billing", function(record?: table)
     if not record then return true end
     local paper, pos = record.paperItem or {}, record.pos or {}
     local wanted = { billingPaper = paper.active and paper.itemName or false, billingPos = pos.active and pos.itemName or false }

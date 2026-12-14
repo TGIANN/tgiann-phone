@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Maps (Maps): saved places, plus helpers shared by the sharing and device files.
 MapsServer = {}
 

@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Maps: position/route stream, waypoint, area lookups, postals, pins and Find hooks.
 Maps = {}
 

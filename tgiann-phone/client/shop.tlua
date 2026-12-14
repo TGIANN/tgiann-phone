@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Phone store: clerk peds with a press-E prompt, the store panel lives in the phone NUI.
 Shop = {
     isOpen = false,
@@ -57,7 +56,7 @@ end
 
 -- The HUD is hidden while the store is open: every core notification is mirrored into the store panel
 RegisterNetEvent("tgiann-lib:notifData")
-AddEventHandler("tgiann-lib:notifData", function(text, msgType, time)
+AddEventHandler("tgiann-lib:notifData", function(text: string, msgType?: string, time?: number)
     if not Shop.isOpen then return end
     UiUtility.sendNuiMessage("shopNotif", { text = text, type = msgType, time = time or 5000 })
 end)

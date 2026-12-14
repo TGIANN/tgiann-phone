@@ -1,4 +1,3 @@
----@tlua nostrict
 ---GIF and sticker search for Messages through GIPHY. The key stays on the server.
 ---Every answer is cached in memory and in the database (survives restarts) and shared by all players: the same search
 ---or trending page is fetched from GIPHY once. Outgoing requests are counted per hour; past config.giphy.requestsPerHour
@@ -36,7 +35,7 @@ local function budgetLeft(): boolean
 end
 
 local function urlEncode(text: string): string
-    return (text:gsub("[^%w%-_%.~]", function(c) return ("%%%02X"):format(c:byte()) end))
+    return (text:gsub("[^%w%-_%.~]", function(c: string) return ("%%%02X"):format(c:byte()) end))
 end
 
 ---@param item table GIPHY object
@@ -103,7 +102,7 @@ local function answer(key: string, url: string, offset: number, ttl): table
     return final
 end
 
-lib.callback.register("tgiann-phone:giphySearch", function(source, data)
+lib.callback.register("tgiann-phone:giphySearch", function(source, data: any)
     if not Sessions.getReady(source) or type(data) ~= "table" then return { ok = false } end
     local key = config.giphy and config.giphy.apiKey or ""
     if key == "" then return { ok = false, error = "UI_GIF_DISABLED" } end

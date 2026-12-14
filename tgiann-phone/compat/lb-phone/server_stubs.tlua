@@ -1,4 +1,3 @@
----@tlua nostrict
 -- lb-phone compatibility (server): exports of features tgiann-phone does not have (yet).
 -- They return lb-phone's "nothing" values so calling scripts keep running. With config.debug on,
 -- the first call of each one prints a warning to the server console.
@@ -29,7 +28,7 @@ appsExport("AddUserToDarkChatChannel", false)
 appsExport("RemoveUserFromDarkChatChannel", false)
 
 local function darkChatSender(name: string)
-    LbServer.export(name, function(username, channel, value, cb)
+    LbServer.export(name, function(username: any, channel: any, value: any, cb: any)
         local handled, ok = LbServer.apps(name, username, channel, value)
         if not handled then LbServer.warnOnce(name, "needs tgiann-phone-apps, it returns false") end
         ok = handled and ok == true
@@ -41,11 +40,11 @@ darkChatSender("SendDarkChatMessage")
 darkChatSender("SendDarkChatLocation")
 
 -- Battery (server/battery.lua)
-LbServer.export("SaveBattery", function(source)
+LbServer.export("SaveBattery", function(source: any)
     if tonumber(source) then BatteryStore.save(tonumber(source) --[[@as number]]) end
 end)
 LbServer.export("SaveAllBatteries", BatteryStore.saveAll)
-LbServer.export("IsPhoneDead", function(phoneNumber)
+LbServer.export("IsPhoneDead", function(phoneNumber: any)
     local source = PhoneExports.getSourceByNumber(phoneNumber)
     return source ~= nil and BatteryStore.isDead(source)
 end)
@@ -59,7 +58,7 @@ appsExport("GetOwnedCoin", false)
 
 -- Client side crypto exports: the player is the target
 local CLIENT_CRYPTO = { GetCoinValue = true, GetCryptoWallet = true, GetOwnedCoin = true }
-lib.callback.register("tgiann-phone:lbCrypto", function(source, name, coin)
+lib.callback.register("tgiann-phone:lbCrypto", function(source, name: any, coin: any)
     if not CLIENT_CRYPTO[name] then return nil end
     local handled, result
     if name == "GetCoinValue" then

@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Key script bridge of Garage: who holds keys, handing keys over, door locks.
 GarageKeys = {}
 
@@ -39,7 +38,7 @@ function GarageKeys.allowQbxGrant(source: number, netId: number)
     qbxGrants[source] = { netId = netId, expires = GetGameTimer() + QBX_GRANT_TTL }
 end
 
-RegisterNetEvent("tgiann-phone:garageGiveKeys", function(netId)
+RegisterNetEvent("tgiann-phone:garageGiveKeys", function(netId: any)
     local source = source
     local grant = qbxGrants[source]
     qbxGrants[source] = nil

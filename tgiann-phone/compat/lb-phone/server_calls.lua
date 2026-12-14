@@ -1,4 +1,3 @@
----@tlua nostrict
 -- lb-phone compatibility (server): calls. CreateCall / GetCall / EndCall / IsInCall, the call events
 -- (lb-phone:newCall, lb-phone:callAnswered, lb-phone:callEnded) and the call state bags
 -- (onCallWith, callAnswered, mutedCall, otherMutedCall, speakerphone).

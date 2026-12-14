@@ -1,4 +1,3 @@
----@tlua nostrict
 ---People tab of the phone admin panel: database rows asked for one page at a time (AdminPanel.OnQuery / OnFetch),
 ---the buttons run through tgiann-phone:admin:people. Only the asking admin sees answers.
 
@@ -8,7 +7,7 @@ local LIMIT = 25
 local function uiText(key: string, ...: any): string
     local text = GetLang()[key] or key
     local args = { ... }
-    return (text:gsub("{(%d+)}", function(i) return tostring(args[tonumber(i) + 1] or "") end))
+    return (text:gsub("{(%d+)}", function(i: string) return tostring(args[(tonumber(i) or 0) + 1] or "") end))
 end
 
 ---One pass over the players per request instead of one per looked-up character
@@ -86,7 +85,7 @@ local function search(query: string)
             record = { citizenid = citizenid, name = entry.name or names[citizenid] or citizenid, online = online[citizenid] ~= nil, numbersText = table.concat(entry.numbers, ", ") },
         }
     end
-    table.sort(list, function(a, b)
+    table.sort(list, function(a: { record: { online: boolean, name: any } }, b: { record: { online: boolean, name: any } })
         if a.record.online ~= b.record.online then return a.record.online end
         return tostring(a.record.name) < tostring(b.record.name)
     end)
@@ -175,13 +174,13 @@ local function detail(citizenid: string)
     }
 end
 
-AdminPanel.OnQuery("people", function(_, query)
+AdminPanel.OnQuery("people", function(_: number, query: AdminPanelQuery)
     local text = query.search:match("^%s*(.-)%s*$")
     if #text < 2 then return { rows = {} } end
     return { rows = search(text) }
 end)
 
-AdminPanel.OnFetch("people", function(_, key)
+AdminPanel.OnFetch("people", function(_: number, key: string)
     return detail(key)
 end)
 
@@ -208,14 +207,14 @@ local function refresh(citizenid: any)
 end
 
 local ACTIONS = {
-    revealPassword = function(data)
+    revealPassword = function(data: table)
         local id = accountIdOf(data)
         local password = id and MySQL.scalar.await("SELECT password FROM tgiann_phone_accounts WHERE id = ?", { id })
         if not password then return { ok = false, errKey = "UI_ADMIN_PEOPLE_NO_PASSWORD" } end
         -- only the asking admin sees it: the answer of the button, shown in that admin's panel only
         return { ok = true, password = password }
     end,
-    setPassword = function(data)
+    setPassword = function(data: table)
         local id = accountIdOf(data)
         local password = type(data.password) == "string" and data.password or ""
         if not id or #password < 4 or #password > 64 then return { ok = false, errKey = "UI_ADMIN_PEOPLE_ERR_PASSWORD" } end
@@ -225,14 +224,14 @@ local ACTIONS = {
         return { ok = true, msgKey = "UI_ADMIN_PEOPLE_PASSWORD_SAVED" }
     end,
     -- Every phone signed in to the account shows "signed in on another phone" and asks for the password again
-    signOut = function(data)
+    signOut = function(data: table)
         local id = accountIdOf(data)
         local account = id and Accounts.getById(id)
         if not account then return { ok = false, errKey = "UI_ADMIN_PEOPLE_ERR_ACCOUNT" } end
         account:bumpDevice()
         return { ok = true, msgKey = "UI_ADMIN_PEOPLE_SIGNED_OUT" }
     end,
-    changeNumber = function(data)
+    changeNumber = function(data: table)
         local id = accountIdOf(data)
         local account = id and Accounts.getById(id)
         if not account then return { ok = false, errKey = "UI_ADMIN_PEOPLE_ERR_ACCOUNT" } end
@@ -245,14 +244,14 @@ local ACTIONS = {
         refresh(data.citizenid)
         return { ok = true, msgKey = "UI_ADMIN_PEOPLE_NUMBER_CHANGED" }
     end,
-    cancelSim = function(data)
+    cancelSim = function(data: table)
         local number = numberOf(data)
         if not number then return { ok = false, errKey = "ADMIN_ERR_INVALID" } end
         NumberUtility.bumpGeneration(number)
         refresh(data.citizenid)
         return { ok = true, msgKey = "UI_ADMIN_PEOPLE_SIM_CANCELLED" }
     end,
-    giveSim = function(data)
+    giveSim = function(data: table)
         local number = numberOf(data)
         local citizenid = type(data.citizenid) == "string" and data.citizenid or nil
         local src = citizenid and onlineSources()[citizenid]
@@ -267,7 +266,7 @@ local ACTIONS = {
     end,
 }
 
-lib.callback.register("tgiann-phone:admin:people", function(source, name, data)
+lib.callback.register("tgiann-phone:admin:people", function(source, name: any, data: any)
     if not AdminPanel.IsAdmin(source) then return { ok = false, errKey = "ADMIN_ERR_NO_PERM" } end
     local action = ACTIONS[name]
     if not action or type(data) ~= "table" then return { ok = false, errKey = "ADMIN_ERR_INVALID" } end

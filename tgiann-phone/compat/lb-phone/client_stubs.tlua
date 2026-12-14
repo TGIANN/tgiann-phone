@@ -1,4 +1,3 @@
----@tlua nostrict
 -- lb-phone features tgiann-phone does not have. Every export still exists so calling scripts never
 -- break: each one returns a safe value and prints one warning per export when config.debug is on.
 -- Replace a stub with a real body here when the matching feature is added to tgiann-phone.
@@ -12,10 +11,10 @@ stub("IsLive", function() return false end)
 LbPhoneCompat.export("IsPhoneDead", PhoneBattery.isDead)
 LbPhoneCompat.export("GetBattery", function() return config.battery.active and math.floor(PhoneBattery.level + 0.5) or 100 end)
 LbPhoneCompat.export("IsCharging", function() return PhoneBattery.charging end)
-LbPhoneCompat.export("SetBattery", function(battery)
+LbPhoneCompat.export("SetBattery", function(battery: any)
     if tonumber(battery) then PhoneBattery.set(tonumber(battery) --[[@as number]], true) end
 end)
-LbPhoneCompat.export("ToggleCharging", function(charging) PhoneBattery.setCharging(charging == true) end)
+LbPhoneCompat.export("ToggleCharging", function(charging: any) PhoneBattery.setCharging(charging == true) end)
 
 AddEventHandler("tgiann-phone:phoneDied", function()
     if LbPhoneCompat.active then TriggerEvent("lb-phone:phoneDied") end
@@ -28,13 +27,13 @@ LbPhoneCompat.export("GetCompanyCallsStatus", PhoneExports.getCompanyCallsStatus
 LbPhoneCompat.export("ToggleCompanyCalls", PhoneExports.setCompanyCalls)
 
 -- Crypto: tgiann-phone-apps Moonshot (coin = its ticker)
-LbPhoneCompat.export("GetCoinValue", function(coin)
+LbPhoneCompat.export("GetCoinValue", function(coin: any)
     return lib.callback.await("tgiann-phone:lbCrypto", false, "GetCoinValue", coin)
 end)
 LbPhoneCompat.export("GetCryptoWallet", function()
     return lib.callback.await("tgiann-phone:lbCrypto", false, "GetCryptoWallet") or {}
 end)
-LbPhoneCompat.export("GetOwnedCoin", function(coin)
+LbPhoneCompat.export("GetOwnedCoin", function(coin: any)
     return lib.callback.await("tgiann-phone:lbCrypto", false, "GetOwnedCoin", coin) or nil
 end)
 
@@ -89,21 +88,21 @@ local function updateOwned(kind: string, id: any, patch, value)
 end
 
 -- Music / activity trays: accepted and remembered, nothing is shown on the phone
-stub("ShowMusicTray", function(options)
+stub("ShowMusicTray", function(options: any)
     if type(options) ~= "table" then return false, "invalid_options" end
     return own("musicTray", options.id, options)
 end)
-stub("UpdateMusicTray", function(id, patch, value) return updateOwned("musicTray", id, patch, value) end)
-stub("RemoveMusicTray", function(id)
+stub("UpdateMusicTray", function(id: any, patch: any, value: any) return updateOwned("musicTray", id, patch, value) end)
+stub("RemoveMusicTray", function(id: any)
     if disown("musicTray", id) then return true end
     return false, "not_found"
 end)
-stub("ShowLiveTray", function(options)
+stub("ShowLiveTray", function(options: any)
     if type(options) ~= "table" then return nil end
     return own("liveTray", nil, options)
 end)
-stub("UpdateLiveTray", function(id, patch, value) return updateOwned("liveTray", id, patch, value) end)
-stub("RemoveLiveTray", function(id)
+stub("UpdateLiveTray", function(id: any, patch: any, value: any) return updateOwned("liveTray", id, patch, value) end)
+stub("RemoveLiveTray", function(id: any)
     if disown("liveTray", id) then return true end
     return false, "not_found"
 end)

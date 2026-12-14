@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Health tracker: what the character's body does, measured once a second and sent to the server every minute.
 ---The server keeps it only while the player's phone is signed in.
 Health = { heartRate = 0, activity = "rest" }
@@ -56,7 +55,7 @@ local function kcalOf(activity: string, speed: number)
     return met * config.health.bodyWeight / 3600
 end
 
-local function sampleHeartRate(hr, resting)
+local function sampleHeartRate(hr: number, resting: boolean)
     local bpm = math.floor(hr + 0.5)
     acc.hrMin = acc.hrCount == 0 and bpm or math.min(acc.hrMin, bpm)
     acc.hrMax = math.max(acc.hrMax, bpm)

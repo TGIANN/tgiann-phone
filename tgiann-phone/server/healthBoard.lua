@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Health leaderboards: today, the last 7 days or all time, by steps, Move (kcal) or distance on foot. Accounts that
 ---hid themselves are left out; names and photos come from the phone profile. Boards are cached for a minute.
 

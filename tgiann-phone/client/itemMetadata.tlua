@@ -1,11 +1,10 @@
----@tlua nostrict
 if config.usePhoneItem then
     -- Phone items in and out of the inventory (tgiann-lib item hooks): the server checks again whether this player
     -- still carries a phone, so a dropped phone stops ringing without asking the inventory on every ring
     local phoneItems = {}
     for _, name in ipairs(config.phoneItemNames) do phoneItems[name] = true end
     local pending = false
-    local function phoneItemChanged(itemName)
+    local function phoneItemChanged(itemName?: string)
         if not phoneItems[itemName] or pending then return end
         pending = true
         SetTimeout(250, function()

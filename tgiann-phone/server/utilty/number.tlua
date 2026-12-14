@@ -1,4 +1,3 @@
----@tlua nostrict
 NumberUtility = {}
 
 local MAX_ATTEMPTS = 50
@@ -14,8 +13,7 @@ function NumberUtility.isNumber(digits: string): boolean
     return (#digits >= config.numberMinLength and #digits <= MAX_LENGTH) or Calls.fixedLine(digits) ~= nil
 end
 
-local function fromRow(row: table?): PhoneNumberInfo?
-    if not row then return nil end
+local function fromRow(row: table): PhoneNumberInfo
     return {
         number = row.number,
         ownerCitizenid = row.owner_citizenid,
@@ -72,7 +70,7 @@ function NumberUtility.getInfo(number: string): PhoneNumberInfo
         MySQL.insert.await("INSERT IGNORE INTO tgiann_phone_numbers (number) VALUES (?)", { number })
         return { number = number, generation = 1 }
     end
-    return fromRow(row) --[[@as PhoneNumberInfo]]
+    return fromRow(row)
 end
 
 ---A SIM card copy is valid while its generation matches the registry.

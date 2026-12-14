@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Cell signal bars: the best tower wins (full bars inside its full range, then 3/2/1 in equal steps up to its max range),
 ---minus the interior penalty or the highest dead zone penalty the player stands in. config.signal.active turns it on;
 ---towers and zones are admin lib records (shared/admin/signal.lua) kept up to date by the lib (snapshot + deltas).
@@ -232,7 +231,7 @@ local function previewScene(coords: vector3)
         local distance = #(coords.xy - vector2(tower.x, tower.y))
         if distance <= tower.max then reaching[#reaching + 1] = { tower = tower, distance = distance } end
     end
-    table.sort(reaching, function(a, b) return a.distance < b.distance end)
+    table.sort(reaching, function(a: { distance: number }, b: { distance: number }) return a.distance < b.distance end)
     local scene = { towers = {}, zones = {} }
     for index = 1, math.min(PREVIEW_TOWERS, #reaching) do scene.towers[index] = reaching[index].tower end
     for _, zone in ipairs(settings.zones) do
@@ -337,8 +336,9 @@ JammerClient.onChange(function(kind)
     if kind == "phone" and measuring then remeasure() end
 end)
 
-AddEventHandler("tgiann-voice:signalChanged", function(kind, bars)
-    if kind == "phone" and measuring and tonumber(bars) then setBars(tonumber(bars)) end
+AddEventHandler("tgiann-voice:signalChanged", function(kind: string, bars: integer)
+    local level = tonumber(bars)
+    if kind == "phone" and measuring and level then setBars(level) end
 end)
 
 AddEventHandler("onClientResourceStart", function(resource)
@@ -350,7 +350,7 @@ AddEventHandler("onClientResourceStop", function(resource)
 end)
 
 for _, file in ipairs({ TOWERS, ZONES, "signal" }) do
-    AdminPanel.OnChange(file, nil, function(_, patch)
+    AdminPanel.OnChange(file, nil, function(_: any, patch?: AdminPanelPatch)
         if file ~= "signal" then applied = applied + 1 end
         if file == "signal" and patch and patch.section == "active" then
             if measuring then remeasure() end
@@ -411,12 +411,13 @@ local function writePayload(values: table)
     local origin = interiorOrigin()
     if origin then payload.interior = { x = origin.x, y = origin.y, z = origin.z } end
     local x, y, z
+    local valueX, valueY = tonumber(values.x), tonumber(values.y)
     if values.here then
         payload.here = true
         local coords = GetEntityCoords(cache.ped)
         x, y, z = coords.x, coords.y, coords.z
-    elseif tonumber(values.x) and tonumber(values.y) then
-        x, y = tonumber(values.x) + 0.0, tonumber(values.y) + 0.0
+    elseif valueX and valueY then
+        x, y = valueX + 0.0, valueY + 0.0
         z = groundZ(x, y)
         payload.x, payload.y, payload.z = x, y, z
     end
@@ -429,7 +430,7 @@ end
 
 local WRITES = { addTower = true, addZone = true, update = true, move = true, remove = true }
 
-AdminPanel.OnAction("signal", function(data)
+AdminPanel.OnAction("signal", function(data: table)
     local values = type(data.values) == "table" and data.values or {}
     local op = values.op
     if op == "status" then

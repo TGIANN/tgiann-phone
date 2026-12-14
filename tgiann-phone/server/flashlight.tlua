@@ -1,4 +1,3 @@
----@tlua nostrict
 -- Other players draw the phone flashlight from the "flashlight" player bag (client/exports/flashlight.lua); only the server writes it.
 
 local SWITCH_ONS = 6
@@ -19,7 +18,7 @@ local function allowOn(src: number): boolean
     return true
 end
 
-RegisterNetEvent("tgiann-phone:server:setFlashlight", function(on)
+RegisterNetEvent("tgiann-phone:server:setFlashlight", function(on: any)
     local src = source
     local state = Player(src).state
     if on ~= true then

@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Client-side phone lifecycle: open/close, the pocket peek and the server-resolved phone state.
 ---@class PhoneController : OxClass
 ---@field isOpen boolean fully open, the UI has focus
@@ -307,7 +306,7 @@ end)
 
 local deadEvents = 0
 
-AddEventHandler("tgiLib:playerdead", function(dead)
+AddEventHandler("tgiLib:playerdead", function(dead: boolean)
     deadEvents = deadEvents + 1
     Phone:setDead(dead and true or false)
 end)

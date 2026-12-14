@@ -1,4 +1,3 @@
----@tlua nostrict
 -- the panel switch (Billing > Invoices) is read when an esx_billing event arrives, so turning it on or off needs no restart
 if GetResourceState("esx_billing") ~= "missing" then
     print("[tgiann-phone] esx_billing is installed, the billing bridge stays off")

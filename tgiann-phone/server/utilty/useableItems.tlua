@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Useable items whose names come from the admin panel. A useable item can not be unregistered, so every name is
 ---registered once and calls the handler that owns it now (nothing when no feature uses that name any more).
 
@@ -31,7 +30,7 @@ function SetUseableItem(id, item, handler: fun(source: number, itemData: any))
     owners[id] = { item = item, handler = handler }
     if not item or registered[item] then return end
     registered[item] = true
-    tgiLib.CreateUseableItem(item, function(source, itemData)
+    tgiLib.CreateUseableItem(item, function(source: integer, itemData: table)
         for _, owner in pairs(owners) do
             if owner.item == item then return owner.handler(source, itemData) end
         end

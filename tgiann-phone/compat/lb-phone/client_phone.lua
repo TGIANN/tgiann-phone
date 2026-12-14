@@ -1,4 +1,3 @@
----@tlua nostrict
 -- lb-phone exports that drive the phone itself: partial visibility, home indicator, service bars, the camera,
 -- components (gallery, camera, emoji, color, contact pickers) and the hand animations.
 

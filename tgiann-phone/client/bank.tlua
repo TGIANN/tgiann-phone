@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Bank app: NUI bridge to the server callbacks, live deltas and the nearest-ATM waypoint.
 
 local CALLBACKS = {

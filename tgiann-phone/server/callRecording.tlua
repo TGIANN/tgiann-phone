@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Call recording through tgiann-voice-lib: captures the recorder's phone and
 ---every other participant; the lib stores the file (config.storage of the lib),
 ---the url lands on the recorder's log row and the recording shows up in their
@@ -74,7 +73,7 @@ function CallRecording.stop(call: PhoneCall)
     call.recording = nil
     local session = Sessions.getReady(source)
     local accountId = session and session.account.id
-    exports["tgiann-voice-lib"]:StoreVoiceCapture(source, ("call_%d_%d"):format(callId, os.time()), function(url, duration)
+    exports["tgiann-voice-lib"]:StoreVoiceCapture(source, ("call_%d_%d"):format(callId, os.time()), function(url: any, duration: any)
         if type(url) ~= "string" then return end
         url = url:sub(1, 500)
         -- Called back from the JS runtime: the awaiting queries need their own thread
@@ -87,7 +86,7 @@ function CallRecording.stop(call: PhoneCall)
     end)
 end
 
-lib.callback.register("tgiann-phone:callRecord", function(source, data)
+lib.callback.register("tgiann-phone:callRecord", function(source, data: any)
     local call = Calls.bySource(source)
     if not call or type(data) ~= "table" then return { ok = false, error = "UI_CALL_ERR_NOT_IN_CALL" } end
     if data.on then

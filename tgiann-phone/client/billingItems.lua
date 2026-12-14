@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Billing inventory items: the printed invoice viewer and the POS terminal.
 
 ---@type boolean

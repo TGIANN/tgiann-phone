@@ -1,4 +1,3 @@
----@tlua nostrict
 ---One phone call: 1-on-1 or group, addressed by phone numbers. Audio is the
 ---phone's own (server/callVoice.lua + client/voice.lua on the Mumble
 ---natives): every state change rebuilds who hears whom. Fixed lines

@@ -1,4 +1,3 @@
----@tlua nostrict
 -- lb-phone compatibility (server): social media. Birdy is this phone's Kiwitter app, "mail" goes to the Mail app.
 -- InstaPic, Trendy and DarkChat are tgiann-phone-apps apps (InstaFrame, Tiktak, Shade): LbServer.apps forwards them.
 

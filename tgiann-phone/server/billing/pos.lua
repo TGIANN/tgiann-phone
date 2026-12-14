@@ -1,4 +1,3 @@
----@tlua nostrict
 ---POS terminal: business staff pick a nearby player to charge, the customer confirms on a phone banner.
 ---The invoice is created unpaid first, so a declined or ignored request still leaves it on the customer's phone.
 

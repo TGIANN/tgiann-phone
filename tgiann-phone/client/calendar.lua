@@ -1,4 +1,3 @@
----@tlua nostrict
 RegisterNuiCallback("calendarBoot", function(_, cb)
     cb(lib.callback.await("tgiann-phone:calendarBoot", false))
 end)

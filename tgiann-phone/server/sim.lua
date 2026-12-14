@@ -1,4 +1,3 @@
----@tlua nostrict
 ---SIM card system: numbers live on SIM items, phones only work with one inserted.
 
 local function getReadySession(source)

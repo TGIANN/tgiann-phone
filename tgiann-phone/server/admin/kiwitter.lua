@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Kiwitter in the phone admin panel (shared/admin/kiwitter.lua): app limits, the Premium and verified badge sale and
 ---what every badge unlocks from data/kiwitter.json, Premium grants and badges on accounts. Reports and account
 ---moderation come from tgiann-phone-lib (adminPanel/social).
@@ -59,7 +58,7 @@ local actions = {
         local row = profileRow(value.id)
         if not row or not GRANT_MODES[value.mode] then return false, "UI_ADMIN_ERR_INVALID" end
         if value.mode == "days" and not isInt(value.days, 1, 365) then return false, "UI_ADMIN_ERR_INVALID" end
-        local ok, errKey = KiwitterService.setPlan(row.id, "premium", value.mode, value.mode == "days" and value.days or nil, by)
+        local ok, errKey = KiwitterService.setPlan(row.id, "premium", value.mode, value.mode == "days" and value.days or nil, tostring(by))
         if not ok then return false, errKey or "UI_ADMIN_ERR_INVALID" end
         return true
     end,

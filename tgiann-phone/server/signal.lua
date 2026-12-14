@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Cell signal: clients measure their bars (client/signal.lua) and report them; calls and messages check them here.
 ---config.signal.active turns it on. Towers and dead zones are admin lib records (shared/admin/signal.lua) that reach
 ---every player as snapshot + deltas; the map editor in the panel writes them through the callback below, which
@@ -96,9 +95,10 @@ local function cleanLabel(value)
     local text = value:sub(1, LABEL_MAX * 4)
     local length, bad = utf8.len(text)
     -- invalid bytes, or the cut split the last character: keep the valid start
-    if not length then text = text:sub(1, bad - 1) end
+    if not length and bad then text = text:sub(1, bad - 1) end
     text = text:gsub("^%s+", ""):gsub("%s+$", "")
-    if utf8.len(text) > LABEL_MAX then text = text:sub(1, utf8.offset(text, LABEL_MAX + 1) - 1) end
+    local cut = (utf8.len(text) or 0) > LABEL_MAX and utf8.offset(text, LABEL_MAX + 1)
+    if cut then text = text:sub(1, cut - 1) end
     return text
 end
 
@@ -152,7 +152,8 @@ local function freeLabel(base, fallback, except)
     local label, count = base, 1
     while used[label] do
         count = count + 1
-        local short = utf8.len(base) > LABEL_MAX - 4 and base:sub(1, utf8.offset(base, LABEL_MAX - 3) - 1) or base
+        local cut = (utf8.len(base) or 0) > LABEL_MAX - 4 and utf8.offset(base, LABEL_MAX - 3)
+        local short = cut and base:sub(1, cut - 1) or base
         label = ("%s %d"):format(short, count)
     end
     return label

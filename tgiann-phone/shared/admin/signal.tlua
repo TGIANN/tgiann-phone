@@ -1,4 +1,3 @@
----@tlua nostrict
 -- Cell signal in the phone admin panel: towers and dead zones (data/signalTowers.json, data/signalZones.json) reach
 -- every player as snapshot + deltas and client/signal.lua measures the bars from them. The map editor is a page of
 -- this resource's UI (ui ?adminEmbed=signal) inside the tab; it edits through the "signal" action
@@ -37,7 +36,7 @@ config.jammer = { active = true, radius = 30, duration = 30, perPlayer = 1 }
 -- config.signal = { active, checkInterval } from the panel, the same table refilled on every edit
 ---@type PhoneSignalConfig
 config.signal = { active = true, checkInterval = 2000 }
-AdminPanel.OnApply("signal", function(_, record)
+AdminPanel.OnApply("signal", function(_: string, record?: table)
     if not record then return end
     config.signal.active = record.active ~= false
     config.signal.checkInterval = tonumber(record.checkInterval) or 2000

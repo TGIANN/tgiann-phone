@@ -1,4 +1,3 @@
----@tlua nostrict
 ---A player's live phone session: which account/device their open phone runs on.
 ---@class PhoneSession : OxClass
 ---@field source number

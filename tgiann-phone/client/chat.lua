@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Chat bridge shared by every messaging app: the NUI tags requests with the
 ---app id and the server routes them to the matching Messenger instance.
 

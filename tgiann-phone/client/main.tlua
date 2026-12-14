@@ -1,4 +1,3 @@
----@tlua nostrict
 OnLanguageChange(function(lang)
     UiUtility.changeUiLang({
         lang = GetLang(),
@@ -152,13 +151,13 @@ end
 
 -- Panel settings the UI got in loadUiData: an edit sends only the changed ones again (the UI keeps the rest)
 local UI_SECTIONS = {
-    simOperator = function(out) out.simOperator = config.simOperator end,
-    ringtones = function(out) out.ringtones = toneList(config.ringtones) end,
-    textTones = function(out) out.textTones = toneList(config.textTones) end,
-    avatarUrlBlacklist = function(out) out.avatarUrlBlacklist = config.avatarUrlBlacklist end,
-    locationSharing = function(out) out.locationSharing = config.locationSharing ~= false end,
-    numberMinLength = function(out) out.numberMinLength = config.numberMinLength end,
-    showPhoneNearby = function(out) out.showPhoneNearby = { active = config.showPhoneNearby.active, debug = config.debug == true } end,
+    simOperator = function(out: UiLoadData) out.simOperator = config.simOperator end,
+    ringtones = function(out: UiLoadData) out.ringtones = toneList(config.ringtones) end,
+    textTones = function(out: UiLoadData) out.textTones = toneList(config.textTones) end,
+    avatarUrlBlacklist = function(out: UiLoadData) out.avatarUrlBlacklist = config.avatarUrlBlacklist end,
+    locationSharing = function(out: UiLoadData) out.locationSharing = config.locationSharing ~= false end,
+    numberMinLength = function(out: UiLoadData) out.numberMinLength = config.numberMinLength end,
+    showPhoneNearby = function(out: UiLoadData) out.showPhoneNearby = { active = config.showPhoneNearby.active, debug = config.debug == true } end,
 }
 
 ---@param section? string nil = every one
@@ -183,7 +182,7 @@ AdminPanel.OnReady(function()
     resendApps()
     resendLines()
 end)
-AdminPanel.OnChange("phone", nil, function(_, patch) resendUiSettings(patch and patch.section) end)
+AdminPanel.OnChange("phone", nil, function(_: any, patch?: AdminPanelPatch) resendUiSettings(patch and patch.section) end)
 AdminPanel.OnChange("apps", nil, resendApps)
 AdminPanel.OnChange("fixedLines", nil, resendLines)
 AdminPanel.OnChange("calls", nil, function()

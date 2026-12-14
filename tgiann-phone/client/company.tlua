@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Company messages and the player's company calls switch (server/company.lua).
 
 local companyCalls = true

@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Bank app: thin bridge to the tgiann-bank API exports plus live deltas through its hooks.
 ---Every session that loaded the bank snapshot keeps receiving deltas (even with the UI closed)
 ---until the player drops.
@@ -76,7 +75,7 @@ local function simpleAccount(session: PhoneSession): table
 end
 
 local function simple(handler: (fun(session: PhoneSession, data: table): table))
-    return function(source, data)
+    return function(source: integer, data: any)
         local session = getReadySession(source)
         if not session then return { ok = false, error = "UI_BANK_UNAVAILABLE" } end
         return handler(session, type(data) == "table" and data or {})
@@ -141,7 +140,7 @@ local SIMPLE = {
 
 ---Callback that answers from tgiann-bank while it runs and from the simple bank otherwise.
 local function register(name: string, handler: (fun(source: number, data: any): table))
-    lib.callback.register("tgiann-phone:" .. name, function(source, data)
+    lib.callback.register("tgiann-phone:" .. name, function(source, data: any)
         if bankReady() or not SIMPLE[name] then return handler(source, data) end
         return SIMPLE[name](source, data)
     end)
@@ -324,10 +323,10 @@ local function money(amount: number): string
 end
 
 local HISTORY_NOTIF = {
-    income = function(h) return t("BANK_NOTIF_INCOME", money(h.amount), h.name or h.targetIban or "") end,
-    outcome = function(h) return t("BANK_NOTIF_OUTCOME", money(h.amount), h.targetIban or "") end,
-    deposit = function(h) return t("BANK_NOTIF_DEPOSIT", money(h.amount)) end,
-    withdraw = function(h) return t("BANK_NOTIF_WITHDRAW", money(h.amount)) end,
+    income = function(h: table) return t("BANK_NOTIF_INCOME", money(h.amount), h.name or h.targetIban or "") end,
+    outcome = function(h: table) return t("BANK_NOTIF_OUTCOME", money(h.amount), h.targetIban or "") end,
+    deposit = function(h: table) return t("BANK_NOTIF_DEPOSIT", money(h.amount)) end,
+    withdraw = function(h: table) return t("BANK_NOTIF_WITHDRAW", money(h.amount)) end,
 }
 
 local hooksRegistered = false
@@ -340,7 +339,7 @@ local function registerHooks()
     -- the bank waits for its hooks: the work runs on the next tick, so a money action never waits for the
     -- phone (deltas and notification inserts); threads start in creation order, deltas keep their order
     local function on(event: string, fn: fun(payload: table))
-        bank:RegisterHook(event, function(payload)
+        bank:RegisterHook(event, function(payload: table)
             CreateThread(function() fn(payload) end)
         end)
     end
@@ -457,7 +456,7 @@ end)
 -- The ledger row is written a moment later by ai-core, so the live row carries its own (negative) id.
 if AI_CORE then
     local liveRowId = 0
-    AddEventHandler("ai-core:moneyChanged", function(src, account, balance, delta, reason)
+    AddEventHandler("ai-core:moneyChanged", function(src: integer, account: string, balance: number, delta: number, reason?: string)
         if account ~= "bank" or not loaded[src] or bankReady() then return end
         local session = getReadySession(src)
         if not session then return end

@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Garage remote key: lock, unlock, lights + horn, engine for a vehicle near the player.
 local RATE_MS = 1500
 

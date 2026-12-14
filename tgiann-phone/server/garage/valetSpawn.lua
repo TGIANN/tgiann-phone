@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Garage valet delivery: charge, spawn point from the client, server-side spawn, garage state, refund on failure.
 local SPAWN_POINT_TIMEOUT = 10000
 local SPAWN_WAIT = 5000

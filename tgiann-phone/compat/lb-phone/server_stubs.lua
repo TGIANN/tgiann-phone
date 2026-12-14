@@ -1,4 +1,3 @@
----@tlua nostrict
 -- lb-phone compatibility (server): exports of features tgiann-phone does not have (yet).
 -- They return lb-phone's "nothing" values so calling scripts keep running. With config.debug on,
 -- the first call of each one prints a warning to the server console.

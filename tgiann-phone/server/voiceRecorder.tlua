@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Voice Recorder app: a Mumble tap through tgiann-voice-lib captures the phone
 ---owner and everyone around them; the file lands on the recording client for
 ---the upload and the hosted url is kept per account.
@@ -63,7 +62,7 @@ local function sanitizeIds(ids: any): number[]
 end
 
 ---Paged list, folders ship with the first page only.
-lib.callback.register("tgiann-phone:voiceList", function(source, data)
+lib.callback.register("tgiann-phone:voiceList", function(source, data: any)
     local session = Sessions.getReady(source)
     if not session then return { memos = {}, folders = {}, hasMore = false } end
 
@@ -101,7 +100,7 @@ local function captureBusy(source: number)
 end
 
 ---data.memo false: a chat voice message, which is never kept as a memo, so the memo limit does not apply.
-lib.callback.register("tgiann-phone:voiceRecordStart", function(source, data)
+lib.callback.register("tgiann-phone:voiceRecordStart", function(source, data: any)
     local session = Sessions.getReady(source)
     if not session then return { ok = false, error = "UI_VR_ERR_OFF" } end
     if not libReady() then return { ok = false, error = "UI_VR_ERR_OFF" } end
@@ -122,7 +121,7 @@ end)
 ---Stops the capture. Kept recordings are stored by the lib; with data.save
 ---(default) a memo row named "Voice NN" is created and returned, without it
 ---only the stored file comes back (voice messages in chats).
-lib.callback.register("tgiann-phone:voiceRecordStop", function(source, data)
+lib.callback.register("tgiann-phone:voiceRecordStop", function(source, data: any)
     local rec = recording[source]
     recording[source] = nil
     if not rec or not libReady() then return { ok = false, error = "UI_VR_ERR_OFF" } end
@@ -141,7 +140,7 @@ lib.callback.register("tgiann-phone:voiceRecordStop", function(source, data)
     local accountId = session.account.id
 
     local p = promise.new()
-    exports["tgiann-voice-lib"]:StoreVoiceCapture(source, ("memo_%s_%s"):format(accountId, os.time()), function(url, duration)
+    exports["tgiann-voice-lib"]:StoreVoiceCapture(source, ("memo_%s_%s"):format(accountId, os.time()), function(url: any, duration: any)
         p:resolve({ url = url, duration = duration })
     end)
     local stored = Citizen.Await(p)
@@ -158,7 +157,7 @@ lib.callback.register("tgiann-phone:voiceRecordStop", function(source, data)
 end)
 
 ---A recording shared in a chat is kept by its hosted url (copy, the sender keeps the original).
-lib.callback.register("tgiann-phone:voiceSave", function(source, data)
+lib.callback.register("tgiann-phone:voiceSave", function(source, data: any)
     local session = Sessions.getReady(source)
     if not session or type(data) ~= "table" then return nil end
     local url = data.url
@@ -181,7 +180,7 @@ lib.callback.register("tgiann-phone:voiceSave", function(source, data)
     return { id = id, name = name, url = url, duration = duration, folderId = folderId, createdAt = now }
 end)
 
-lib.callback.register("tgiann-phone:voiceRename", function(source, data)
+lib.callback.register("tgiann-phone:voiceRename", function(source, data: any)
     local session = Sessions.getReady(source)
     if not session or type(data) ~= "table" or type(data.id) ~= "number" then return false end
     local name = type(data.name) == "string" and data.name:sub(1, MAX_NAME) or ""
@@ -193,7 +192,7 @@ lib.callback.register("tgiann-phone:voiceRename", function(source, data)
     return true
 end)
 
-lib.callback.register("tgiann-phone:voiceDelete", function(source, ids)
+lib.callback.register("tgiann-phone:voiceDelete", function(source, ids: any)
     local session = Sessions.getReady(source)
     if not session then return false end
     local list = sanitizeIds(ids)
@@ -218,7 +217,7 @@ lib.callback.register("tgiann-phone:voiceDelete", function(source, ids)
 end)
 
 ---Moves recordings into a folder (folderId nil clears the assignment).
-lib.callback.register("tgiann-phone:voiceSetFolder", function(source, data)
+lib.callback.register("tgiann-phone:voiceSetFolder", function(source, data: any)
     local session = Sessions.getReady(source)
     if not session or type(data) ~= "table" then return false end
     local list = sanitizeIds(data.ids)
@@ -239,7 +238,7 @@ lib.callback.register("tgiann-phone:voiceSetFolder", function(source, data)
     return true
 end)
 
-lib.callback.register("tgiann-phone:voiceFolderCreate", function(source, name)
+lib.callback.register("tgiann-phone:voiceFolderCreate", function(source, name: any)
     local session = Sessions.getReady(source)
     if not session or type(name) ~= "string" then return nil end
     name = name:sub(1, MAX_FOLDER_NAME)
@@ -254,7 +253,7 @@ lib.callback.register("tgiann-phone:voiceFolderCreate", function(source, name)
 end)
 
 ---Deletes a folder; its recordings become unfiled.
-lib.callback.register("tgiann-phone:voiceFolderDelete", function(source, folderId)
+lib.callback.register("tgiann-phone:voiceFolderDelete", function(source, folderId: any)
     local session = Sessions.getReady(source)
     if not session or type(folderId) ~= "number" then return false end
 
@@ -265,7 +264,7 @@ end)
 
 ---Playback of a recording kept on this server: the lib streams it to the phone
 ---over the game connection (the NUI can not fetch the game port over http).
-lib.callback.register("tgiann-phone:voiceFetch", function(source, url)
+lib.callback.register("tgiann-phone:voiceFetch", function(source, url: any)
     local session = Sessions.getReady(source)
     if not session or type(url) ~= "string" then return false end
     if not IsResourceStarted("tgiann-voice-lib") then return false end

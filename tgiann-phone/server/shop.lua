@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Phone store: buys new SIMs (fresh number), replaces lost SIMs (same number,
 ---older copies stop working) and sells phone items. Works without an open phone.
 

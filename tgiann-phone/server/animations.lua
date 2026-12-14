@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Hand props of phone animations: removed when their owner drops or the resource stops.
 
 local function modelKey(model)

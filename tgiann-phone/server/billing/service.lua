@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Invoice lifecycle: create, accept, decline, pay, cancel. Every change is pushed to the phones
 ---involved as a delta and announced with a phone notification.
 BillingService = {}

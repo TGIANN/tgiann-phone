@@ -1,4 +1,3 @@
----@tlua nostrict
 -- Other players draw the phone flashlight from the "flashlight" player bag (client/exports/flashlight.lua); only the server writes it.
 
 local SWITCH_ONS = 6

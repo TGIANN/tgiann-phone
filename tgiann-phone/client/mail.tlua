@@ -1,4 +1,3 @@
----@tlua nostrict
 RegisterNuiCallback("mailBoot", function(_, cb)
     cb(lib.callback.await("tgiann-phone:mailBoot", false))
 end)

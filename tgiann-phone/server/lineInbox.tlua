@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Job line inbox: players text a job line (911...) in their normal Messages app, the line number is a plain sms
 ---address. Job members read and answer those chats in the Messages app's line tab ("smsline"), acting as the
 ---line: every reply goes out from the line number. The caller is masked by the line's revealName / revealNumber:
@@ -117,7 +116,7 @@ end
 ---Requests of the line tab: same shapes as a Messenger's handlers, the player acting as the line.
 local api = { app = APP }
 
-function api.handleConversations(source, data)
+function api.handleConversations(source: integer, data: any)
     local line = LineInbox.lineOf(source)
     if not line then return { ok = false } end
     local conversations, hasMore = SmsMessenger.getConversations(line.number, tonumber(data.offset) or 0)
@@ -133,7 +132,7 @@ function api.handleConversations(source, data)
     return { ok = true, address = line.number, conversations = conversations, hasMore = hasMore }
 end
 
-function api.handleMessages(source, data)
+function api.handleMessages(source: integer, data: any)
     local line = LineInbox.lineOf(source)
     local caller = line and callerOf(line, data.conversationId)
     if not caller then return { ok = false } end
@@ -145,7 +144,7 @@ function api.handleMessages(source, data)
 end
 
 ---Replies go out from the line number into the caller's chat; money never leaves a line.
-function api.handleSend(source, data)
+function api.handleSend(source: integer, data: any)
     local line = LineInbox.lineOf(source)
     local caller = line and callerOf(line, data.conversationId)
     if not caller then return { ok = false } end
@@ -183,7 +182,7 @@ local function changeOwn(source: number, messageId: any, change: (fun(line: Phon
     return { ok = true, message = masked(message, line, label) }
 end
 
-function api.handleEdit(source, data)
+function api.handleEdit(source: integer, data: any)
     local attachment = type(data.attachment) == "table" and data.attachment or nil
     if attachment and (attachment.type == "money" or attachment.kind == "money") then return { ok = false, error = "UI_MSG_LINE_NO_MONEY" } end
     return changeOwn(source, data.messageId, function(line)
@@ -191,13 +190,13 @@ function api.handleEdit(source, data)
     end)
 end
 
-function api.handleDelete(source, data)
+function api.handleDelete(source: integer, data: any)
     return changeOwn(source, data.messageId, function(line)
         return SmsMessenger.delete(line.number, data.messageId)
     end)
 end
 
-function api.handleMarkRead(source, data)
+function api.handleMarkRead(source: integer, data: any)
     local line = LineInbox.lineOf(source)
     if not line or not callerOf(line, data.conversationId) then return false end
     SmsMessenger.markRead(line.number, data.conversationId)
@@ -205,13 +204,13 @@ function api.handleMarkRead(source, data)
 end
 
 ---Pin and archive are shared by the line's members; clearing or muting the line's history is not offered.
-function api.handlePrefs(source, data)
+function api.handlePrefs(source: integer, data: any)
     local line = LineInbox.lineOf(source)
     if not line or not callerOf(line, data.conversationId) then return { ok = false } end
     return { ok = SmsMessenger.setPrefs(line.number, data.conversationId, { pinned = data.pinned, archived = data.archived }) }
 end
 
-function api.setActive(source, conversationId)
+function api.setActive(source: integer, conversationId: any)
     SmsMessenger.setActive(source, nil)
     activeBySource[source] = conversationId
 end

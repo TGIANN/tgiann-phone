@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Voice Recorder app bridge: the capture and its storage run on the server
 ---(tgiann-voice-lib), the client relays the NUI calls and reports who is
 ---talking so the waveform has something to draw.

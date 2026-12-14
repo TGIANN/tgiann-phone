@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Install state of every app on the player's phone (built-ins, registered custom apps and explicit choices).
 local function getPhoneAppInstalls(source)
     local session = PhoneExports.sessionOf(source)

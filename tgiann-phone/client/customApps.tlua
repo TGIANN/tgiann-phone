@@ -1,4 +1,3 @@
----@tlua nostrict
 CustomApps = {}
 
 local MAX_ID_LENGTH = 40
@@ -115,7 +114,7 @@ end
 local function registerOnServer(app: PhoneCustomApp)
     if app.entry.source == "config" then return end
     local entry = app.entry
-    lib.callback("tgiann-phone:appMarketRegister", false, function(market)
+    lib.callback("tgiann-phone:appMarketRegister", false, function(market?: table)
         applyMarket(entry.id, market)
     end, {
         id = entry.id,
@@ -195,7 +194,7 @@ function CustomApps.entries(): PhoneAppEntry[]
     for _, app in pairs(apps) do
         list[#list + 1] = app.entry
     end
-    table.sort(list, function(a, b) return a.addedAt < b.addedAt end)
+    table.sort(list, function(a: { addedAt: number }, b: { addedAt: number }) return a.addedAt < b.addedAt end)
     return list
 end
 

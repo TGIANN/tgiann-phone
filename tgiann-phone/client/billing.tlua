@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Billing app: NUI callbacks are thin proxies to the server, deltas are forwarded to the UI.
 
 local CALLBACKS = {

@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Find > Devices: phones bound to an account, their last seen position, Play Sound and Lost Mode.
 ---A device is the physical phone (item uid) in item metadata mode, the character otherwise (PhoneSession:getDeviceId).
 MapsDevices = {}
@@ -182,7 +181,7 @@ lib.callback.register("tgiann-phone:mapsDevicesBoot", function(source)
     return list
 end)
 
-lib.callback.register("tgiann-phone:mapsDevicePlaySound", function(source, data)
+lib.callback.register("tgiann-phone:mapsDevicePlaySound", function(source, data: any)
     local session = MapsServer.session(source)
     local deviceId = deviceIdOf(data)
     if not session or not deviceId then return { ok = false, error = "UI_MAPS_ERR_FAILED" } end
@@ -195,7 +194,7 @@ lib.callback.register("tgiann-phone:mapsDevicePlaySound", function(source, data)
     return { ok = true }
 end)
 
-lib.callback.register("tgiann-phone:mapsDeviceLostMode", function(source, data)
+lib.callback.register("tgiann-phone:mapsDeviceLostMode", function(source, data: any)
     local session = MapsServer.session(source)
     local deviceId = deviceIdOf(data)
     if not session or not deviceId then return { ok = false, error = "UI_MAPS_ERR_FAILED" } end

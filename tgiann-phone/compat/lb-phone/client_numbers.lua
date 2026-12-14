@@ -1,4 +1,3 @@
----@tlua nostrict
 -- lb-phone custom numbers: a script answers calls to a number on this client (taxi lines, hotlines...).
 -- The call runs on this phone only with the normal call screen; the script accepts, renames or ends it,
 -- the server's ForwardCall turns it into a real call (compat/lb-phone/server_calls.lua).

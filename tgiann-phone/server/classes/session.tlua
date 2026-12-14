@@ -1,4 +1,3 @@
----@tlua nostrict
 ---A player's live phone session: which account/device their open phone runs on.
 ---@class PhoneSession : OxClass
 ---@field source number
@@ -38,7 +37,7 @@ local function listPhoneItems(xPlayer: table): PhoneItemRef[]
             list[#list + 1] = { name = item.name, slot = item.slot, info = item.info or item.metadata or {} }
         end
     end
-    table.sort(list, function(a, b) return (a.slot or 0) < (b.slot or 0) end)
+    table.sort(list, function(a: { slot?: number }, b: { slot?: number }) return (a.slot or 0) < (b.slot or 0) end)
     return list
 end
 

@@ -1,4 +1,3 @@
----@tlua nostrict
 AppMarket = {}
 
 ---Explicit install choices of the phone in use; ids missing here follow the default rule.

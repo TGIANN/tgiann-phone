@@ -20,6 +20,9 @@
 ---@field appConfig table<string, PhoneAppUiConfig> built-in app settings from the admin panel
 ---@field callSounds PhoneCallSoundsUi config.calls.sounds, validated
 ---@field numberMinLength integer config.numberMinLength, the shortest number the phone accepts
+---@field lineInbox { number: string, label: string }|false the job's messages line, false without one
+---@field showPhoneNearby { active: boolean, debug: boolean }
+---@field locationSharing boolean
 
 
 
@@ -72,6 +75,7 @@
 ---@field hasSim? boolean locked: a SIM card is in the phone (Eject SIM is offered)
 ---@field setupDone? boolean ready: false = the setup wizard continues after the account step
 ---@field itemName? string inventory name of the phone item in use (hand prop model)
+---@field appInstalls? table<string, boolean> ready: the account's installed market apps
 
 ---@class PhoneActionResult
 ---@field ok boolean
@@ -1119,6 +1123,11 @@
 ---@field accounts MailAccountEntry[]
 ---@field active string
 ---@field domain string
+---@field maxAttachments integer
+---@field maxMessageLength integer
+---@field allowExtraAccounts boolean
+---@field maxExtraAccounts integer
+---@field deleteToTrash boolean
 
 ---@class MailListResult
 ---@field mails MailSummary[]
@@ -1423,6 +1432,7 @@
 ---@field iconColors? { background: string[], accent?: string }
 ---@field price number
 ---@field game boolean
+---@field parent? string id of the app it opens inside
 ---@field landscape boolean
 ---@field fixBlur boolean
 ---@field ui? string

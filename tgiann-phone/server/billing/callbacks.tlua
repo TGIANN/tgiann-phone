@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Billing app NUI callbacks. The snapshot is sent once per session, deltas keep it fresh.
 
 local function withSession(source: number, cb: (fun(session: PhoneSession): table)): table
@@ -48,7 +47,7 @@ lib.callback.register("tgiann-phone:billingData", function(source)
     end)
 end)
 
-lib.callback.register("tgiann-phone:billingList", function(source, data)
+lib.callback.register("tgiann-phone:billingList", function(source, data: any)
     return withSession(source, function(session)
         if type(data) ~= "table" then return { ok = false } end
         local box = data.box == "sent" and "sent" or "received"
@@ -57,7 +56,7 @@ lib.callback.register("tgiann-phone:billingList", function(source, data)
     end)
 end)
 
-lib.callback.register("tgiann-phone:billingInvoice", function(source, data)
+lib.callback.register("tgiann-phone:billingInvoice", function(source, data: any)
     return withSession(source, function(session)
         local invoice = type(data) == "table" and BillingService.visible(session, data.id) or nil
         if not invoice then return { ok = false, error = "UI_BILLING_MSG_NOT_FOUND" } end
@@ -84,20 +83,20 @@ lib.callback.register("tgiann-phone:billingPayOptions", function(source)
     end)
 end)
 
-lib.callback.register("tgiann-phone:billingCreate", function(source, data)
+lib.callback.register("tgiann-phone:billingCreate", function(source, data: any)
     return withSession(source, function(session)
         return BillingService.create(session, data)
     end)
 end)
 
-lib.callback.register("tgiann-phone:billingRespond", function(source, data)
+lib.callback.register("tgiann-phone:billingRespond", function(source, data: any)
     return withSession(source, function(session)
         if type(data) ~= "table" then return { ok = false } end
         return BillingService.respond(session, data.id, data.accept == true, type(data.signature) == "string" and data.signature or nil)
     end)
 end)
 
-lib.callback.register("tgiann-phone:billingPay", function(source, data)
+lib.callback.register("tgiann-phone:billingPay", function(source, data: any)
     return withSession(source, function(session)
         if type(data) ~= "table" then return { ok = false } end
         return BillingService.pay(session, data.id, data.option, type(data.signature) == "string" and data.signature or nil)
@@ -110,21 +109,21 @@ lib.callback.register("tgiann-phone:billingPayAllPreview", function(source)
     end)
 end)
 
-lib.callback.register("tgiann-phone:billingPayAll", function(source, data)
+lib.callback.register("tgiann-phone:billingPayAll", function(source, data: any)
     return withSession(source, function(session)
         if type(data) ~= "table" then return { ok = false } end
         return BillingService.payAll(session, data.ids, data.option)
     end)
 end)
 
-lib.callback.register("tgiann-phone:billingCancel", function(source, data)
+lib.callback.register("tgiann-phone:billingCancel", function(source, data: any)
     return withSession(source, function(session)
         if type(data) ~= "table" then return { ok = false } end
         return BillingService.cancel(session, data.id)
     end)
 end)
 
-lib.callback.register("tgiann-phone:billingPrint", function(source, data)
+lib.callback.register("tgiann-phone:billingPrint", function(source, data: any)
     return withSession(source, function(session)
         if type(data) ~= "table" then return { ok = false } end
         return BillingItems.print(session, data.id)
@@ -139,7 +138,7 @@ lib.callback.register("tgiann-phone:billingBusiness", function(source)
     end)
 end)
 
-lib.callback.register("tgiann-phone:billingBusinessStats", function(source, data)
+lib.callback.register("tgiann-phone:billingBusinessStats", function(source, data: any)
     return withSession(source, function(session)
         if type(data) ~= "table" then return { ok = false } end
         local sender = BillingAuth.resolveManaged(session, data.type, data.id)
@@ -148,7 +147,7 @@ lib.callback.register("tgiann-phone:billingBusinessStats", function(source, data
     end)
 end)
 
-lib.callback.register("tgiann-phone:billingBusinessSave", function(source, data)
+lib.callback.register("tgiann-phone:billingBusinessSave", function(source, data: any)
     return withSession(source, function(session)
         if type(data) ~= "table" then return { ok = false } end
         local sender = BillingAuth.resolveManaged(session, data.type, data.id)
@@ -162,7 +161,7 @@ lib.callback.register("tgiann-phone:billingBusinessSave", function(source, data)
     end)
 end)
 
-lib.callback.register("tgiann-phone:billingBusinessInvoices", function(source, data)
+lib.callback.register("tgiann-phone:billingBusinessInvoices", function(source, data: any)
     return withSession(source, function(session)
         if type(data) ~= "table" then return { ok = false } end
         local sender = BillingAuth.resolve(session, data.type, data.id)
@@ -174,21 +173,21 @@ lib.callback.register("tgiann-phone:billingBusinessInvoices", function(source, d
     end)
 end)
 
-lib.callback.register("tgiann-phone:billingRefund", function(source, data)
+lib.callback.register("tgiann-phone:billingRefund", function(source, data: any)
     return withSession(source, function(session)
         if type(data) ~= "table" then return { ok = false } end
         return BillingService.refund(session, data.id, data.amount, data.reason)
     end)
 end)
 
-lib.callback.register("tgiann-phone:billingDispute", function(source, data)
+lib.callback.register("tgiann-phone:billingDispute", function(source, data: any)
     return withSession(source, function(session)
         if type(data) ~= "table" then return { ok = false } end
         return BillingService.dispute(session, data.id, data.reason)
     end)
 end)
 
-lib.callback.register("tgiann-phone:billingResolve", function(source, data)
+lib.callback.register("tgiann-phone:billingResolve", function(source, data: any)
     return withSession(source, function(session)
         if type(data) ~= "table" then return { ok = false } end
         return BillingService.resolveDispute(session, data.id, data.resolution, data.note, data.newTotal)
@@ -201,7 +200,7 @@ lib.callback.register("tgiann-phone:billingDisputes", function(source)
     end)
 end)
 
-lib.callback.register("tgiann-phone:billingCitizens", function(source, data)
+lib.callback.register("tgiann-phone:billingCitizens", function(source, data: any)
     return withSession(source, function(session)
         if not BillingAuth.isOfficial(session) then return { ok = false, error = "UI_BILLING_MSG_NOT_ALLOWED" } end
         local query = type(data) == "table" and type(data.query) == "string" and data.query:gsub("[%%_\\]", ""):gsub("^%s+", ""):gsub("%s+$", ""):sub(1, 40) or ""
@@ -212,7 +211,7 @@ lib.callback.register("tgiann-phone:billingCitizens", function(source, data)
     end)
 end)
 
-lib.callback.register("tgiann-phone:billingCitizenDebts", function(source, data)
+lib.callback.register("tgiann-phone:billingCitizenDebts", function(source, data: any)
     return withSession(source, function(session)
         if not BillingAuth.isOfficial(session) then return { ok = false, error = "UI_BILLING_MSG_NOT_ALLOWED" } end
         local citizenid = type(data) == "table" and type(data.citizenid) == "string" and data.citizenid:sub(1, 64) or ""

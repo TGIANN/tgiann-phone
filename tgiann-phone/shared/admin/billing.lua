@@ -1,4 +1,3 @@
----@tlua nostrict
 -- Billing in the phone admin panel: who may send invoices, VAT, due dates and collection, disputes, city taxes,
 -- invoice limits and the paper / POS items (data/billing.json, server only), and the business logos waiting for an
 -- admin (database rows, billingLogos). server/admin/billing.lua turns the file into config.billing.
@@ -141,7 +140,7 @@ local function entryCards(extra)
         { widget = "number", path = "vatRate", min = 0, max = 100, step = 0.5, decimals = 2, label = "UI_ADMIN_BILLING_ENTRY_VAT", hint = "UI_ADMIN_BILLING_ENTRY_VAT_RATE_HINT", showIf = { path = "vatRate" } },
         { widget = "select", path = "overdueMode", none = "UI_ADMIN_BILLING_OVERDUE_DEFAULT", options = PhoneAdmin.OVERDUE_OPTIONS, label = "UI_ADMIN_BILLING_ENTRY_OVERDUE_LABEL", hint = "UI_ADMIN_BILLING_OVERDUE_DEFAULT_DESC" },
     }
-    for i = 1, #(extra or {}) do fields[#fields + 1] = extra[i] end
+    for _, field in ipairs(extra or {}) do fields[#fields + 1] = field end
     return fields
 end
 

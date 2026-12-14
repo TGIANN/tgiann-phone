@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Show phone nearby bridge: the phone page's recorded screen changes go to the server, which hands them to the
 ---players standing close; their phone page rebuilds the screen.
 

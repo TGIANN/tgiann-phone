@@ -1,4 +1,3 @@
----@tlua nostrict
 ---The call audio needs the compatibility module inside pma-voice; tgiann-voice takes the call targets through its export.
 local function running(name)
     local state = GetResourceState(name)

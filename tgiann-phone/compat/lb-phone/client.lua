@@ -1,4 +1,3 @@
----@tlua nostrict
 -- lb-phone named API, client side.
 -- Scripts written for lb-phone call exports["lb-phone"]:Name(...); fxmanifest `provide "lb-phone"`
 -- routes those calls to tgiann-phone and the handlers below answer them.

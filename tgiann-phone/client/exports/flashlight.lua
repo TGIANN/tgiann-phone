@@ -1,4 +1,3 @@
----@tlua nostrict
 local HAND_BONE = 57005
 local DRAW_RANGE = 60.0
 

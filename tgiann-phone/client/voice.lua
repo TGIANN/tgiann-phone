@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Call audio on the Mumble natives (tgiann-radio-v2 pattern). The server
 ---decides who hears whom and pushes two sets per phone:
 ---  send = players whose Mumble channels my voice must reach (call peers and

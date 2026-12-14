@@ -1,22 +1,21 @@
----@tlua nostrict
 -- Buttons of the phone admin panel: each asks the server, which checks the admin again and answers { ok, msgKey }.
 
 AdminPanel.OnAction("billingRunTaxes", function()
     return lib.callback.await("tgiann-phone:admin:billingRunTaxes", false)
 end)
 
-AdminPanel.OnAction("billingLogoApprove", function(data)
+AdminPanel.OnAction("billingLogoApprove", function(data: table)
     return lib.callback.await("tgiann-phone:admin:billingLogo", false, data.key, true)
 end)
 
-AdminPanel.OnAction("billingLogoReject", function(data)
+AdminPanel.OnAction("billingLogoReject", function(data: table)
     return lib.callback.await("tgiann-phone:admin:billingLogo", false, data.key, false)
 end)
 
 -- People: the person is the open record (its key is the citizen id), the number / account is the list row the
 -- button sits in
 local function peopleAction(action: string, name: string)
-    AdminPanel.OnAction(action, function(data)
+    AdminPanel.OnAction(action, function(data: table)
         local values = type(data.values) == "table" and data.values or {}
         local row = type(values.row) == "table" and values.row or {}
         local form = type(values.form) == "table" and values.form or {}
@@ -31,7 +30,7 @@ local function peopleAction(action: string, name: string)
 end
 
 -- the password stays on the account card of this admin's panel only (not a toast that fades)
-AdminPanel.OnAction("peopleRevealPassword", function(data)
+AdminPanel.OnAction("peopleRevealPassword", function(data: table)
     local row = type(data.values) == "table" and type(data.values.row) == "table" and data.values.row or {}
     local result = lib.callback.await("tgiann-phone:admin:people", false, "revealPassword", { citizenid = data.key, accountId = row.id })
     if not result or not result.ok then return result end
@@ -172,12 +171,12 @@ local function editStickProp(data): table|nil
     return copy
 end
 
-AdminPanel.OnWorldEdit("phoneProp", function(data) return editPhoneProp(data, false) end)
+AdminPanel.OnWorldEdit("phoneProp", function(data: table) return editPhoneProp(data, false) end)
 AdminPanel.OnWorldEdit("stickProp", editStickProp)
-AdminPanel.OnWorldEdit("phonePropOpen", function(data) return editPhoneProp(data, true) end)
+AdminPanel.OnWorldEdit("phonePropOpen", function(data: table) return editPhoneProp(data, true) end)
 
 -- the bone the phone sits on: every bone of the admin's character is a dot, click one
-AdminPanel.OnWorldEdit("bone", function(data)
+AdminPanel.OnWorldEdit("bone", function(data: table)
     local ped = cache.ped
     FreezeEntityPosition(ped, true)
     local bone = AdminPanel.Tools.PickBone(ped, data.value)
@@ -185,7 +184,7 @@ AdminPanel.OnWorldEdit("bone", function(data)
     return bone
 end)
 
-AdminPanel.OnWorldEdit("ring", function(data)
+AdminPanel.OnWorldEdit("ring", function(data: table)
     local ped = cache.ped
     local limits = RING_LIMITS[data.path] or { 0.5, 100 }
     local values = AdminPanel.Tools.EditRings(GetEntityCoords(ped), GetEntityHeading(ped), {

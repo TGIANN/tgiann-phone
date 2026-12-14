@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Find > People: location sharing between accounts, share requests, the live people loop and last known positions.
 MapsShare = {}
 

@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Show phone nearby (TGI Panel): while it is on, every player standing next to the owner sees the owner's
 ---phone live. The owner's phone page records its DOM changes and this file relays them to whoever stands close
 ---enough; nobody has to ask or accept.

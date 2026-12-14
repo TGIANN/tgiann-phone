@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Show phone nearby (TGI Panel): while it is on, every player standing next to the owner sees the owner's
 ---phone live. The owner's phone page records its DOM changes and this file relays them to whoever stands close
 ---enough; nobody has to ask or accept.
@@ -73,7 +72,7 @@ local function refresh(owner: number, share: { viewers: table<number, true> })
     tellOwner(owner)
 end
 
-lib.callback.register("tgiann-phone:screenShare", function(source, on)
+lib.callback.register("tgiann-phone:screenShare", function(source, on: any)
     if not config.showPhoneNearby.active or not Sessions.getReady(source) then
         DebugLog(("[screenShare] server: %d refused (active %s, phone ready %s)"):format(source, tostring(config.showPhoneNearby.active), tostring(Sessions.getReady(source) ~= nil)))
         return { ok = false }
@@ -111,7 +110,7 @@ local function relay(src: number, batch: any)
     end
 end
 
-RegisterNetEvent("tgiann-phone:screenEvents", function(batch) relay(source, batch) end)
+RegisterNetEvent("tgiann-phone:screenEvents", function(batch: any) relay(source, batch) end)
 
 CreateThread(function()
     while true do
@@ -121,7 +120,7 @@ CreateThread(function()
 end)
 
 -- turned off in the admin panel: every running share ends
-AdminPanel.OnApplied("phone", function(patch)
+AdminPanel.OnApplied("phone", function(patch: AdminPanelPatch)
     if patch.section ~= "showPhoneNearby" or config.showPhoneNearby.active then return end
     local owners = {}
     for owner in pairs(shares) do owners[#owners + 1] = owner end

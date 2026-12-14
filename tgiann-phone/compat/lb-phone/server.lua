@@ -1,4 +1,3 @@
----@tlua nostrict
 -- lb-phone compatibility (server): lets scripts written for lb-phone run on this phone.
 -- Every exports["lb-phone"]:X(...) call lands here and is translated to this phone's systems.
 -- Files: server.lua (helpers, checks, state bags), server_callbacks.lua (RegisterCallback & co),

@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Person photos. Every account shows its own profile picture to other phones unless
 ---photo sharing is off; a custom picture saved on a contact wins on the phone that saved it.
 
@@ -203,7 +202,7 @@ function ContactPhotos.sync(session: PhoneSession)
     broadcast(number, nil, url)
 end
 
-lib.callback.register("tgiann-phone:profilePhotos", function(source, data)
+lib.callback.register("tgiann-phone:profilePhotos", function(source, data: any)
     if not Sessions.getReady(source) or type(data) ~= "table" or type(data.keys) ~= "table" then return { ok = false } end
     return { ok = true, photos = ContactPhotos.profileMap(data.keys) }
 end)

@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Kiwitter social app on the social core. The snapshot is sent once per session, deltas keep it fresh.
 KiwitterService = {}
 

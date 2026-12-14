@@ -1,4 +1,3 @@
----@tlua nostrict
 CustomApps = {}
 
 local MAX_ID_LENGTH = 40

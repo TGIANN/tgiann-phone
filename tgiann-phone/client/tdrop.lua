@@ -1,4 +1,3 @@
----@tlua nostrict
 ---TDrop client bridge: nearby candidate scan + NUI callbacks.
 
 ---Server ids of players close enough to receive an TDrop.

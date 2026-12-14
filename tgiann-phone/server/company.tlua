@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Company messages: a player writes to a company (a fixed line of configCalls.lua, by job or label), every reachable
 ---phone of that line gets it as a notification with call back / waypoint buttons. Workers can turn the line's calls off.
 
@@ -66,11 +65,11 @@ function PhoneCompany.setCalls(source: number, enabled: boolean)
     Calls.lineCallsOff[source] = not enabled or nil
 end
 
-lib.callback.register("tgiann-phone:companyMessage", function(source, company, message, coords, anonymous)
+lib.callback.register("tgiann-phone:companyMessage", function(source, company: any, message: any, coords: any, anonymous: any)
     return PhoneCompany.send(source, company, message, coords, anonymous)
 end)
 
-RegisterNetEvent("tgiann-phone:companyCalls", function(enabled)
+RegisterNetEvent("tgiann-phone:companyCalls", function(enabled: any)
     PhoneCompany.setCalls(source, enabled == true)
 end)
 
@@ -80,4 +79,4 @@ end)
 
 Export("SendCompanyMessage", PhoneCompany.send)
 Export("SetCompanyCalls", PhoneCompany.setCalls)
-Export("GetCompanyCallsStatus", function(source) return not Calls.lineCallsOff[source] end)
+Export("GetCompanyCallsStatus", function(source: any) return not Calls.lineCallsOff[source] end)

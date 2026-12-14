@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Billing app NUI callbacks. The snapshot is sent once per session, deltas keep it fresh.
 
 local function withSession(source, cb)

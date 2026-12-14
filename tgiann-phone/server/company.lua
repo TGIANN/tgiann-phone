@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Company messages: a player writes to a company (a fixed line of configCalls.lua, by job or label), every reachable
 ---phone of that line gets it as a notification with call back / waypoint buttons. Workers can turn the line's calls off.
 

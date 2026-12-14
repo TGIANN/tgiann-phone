@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Clock app bridge: the account's clock pushed into the NUI, saves to the server, and a ringing
 ---alarm or finished timer lifting the pocketed phone like an incoming call.
 ClockRing = { active = false }

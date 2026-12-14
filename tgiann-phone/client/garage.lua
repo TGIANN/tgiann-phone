@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Garage: NUI bridge to the garage callbacks, valet spawn point and model labels.
 Garage = {}
 

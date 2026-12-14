@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Battery of the phone in use: drains by the minute (pocket / open / call), charges from an export or a powerbank,
 ---turns the phone off at 0%. The server keeps the level per physical phone (server/battery.lua).
 

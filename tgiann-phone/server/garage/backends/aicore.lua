@@ -1,4 +1,3 @@
----@tlua nostrict
 ---ai-core backend: owned vehicles of ai-vehicles, garages and impounds of ai-garages. The valet spawns through
 ---ai-vehicles, which applies the stored look and fuel, gives the keys and marks the vehicle out.
 GarageAiCore = {}

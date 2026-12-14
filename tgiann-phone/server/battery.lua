@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Battery of every physical phone (Find device id). The client runs the drain and reports the level; the server keeps
 ---it per device, hands it to whoever uses that phone next and writes it to the database every few minutes.
 

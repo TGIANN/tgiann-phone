@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Voicemail: a caller nobody answered (missed, declined, phone off) hears the
 ---greeting and records a message through tgiann-voice-lib; the message lands
 ---in the callee's Voicemail list with a notification.

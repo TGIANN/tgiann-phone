@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Client-side phone lifecycle: open/close, the pocket peek and the server-resolved phone state.
 ---@class PhoneController : OxClass
 ---@field isOpen boolean fully open, the UI has focus

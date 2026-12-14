@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Bank app: thin bridge to the tgiann-bank API exports plus live deltas through its hooks.
 ---Every session that loaded the bank snapshot keeps receiving deltas (even with the UI closed)
 ---until the player drops.

@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Kiwitter showcase feed: public posts mirrored to a Discord channel through a webhook, kept in sync on edit and delete.
 ---One request at a time, Discord rate limits respected.
 

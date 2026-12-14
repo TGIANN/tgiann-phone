@@ -1,4 +1,3 @@
----@tlua nostrict
 if config.usePhoneItem then
     -- Phone items in and out of the inventory (tgiann-lib item hooks): the server checks again whether this player
     -- still carries a phone, so a dropped phone stops ringing without asking the inventory on every ring

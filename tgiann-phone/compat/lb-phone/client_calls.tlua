@@ -1,4 +1,3 @@
----@tlua nostrict
 -- lb-phone calls (on tgiann-phone's StartCall), callbacks (same wire protocol as lb-phone: "lb-phone:cb:<event>" + "lb-phone:cb:response"),
 -- keybinds and the ox_inventory phone item hook.
 
@@ -6,7 +5,7 @@ local export = LbPhoneCompat.export
 
 local CALLBACK_TIMEOUT_MS = 120000
 
-export("CreateCall", function(options)
+export("CreateCall", function(options: any)
     if type(options) ~= "table" then return end
     local number
     if options.company then
@@ -27,7 +26,7 @@ end)
 
 local pending: table<number, table> = {}
 
-RegisterNetEvent("lb-phone:cb:response", function(requestId, ...)
+RegisterNetEvent("lb-phone:cb:response", function(requestId: any, ...: any)
     local p = pending[requestId]
     if not p then return end
     pending[requestId] = nil
@@ -56,12 +55,12 @@ local function awaitCallback(event: string, ...: any): ...
     return table.unpack(result, 1, result.n)
 end
 
-export("AwaitCallback", function(event, ...)
+export("AwaitCallback", function(event: any, ...)
     if type(event) ~= "string" then return nil end
     return awaitCallback(event, ...)
 end)
 
-export("TriggerCallback", function(event, cb, ...)
+export("TriggerCallback", function(event: any, cb: any, ...)
     if type(event) ~= "string" then return end
     local args = table.pack(...)
     CreateThread(function()
@@ -72,7 +71,7 @@ end)
 
 local clientCallbacks: table<string, { resource: string, eventData: table }> = {}
 
-export("RegisterClientCallback", function(event, handler)
+export("RegisterClientCallback", function(event: any, handler: any)
     if type(event) ~= "string" or not handler then return false end
     if clientCallbacks[event] then
         print(("^1[tgiann-phone] lb-phone client callback \"%s\" is already registered^7"):format(event))
@@ -80,7 +79,7 @@ export("RegisterClientCallback", function(event, handler)
     end
     local name = ("lb-phone:cb:%s"):format(event)
     RegisterNetEvent(name)
-    local eventData = AddEventHandler(name, function(requestId, ...)
+    local eventData = AddEventHandler(name, function(requestId: any, ...: any)
         TriggerServerEvent("lb-phone:cb:response", requestId, handler(...))
     end)
     clientCallbacks[event] = { resource = GetInvokingResource() or cache.resource, eventData = eventData }
@@ -97,7 +96,7 @@ AddEventHandler("onResourceStop", function(resource)
 end)
 
 -- lb-phone's AddKeyBind: the command is "+phone_<name>" and the result carries the same fields
-export("AddKeyBind", function(options)
+export("AddKeyBind", function(options: any)
     if type(options) ~= "table" or type(options.name) ~= "string" then return nil end
     local name = ("phone_%s"):format(options.name:lower())
     local pressedAt = 0

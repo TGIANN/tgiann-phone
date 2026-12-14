@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Garage phone notifications.
 GarageNotify = {}
 
@@ -21,11 +20,11 @@ local function nameFor(citizenid: string, plate: string): string
     return meta and meta.nickname or plate
 end
 
-AddEventHandler("tgiann-realparking:vehicleImpounded", function(plate, ownerCid, reason)
+AddEventHandler("tgiann-realparking:vehicleImpounded", function(rawPlate: string, ownerCid: string, reason?: string)
     local invoker = tonumber(source)
     if invoker and invoker > 0 then return end
     if not PhoneApps.isEnabled(APP) then return end
-    plate = GarageUtil.plate(plate)
+    local plate = GarageUtil.plate(rawPlate)
     if not plate or type(ownerCid) ~= "string" or ownerCid == "" then return end
     local name = nameFor(ownerCid, plate)
     local message = type(reason) == "string" and reason ~= ""

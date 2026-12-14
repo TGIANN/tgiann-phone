@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Voice Recorder app: a Mumble tap through tgiann-voice-lib captures the phone
 ---owner and everyone around them; the file lands on the recording client for
 ---the upload and the hosted url is kept per account.

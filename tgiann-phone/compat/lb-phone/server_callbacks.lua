@@ -1,4 +1,3 @@
----@tlua nostrict
 -- lb-phone compatibility (server): RegisterCallback, BaseCallback, AwaitClientCallback, TriggerClientCallback.
 -- Uses the same network protocol as lb-phone so custom apps keep working unchanged:
 --   client -> server: "lb-phone:cb:<name>" (requestId, ...) answered with client event "lb-phone:cb:response" (requestId, ...)

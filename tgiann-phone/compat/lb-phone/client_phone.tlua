@@ -1,10 +1,9 @@
----@tlua nostrict
 -- lb-phone exports that drive the phone itself: partial visibility, home indicator, service bars, the camera,
 -- components (gallery, camera, emoji, color, contact pickers) and the hand animations.
 
 local export = LbPhoneCompat.export
 
-export("SetPhonePartiallyVisible", function(amount)
+export("SetPhonePartiallyVisible", function(amount: any)
     amount = tonumber(amount) or 25
     CreateThread(function()
         if amount <= 0 then
@@ -15,11 +14,11 @@ export("SetPhonePartiallyVisible", function(amount)
     end)
 end)
 
-export("ToggleHomeIndicator", function(show)
+export("ToggleHomeIndicator", function(show: any)
     UiUtility.sendNuiMessageAsync("lbHomeIndicator", show ~= false)
 end)
 
-export("SetServiceBars", function(bars)
+export("SetServiceBars", function(bars: any)
     bars = tonumber(bars)
     UiUtility.sendNuiMessageAsync("lbServiceBars", bars and math.floor(bars) or false)
 end)
@@ -30,11 +29,11 @@ local function setSelfie(selfie: boolean)
     if PhoneCamera.active and PhoneCamera.front ~= selfie then PhoneLib:CameraFlip() end
 end
 
-export("ToggleSelfieCam", function(selfieMode)
+export("ToggleSelfieCam", function(selfieMode: any)
     setSelfie(selfieMode == true)
 end)
 
-export("EnableWalkableCam", function(selfieMode)
+export("EnableWalkableCam", function(selfieMode: any)
     PhoneExports.openPhoneCamera()
     if selfieMode == nil then return end
     CreateThread(function()
@@ -90,7 +89,7 @@ local function ensureOpen()
     return Phone.isOpen
 end
 
-export("ShowComponent", function(options, cb)
+export("ShowComponent", function(options: any, cb: any)
     if type(options) ~= "table" or type(options.component) ~= "string" then return end
     CreateThread(function()
         ensureOpen()
@@ -113,7 +112,7 @@ local function takeWithCamera(data: table?)
     return type(url) == "string" and url or nil
 end
 
-export("SetCameraComponent", function(data, cb)
+export("SetCameraComponent", function(data: any, cb: any)
     if not cb then return takeWithCamera(data) end
     CreateThread(function()
         local url = takeWithCamera(data)
@@ -121,7 +120,7 @@ export("SetCameraComponent", function(data, cb)
     end)
 end)
 
-export("SetContactModal", function(phoneNumber)
+export("SetContactModal", function(phoneNumber: any)
     local number = LbPhoneCompat.digits(phoneNumber)
     if not number then return end
     CreateThread(function()
@@ -156,7 +155,7 @@ local function toPose(group, keep): PhoneAnimPoseConfig?
     }
 end
 
-export("SetAnimations", function(animations)
+export("SetAnimations", function(animations: any)
     if type(animations) ~= "table" or not PhoneAnimations or not PhoneAnimations.setPoses then return end
     local poses = {}
     poses.text = toPose(animations.default, config.animations.text)

@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Maps: position/route stream, waypoint, area lookups, postals, pins and Find hooks.
 Maps = {}
 
@@ -462,7 +461,7 @@ end
 ---"radar_bat_cargo" -> "Bat Cargo".
 function Maps.humanizeBlipName(name: string): string
     local words = name:gsub("^radar_", ""):gsub("_", " ")
-    return (words:gsub("(%w)(%w*)", function(first, rest) return first:upper() .. rest end))
+    return (words:gsub("(%w)(%w*)", function(first: string, rest: string) return first:upper() .. rest end))
 end
 
 ---Sprite id -> radar name, only for sprites that can be a place.
@@ -529,7 +528,7 @@ function Maps.collectBlipPlaces(): MapPlace[]
             blip = GetNextBlipInfoId(sprite)
         end
     end
-    table.sort(places, function(a, b) return a.id < b.id end)
+    table.sort(places, function(a: { id: string }, b: { id: string }) return a.id < b.id end)
     return places
 end
 
@@ -541,7 +540,7 @@ local function pinPlaces(): MapPlace[]
     for _, pin in pairs(pins) do
         list[#list + 1] = pin.place
     end
-    table.sort(list, function(a, b) return a.id < b.id end)
+    table.sort(list, function(a: { id: string }, b: { id: string }) return a.id < b.id end)
     return list
 end
 

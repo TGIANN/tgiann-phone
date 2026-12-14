@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Phone in hand: a networked prop on the right hand and upper-body clips that follow the phone's use.
 ---Driven by the local tgiann-phone:hook:* events; a light watcher keeps the pose while something is wanted.
 
@@ -581,8 +580,8 @@ local function go(target: PhoneAnimState)
         if token ~= current.token then return end
 
         if to == "none" then
-            if transMs > 0 then
-                play(transDict, transClip --[[@as string]], EXIT_FLAG)
+            if transDict and transClip and transMs > 0 then
+                play(transDict, transClip, EXIT_FLAG)
                 Wait(transMs)
                 if token ~= current.token then return end
             else
@@ -599,8 +598,8 @@ local function go(target: PhoneAnimState)
         ensureProp()
         if token ~= current.token then return end
 
-        if transMs > 0 then
-            play(transDict, transClip --[[@as string]], HOLD_FLAG)
+        if transDict and transClip and transMs > 0 then
+            play(transDict, transClip, HOLD_FLAG)
             current.busyUntil = GetGameTimer() + transMs
             Wait(math.max(0, transMs - 150))
             if token ~= current.token then return end

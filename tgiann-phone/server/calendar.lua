@@ -1,4 +1,3 @@
----@tlua nostrict
 local MAX_TITLE = 80
 local MAX_DESCRIPTION = 1000
 local MAX_LOCATION = 80
@@ -362,7 +361,7 @@ lib.callback.register("tgiann-phone:calendarDelete", function(source, data)
     if not session or type(data) ~= "table" then return fail("UI_CAL_ERR_FAILED") end
 
     local kind, id = parseKey(data.key)
-    if not kind then return fail("UI_CAL_ERR_NOT_FOUND") end
+    if not kind or not id then return fail("UI_CAL_ERR_NOT_FOUND") end
 
     if kind == "p" then
         local affected = MySQL.update.await(

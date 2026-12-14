@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Health tracker: what the character's body does, measured once a second and sent to the server every minute.
 ---The server keeps it only while the player's phone is signed in.
 Health = { heartRate = 0, activity = "rest" }

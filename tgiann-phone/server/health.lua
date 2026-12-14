@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Health app: the tracker's minute uploads checked against the time that passed, kept per account per server day
 ---with hourly bins, the account's goals and its leaderboard visibility.
 PhoneHealth = {}

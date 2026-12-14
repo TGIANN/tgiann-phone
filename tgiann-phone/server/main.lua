@@ -1,4 +1,3 @@
----@tlua nostrict
 tgiLib.VersionCheck('tgiann-lib', '5.0.0')
 tgiLib.VersionCheck('tgiann-phone-lib', '1.2.0')
 tgiLib.VersionCheck('tgiann-phone-assets', '1.3.0')

@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Money cards in Messages: send money that lands at once, or ask for money that the other side pays with one tap.
 ---Cards are written by the server only (trusted attachments); their state lives in the card itself.
 
@@ -27,7 +26,7 @@ local function noteOf(data: table): string?
     return note ~= "" and note or nil
 end
 
-lib.callback.register("tgiann-phone:smsMoneySend", function(source, data)
+lib.callback.register("tgiann-phone:smsMoneySend", function(source, data: any)
     local session, number = sessionOf(source)
     if not session or not number or type(data) ~= "table" then return { ok = false } end
     local peer = peerOf(number, data)
@@ -44,7 +43,7 @@ lib.callback.register("tgiann-phone:smsMoneySend", function(source, data)
     return { ok = true, message = message }
 end)
 
-lib.callback.register("tgiann-phone:smsMoneyRequest", function(source, data)
+lib.callback.register("tgiann-phone:smsMoneyRequest", function(source, data: any)
     local session, number = sessionOf(source)
     if not session or not number or type(data) ~= "table" then return { ok = false } end
     local peer = peerOf(number, data)
@@ -60,7 +59,7 @@ lib.callback.register("tgiann-phone:smsMoneyRequest", function(source, data)
 end)
 
 ---Pay / decline (the asked side) or cancel (the asking side) a pending request.
-lib.callback.register("tgiann-phone:smsMoneyAnswer", function(source, data)
+lib.callback.register("tgiann-phone:smsMoneyAnswer", function(source, data: any)
     local session, number = sessionOf(source)
     if not session or not number or type(data) ~= "table" then return { ok = false } end
     local id = math.floor(tonumber(data.messageId) or 0)

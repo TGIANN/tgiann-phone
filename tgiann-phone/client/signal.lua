@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Cell signal bars: the best tower wins (full bars inside its full range, then 3/2/1 in equal steps up to its max range),
 ---minus the interior penalty or the highest dead zone penalty the player stands in. config.signal.active turns it on;
 ---towers and zones are admin lib records (shared/admin/signal.lua) kept up to date by the lib (snapshot + deltas).
@@ -338,7 +337,8 @@ JammerClient.onChange(function(kind)
 end)
 
 AddEventHandler("tgiann-voice:signalChanged", function(kind, bars)
-    if kind == "phone" and measuring and tonumber(bars) then setBars(tonumber(bars)) end
+    local level = tonumber(bars)
+    if kind == "phone" and measuring and level then setBars(level) end
 end)
 
 AddEventHandler("onClientResourceStart", function(resource)
@@ -411,12 +411,13 @@ local function writePayload(values)
     local origin = interiorOrigin()
     if origin then payload.interior = { x = origin.x, y = origin.y, z = origin.z } end
     local x, y, z
+    local valueX, valueY = tonumber(values.x), tonumber(values.y)
     if values.here then
         payload.here = true
         local coords = GetEntityCoords(cache.ped)
         x, y, z = coords.x, coords.y, coords.z
-    elseif tonumber(values.x) and tonumber(values.y) then
-        x, y = tonumber(values.x) + 0.0, tonumber(values.y) + 0.0
+    elseif valueX and valueY then
+        x, y = valueX + 0.0, valueY + 0.0
         z = groundZ(x, y)
         payload.x, payload.y, payload.z = x, y, z
     end

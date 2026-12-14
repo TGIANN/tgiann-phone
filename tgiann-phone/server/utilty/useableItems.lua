@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Useable items whose names come from the admin panel. A useable item can not be unregistered, so every name is
 ---registered once and calls the handler that owns it now (nothing when no feature uses that name any more).
 

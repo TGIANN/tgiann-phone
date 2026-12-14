@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Social app accounts by e-mail (sign up code, password reset, e-mail change): NUI callbacks proxy to the server.
 
 local CALLBACKS = {

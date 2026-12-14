@@ -1,4 +1,3 @@
----@tlua nostrict
 local ANCHOR_CHECK_MS = 200
 
 ---The selfie / back lens camera runs in tgiann-phone-lib. This mirrors its state for the phone's animations

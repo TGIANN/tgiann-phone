@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Service exports of tgiann-phone-lib (camera, admin panel).
 PhoneLib = exports["tgiann-phone-lib"]
 

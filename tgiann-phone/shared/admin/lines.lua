@@ -1,4 +1,3 @@
----@tlua nostrict
 -- Job lines (911, 311...): every record of data/fixedLines.json is one line, its key the dialed number. They fill
 -- config.calls.fixedLines (read where used: call routing, the contacts pin, company and line messages, lb-phone compat).
 

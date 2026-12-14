@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Jammers placed from the `jammer` item while tgiann-voice does not run (shared/jammer.lua). The same file in TGIANN
 ---Phone and TGIANN Radio: the framework keeps the last registration of an item, so whichever script registered last
 ---places it; the other one registers again when that script or tgiann-voice stops. Jammers stay in GlobalState

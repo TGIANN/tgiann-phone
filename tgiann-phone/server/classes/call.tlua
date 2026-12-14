@@ -1,4 +1,3 @@
----@tlua nostrict
 ---One phone call: 1-on-1 or group, addressed by phone numbers. Audio is the
 ---phone's own (server/callVoice.lua + client/voice.lua on the Mumble
 ---natives): every state change rebuilds who hears whom. Fixed lines
@@ -269,7 +268,7 @@ function PhoneCall:toView(source: number): PhoneCallView
     local gone = me ~= nil and me.state == "left" and self.status ~= "ended"
     -- A job line member sees the caller the way the line settings allow
     local mask = me and me.line and self.lineMask or nil
-    local function shown(number) return mask and self:lineAlias(number) or number end
+    local function shown(number: string) return mask and self:lineAlias(number) or number end
     local participants = {}
     for _, number in ipairs(self.order) do
         local p = self.participants[number]
@@ -309,7 +308,7 @@ end
 ---@param extraSources? number[] phones that just left and need the final state too
 function PhoneCall:push(extraSources)
     local seen = {}
-    local function send(source)
+    local function send(source: integer)
         if seen[source] then return end
         seen[source] = true
         TriggerClientEvent("tgiann-phone:callState", source, self:toView(source))

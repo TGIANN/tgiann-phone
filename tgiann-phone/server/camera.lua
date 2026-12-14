@@ -1,4 +1,3 @@
----@tlua nostrict
 local MAX_GALLERY_ITEMS = 200
 local MAX_URL = 500
 

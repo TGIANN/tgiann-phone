@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Health awards: checked after every tracker upload. Daily ones at most once a day, streaks when a ring closes, lifetime
 ---totals every few minutes. Earned awards keep a count with the first and last time, and send a notification.
 PhoneHealthAwards = {}

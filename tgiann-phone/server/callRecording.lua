@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Call recording through tgiann-voice-lib: captures the recorder's phone and
 ---every other participant; the lib stores the file (config.storage of the lib),
 ---the url lands on the recorder's log row and the recording shows up in their

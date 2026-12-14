@@ -1,4 +1,3 @@
----@tlua nostrict
 PhoneExports = {}
 
 function PhoneExports.digits(number)
@@ -197,8 +196,8 @@ Export("IsLocationSharingOn", function() return config.locationSharing ~= false 
 Export("GetPhoneConfig", getPhoneConfig)
 
 ---Phone item the player's phone runs on (item mode), nil when phones are not items or the player has none.
-local function getActivePhoneItem(source)
-    source = tonumber(source)
+local function getActivePhoneItem(playerId)
+    local source = tonumber(playerId)
     if not config.usePhoneItem or not source or not PhoneExports.isOnline(source) then return nil end
     local session = Sessions.getOrCreate(source)
     if not session or not session:ensureItem() or not session.itemSlot then return nil end

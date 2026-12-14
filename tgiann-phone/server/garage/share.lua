@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Garage car sharing through tgiann-realparking (not offered without it).
 local SHARE_ERRORS = {
     SHARE_DISABLED = "share_disabled",

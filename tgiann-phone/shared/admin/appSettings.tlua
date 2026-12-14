@@ -1,4 +1,3 @@
----@tlua nostrict
 -- Settings of the built-in apps in the admin panel (data/appSettings.json, every player reads it): Camera, Voice
 -- Recorder, Calendar, Mail, Maps, Clock, Health, money transfers, App Market, Garage and the e-mail codes of social
 -- app accounts. The sections are config.<app> (shared/admin/live.lua), read where they are used.
@@ -196,7 +195,7 @@ PhoneAdmin.files.appSettings = {
 PhoneAdmin.live("appSettings")
 
 -- your own map pictures need the {z} {x} {y} spots, else the map stays empty
-AdminPanel.Rule("appSettings", function(record)
+AdminPanel.Rule("appSettings", function(record?: table)
     local url = record and record.maps and record.maps.tileUrl
     if type(url) ~= "string" or url == "" then return true end
     if not url:match("^https?://") or not url:find("{z}", 1, true) or not url:find("{x}", 1, true) or not url:find("{y}", 1, true) then

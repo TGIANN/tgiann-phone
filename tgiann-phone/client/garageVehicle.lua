@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Garage: valet vehicle setup (props, fuel, keys) and remote effects on the entity owner.
 
 local ENTITY_TIMEOUT = 10000

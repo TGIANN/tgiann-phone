@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Disputes: the receiver pauses an unpaid invoice, the issuer, a business manager or a resolver job settles it.
 local RESOLUTIONS = { rejected = true, reduced = true, cancelled = true }
 local NOTE_MAX = 200
@@ -52,7 +51,7 @@ function BillingService.dispute(session, id, reason)
     local settings = config.billing.disputes
     if not settings or not settings.active then return { ok = false, error = "UI_BILLING_UNAVAILABLE" } end
     local text = BillingRefunds.cleanText(reason, settings.reasonMax or NOTE_MAX)
-    if not text or utf8.len(text) < 3 then return { ok = false, error = "UI_BILLING_MSG_DISPUTE_INVALID" } end
+    if not text or (utf8.len(text) or 0) < 3 then return { ok = false, error = "UI_BILLING_MSG_DISPUTE_INVALID" } end
     local invoiceId = tonumber(id) or 0
     if not BillingService.lock(invoiceId) then return { ok = false, error = "UI_BILLING_MSG_FAILED" } end
     local invoice = BillingStore.get(invoiceId)
@@ -89,7 +88,8 @@ local function settle(session, invoice, resolution, newTotal)
         BillingStore.reduceTotal(invoice, newTotal)
         if newTotal + invoice.penalty <= paid then
             if BillingStore.transition(invoice.id, "paid", { "disputed" }) then
-                TriggerEvent("tgiann-phone:invoicePaid", BillingStore.get(invoice.id), invoice.receiverCitizenid)
+                local fresh = BillingStore.get(invoice.id)
+                if fresh then TriggerEvent("tgiann-phone:invoicePaid", fresh, invoice.receiverCitizenid) end
             end
         else
             BillingStore.transition(invoice.id, "unpaid", { "disputed" })

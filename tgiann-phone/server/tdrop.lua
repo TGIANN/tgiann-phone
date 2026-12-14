@@ -1,4 +1,3 @@
----@tlua nostrict
 ---TDrop: share a phone number, a note, a map location or a gallery photo / video with nearby
 ---players (Nearby share). Requests are transient (never stored): every receiver gets an actions
 ---banner, accepting saves the payload server-side (contact into their phone store, note into their

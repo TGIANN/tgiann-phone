@@ -1,4 +1,3 @@
----@tlua nostrict
 ---NUI callbacks of the call system + recents/blocked lists.
 
 local RECENTS_PAGE = 30
@@ -12,7 +11,7 @@ local function getCallSession(source: number)
     return session, number
 end
 
-lib.callback.register("tgiann-phone:callStart", function(source, data)
+lib.callback.register("tgiann-phone:callStart", function(source, data: any)
     if type(data) ~= "table" or type(data.number) ~= "string" then return { ok = false, error = "UI_CALL_ERR_INVALID" } end
     local err = Calls.start(source, data.number, data.video == true)
     if err then return { ok = false, error = err } end
@@ -64,7 +63,7 @@ lib.callback.register("tgiann-phone:callHangup", function(source)
     return Calls.leave(source)
 end)
 
-lib.callback.register("tgiann-phone:callInvite", function(source, data)
+lib.callback.register("tgiann-phone:callInvite", function(source, data: any)
     local call = Calls.bySource(source)
     if not call or type(data) ~= "table" or type(data.number) ~= "string" then return { ok = false, error = "UI_CALL_ERR_INVALID" } end
     local number = data.number:gsub("%D", "")
@@ -74,21 +73,21 @@ lib.callback.register("tgiann-phone:callInvite", function(source, data)
     return { ok = true }
 end)
 
-lib.callback.register("tgiann-phone:callHold", function(source, data)
+lib.callback.register("tgiann-phone:callHold", function(source, data: any)
     local call = Calls.bySource(source)
     if not call or type(data) ~= "table" then return false end
     call:setHold(source, data.on == true)
     return true
 end)
 
-lib.callback.register("tgiann-phone:callMute", function(source, data)
+lib.callback.register("tgiann-phone:callMute", function(source, data: any)
     local call = Calls.bySource(source)
     if not call or type(data) ~= "table" then return false end
     call:setMuted(source, data.on == true)
     return true
 end)
 
-lib.callback.register("tgiann-phone:callSpeaker", function(source, data)
+lib.callback.register("tgiann-phone:callSpeaker", function(source, data: any)
     local call = Calls.bySource(source)
     if not call or type(data) ~= "table" then return false end
     call:setSpeaker(source, data.on == true)
@@ -112,7 +111,7 @@ local function toLog(row: table): PhoneCallLog
     }
 end
 
-lib.callback.register("tgiann-phone:callsRecent", function(source, data)
+lib.callback.register("tgiann-phone:callsRecent", function(source, data: any)
     local _, number = getCallSession(source)
     if not number then return { ok = false } end
     local offset = type(data) == "table" and tonumber(data.offset) or 0
@@ -133,7 +132,7 @@ lib.callback.register("tgiann-phone:callsRecent", function(source, data)
     return result
 end)
 
-lib.callback.register("tgiann-phone:callBlock", function(source, data)
+lib.callback.register("tgiann-phone:callBlock", function(source, data: any)
     local _, number = getCallSession(source)
     if not number or type(data) ~= "table" or type(data.number) ~= "string" then return false end
     local target = data.number:gsub("%D", "")
@@ -147,7 +146,7 @@ lib.callback.register("tgiann-phone:callBlock", function(source, data)
 end)
 
 ---Voice activity of a participant, relayed to the others (speaker highlight in video calls).
-RegisterNetEvent("tgiann-phone:callTalking", function(talking)
+RegisterNetEvent("tgiann-phone:callTalking", function(talking: any)
     local src = source
     local call = Calls.bySource(src)
     if not call or call.status ~= "active" then return end

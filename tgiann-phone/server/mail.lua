@@ -1,4 +1,3 @@
----@tlua nostrict
 local PAGE_SIZE = 30
 local MAX_SUBJECT = 100
 local MAX_ADDRESS = 80

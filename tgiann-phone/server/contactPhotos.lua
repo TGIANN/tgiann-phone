@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Person photos. Every account shows its own profile picture to other phones unless
 ---photo sharing is off; a custom picture saved on a contact wins on the phone that saved it.
 

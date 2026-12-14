@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Billing settings of the phone admin panel (data/billing.json) turned into config.billing, which the billing code reads
 ---at every use. Built from the shipped defaults at load, so code running before the data file is read sees real values.
 
@@ -76,7 +75,7 @@ end
 
 build(PhoneAdmin.files.billing.defaults)
 
-AdminPanel.OnApply("billing", function(_, record)
+AdminPanel.OnApply("billing", function(_: string, record?: table)
     if not record then return end
     build(record)
     -- the item names can change: the useable items follow (server/billing/items.lua, pos.lua)
@@ -198,7 +197,7 @@ local function reviewLogo(src: number, key: any, approve: boolean)
     return { ok = true, msgKey = approve and "UI_ADMIN_BILLING_LOGO_APPROVED" or "UI_ADMIN_BILLING_LOGO_REJECTED" }
 end
 
-lib.callback.register("tgiann-phone:admin:billingLogo", function(source, key, approve)
+lib.callback.register("tgiann-phone:admin:billingLogo", function(source, key: any, approve: any)
     return reviewLogo(source, key, approve == true)
 end)
 

@@ -1,4 +1,3 @@
----@tlua nostrict
 -- lb-phone compatibility (server): phone & user, notifications, contacts, wallet, security, mail and messages.
 -- Every export here only translates lb-phone arguments and return values to tgiann-phone's own exports.
 
@@ -31,12 +30,12 @@ LbServer.export("GetConfig", function()
     }
 end)
 
-LbServer.export("FormatNumber", function(phoneNumber)
+LbServer.export("FormatNumber", function(phoneNumber: any)
     return FormatPhoneNumber(digits(phoneNumber) or phoneNumber)
 end)
 
 ---Words of config.blacklistedWords in the text (lowercase compare)
-LbServer.export("ContainsBlacklistedWord", function(_, text)
+LbServer.export("ContainsBlacklistedWord", function(_, text: any)
     if type(text) ~= "string" or text == "" then return false end
     local lower = text:lower()
     for _, word in ipairs(config.blacklistedWords or {}) do
@@ -88,19 +87,19 @@ LbServer.export("TDrop", airShare)
 
 -- Phone & user
 
-LbServer.export("GetEquippedPhoneNumber", function(target)
+LbServer.export("GetEquippedPhoneNumber", function(target: any)
     return PhoneExports.getPhoneNumber(target)
 end)
 
-LbServer.export("GetSourceFromNumber", function(phoneNumber)
+LbServer.export("GetSourceFromNumber", function(phoneNumber: any)
     return PhoneExports.getSourceByNumber(phoneNumber) or false
 end)
 
-LbServer.export("HasPhoneItem", function(source, phoneNumber)
+LbServer.export("HasPhoneItem", function(source: any, phoneNumber: any)
     return PhoneExports.hasPhone(source, phoneNumber)
 end)
 
-LbServer.export("GetSettings", function(phoneNumber)
+LbServer.export("GetSettings", function(phoneNumber: any)
     local settings = PhoneExports.getPhoneSettings(phoneNumber) --[[@as table?]]
     if not settings then return nil end
     settings.airplaneMode = settings.flightMode == true
@@ -113,11 +112,11 @@ LbServer.export("GetSettings", function(phoneNumber)
     return settings
 end)
 
-LbServer.export("HasAirplaneMode", function(phoneNumber)
+LbServer.export("HasAirplaneMode", function(phoneNumber: any)
     return PhoneExports.isFlightModeOn(phoneNumber)
 end)
 
-LbServer.export("FactoryReset", function(phoneNumber)
+LbServer.export("FactoryReset", function(phoneNumber: any)
     PhoneExports.factoryResetPhone(phoneNumber)
 end)
 
@@ -141,7 +140,7 @@ local function toNotification(data: LbNotification): PhoneNotificationData
     }
 end
 
-LbServer.export("SendNotification", function(target, data)
+LbServer.export("SendNotification", function(target: any, data: any)
     if type(data) ~= "table" then return nil end
     local notification = toNotification(data)
     local source = tonumber(target)
@@ -154,12 +153,12 @@ LbServer.export("SendNotification", function(target, data)
     return AddPhoneNotificationToNumber(number, notification)
 end)
 
-LbServer.export("NotifyEveryone", function(notify, data)
+LbServer.export("NotifyEveryone", function(notify: any, data: any)
     if type(data) ~= "table" then return end
     PhoneExports.addNotificationToEveryone(toNotification(data), notify == "all")
 end)
 
-LbServer.export("EmergencyNotification", function(source, data)
+LbServer.export("EmergencyNotification", function(source: any, data: any)
     source = tonumber(source)
     if type(data) ~= "table" or not source or not PhoneExports.isOnline(source) then return nil end
     PhoneExports.sessionOf(source)
@@ -173,7 +172,7 @@ end)
 
 -- Contacts
 
-LbServer.export("AddContact", function(phoneNumber, data)
+LbServer.export("AddContact", function(phoneNumber: any, data: any)
     if type(data) ~= "table" then return false end
     local name = ("%s %s"):format(data.firstname or "", data.lastname or "")
     local ok = PhoneExports.addContact(phoneNumber, {
@@ -188,7 +187,7 @@ end)
 
 -- Wallet: shown as a Bank notification (this phone has no separate wallet history)
 
-LbServer.export("AddTransaction", function(phoneNumber, amount, title, image)
+LbServer.export("AddTransaction", function(phoneNumber: any, amount: any, title: any, image: any)
     local number = digits(phoneNumber)
     amount = tonumber(amount)
     if not number or not amount then return end
@@ -204,17 +203,17 @@ end)
 
 -- Security
 
-LbServer.export("GetPin", function(phoneNumber)
+LbServer.export("GetPin", function(phoneNumber: any)
     return PhoneExports.getPhonePin(phoneNumber)
 end)
 
-LbServer.export("ResetSecurity", function(phoneNumber)
+LbServer.export("ResetSecurity", function(phoneNumber: any)
     PhoneExports.resetPhoneSecurity(phoneNumber)
 end)
 
 -- Mail
 
-LbServer.export("SendMail", function(data)
+LbServer.export("SendMail", function(data: any)
     if type(data) ~= "table" then return false end
     local actions = nil
     if type(data.actions) == "table" then
@@ -235,17 +234,17 @@ LbServer.export("SendMail", function(data)
     })
 end)
 
-LbServer.export("CreateMailAccount", function(address, password, cb)
+LbServer.export("CreateMailAccount", function(address: any, password: any, cb: any)
     local ok, reason = PhoneExports.createMailAccount(address, password)
     LbServer.callback(cb, ok, reason)
     return ok, reason
 end)
 
-LbServer.export("GetEmailAddress", function(phoneNumber)
+LbServer.export("GetEmailAddress", function(phoneNumber: any)
     return PhoneExports.getMailAddress(phoneNumber)
 end)
 
-LbServer.export("DeleteMail", function(id)
+LbServer.export("DeleteMail", function(id: any)
     return PhoneExports.deleteMail(id)
 end)
 
@@ -278,17 +277,17 @@ local function sendMessage(from: any, to: any, message: any, attachments: any, c
     return { channelId = sent.conversationId, messageId = sent.messageId }
 end
 
-LbServer.export("SendMessage", function(from, to, message, attachments, cb, channelId)
+LbServer.export("SendMessage", function(from: any, to: any, message: any, attachments: any, cb: any, channelId: any)
     local result = sendMessage(from, to, message, attachments, channelId)
     LbServer.callback(cb, result)
     return result
 end)
 
-LbServer.export("SentMoney", function(from, to, amount)
+LbServer.export("SentMoney", function(from: any, to: any, amount: any)
     sendMessage(from, to, TEXTS.sentMoney:format(FormatMoney(tonumber(amount) or 0)))
 end)
 
-LbServer.export("SendCoords", function(from, to, coords)
+LbServer.export("SendCoords", function(from: any, to: any, coords: any)
     if type(coords) ~= "table" and type(coords) ~= "vector2" and type(coords) ~= "vector3" then return end
     local x = tonumber(coords.x or coords[1])
     local y = tonumber(coords.y or coords[2])

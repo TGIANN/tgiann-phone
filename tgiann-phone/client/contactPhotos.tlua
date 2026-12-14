@@ -1,4 +1,3 @@
----@tlua nostrict
 RegisterNuiCallback("profilePhotos", function(data, cb)
     cb(lib.callback.await("tgiann-phone:profilePhotos", false, data))
 end)

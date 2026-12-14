@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Garage valet: rules, price quote, cooldown and refunds. The delivery itself lives in valetSpawn.lua.
 GarageValet = {}
 

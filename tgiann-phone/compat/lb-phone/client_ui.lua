@@ -1,4 +1,3 @@
----@tlua nostrict
 -- lb-phone exports that show something on the phone: notifications, apps, popups,
 -- context menus, contacts, Birdy (Kiwitter) posts and gallery saves.
 -- Each one maps lb-phone arguments onto tgiann-phone's own client exports (PhoneExports).

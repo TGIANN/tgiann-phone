@@ -1,4 +1,3 @@
----@tlua nostrict
 OnLanguageChange(function(lang)
     UiUtility.changeUiLang({
         lang = GetLang(),

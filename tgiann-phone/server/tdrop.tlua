@@ -1,4 +1,3 @@
----@tlua nostrict
 ---TDrop: share a phone number, a note, a map location or a gallery photo / video with nearby
 ---players (Nearby share). Requests are transient (never stored): every receiver gets an actions
 ---banner, accepting saves the payload server-side (contact into their phone store, note into their
@@ -63,7 +62,7 @@ local function finishRequest(requestId: number, status: TDropResultStatus)
 end
 
 ---Nearby TDrop-discoverable players out of the client's candidate list.
-lib.callback.register("tgiann-phone:tdropNearby", function(source, candidates)
+lib.callback.register("tgiann-phone:tdropNearby", function(source, candidates: any)
     if not config.tDrop.active or type(candidates) ~= "table" then return { ok = false } end
     local sender = Sessions.getReady(source)
     if not sender then return { ok = false } end
@@ -192,12 +191,12 @@ function TDropSend(source: number, data: table, scripted?: boolean)
     return { ok = true, requestId = requestId, timeout = config.tDrop.requestTimeout }
 end
 
-lib.callback.register("tgiann-phone:tdropSend", function(source, data)
+lib.callback.register("tgiann-phone:tdropSend", function(source, data: any)
     return TDropSend(source, data)
 end)
 
 ---Sender cancels one or more of their own pending requests.
-lib.callback.register("tgiann-phone:tdropCancel", function(source, data)
+lib.callback.register("tgiann-phone:tdropCancel", function(source, data: any)
     if type(data) ~= "table" or type(data.requestIds) ~= "table" then return { ok = false } end
     for i = 1, math.min(#data.requestIds, MAX_CANCEL_BATCH) do
         local requestId = tonumber(data.requestIds[i])
@@ -221,7 +220,7 @@ end
 ---Receiver answered the request banner. The request is claimed before any database work so
 ---its timer can not report a timeout for an answer that is already being saved. A failed save
 ---tells the receiver why and reads as declined on the sender side.
-lib.callback.register("tgiann-phone:tdropRespond", function(source, data)
+lib.callback.register("tgiann-phone:tdropRespond", function(source, data: any)
     if type(data) ~= "table" then return { ok = false } end
     local requestId = tonumber(data.requestId)
     local request = requestId and pending[requestId]

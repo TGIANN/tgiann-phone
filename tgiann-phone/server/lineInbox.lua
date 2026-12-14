@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Job line inbox: players text a job line (911...) in their normal Messages app, the line number is a plain sms
 ---address. Job members read and answer those chats in the Messages app's line tab ("smsline"), acting as the
 ---line: every reply goes out from the line number. The caller is masked by the line's revealName / revealNumber:

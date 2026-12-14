@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Key script bridge of Garage: who holds keys, handing keys over, door locks.
 GarageKeys = {}
 

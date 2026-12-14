@@ -1,4 +1,3 @@
----@tlua nostrict
 -- Buttons of the phone admin panel: each asks the server, which checks the admin again and answers { ok, msgKey }.
 
 AdminPanel.OnAction("billingRunTaxes", function()

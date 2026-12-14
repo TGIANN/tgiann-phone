@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Hand props of phone animations: removed when their owner drops or the resource stops.
 
 local function modelKey(model: string|number): number
@@ -50,7 +49,7 @@ local function deleteProp(source: number)
     end
 end
 
-RegisterNetEvent("tgiann-phone:animProp", function(list)
+RegisterNetEvent("tgiann-phone:animProp", function(list: any)
     local source = source
     if type(list) ~= "table" then
         props[source] = nil

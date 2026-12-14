@@ -1,4 +1,3 @@
----@tlua nostrict
 -- lb-phone compatibility (server): lets scripts written for lb-phone run on this phone.
 -- Every exports["lb-phone"]:X(...) call lands here and is translated to this phone's systems.
 -- Files: server.lua (helpers, checks, state bags), server_callbacks.lua (RegisterCallback & co),
@@ -27,9 +26,9 @@ function LbServer.export(name: string, fn: function)
     if not OWN_EXPORTS[name] then Export(name, fn) end
     if not LbPhoneCompat.active then return end
     local lowerName = name:sub(1, 1):lower() .. name:sub(2)
-    AddEventHandler("__cfx_export_lb-phone_" .. name, function(setCB) setCB(fn) end)
+    AddEventHandler("__cfx_export_lb-phone_" .. name, function(setCB: fun(fn: function)) setCB(fn) end)
     if lowerName ~= name then
-        AddEventHandler("__cfx_export_lb-phone_" .. lowerName, function(setCB) setCB(fn) end)
+        AddEventHandler("__cfx_export_lb-phone_" .. lowerName, function(setCB: fun(fn: function)) setCB(fn) end)
     end
 end
 
@@ -96,14 +95,14 @@ function LbServer.runChecks(event: string, source: number, ...: any)
     return true
 end
 
-LbServer.export("AddCheck", function(event, handler)
+LbServer.export("AddCheck", function(event: any, handler: any)
     if type(event) ~= "string" or (type(handler) ~= "function" and type(handler) ~= "table") then return false end
     nextCheckId += 1
     checks[nextCheckId] = { event = event, handler = handler, resource = GetInvokingResource() or cache.resource }
     return nextCheckId
 end)
 
-LbServer.export("RemoveCheck", function(id)
+LbServer.export("RemoveCheck", function(id: any)
     id = tonumber(id)
     if not id or not checks[id] then return false end
     checks[id] = nil
@@ -117,7 +116,7 @@ AddEventHandler("onResourceStop", function(resource)
 end)
 
 -- Checks of the lb-phone apps tgiann-phone-apps plays (postInstaPic, postTrendy, DarkChat, Marketplace, Pages)
-Export("LbRunChecks", function(event, source, ...)
+Export("LbRunChecks", function(event: any, source: any, ...)
     return LbServer.runChecks(event, tonumber(source) or 0, ...)
 end)
 
@@ -150,7 +149,7 @@ local CLIENT_STATE_WINDOW_MS = 2000
 ---@type table<number, { count: number, ends: number }> source -> client state sets in the current window
 local clientStateWindows = {}
 
-RegisterNetEvent("tgiann-phone:lbCompat:setState", function(key, value)
+RegisterNetEvent("tgiann-phone:lbCompat:setState", function(key: any, value: any)
     local src = source
     local kind = type(key) == "string" and CLIENT_STATES[key]
     if not kind or (value ~= false and type(value) ~= kind) then return end

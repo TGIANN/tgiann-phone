@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Service exports of tgiann-phone-lib (camera, admin panel).
 PhoneLib = exports["tgiann-phone-lib"]
 
@@ -42,7 +41,7 @@ end
 ---Freed while hold-to-look is active so the game turns the camera itself (on foot and in vehicles).
 local LOOK_CONTROLS = { true, true, true, true, true, true }
 
-function UiUtility.sendNuiMessage(action, data)
+function UiUtility.sendNuiMessage(action: string, data?: any)
     while not ClientState.uiLoaded do Wait(100) end
     SendNUIMessage({
         action = action,
@@ -51,7 +50,7 @@ function UiUtility.sendNuiMessage(action, data)
 end
 
 ---sendNuiMessage without blocking the caller until the UI has loaded.
-function UiUtility.sendNuiMessageAsync(action, data)
+function UiUtility.sendNuiMessageAsync(action: string, data?: any)
     CreateThread(function()
         UiUtility.sendNuiMessage(action, data)
     end)
@@ -141,7 +140,7 @@ function UiUtility.setTyping(focused: boolean)
     TriggerEvent("tgiann-phone:hook:typing", focused)
 end
 
-function UiUtility.changeUiLang(data)
+function UiUtility.changeUiLang(data: table)
     UiUtility.sendNuiMessage("changeLanguage", data)
 end
 

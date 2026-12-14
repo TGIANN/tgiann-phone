@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Phone store: clerk peds with a press-E prompt, the store panel lives in the phone NUI.
 Shop = {
     isOpen = false,

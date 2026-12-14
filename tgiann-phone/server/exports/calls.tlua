@@ -1,4 +1,3 @@
----@tlua nostrict
 local function fixedLineOf(name: string): PhoneFixedLine?
     name = name:lower()
     for _, line in ipairs(config.calls.fixedLines) do
@@ -51,9 +50,9 @@ end
 
 ---Starts a call from a player to a number or a fixed line, optionally under another caller number.
 ---@return boolean ok, number|string callIdOrError
-local function startCall(source: number, target: string|number, options?: PhoneStartCallOptions)
+local function startCall(playerId: number|string, target: string|number, options?: PhoneStartCallOptions)
     options = type(options) == "table" and options or {}
-    source = tonumber(source)
+    local source = tonumber(playerId)
     if not source or not PhoneExports.isOnline(source) then return false, "UI_CALL_ERR_NO_PHONE" end
     if Calls.bySource(source) then return false, "UI_CALL_ERR_IN_CALL" end
 
@@ -101,8 +100,8 @@ Export("IsInCall", isInCall)
 
 ---Ends the player's call like the red button: declines, cancels or hangs up.
 ---@return boolean ok
-local function endCall(source: number)
-    source = tonumber(source)
+local function endCall(playerId: number|string)
+    local source = tonumber(playerId)
     local call = source and Calls.bySource(source)
     if not call then return false end
     local participant = call:participantOf(source)

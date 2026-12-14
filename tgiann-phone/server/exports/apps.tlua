@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Install state of every app on the player's phone (built-ins, registered custom apps and explicit choices).
 local function getPhoneAppInstalls(source: number): table<string, boolean>
     local session = PhoneExports.sessionOf(source)
@@ -10,10 +9,10 @@ Export("GetPhoneAppInstalls", getPhoneAppInstalls)
 
 -- App Market entry of an app the calling script adds: its price and whether every phone has it (defaultApp). The
 -- client AddPhoneApp still shows the app; it goes away when the calling resource stops.
-Export("AddPhoneApp", function(app)
+Export("AddPhoneApp", function(app: any)
     return AppMarket.addServerApp(app, GetInvokingResource() or cache.resource)
 end)
-Export("RemovePhoneApp", function(id)
+Export("RemovePhoneApp", function(id: any)
     return AppMarket.removeServerApp(id, GetInvokingResource() or cache.resource)
 end)
 

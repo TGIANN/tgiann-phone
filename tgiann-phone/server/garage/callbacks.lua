@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Garage list, locate and meta callbacks.
 GarageServer = {}
 

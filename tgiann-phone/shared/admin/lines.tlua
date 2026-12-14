@@ -1,4 +1,3 @@
----@tlua nostrict
 -- Job lines (911, 311...): every record of data/fixedLines.json is one line, its key the dialed number. They fill
 -- config.calls.fixedLines (read where used: call routing, the contacts pin, company and line messages, lb-phone compat).
 
@@ -42,18 +41,18 @@ local function rebuild()
             revealNumber = record.revealNumber ~= false,
         }
     end
-    table.sort(list, function(a, b) return a.number < b.number end)
+    table.sort(list, function(a: { number: string }, b: { number: string }) return a.number < b.number end)
     config.calls.fixedLines = list
 end
 
 config.calls.fixedLines = {}
-AdminPanel.OnApply("fixedLines", function(key, record)
+AdminPanel.OnApply("fixedLines", function(key: string, record?: table)
     records[key] = record
     rebuild()
 end)
 
 -- a job sits on one messages line only: the job's messages and its line inbox belong to exactly one number
-AdminPanel.Rule("fixedLines", function(record, key)
+AdminPanel.Rule("fixedLines", function(record?: table, key: string)
     if not record or record.messages == false then return true end
     local mine = {}
     for _, row in ipairs(record.jobs or {}) do mine[row.job] = true end

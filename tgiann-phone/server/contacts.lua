@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Contacts live in one of three stores: the inserted SIM (follow the number),
 ---the physical phone (item uid / character) or the phone account (email login).
 
@@ -143,7 +142,7 @@ lib.callback.register("tgiann-phone:contactSave", function(source, data)
         DebugLog("contactSave rejected: invalid name/number, source:", source)
         return { ok = false, error = "UI_CT_SAVE_FAILED" }
     end
-    if not ownerType then
+    if not ownerType or not ownerKey then
         DebugLog("contactSave rejected: store not available:", data.store, "source:", source)
         return { ok = false, error = "UI_CT_SAVE_FAILED" }
     end

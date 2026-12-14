@@ -1,4 +1,3 @@
----@tlua nostrict
 -- lb-phone compatibility (server): calls. CreateCall / GetCall / EndCall / IsInCall, the call events
 -- (lb-phone:newCall, lb-phone:callAnswered, lb-phone:callEnded) and the call state bags
 -- (onCallWith, callAnswered, mutedCall, otherMutedCall, speakerphone).
@@ -17,7 +16,7 @@ local function toCallData(info: PhoneCallInfo): LbCallData
     }
 end
 
-LbServer.export("CreateCall", function(caller, callee, options)
+LbServer.export("CreateCall", function(caller: any, callee: any, options: any)
     if type(caller) ~= "table" then return nil end
     options = type(options) == "table" and options or {}
     local ok, callId = PhoneExports.startCall(caller.source, callee, {
@@ -29,18 +28,18 @@ LbServer.export("CreateCall", function(caller, callee, options)
     return ok and callId or nil
 end)
 
-LbServer.export("GetCall", function(callId)
+LbServer.export("GetCall", function(callId: any)
     local info = PhoneExports.getCall(callId)
     return info and toCallData(info) or nil
 end)
 
-LbServer.export("EndCall", function(source, cb)
+LbServer.export("EndCall", function(source: any, cb: any)
     local ok = PhoneExports.endCall(source) == true
     LbServer.callback(cb, ok)
     return ok
 end)
 
-LbServer.export("IsInCall", function(source)
+LbServer.export("IsInCall", function(source: any)
     local inCall, callId = PhoneExports.isInCall(source)
     if not inCall or not callId then return false end
     local info = PhoneExports.getCall(callId)
@@ -117,7 +116,7 @@ end)
 
 local customCalls: table<number, { number: string, answered: boolean }> = {}
 
-RegisterNetEvent("tgiann-phone:lbCustomCall", function(number)
+RegisterNetEvent("tgiann-phone:lbCustomCall", function(number: any)
     customCalls[source] = type(number) == "string" and { number = number, answered = false } or nil
 end)
 
@@ -133,7 +132,7 @@ local FORWARD_ERRORS = {
     UI_CALL_ERR_SELF = "caller_is_target",
 }
 
-LbServer.export("ForwardCall", function(source, options)
+LbServer.export("ForwardCall", function(source: any, options: any)
     source = tonumber(source)
     local call = source and customCalls[source]
     if not source or not call then return nil, "caller_not_in_custom_call" end
