@@ -397,7 +397,7 @@ Server-only secrets (log webhooks, the GIPHY key, the TURN relay for video calls
 
 | Folder | Resource | What it does |
 |---|---|---|
-| [`tgiann-phone`](tgiann-phone) | the phone | Lua client and server, configs, languages, the built UI (`ui/build`) and its React source (`web`) |
+| [`tgiann-phone`](tgiann-phone) | the phone | Lua client and server, configs, languages, the built UI (`ui/build`) and its React source (`ui/project`) |
 | [`tgiann-phone-lib`](tgiann-phone-lib) | shared services | Messaging, the social core, money, video calls, the camera, map tiles and the `/phoneadmin` panel |
 | [`tgiann-phone-assets`](tgiann-phone-assets) | 3D models | The phone, the open (unfolded) phone, the tripod and selfie sticks, for GTA V Legacy (`stream`) and Enhanced (`stream_enhanced`) |
 
@@ -451,7 +451,7 @@ The full guide, every config and the exports are in the
 The phone UI is React 19 + Vite + Tailwind CSS 4, built with [Bun](https://bun.sh).
 
 ```bash
-cd tgiann-phone/web
+cd tgiann-phone/ui/project
 bun install
 bun run dev     # browser preview with mock data
 bun run build   # writes the game build to tgiann-phone/ui/build

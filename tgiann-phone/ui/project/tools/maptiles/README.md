@@ -23,7 +23,7 @@ cd tools/maptiles
 .venv/Scripts/python qa.py [out_dir]                 # QA sheets, default out/
 ```
 
-`--src` points at another esc-map `map` folder (default `../tgiann-esc-map-nonbuild/map`, read only), `--out`
+`--src` points at another esc-map `map` folder (default `../../../../tgiann-esc-map/ui/project/map`, read only), `--out`
 at another output folder. A run takes about 20 s per style and writes `out/report.json` (per zoom: grid,
 written count, skipped sea tiles, bytes) plus `src/lib/maps/seaTiles.ts` and `maptiles/sea.json` (the same list for tgiann-phone-apps). A one-style run keeps the other style's
 entries from the previous report.

@@ -5,14 +5,14 @@ Thanks for helping. Issues and pull requests are welcome.
 ## Before you open a pull request
 
 - Keep the change in the style of the file you touch, and keep it to one topic.
-- UI changes go in `tgiann-phone/web/src`; run `bun run build` in `tgiann-phone/web` and commit the new `tgiann-phone/ui/build` with them.
+- UI changes go in `tgiann-phone/ui/project/src`; run `bun run build` in `tgiann-phone/ui/project` and commit the new `tgiann-phone/ui/build` with them.
 - Do not change the `version` in any `fxmanifest.lua`: versions are set when a release is made.
 - Never commit keys, webhooks or server-specific settings.
 
 ## License of contributions
 
 TGIANN Phone is released under the [GPL-3.0](LICENSE). TGIANN also uses parts of this code in its other products,
-some of which are not open source (for example, `tgiann-phone/web/shared` is built into TGIANN Phone Apps).
+some of which are not open source (for example, `tgiann-phone/ui/project/shared` is built into TGIANN Phone Apps).
 
 By opening a pull request you confirm that:
 
