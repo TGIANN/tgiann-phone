@@ -1,3 +1,4 @@
+---@tlua nostrict
 -- Key binds whose keys come from the admin panel. FiveM cannot remove a key mapping, so a changed key turns the old
 -- bind off and registers a new one named after the key: its default key applies to every player, a player's own key
 -- from the GTA settings stays with the old bind. The shipped key (the panel's default) keeps the bind's old name, so
@@ -7,13 +8,11 @@
 local binds = {}
 ---@type table<string, CKeybind> bind name -> bind (going back to a key turns its old bind on again)
 local created = {}
----@type fun()[]
 local binders = {}
 
 ---@param id string bind name with the shipped key ("tgiann_phone_toggle")
 ---@param key string|false|nil the key (input mapper id, "F1"); nil / false = no bind (the feature is off)
 ---@param shipped string the key the script ships with: that key keeps the plain id as its name
----@param props { description: string, onPressed?: fun(), onReleased?: fun() }
 function SetPhoneKeybind(id, key, shipped, props)
     local name = key and (key == shipped and id or ("%s_%s"):format(id, key)) or nil
     local current = binds[id]
@@ -35,16 +34,12 @@ function SetPhoneKeybind(id, key, shipped, props)
 end
 
 ---Name of the bind in use (for the key the player bound to it), nil when the feature is off
----@param id string
----@return string?
 function PhoneKeybindName(id)
     local bind = binds[id]
     return bind and bind.name or nil
 end
 
 ---The key the script ships with (the Phone tab's default) at a path of data/phone.json ("lookWhileOpen.holdToLook.key")
----@param path string
----@return string
 function ShippedPhoneKey(path)
     local value = PhoneAdmin.files.phone.defaults
     for part in path:gmatch("[^%.]+") do value = value[part] end
@@ -52,7 +47,6 @@ function ShippedPhoneKey(path)
 end
 
 ---A feature's binds: set once the settings are loaded and again after every edit.
----@param fn fun()
 function OnPhoneKeybinds(fn)
     binders[#binders + 1] = fn
 end
@@ -63,3 +57,4 @@ end
 
 AdminPanel.OnReady(bindAll)
 AdminPanel.OnChange("phone", nil, bindAll)
+-- built from keybinds.tlua by cfx-lua-ls

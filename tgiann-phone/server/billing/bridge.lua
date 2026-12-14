@@ -1,3 +1,4 @@
+---@tlua nostrict
 -- the panel switch (Billing > Invoices) is read when an esx_billing event arrives, so turning it on or off needs no restart
 if GetResourceState("esx_billing") ~= "missing" then
     print("[tgiann-phone] esx_billing is installed, the billing bridge stays off")
@@ -7,8 +8,6 @@ end
 ---@type table<number, boolean> invoice ids created through the bridge
 local bridged = {}
 
----@param citizenid string
----@return number?
 local function sourceOf(citizenid)
     local players = GetPlayers()
     for i = 1, #players do
@@ -19,7 +18,6 @@ local function sourceOf(citizenid)
     return nil
 end
 
----@param sharedAccountName any
 ---@return string? job society job name, nil for a personal bill
 local function societyJob(sharedAccountName)
     if type(sharedAccountName) ~= "string" or not sharedAccountName:find("^society_") then return nil end
@@ -27,13 +25,6 @@ local function societyJob(sharedAccountName)
     return job
 end
 
----@param sender BillingSender
----@param issuer number|string
----@param target { kind: "source"|"citizenid", value: string|number }
----@param label any
----@param amount any
----@param vat boolean
----@return BillingInvoice?
 local function create(sender, issuer, target, label, amount, vat)
     local price = math.floor(tonumber(amount) or 0)
     if price < 1 then return nil end
@@ -48,9 +39,6 @@ local function create(sender, issuer, target, label, amount, vat)
     return invoice
 end
 
----@param src number
----@param sharedAccountName any
----@return BillingSender?
 local function senderOfPlayer(src, sharedAccountName)
     local xPlayer = tgiLib.getPlayer(src)
     if not xPlayer then return nil end
@@ -66,9 +54,6 @@ local function senderOfPlayer(src, sharedAccountName)
     return { type = "job", id = job, label = jobData.label or job }
 end
 
----@param senderIdentifier string
----@param sharedAccountName any
----@return BillingSender
 local function senderOfIdentifier(senderIdentifier, sharedAccountName)
     local job = societyJob(sharedAccountName)
     if job then return { type = "job", id = job, label = job } end
@@ -117,3 +102,4 @@ end)
 AddEventHandler("tgiann-phone:invoiceCancelled", function(invoice)
     bridged[invoice.id] = nil
 end)
+-- built from bridge.tlua by cfx-lua-ls

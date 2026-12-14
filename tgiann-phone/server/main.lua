@@ -1,3 +1,4 @@
+---@tlua nostrict
 tgiLib.VersionCheck('tgiann-lib', '5.0.0')
 tgiLib.VersionCheck('tgiann-phone-lib', '1.2.0')
 tgiLib.VersionCheck('tgiann-phone-assets', '1.3.0')
@@ -15,7 +16,6 @@ local ATTEMPT_COOLDOWN_SECONDS = 60
 local EMAIL_DOMAIN_PATTERN = config.emailDomain:lower():gsub("%p", "%%%0")
 
 ---Local part of a lowercased email on the configured domain, nil when the shape is wrong.
----@param email any
 ---@return string? email, string? localPart
 local function splitEmail(email)
     if type(email) ~= "string" or #email > 80 then return nil end
@@ -26,7 +26,6 @@ local function splitEmail(email)
 end
 
 ---New accounts: same rules as the setup wizard (3 to 30 of a-z 0-9 . _ -, no leading/trailing or double dot).
----@param email any
 ---@return string? email lowercased
 local function normalizeNewEmail(email)
     local normalized, localPart = splitEmail(email)
@@ -37,29 +36,22 @@ local function normalizeNewEmail(email)
 end
 
 ---Logins only need the basic shape so accounts made under older rules still sign in.
----@param email any
 ---@return string? email lowercased
 local function normalizeLoginEmail(email)
     return (splitEmail(email))
 end
 
----@param password any
----@return boolean
 local function isValidPassword(password)
     return type(password) == "string" and #password >= MIN_PASSWORD and #password <= MAX_PASSWORD
 end
 
----@type table<number, { count: number, blockedUntil: number }>
 local failedAttempts = {}
 
----@param source number
----@return boolean
 local function isThrottled(source)
     local entry = failedAttempts[source]
     return entry ~= nil and os.time() < entry.blockedUntil
 end
 
----@param source number
 local function registerFailure(source)
     local entry = failedAttempts[source] or { count = 0, blockedUntil = 0 }
     entry.count += 1
@@ -70,7 +62,6 @@ local function registerFailure(source)
     failedAttempts[source] = entry
 end
 
----@param source number
 local function clearFailures(source)
     failedAttempts[source] = nil
 end
@@ -92,18 +83,12 @@ local VALID_ACTION_CAMERA = { photo = true, selfie = true, video = true, square 
 local VALID_DND_CALLS = { everyone = true, favorites = true, nobody = true }
 local VALID_ACTION_CONTROL = { flight = true, tDrop = true, darkMode = true, showNearby = true }
 
----@param value any
----@param min number
----@param max number
----@return number?
 local function clampNumber(value, min, max)
     if type(value) ~= "number" then return nil end
     return math.min(max, math.max(min, value))
 end
 
 ---`and x or nil` would turn false into nil, so false could never be saved.
----@param value any
----@return boolean?
 local function boolOrNil(value)
     if type(value) ~= "boolean" then return nil end
     return value
@@ -112,8 +97,6 @@ end
 local STREAMER_KEYS = { "on", "photos", "numbers", "notifications", "messages", "emails", "bank", "location" }
 
 ---Streamer mode: on / off and what it hides, booleans only.
----@param value any
----@return table?
 local function sanitizeStreamer(value)
     if type(value) ~= "table" then return nil end
     local out = {}
@@ -126,8 +109,6 @@ end
 local VALID_PETS = { ginger = true, snow = true, smoke = true, buddy = true, goldie = true, husky = true }
 
 ---Pulse pet: one of the pets (or none) and its name.
----@param value any
----@return table?
 local function sanitizePet(value)
     if type(value) ~= "table" then return nil end
     local id = VALID_PETS[value.id] and value.id or ""
@@ -136,15 +117,12 @@ local function sanitizePet(value)
 end
 
 ---TGI Avatar avatar code ("avatar:1:" and dot separated parts) that the phones draw themselves.
----@param value string
----@return boolean
 function IsTgiAvatarCode(value)
     return #value <= 120 and value:match("^avatar:1:[%w%.%-]+$") ~= nil
 end
 
 ---Image URL check shared by avatars and billing pictures: http(s) only (or a TGI Avatar code), and pasted links are
 ---held against config.avatarUrlBlacklist. Links produced by the phone's own upload skip the blacklist.
----@param url any
 ---@return string? url "" clears, nil means refused
 function IsImageUrlAllowed(url)
     if type(url) ~= "string" then return nil end
@@ -160,8 +138,6 @@ function IsImageUrlAllowed(url)
     return url
 end
 
----@param volumes any
----@return table<string, number>?
 local function sanitizeVolumes(volumes)
     if type(volumes) ~= "table" then return nil end
     local sanitized = {}
@@ -171,8 +147,6 @@ local function sanitizeVolumes(volumes)
     return sanitized
 end
 
----@param prefs any
----@return table<string, boolean>?
 local function sanitizeNotifPrefs(prefs)
     if type(prefs) ~= "table" then return nil end
     local sanitized = {}
@@ -188,8 +162,6 @@ local function sanitizeNotifPrefs(prefs)
 end
 
 ---Per-app notification options: sound, badge and the muted notification types.
----@param options any
----@return table<string, { sound: boolean, badge: boolean, muted: string[] }>?
 local function sanitizeNotifOptions(options)
     if type(options) ~= "table" then return nil end
     local sanitized = {}
@@ -211,8 +183,6 @@ local function sanitizeNotifOptions(options)
     return sanitized
 end
 
----@param list any
----@return string[]
 local function sanitizeAppIdList(list)
     local sanitized = {}
     if type(list) ~= "table" then return sanitized end
@@ -224,8 +194,6 @@ local function sanitizeAppIdList(list)
     return sanitized
 end
 
----@param list any
----@return string[]?
 local function sanitizeCategoryList(list)
     if type(list) ~= "table" then return nil end
     local sanitized = {}
@@ -238,9 +206,7 @@ local function sanitizeCategoryList(list)
     return sanitized
 end
 
----@param value any
 ---@param fallback string action when the slot is missing or broken
----@return table
 local function sanitizeActionSlot(value, fallback)
     if type(value) ~= "table" then value = {} end
     return {
@@ -267,8 +233,6 @@ AdminPanel.OnApplied("phone", function(patch)
 end)
 
 ---One action per gesture: single press, double press, hold.
----@param value any
----@return table?
 local function sanitizeTgiKey(value)
     if type(value) ~= "table" then return nil end
     return {
@@ -283,42 +247,28 @@ local LOCK_HOME_MODES = { same = true, color = true, gradient = true, own = true
 local MAX_LOCK_SCREENS = 8
 local LOCK_WIDGET_SLOTS = 4
 
----@param value any
----@param max number
----@return string?
 local function shortText(value, max)
     return type(value) == "string" and value ~= "" and #value <= max and value or nil
 end
 
 ---A wallpaper photo: https link or a TGI Avatar code.
----@param value any
----@return string?
 local function wallpaperPhoto(value)
     if type(value) ~= "string" or #value > 500 then return nil end
     if value:match("^https://[^%s]+$") or IsTgiAvatarCode(value) then return value end
     return nil
 end
 
----@param value any
----@param min number
----@param max number
----@param fallback number
----@return number
 local function clampOr(value, min, max, fallback)
     local n = tonumber(value)
     if not n or n ~= n then return fallback end
     return math.min(max, math.max(min, n))
 end
 
----@param value any
----@return string?
 local function hexColor(value)
     return type(value) == "string" and value:match("^#%x%x%x%x%x%x$") and value or nil
 end
 
 ---Lock screens from the NUI: wallpaper, paired home screen, clock style and widget ids, nothing else.
----@param value any
----@return table[]?
 local function sanitizeLockScreens(value)
     if type(value) ~= "table" then return nil end
     local list = {}
@@ -363,9 +313,6 @@ local function sanitizeLockScreens(value)
     return #list > 0 and list or nil
 end
 
----@param a any
----@param b any
----@return boolean
 local function sameValue(a, b)
     if type(a) ~= "table" or type(b) ~= "table" then return a == b end
     for k, v in pairs(a) do if not sameValue(v, b[k]) then return false end end
@@ -375,9 +322,6 @@ end
 
 ---A display / TGI Key value the player did not change from the panel's default is stored as nil: they keep
 ---following the default when an admin changes it.
----@param value any
----@param default any
----@return any
 local function unlessDefault(value, default)
     if value == nil or sameValue(value, default) then return nil end
     return value
@@ -387,8 +331,6 @@ end
 local FOLLOWS_DEFAULT = { "motionLevel", "glassQuality", "tgiKey" }
 
 ---Whitelists the settings table coming from the NUI.
----@param data table
----@return table
 local function sanitizeSettings(data)
     return {
         pin = (type(data.pin) == "string" and data.pin:match("^%d%d%d%d$")) and data.pin or nil,
@@ -458,12 +400,6 @@ lib.callback.register("tgiann-phone:requestOpen", function(source, silent)
     return session:buildUiPayload()
 end)
 
----@param session PhoneSession
----@param source number
----@param login boolean
----@param email string
----@param password string
----@return PhoneActionResult
 local function setupAccount(session, source, login, email, password)
     if not session:checkItem() then return { ok = false, error = "UI_SETUP_ACCOUNT_FAILED" } end
 
@@ -506,8 +442,6 @@ lib.callback.register("tgiann-phone:setupAccount", function(source, data)
 end)
 
 ---Password check of the locked phone's own account (Sign In Again / Erase Phone).
----@param source number
----@param data any
 ---@return PhoneSession? session, PhoneActionResult? failure
 local function verifyLockedDevice(source, data)
     local session = Sessions.get(source)
@@ -563,8 +497,6 @@ lib.callback.register("tgiann-phone:deviceErase", function(source, data)
 end)
 
 ---Whitelists the home layout items (apps and folders) coming from the NUI.
----@param layout any
----@return table[]
 local function sanitizeHomeLayout(layout)
     local sanitized = {}
     if type(layout) ~= "table" then return sanitized end
@@ -743,3 +675,4 @@ CreateThread(function()
         end)
     end
 end)
+-- built from main.tlua by cfx-lua-ls

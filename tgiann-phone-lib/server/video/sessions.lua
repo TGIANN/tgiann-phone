@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Video call sessions. A consumer opens one per call and keeps its members in sync (key = what its pages call a
 ---participant, a phone number for example). WebRTC signaling only travels between members of the same session
 ---and only members get relay credentials.
@@ -10,12 +11,9 @@
 
 VideoSessions = {}
 
----@type table<number, VideoSession>
 local sessions = {}
 local nextId = 0
 
----@param source number
----@param scope? string
 ---@return VideoSession? session, string? key
 function VideoSessions.find(source, scope)
     for _, session in pairs(sessions) do
@@ -88,3 +86,4 @@ RegisterNetEvent("tgiann-phone-lib:videoSignal", function(data)
         payload = data.payload,
     })
 end)
+-- built from sessions.tlua by cfx-lua-ls

@@ -1,10 +1,9 @@
+---@tlua nostrict
 ---Phone-side nickname and favourite of a character's vehicles.
 GarageMeta = {}
 
 local MAX_NICKNAME = 30
 
----@param citizenid string
----@return table<string, { nickname?: string, favorite: boolean }>
 function GarageMeta.of(citizenid)
     local rows = MySQL.query.await("SELECT plate, nickname, favorite FROM tgiann_phone_garage_meta WHERE citizenid = ?", { citizenid }) or {}
     local map = {}
@@ -20,7 +19,6 @@ function GarageMeta.of(citizenid)
     return map
 end
 
----@param value any
 ---@return string? nickname "" clears, nil when invalid
 function GarageMeta.cleanNickname(value)
     if type(value) ~= "string" then return nil end
@@ -28,10 +26,7 @@ function GarageMeta.cleanNickname(value)
     return ClipText(text, MAX_NICKNAME)
 end
 
----@param citizenid string
----@param plate string
 ---@param nickname? string "" clears
----@param favorite? boolean
 function GarageMeta.set(citizenid, plate, nickname, favorite)
     local current = GarageMeta.of(citizenid)[plate] or { favorite = false }
     local nextNickname = current.nickname or ""
@@ -47,3 +42,4 @@ function GarageMeta.set(citizenid, plate, nickname, favorite)
         { citizenid, plate, nextNickname, nextFavorite and 1 or 0 }
     )
 end
+-- built from meta.tlua by cfx-lua-ls

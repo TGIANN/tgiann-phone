@@ -1,7 +1,5 @@
+---@tlua nostrict
 ---Sends a Messages app text from one number to another (works while either side is offline).
----@param fromNumber string|number
----@param toNumber string|number
----@param data PhoneSmsData
 ---@return boolean ok, PhoneSmsResult|string resultOrError
 local function sendSms(fromNumber, toNumber, data)
     local from, to = PhoneExports.digits(fromNumber), PhoneExports.digits(toNumber)
@@ -19,11 +17,6 @@ PhoneExports.sendSms = sendSms
 Export("SendSms", sendSms)
 
 ---Sends a location card (opens in Maps) as a Messages app text (works while either side is offline).
----@param fromNumber string|number
----@param toNumber string|number
----@param x number
----@param y number
----@param label? string
 ---@return boolean ok, PhoneSmsResult|string resultOrError
 local function sendLocationMessage(fromNumber, toNumber, x, y, label)
     local from, to = PhoneExports.digits(fromNumber), PhoneExports.digits(toNumber)
@@ -39,3 +32,4 @@ local function sendLocationMessage(fromNumber, toNumber, x, y, label)
 end
 PhoneExports.sendLocationMessage = sendLocationMessage
 Export("SendLocationMessage", sendLocationMessage)
+-- built from messages.tlua by cfx-lua-ls

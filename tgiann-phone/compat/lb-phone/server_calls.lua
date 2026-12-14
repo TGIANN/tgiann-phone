@@ -1,10 +1,9 @@
+---@tlua nostrict
 -- lb-phone compatibility (server): calls. CreateCall / GetCall / EndCall / IsInCall, the call events
 -- (lb-phone:newCall, lb-phone:callAnswered, lb-phone:callEnded) and the call state bags
 -- (onCallWith, callAnswered, mutedCall, otherMutedCall, speakerphone).
 
 ---tgiann-phone call info as lb-phone CallData.
----@param info PhoneCallInfo
----@return LbCallData
 local function toCallData(info)
     return {
         callId = info.id,
@@ -53,7 +52,6 @@ end)
 ---@type table<number, number> source -> call id its call state bags belong to
 local bagCall = {}
 
----@param source number
 local function clearCallBags(source)
     bagCall[source] = nil
     if GetPlayerName(source) == nil then return end
@@ -64,7 +62,6 @@ local function clearCallBags(source)
     LbServer.setState(source, "speakerphone", false)
 end
 
----@param info PhoneCallInfo
 local function syncCallBags(info)
     local joined = {}
     for _, p in ipairs(info.participants) do
@@ -118,7 +115,6 @@ end)
 -- Custom numbers (client_numbers.lua): the call runs on the caller's client, the server only knows it is going on
 -- so ForwardCall can turn it into a real call before it is answered
 
----@type table<number, { number: string, answered: boolean }>
 local customCalls = {}
 
 RegisterNetEvent("tgiann-phone:lbCustomCall", function(number)
@@ -168,3 +164,4 @@ AddEventHandler("playerDropped", function()
     bagCall[source] = nil
     customCalls[source] = nil
 end)
+-- built from server_calls.tlua by cfx-lua-ls

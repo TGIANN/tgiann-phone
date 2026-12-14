@@ -1,6 +1,5 @@
+---@tlua nostrict
 ---Notification for every phone: save = stored for every account (offline ones see it later), otherwise a live banner for online players only.
----@param data PhoneNotificationData
----@param save? boolean
 ---@return boolean ok
 local function addNotificationToEveryone(data, save)
     if type(data) ~= "table" or type(data.app) ~= "string" then return false end
@@ -20,3 +19,4 @@ local function addNotificationToEveryone(data, save)
 end
 PhoneExports.addNotificationToEveryone = addNotificationToEveryone
 Export("AddNotificationToEveryone", addNotificationToEveryone)
+-- built from notifications.tlua by cfx-lua-ls

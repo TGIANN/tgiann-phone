@@ -1,11 +1,10 @@
+---@tlua nostrict
 ---Calls of other resources' phone apps (tgiann-phone-apps WhatsUp...): the TGI Pulse shows them like the phone's own
 ---calls and putting the phone away keeps them in the peek. The owning resource sets the state with the SetAppCall
 ---export and does the work when the pulse fires the local event tgiann-phone:appCallAction(app, id, action, on).
 
----@type PhoneAppCall?
 local appCall = nil
 
----@param call PhoneAppCall?
 function SetAppCall(call)
     if type(call) ~= "table" or type(call.app) ~= "string" or call.id == nil then
         local had = appCall ~= nil
@@ -39,7 +38,6 @@ function SetAppCall(call)
 end
 
 ---Answer / decline keys of the phone for an app call (the phone's own call comes first).
----@param key "accept"|"decline"
 ---@return boolean handled
 function AppCallKey(key)
     if not appCall then return false end
@@ -67,7 +65,6 @@ end)
 
 ---Petto pet living in the TGI Pulse in place of the pulse pet (nil hands the pulse back). Set by
 ---tgiann-phone-apps; kept so it is sent again once the phone is ready.
----@type table|false
 local pulsePetto = false
 
 AddEventHandler("tgiann-phone:hook:phoneState", function(payload)
@@ -94,3 +91,4 @@ Export("SetPulsePetto", function(data)
     end
     UiUtility.sendNuiMessageAsync("pulsePetto", pulsePetto)
 end)
+-- built from appCall.tlua by cfx-lua-ls

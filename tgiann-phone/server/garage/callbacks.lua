@@ -1,14 +1,12 @@
+---@tlua nostrict
 ---Garage list, locate and meta callbacks.
 GarageServer = {}
 
 ---Sharing is tgiann-realparking's own feature: it is there only while the realparking backend runs.
----@return { enabled: boolean }
 function GarageServer.shareInfo()
     return { enabled = GarageData.backendName() == "realparking" }
 end
 
----@param source number
----@param data any
 ---@return PhoneSession?, string? plate
 function GarageServer.request(source, data)
     local session = GarageUtil.session(source)
@@ -37,9 +35,6 @@ lib.callback.register("tgiann-phone:garageList", function(source)
     }
 end)
 
----@param source number
----@param plate string
----@return { ok: boolean, error?: string, x?: number, y?: number, live?: boolean, label?: string }
 function GarageServer.locate(source, plate)
     local session = GarageUtil.session(source)
     if not session then return { ok = false, error = "failed" } end
@@ -71,3 +66,4 @@ lib.callback.register("tgiann-phone:garageSetMeta", function(source, data)
     GarageMeta.set(session.citizenid, plate, nickname, favorite)
     return { ok = true }
 end)
+-- built from callbacks.tlua by cfx-lua-ls

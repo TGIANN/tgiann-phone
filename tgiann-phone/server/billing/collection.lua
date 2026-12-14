@@ -1,29 +1,20 @@
+---@tlua nostrict
 ---Overdue sweep: applies the overdue rule once to every unpaid invoice or installment part past its due date.
 BillingCollection = {}
 
 local BATCH = 100
 
----@param invoice BillingInvoice
----@param receiverNumber? string
----@param message string
 local function notifyBoth(invoice, receiverNumber, message)
     BillingService.notify(invoice.receiverCitizenid, receiverNumber, message, invoice.id, "invoice")
     BillingService.notify(invoice.issuerCitizenid, nil, message, invoice.id, "business")
 end
 
----@param invoice BillingInvoice
----@param remaining number
----@param receiverNumber? string
 local function markOnly(invoice, remaining, receiverNumber)
     BillingStore.addEvent(invoice.id, "overdue", nil, remaining)
     notifyBoth(invoice, receiverNumber, t("BILLING_NOTIF_OVERDUE", invoice.ref, invoice.senderLabel))
 end
 
 ---Multiplies what is left once by the invoice's penalty multiplier.
----@param invoice BillingInvoice
----@param remaining number
----@param partId? number
----@param receiverNumber? string
 local function penalize(invoice, remaining, partId, receiverNumber)
     local add = math.floor(remaining * (invoice.penaltyMultiplier - 1))
     if add <= 0 then return markOnly(invoice, remaining, receiverNumber) end
@@ -33,8 +24,6 @@ local function penalize(invoice, remaining, partId, receiverNumber)
 end
 
 ---Closes what the collection fully covered: the part, and the invoice once nothing is left open.
----@param invoice BillingInvoice
----@param partId? number
 local function settle(invoice, partId)
     if partId then
         BillingStore.payPart(partId)
@@ -45,10 +34,7 @@ local function settle(invoice, partId)
     end
 end
 
----@param invoice BillingInvoice
 ---@param remaining number amount due of the invoice or the part
----@param partId? number
----@param receiverNumber? string
 local function applyRule(invoice, remaining, partId, receiverNumber)
     local mode = invoice.overdueMode
     if mode == "debt" then return penalize(invoice, remaining, partId, receiverNumber) end
@@ -66,8 +52,6 @@ local function applyRule(invoice, remaining, partId, receiverNumber)
     penalize(invoice, remaining, partId, receiverNumber)
 end
 
----@param row { id: number, receiver_number?: string }
----@param time number
 ---@return boolean handled
 local function processInvoice(row, time)
     if not BillingService.lock(row.id) then return false end
@@ -78,8 +62,6 @@ local function processInvoice(row, time)
     return handled
 end
 
----@param row { id: number, invoice_id: number, amount: number, penalty: number, receiver_number?: string }
----@param time number
 ---@return boolean handled
 local function processPart(row, time)
     local invoiceId = row.invoice_id
@@ -115,3 +97,4 @@ MySQL.ready(function()
         end
     end)
 end)
+-- built from collection.tlua by cfx-lua-ls

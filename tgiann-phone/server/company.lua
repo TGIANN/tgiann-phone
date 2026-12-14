@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Company messages: a player writes to a company (a fixed line of configCalls.lua, by job or label), every reachable
 ---phone of that line gets it as a notification with call back / waypoint buttons. Workers can turn the line's calls off.
 
@@ -6,7 +7,6 @@ local nextMessageId = 0
 PhoneCompany = {}
 
 ---@param company any job or label of a fixed line
----@return PhoneFixedLine?
 function PhoneCompany.lineOf(company)
     if type(company) ~= "string" or company == "" then return nil end
     local name = company:lower()
@@ -19,11 +19,6 @@ function PhoneCompany.lineOf(company)
     return nil
 end
 
----@param source number
----@param company string
----@param message? string
----@param coords? vector2|vector3|table
----@param anonymous? boolean
 ---@return number? messageId nil when the company has no fixed line or nobody gets it
 function PhoneCompany.send(source, company, message, coords, anonymous)
     local line = PhoneCompany.lineOf(company)
@@ -67,8 +62,6 @@ function PhoneCompany.send(source, company, message, coords, anonymous)
     return id
 end
 
----@param source number
----@param enabled boolean
 function PhoneCompany.setCalls(source, enabled)
     Calls.lineCallsOff[source] = not enabled or nil
 end
@@ -88,3 +81,4 @@ end)
 Export("SendCompanyMessage", PhoneCompany.send)
 Export("SetCompanyCalls", PhoneCompany.setCalls)
 Export("GetCompanyCallsStatus", function(source) return not Calls.lineCallsOff[source] end)
+-- built from company.tlua by cfx-lua-ls

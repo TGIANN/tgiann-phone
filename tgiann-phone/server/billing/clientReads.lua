@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Read-only billing data about the calling player for the client exports. The identity always comes from the source.
 ---Over the call limit a read answers from the player's last real result for the same arguments, or waits for the next window.
 
@@ -6,14 +7,10 @@ local MAX_WAIT_MS = 1000
 local CACHE_SIZE = 20
 local INVOICE_CALLBACK = "tgiann-phone:billingReadInvoice"
 
----@type table<number, { count: number, resetAt: number }>
 local windows = {}
 
----@type table<number, BillingReadCache>
 local caches = {}
 
----@param source number
----@return boolean
 local function admit(source)
     local now = GetGameTimer()
     local window = windows[source]
@@ -27,7 +24,6 @@ local function admit(source)
 end
 
 ---Holds the call until the window has room again, at most MAX_WAIT_MS.
----@param source number
 local function waitForSlot(source)
     local deadline = GetGameTimer() + MAX_WAIT_MS
     while not admit(source) do
@@ -37,8 +33,6 @@ local function waitForSlot(source)
     end
 end
 
----@param source number
----@return BillingViewer?
 local function viewerOf(source)
     local xPlayer = tgiLib.getPlayer(source)
     if not xPlayer then return nil end
@@ -47,9 +41,6 @@ local function viewerOf(source)
     return { citizenid = citizenid, xPlayer = xPlayer }
 end
 
----@param source number
----@param citizenid string
----@return BillingReadCache
 local function cacheOf(source, citizenid)
     local cache = caches[source]
     if not cache or cache.citizenid ~= citizenid then
@@ -59,8 +50,6 @@ local function cacheOf(source, citizenid)
     return cache
 end
 
----@param cache BillingReadCache
----@param key string
 local function forget(cache, key)
     if cache.values[key] == nil then return end
     cache.values[key] = nil
@@ -72,8 +61,6 @@ local function forget(cache, key)
     end
 end
 
----@param cache BillingReadCache
----@param key string
 ---@param result table packed return values
 local function remember(cache, key, result)
     forget(cache, key)
@@ -83,7 +70,6 @@ local function remember(cache, key, result)
 end
 
 ---Drops what the reads remember about an invoice: every read of its receiver, and the invoice itself for everyone else.
----@param invoice BillingInvoice
 function BillingService.dropReadCache(invoice)
     local byId, byRef = INVOICE_CALLBACK .. "|" .. tostring(invoice.id), INVOICE_CALLBACK .. "|" .. tostring(invoice.ref)
     for source, cache in pairs(caches) do
@@ -96,10 +82,8 @@ function BillingService.dropReadCache(invoice)
     end
 end
 
----@param name string
 ---@param fallback fun(): ... what the caller gets when billing is off or the player is unknown
 ---@param normalize fun(...: any): any the one argument the handler gets, also the cache key
----@param handler fun(viewer: BillingViewer, arg: any): ...
 local function register(name, fallback, normalize, handler)
     lib.callback.register(name, function(source, ...)
         if not PhoneApps.isEnabled("billing") then return fallback() end
@@ -124,24 +108,18 @@ local function emptySummary() return { unpaidCount = 0, unpaidTotal = 0, pending
 local function nothing() return nil end
 local function noArg() return "" end
 
----@param amount any
----@return number
 local function cleanAmount(amount)
     local limit = tonumber(amount) or 0
     if limit ~= limit or limit < 0 then return 0.0 end
     return limit + 0.0
 end
 
----@param offset any
----@return integer
 local function cleanOffset(offset)
     local value = tonumber(offset) or 0
     if value ~= value or value < 0 or value == math.huge then return 0 end
     return math.floor(value)
 end
 
----@param id any
----@return number|string|false
 local function cleanId(id)
     if type(id) == "string" then return #id <= 32 and id or false end
     if type(id) ~= "number" or id <= 0 or id % 1 ~= 0 then return false end
@@ -179,3 +157,4 @@ AddEventHandler("playerDropped", function()
     windows[source] = nil
     caches[source] = nil
 end)
+-- built from clientReads.tlua by cfx-lua-ls

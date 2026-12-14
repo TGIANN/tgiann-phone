@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Billing settings of the phone admin panel (data/billing.json) turned into config.billing, which the billing code reads
 ---at every use. Built from the shipped defaults at load, so code running before the data file is read sees real values.
 
@@ -5,8 +6,6 @@
 ---@diagnostic disable-next-line: missing-fields
 config.billing = {}
 
----@param list table[]|nil
----@param field string
 ---@return table<string, table> rows by that field
 local function byKey(list, field)
     local map = {}
@@ -86,8 +85,6 @@ AdminPanel.OnApply("billing", function(_, record)
 end)
 
 -- The treasury and what left the economy, shown in the Treasury card
----@param money number
----@return string
 local function moneyText(money)
     return FormatMoney and FormatMoney(money) or tostring(money)
 end
@@ -117,7 +114,6 @@ AdminPanel.Lookup("billingOwnables", function()
 end)
 
 -- Logo requests: one record per business waiting, key "<sender type>:<sender id>"
----@return table<string, table>
 local function logoRecords()
     local records = {}
     for _, row in ipairs(BillingBusiness.pendingLogos()) do
@@ -126,7 +122,6 @@ local function logoRecords()
     return records
 end
 
----@param records table<string, table>
 local function logoLookups(records)
     local count, images = 0, {}
     for key, record in pairs(records) do
@@ -193,9 +188,6 @@ AdminPanel.Rule("billingLogos", function()
     return false, "ADMIN_ERR_INVALID", "logo requests are answered with the approve / reject buttons"
 end)
 
----@param src number
----@param key any
----@param approve boolean
 ---@return table result
 local function reviewLogo(src, key, approve)
     if not AdminPanel.IsAdmin(src) then return { ok = false, errKey = "ADMIN_ERR_NO_PERM" } end
@@ -217,3 +209,4 @@ lib.callback.register("tgiann-phone:admin:billingRunTaxes", function(source)
     for key, notice in pairs(treasuryNotices()) do AdminPanel.SetLookup("billingTreasury", key, notice) end
     return { ok = true, msgKey = "UI_ADMIN_BILLING_TAX_RUN_DONE", msgArgs = { sent } }
 end)
+-- built from billing.tlua by cfx-lua-ls

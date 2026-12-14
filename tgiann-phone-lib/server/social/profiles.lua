@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Social profiles; a phone account may own several per app.
 SocialProfiles = {}
 
@@ -5,14 +6,11 @@ local SEARCH_LIMIT = 25
 local NAME_MAX = 40
 local LOCATION_MAX = 40
 
----@param row SocialProfileRow
----@return boolean
 function SocialProfiles.isPremium(row)
     return SocialPlans.holds(row, "premium")
 end
 
 ---SQL condition (1/0) matching isPremium for a profiles alias.
----@param app string
 ---@param alias string profiles table alias
 ---@return string sql
 ---@return any[] params
@@ -29,9 +27,6 @@ local BADGE_SQL = {
     premium = function(app, alias) return SocialPlans.holdsSql(app, "premium", alias) end,
 }
 
----@param app string
----@param badge SocialBadge
----@return SocialBadgeFeatures?
 local function featuresOf(app, badge)
     local instance = SocialApp.get(app)
     local hook = instance and instance.hooks.badgeFeatures
@@ -39,8 +34,6 @@ local function featuresOf(app, badge)
 end
 
 ---What the profile's badges unlock: the widest edit window and limits any held badge gives.
----@param row SocialProfileRow
----@return SocialPerks
 function SocialProfiles.perksOf(row)
     local perks = { edit = nil, bodyMax = nil, mediaMax = nil, highlight = false }
     if not row.app then return perks end
@@ -57,7 +50,6 @@ function SocialProfiles.perksOf(row)
 end
 
 ---SQL condition (1/0): the author behind a profiles alias holds a badge whose replies are highlighted.
----@param app string
 ---@param alias string profiles table alias
 ---@return string sql
 ---@return any[] params
@@ -76,8 +68,6 @@ function SocialProfiles.highlightSql(app, alias)
 end
 
 ---Badges the profile holds, in display order.
----@param row SocialProfileRow
----@return SocialBadge[]
 function SocialProfiles.badgesOf(row)
     local badges = {}
     if SocialApp.bool(row.badge_government) then badges[#badges + 1] = "government" end
@@ -88,9 +78,6 @@ function SocialProfiles.badgesOf(row)
 end
 
 ---Badge shown next to the name: the preferred one while it is held, else the first.
----@param badges SocialBadge[]
----@param pref? string
----@return SocialBadge?
 function SocialProfiles.primaryBadge(badges, pref)
     if pref then
         for _, badge in ipairs(badges) do
@@ -100,8 +87,6 @@ function SocialProfiles.primaryBadge(badges, pref)
     return badges[1]
 end
 
----@param row SocialProfileRow|table
----@return SocialProfileSummary
 function SocialProfiles.toSummary(row)
     local badges = SocialProfiles.badgesOf(row)
     return {
@@ -116,8 +101,6 @@ function SocialProfiles.toSummary(row)
     }
 end
 
----@param row SocialProfileRow
----@return SocialProfile
 function SocialProfiles.toPayload(row)
     local profile = SocialProfiles.toSummary(row) --[[@as SocialProfile]]
     profile.bio = row.bio
@@ -131,32 +114,20 @@ function SocialProfiles.toPayload(row)
 end
 
 ---Profiles the phone account created (owns).
----@param app string
----@param accountId number
----@return number
 function SocialProfiles.countByAccount(app, accountId)
     return tonumber(MySQL.scalar.await("SELECT COUNT(*) FROM tgiann_phone_social_profiles WHERE app = ? AND account_id = ?", { app, accountId })) or 0
 end
 
----@param app string
----@param id number
----@return SocialProfileRow?
 function SocialProfiles.getById(app, id)
     return MySQL.single.await("SELECT * FROM tgiann_phone_social_profiles WHERE app = ? AND id = ?", { app, id })
 end
 
----@param app string
----@param handle string
----@return SocialProfileRow?
 function SocialProfiles.getByHandle(app, handle)
     if type(handle) ~= "string" then return nil end
     return MySQL.single.await("SELECT * FROM tgiann_phone_social_profiles WHERE app = ? AND handle = ?", { app, handle:lower() })
 end
 
 ---Lowercased handle when it matches the handle rules.
----@param app string
----@param handle any
----@return string?
 function SocialProfiles.cleanHandle(app, handle)
     if type(handle) ~= "string" then return nil end
     handle = handle:lower()
@@ -166,8 +137,6 @@ function SocialProfiles.cleanHandle(app, handle)
     return handle
 end
 
----@param value any
----@return string?
 local function cleanName(value)
     local name = SocialApp.trim(value)
     if not name or name == "" then return nil end
@@ -177,9 +146,6 @@ local function cleanName(value)
 end
 
 ---Optional text field: "" clears it, nil keeps it, false when too long.
----@param value any
----@param max number
----@return string|false|nil
 local function cleanOptionalText(value, max)
     local text = SocialApp.trim(value)
     if text == nil then return nil end
@@ -189,8 +155,6 @@ local function cleanOptionalText(value, max)
 end
 
 ---Image link through the blacklist: "" clears it, nil keeps it, false when blocked.
----@param value any
----@return string|false|nil
 local function cleanImage(app, value)
     if value == nil then return nil end
     local url = SocialApp.imageAllowed(app, value)
@@ -199,8 +163,6 @@ local function cleanImage(app, value)
 end
 
 ---Checks the fields of a new profile, the handle must be free.
----@param app string
----@param data { handle: any, displayName: any, avatarUrl?: any }
 ---@return { handle: string, name: string, avatar: string? }? fields
 ---@return string? error
 function SocialProfiles.validateNew(app, data)
@@ -215,8 +177,6 @@ function SocialProfiles.validateNew(app, data)
     return { handle = handle, name = name, avatar = avatar ~= "" and avatar or nil }
 end
 
----@param app string
----@param accountId number
 ---@param data { handle: string, displayName: string, avatarUrl?: string, password?: string, email?: string } password and email already validated
 ---@return SocialProfileRow? row
 ---@return string? error
@@ -232,19 +192,14 @@ function SocialProfiles.create(app, accountId, data)
     return SocialProfiles.getById(app, id)
 end
 
----@param app string
 ---@param email any normalized address
----@return SocialProfileRow?
 function SocialProfiles.getByEmail(app, email)
     if type(email) ~= "string" or email == "" then return nil end
     return MySQL.single.await("SELECT * FROM tgiann_phone_social_profiles WHERE app = ? AND email = ? LIMIT 1", { app, email:lower() })
 end
 
 ---Sets the profile e-mail unless another profile of the app already uses it.
----@param app string
----@param id number
 ---@param email string normalized address
----@return boolean
 function SocialProfiles.setEmail(app, id, email)
     local changed = MySQL.update.await(
         "UPDATE tgiann_phone_social_profiles SET email = ? WHERE app = ? AND id = ? AND NOT EXISTS (SELECT 1 FROM (SELECT id FROM tgiann_phone_social_profiles WHERE app = ? AND email = ? AND id <> ?) taken)",
@@ -253,9 +208,6 @@ function SocialProfiles.setEmail(app, id, email)
     return (tonumber(changed) or 0) > 0 or (SocialProfiles.getById(app, id) or {}).email == email
 end
 
----@param app string
----@param id number
----@param patch { displayName?: string, bio?: string, avatarUrl?: string, bannerUrl?: string, location?: string }
 ---@return SocialProfileRow? row
 ---@return string? error
 function SocialProfiles.update(app, id, patch)
@@ -304,20 +256,12 @@ function SocialProfiles.update(app, id, patch)
     return SocialProfiles.getById(app, id)
 end
 
----@param value string
----@return string
 local function escapeLike(value)
     return (value:gsub("[\\%%_]", "\\%0"))
 end
 
 ---Profiles whose handle or display name contains the query, exact handle first. withEmail (admin only)
 ---also matches the e-mail and returns it.
----@param app string
----@param query any
----@param limit? number
----@param includeBanned? boolean
----@param withEmail? boolean
----@return SocialProfileSummary[]
 function SocialProfiles.search(app, query, limit, includeBanned, withEmail)
     local text = SocialApp.trim(query)
     if not text then return {} end
@@ -344,13 +288,9 @@ function SocialProfiles.search(app, query, limit, includeBanned, withEmail)
 end
 
 ---Summaries keyed by profile id.
----@param app string
----@param ids number[]
----@return table<number, SocialProfileSummary>
 function SocialProfiles.summariesOf(app, ids)
     local map = {}
     if #ids == 0 then return map end
-    ---@type (string|number)[]
     local params = { app }
     for i, id in ipairs(ids) do params[i + 1] = id end
     local rows = MySQL.query.await(
@@ -363,9 +303,6 @@ function SocialProfiles.summariesOf(app, ids)
     return map
 end
 
----@param app string
----@param row SocialProfileRow
----@param badge any
 ---@return SocialProfileRow? row
 ---@return string? error
 function SocialProfiles.setBadgePref(app, row, badge)
@@ -374,3 +311,4 @@ function SocialProfiles.setBadgePref(app, row, badge)
     MySQL.update.await("UPDATE tgiann_phone_social_profiles SET badge_pref = ? WHERE app = ? AND id = ?", { badge, app, row.id })
     return SocialProfiles.getById(app, row.id)
 end
+-- built from profiles.tlua by cfx-lua-ls

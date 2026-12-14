@@ -1,3 +1,4 @@
+---@tlua nostrict
 -- Calls in the admin panel (data/calls.json, every player reads it): ringing, call sounds, call audio, voicemail,
 -- call recording and video calls. The sections are config.calls / config.videoCalls (shared/admin/live.lua);
 -- config.calls.keys stays in configs/apps/configCalls.lua (key binds are registered once at start).
@@ -114,26 +115,14 @@ PhoneAdmin.files.calls = {
 
 PhoneAdmin.live("calls")
 
----@param path string
----@param label string
----@param hint? string
----@param showIf? table
----@return table
 local function volume(path, label, hint, showIf)
     return { widget = "number", path = path, min = 0, max = 1, step = 0.05, decimals = 2, label = label, hint = hint, showIf = showIf }
 end
 
----@param path string
----@param label string
----@param showIf? table
----@return table
 local function hz(path, label, showIf)
     return { widget = "number", path = path, min = 20, max = 20000, step = 50, decimals = 0, unit = "Hz", label = label, showIf = showIf }
 end
 
----@param path string
----@param showIf? table
----@return table
 local function bitrate(path, showIf)
     return { widget = "number", path = path, min = 6000, max = 128000, step = 1000, integer = true, unit = "bps", label = "UI_ADMIN_CALLS_BITRATE", hint = "UI_ADMIN_CALLS_BITRATE_HINT", showIf = showIf }
 end
@@ -230,3 +219,4 @@ PhoneAdmin.tab(7, {
         } },
     },
 })
+-- built from calls.tlua by cfx-lua-ls

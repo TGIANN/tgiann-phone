@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Account repository: loads/creates PhoneAccount objects and keeps a cache so
 ---every system works with the same live instance per account.
 Accounts = {
@@ -5,8 +6,6 @@ Accounts = {
     byId = {},
 }
 
----@param row table?
----@return PhoneAccount?
 local function fromRow(row)
     if not row then return nil end
     local cached = Accounts.byId[row.id]
@@ -16,8 +15,6 @@ local function fromRow(row)
     return account
 end
 
----@param id number
----@return PhoneAccount?
 function Accounts.getById(id)
     if Accounts.byId[id] then return Accounts.byId[id] end
     local row = MySQL.single.await("SELECT * FROM tgiann_phone_accounts WHERE id = ?", { id })
@@ -25,8 +22,6 @@ function Accounts.getById(id)
 end
 
 ---Emails compare case-insensitively (the column collation does the same).
----@param email string
----@return PhoneAccount?
 function Accounts.getByEmail(email)
     email = email:lower()
     for _, account in pairs(Accounts.byId) do
@@ -38,8 +33,6 @@ end
 
 ---Finds the account currently answering to a number: its own number, or in SIM
 ---mode the SIM inserted in its active phone.
----@param phoneNumber string
----@return PhoneAccount?
 function Accounts.getByNumber(phoneNumber)
     for _, account in pairs(Accounts.byId) do
         if account:getNumber() == phoneNumber then return account end
@@ -49,8 +42,6 @@ function Accounts.getByNumber(phoneNumber)
     return fromRow(row)
 end
 
----@param email string
----@param password string
 ---@return PhoneAccount? account, string? errorLangKey
 function Accounts.register(email, password)
     email = email:lower()
@@ -95,8 +86,6 @@ function Accounts.register(email, password)
     return account
 end
 
----@param email string
----@param password string
 ---@return PhoneAccount? account, string? errorLangKey
 function Accounts.authenticate(email, password)
     local account = Accounts.getByEmail(email)
@@ -105,3 +94,4 @@ function Accounts.authenticate(email, password)
     end
     return account
 end
+-- built from accounts.tlua by cfx-lua-ls

@@ -1,11 +1,10 @@
+---@tlua nostrict
 ---Polls attached to posts: the options live in posts.poll (JSON), one vote per profile in poll_votes.
 SocialPolls = {}
 
 local OPTION_MAX = 25
 local MIN_MINUTES = 5
 
----@param raw string?
----@return SocialPollStored?
 function SocialPolls.decode(raw)
     if type(raw) ~= "string" or raw == "" then return nil end
     local poll = json.decode(raw)
@@ -14,7 +13,6 @@ function SocialPolls.decode(raw)
 end
 
 ---Validated poll ready to store.
----@param app string
 ---@param raw any { options: string[], durationMinutes: number }
 ---@return SocialPollStored? poll
 ---@return string? error
@@ -36,10 +34,6 @@ function SocialPolls.clean(app, raw)
 end
 
 ---Vote tallies and the viewer's choice keyed by post id, one query for every post.
----@param app string
----@param postIds number[]
----@param viewerId number?
----@return table<number, { votes: table<integer, integer>, mine?: integer }>
 local function talliesOf(app, postIds, viewerId)
     local map = {}
     if #postIds == 0 then return map end
@@ -61,9 +55,6 @@ local function talliesOf(app, postIds, viewerId)
     return map
 end
 
----@param stored SocialPollStored
----@param tally? { votes: table<integer, integer>, mine?: integer }
----@return SocialPoll
 local function build(stored, tally)
     local options, total = {}, 0
     for i, text in ipairs(stored.options) do
@@ -82,10 +73,6 @@ local function build(stored, tally)
 end
 
 ---Poll payloads keyed by post id for the rows that carry a poll.
----@param app string
----@param rows SocialPostRow[]
----@param viewerId number?
----@return table<number, SocialPoll>
 function SocialPolls.payloadsOf(app, rows, viewerId)
     local map, stored, ids = {}, {}, {}
     for _, row in ipairs(rows) do
@@ -101,18 +88,11 @@ function SocialPolls.payloadsOf(app, rows, viewerId)
     return map
 end
 
----@param app string
----@param row SocialPostRow
----@param viewerId number?
----@return SocialPoll?
 function SocialPolls.payload(app, row, viewerId)
     return SocialPolls.payloadsOf(app, { row }, viewerId)[row.id]
 end
 
 ---One vote per profile, no change afterwards.
----@param app string
----@param profileId number
----@param postId number
 ---@param choice any zero-based option index
 ---@return SocialPoll? poll with myVote
 ---@return string? error
@@ -130,3 +110,4 @@ function SocialPolls.vote(app, profileId, postId, choice)
     )
     return SocialPolls.payload(app, row, profileId), nil, affected ~= nil and affected > 0
 end
+-- built from polls.tlua by cfx-lua-ls

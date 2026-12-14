@@ -1,11 +1,9 @@
+---@tlua nostrict
 ---Disputes: the receiver pauses an unpaid invoice, the issuer, a business manager or a resolver job settles it.
 local RESOLUTIONS = { rejected = true, reduced = true, cancelled = true }
 local NOTE_MAX = 200
 local LIST_MAX = 50
 
----@param id number
----@param reason string
----@return boolean
 function BillingStore.openDispute(id, reason)
     local time = BillingStore.now()
     return (MySQL.update.await("UPDATE tgiann_phone_invoices SET status = 'disputed', dispute_reason = ?, disputed_at = ?, updated_at = ? WHERE id = ? AND status = 'unpaid' AND dispute_reason IS NULL", {
@@ -13,11 +11,6 @@ function BillingStore.openDispute(id, reason)
     }) or 0) == 1
 end
 
----@param id number
----@param resolution "rejected"|"reduced"|"cancelled"
----@param note? string
----@param resolverCitizenid string
----@param resolverName string
 function BillingStore.closeDispute(id, resolution, note, resolverCitizenid, resolverName)
     local time = BillingStore.now()
     MySQL.update.await("UPDATE tgiann_phone_invoices SET dispute_resolution = ?, dispute_note = NULLIF(?, ''), dispute_resolved_at = ?, dispute_resolver_citizenid = ?, dispute_resolver_name = ?, updated_at = ? WHERE id = ?", {
@@ -26,8 +19,6 @@ function BillingStore.closeDispute(id, resolution, note, resolverCitizenid, reso
 end
 
 ---Lowers the total of an invoice, VAT and commission scale with it; open parts shrink from the last one.
----@param invoice BillingInvoice
----@param newTotal number
 function BillingStore.reduceTotal(invoice, newTotal)
     local total = invoice.total
     local vat = total > 0 and math.floor(invoice.vat * newTotal / total) or 0
@@ -51,15 +42,11 @@ function BillingStore.reduceTotal(invoice, newTotal)
     end
 end
 
----@return BillingInvoice[]
 function BillingStore.openDisputes()
     local rows = MySQL.query.await("SELECT * FROM tgiann_phone_invoices WHERE status = 'disputed' ORDER BY disputed_at DESC LIMIT ?", { LIST_MAX }) or {}
     return BillingStore.hydrate(rows)
 end
 
----@param session PhoneSession
----@param id any
----@param reason any
 ---@return table result
 function BillingService.dispute(session, id, reason)
     local settings = config.billing.disputes
@@ -82,17 +69,12 @@ function BillingService.dispute(session, id, reason)
     return { ok = true, message = "UI_BILLING_MSG_DISPUTED" }
 end
 
----@param invoice BillingInvoice
 local function resumeDue(invoice)
     local shift = BillingStore.now() - (invoice.dispute and invoice.dispute.openedAt or BillingStore.now())
     if shift > 0 then BillingStore.shiftDue(invoice.id, shift) end
 end
 
 ---Applies the outcome. Money moves first, so a failed refund leaves the dispute open.
----@param session PhoneSession
----@param invoice BillingInvoice
----@param resolution "rejected"|"reduced"|"cancelled"
----@param newTotal? number
 ---@return boolean ok
 ---@return string? errorKey
 local function settle(session, invoice, resolution, newTotal)
@@ -124,11 +106,6 @@ local function settle(session, invoice, resolution, newTotal)
     return true
 end
 
----@param session PhoneSession
----@param id any
----@param resolution any
----@param note any
----@param newTotal any
 ---@return table result
 function BillingService.resolveDispute(session, id, resolution, note, newTotal)
     if not RESOLUTIONS[resolution] then return { ok = false, error = "UI_BILLING_MSG_RESOLVE_INVALID" } end
@@ -165,9 +142,9 @@ function BillingService.resolveDispute(session, id, resolution, note, newTotal)
     return { ok = true, message = "UI_BILLING_MSG_RESOLVED" }
 end
 
----@param session PhoneSession
 ---@return table result
 function BillingService.disputes(session)
     if not BillingAuth.isResolver(session) then return { ok = false, error = "UI_BILLING_MSG_NOT_ALLOWED" } end
     return { ok = true, invoices = BillingStore.openDisputes() }
 end
+-- built from disputes.tlua by cfx-lua-ls

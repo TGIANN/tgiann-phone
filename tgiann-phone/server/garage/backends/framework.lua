@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Framework vehicle tables: qbx / qb player_vehicles, esx owned_vehicles (+ esx_garage columns),
 ---with jg-advancedgarages columns taking over when that garage runs.
 GarageFramework = {}
@@ -10,21 +11,15 @@ local function tableOf()
     return "owned_vehicles", "owner", "vehicle"
 end
 
----@return boolean
 local function jgActive()
     local tableName = tableOf()
     return IsResourceStarted(JG) and GarageUtil.columns(tableName).in_garage == true
 end
 
----@param value any
----@return boolean
 local function truthy(value)
     return value == true or tonumber(value) == 1
 end
 
----@param row table
----@param jg boolean
----@return PhoneVehicleState
 local function stateOf(row, jg)
     if jg then
         if truthy(row.impound) then return "impounded" end
@@ -42,11 +37,6 @@ local function stateOf(row, jg)
     return stored == 1 and "garaged" or "out"
 end
 
----@param row table
----@param jg boolean
----@param kind "car"|"air"|"boat"
----@param from? vector3
----@return PhoneVehicleImpound
 local function impoundOf(row, jg, kind, from)
     local location, fee, reason, untilMs
     if jg then
@@ -74,11 +64,6 @@ local function impoundOf(row, jg, kind, from)
     }
 end
 
----@param row table
----@param citizenid string
----@param jg boolean
----@param from? vector3
----@return GarageEntry?
 local function fromRow(row, citizenid, jg, from)
     local plate = GarageUtil.plate(row.plate)
     if not plate then return nil end
@@ -118,10 +103,6 @@ local function fromRow(row, citizenid, jg, from)
     }
 end
 
----@param citizenid string
----@param _job? string
----@param from? vector3
----@return GarageEntry[]
 ---@diagnostic disable-next-line: unused-local
 function GarageFramework.list(citizenid, _job, from)
     local tableName, ownerColumn = tableOf()
@@ -135,15 +116,11 @@ function GarageFramework.list(citizenid, _job, from)
     return list
 end
 
----@return boolean
 function GarageFramework.canTakeOut()
     return true
 end
 
 ---Marks a valet-spawned vehicle as out in the garage data.
----@param entry GarageEntry
----@param entity number
----@return boolean
 function GarageFramework.takeOut(entry, entity)
     local tableName, ownerColumn = tableOf()
     local columns = GarageUtil.columns(tableName)
@@ -169,3 +146,4 @@ function GarageFramework.takeOut(entry, entity)
     end
     return true
 end
+-- built from framework.tlua by cfx-lua-ls

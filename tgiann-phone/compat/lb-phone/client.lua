@@ -1,3 +1,4 @@
+---@tlua nostrict
 -- lb-phone named API, client side.
 -- Scripts written for lb-phone call exports["lb-phone"]:Name(...); fxmanifest `provide "lb-phone"`
 -- routes those calls to tgiann-phone and the handlers below answer them.
@@ -20,8 +21,6 @@ local OWN_EXPORTS = {
 }
 
 ---Registers exports["tgiann-phone"]:<Name>, and exports["lb-phone"]:<Name> (and the camelCase spelling) with the layer on.
----@param name string
----@param fn function
 function LbPhoneCompat.export(name, fn)
     if not OWN_EXPORTS[name] then Export(name, fn) end
     if not LbPhoneCompat.active then return end
@@ -36,8 +35,6 @@ end
 local warned = {}
 
 ---Prints once per export (config.debug only) when a script uses something tgiann-phone does not have.
----@param name string
----@param reason? string
 function LbPhoneCompat.warn(name, reason)
     if not config.debug or warned[name] then return end
     warned[name] = true
@@ -45,8 +42,6 @@ function LbPhoneCompat.warn(name, reason)
 end
 
 ---Registers an export that only returns a safe value and warns once.
----@param name string
----@param fn function
 function LbPhoneCompat.stub(name, fn)
     LbPhoneCompat.export(name, function(...)
         LbPhoneCompat.warn(name)
@@ -55,9 +50,6 @@ function LbPhoneCompat.stub(name, fn)
 end
 
 ---Fires "tgiann-phone:<name>" and, with the layer on, "lb-phone:<lbName or name>".
----@param name string
----@param lbName? string
----@param ... any
 function LbPhoneCompat.event(name, lbName, ...)
     TriggerEvent(("tgiann-phone:%s"):format(name), ...)
     if LbPhoneCompat.active then TriggerEvent(("lb-phone:%s"):format(lbName or name), ...) end
@@ -67,8 +59,6 @@ end
 local sentStates = {}
 
 ---Replicated player state bag value lb-phone keeps on the player's own bag, set by the server (compat/lb-phone/server.lua), only with the layer on. Never writes nil.
----@param key "phoneOpen" | "instapicIsLive" | "phoneLandscape" | "lbPhoneVariation"
----@param value any
 function LbPhoneCompat.setState(key, value)
     if not LbPhoneCompat.active then return end
     if value == nil then value = false end
@@ -83,12 +73,9 @@ local setState = LbPhoneCompat.setState
 
 -- AddCheck / RemoveCheck: client checks are "openPhone" and "playNativePhoneSound".
 -- Handlers run in registration order; only an explicit false blocks.
----@type LbCompatCheck[]
 local checks = {}
 local checkSeq = 0
 
----@param event string
----@param ... any
 ---@return boolean allowed
 function LbPhoneCompat.runChecks(event, ...)
     for i = 1, #checks do
@@ -125,7 +112,6 @@ end
 
 ---Wallpaper id (or photo url) of the active lock screen's home screen.
 ---@param s table settings
----@return string
 local function activeLockWallpaper(s)
     local list = type(s.lockScreens) == "table" and s.lockScreens or {}
     local lock = list[1]
@@ -138,13 +124,11 @@ local function activeLockWallpaper(s)
 end
 
 ---@param s table settings
----@return boolean
 function LbPhoneCompat.streamerMode(s)
     return type(s.streamerMode) == "table" and s.streamerMode.on == true
 end
 
 ---tgiann-phone settings in the shape lb-phone scripts read (GetSettings, lb-phone:settingsUpdated).
----@return table
 function LbPhoneCompat.buildSettings()
     local s = PhoneExports.getPhoneSettings()
     local volumes = type(s.volumes) == "table" and s.volumes or {}
@@ -315,3 +299,4 @@ LbPhoneCompat.export("GetStreamerMode", function()
 end)
 
 LbPhoneCompat.export("IsInCall", PhoneExports.isInCall)
+-- built from client.tlua by cfx-lua-ls

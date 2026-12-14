@@ -1,3 +1,4 @@
+---@tlua nostrict
 NumberUtility = {}
 
 local MAX_ATTEMPTS = 50
@@ -9,14 +10,10 @@ end
 
 ---Whether digits can be a phone number: a job line (911...) of any length, else from the admin panel's shortest
 ---number length up to 15 digits
----@param digits string
----@return boolean
 function NumberUtility.isNumber(digits)
     return (#digits >= config.numberMinLength and #digits <= MAX_LENGTH) or Calls.fixedLine(digits) ~= nil
 end
 
----@param row table?
----@return PhoneNumberInfo?
 local function fromRow(row)
     if not row then return nil end
     return {
@@ -64,14 +61,11 @@ function NumberUtility.generate(ownerCitizenid, ownerName)
 end
 
 ---Frees a freshly generated number whose flow failed before anything used it.
----@param number string
 function NumberUtility.release(number)
     MySQL.update.await("DELETE FROM tgiann_phone_numbers WHERE number = ? AND holder_citizenid IS NULL", { number })
 end
 
 ---Numbers minted before the registry existed get a row on first touch.
----@param number string
----@return PhoneNumberInfo
 function NumberUtility.getInfo(number)
     local row = MySQL.single.await("SELECT * FROM tgiann_phone_numbers WHERE number = ?", { number })
     if not row then
@@ -82,16 +76,12 @@ function NumberUtility.getInfo(number)
 end
 
 ---A SIM card copy is valid while its generation matches the registry.
----@param info PhoneNumberInfo
 ---@param simGen? number generation written on the SIM item (nil = minted before generations, counts as 1)
----@return boolean
 function NumberUtility.isGenerationValid(info, simGen)
     return (simGen or 1) == info.generation
 end
 
 ---The character whose phone runs the number right now (bank transfers by number resolve here).
----@param number string
----@param citizenid string
 ---@param name string phone profile name (character name when the profile has none)
 function NumberUtility.setHolder(number, citizenid, name)
     MySQL.update.await(
@@ -101,8 +91,6 @@ function NumberUtility.setHolder(number, citizenid, name)
 end
 
 ---Blank SIMs activated in a phone belong to whoever inserted them first.
----@param number string
----@param citizenid string
 ---@param name string character name
 function NumberUtility.setOwnerIfEmpty(number, citizenid, name)
     MySQL.update.await(
@@ -112,15 +100,12 @@ function NumberUtility.setOwnerIfEmpty(number, citizenid, name)
 end
 
 ---Replacing a lost SIM: every copy carrying the old generation stops working.
----@param number string
 ---@return number generation the new SIM generation
 function NumberUtility.bumpGeneration(number)
     MySQL.update.await("UPDATE tgiann_phone_numbers SET generation = generation + 1 WHERE number = ?", { number })
     return MySQL.scalar.await("SELECT generation FROM tgiann_phone_numbers WHERE number = ?", { number }) or 1
 end
 
----@param citizenid string
----@return PhoneNumberInfo[]
 function NumberUtility.listOwned(citizenid)
     local rows = MySQL.query.await(
         "SELECT * FROM tgiann_phone_numbers WHERE owner_citizenid = ? ORDER BY created_at ASC",
@@ -135,7 +120,6 @@ end
 
 ---The character a payment to the number reaches: whoever ran it last, else the phone running it right now (a number
 ---no phone marked yet, SIM cards off), else the character that bought it.
----@param number string
 ---@return string? citizenid, string? name, number? lastUsedAt epoch ms
 function NumberUtility.resolveHolder(number)
     if type(number) ~= "string" then return nil end
@@ -151,16 +135,12 @@ function NumberUtility.resolveHolder(number)
 end
 
 -- accounts whose number is being changed right now: true, then the claimed new number once it is claimed
----@type table<number, true|string>
 local changing = {}
 
 -- a random number nobody's chat already uses (any number can be texted, so a free registry row is not enough)
 local RANDOM_TRIES = 5
 
 ---A call or a voicemail recording still uses the number
----@param account PhoneAccount
----@param number string
----@return boolean
 local function numberInUse(account, number)
     if Calls.byNumber[number] then return true end
     for _, call in pairs(Calls.byId) do
@@ -173,8 +153,6 @@ local function numberInUse(account, number)
     return inCall
 end
 
----@param old string
----@param wanted string?
 ---@return string? new claimed in the registry
 ---@return string? errKey
 local function claimNumber(old, wanted)
@@ -204,8 +182,6 @@ end
 
 ---Other phones that show the old number (a contact, a call, a block, a voicemail, a chat) get it renamed in place.
 ---Read after the commit: their rows hold the new number now.
----@param old string
----@param new string
 ---@param accountId number the account that changed, its own phones got the new number already
 local function pushRename(old, new, accountId)
     local numbers = {}
@@ -234,8 +210,6 @@ local function pushRename(old, new, accountId)
     end
 end
 
----@param account PhoneAccount
----@param wanted string?
 ---@return string? new
 ---@return string? errKey
 local function moveAccountNumber(account, wanted)
@@ -320,7 +294,6 @@ end
 ---bills, Messages chats, lost mode), in one transaction together with the queries other resources add on
 ---tgiann-phone:hook:numberMoveQueries; tgiann-phone:hook:numberChanged follows the commit for in-memory state. The
 ---old number leaves the registry: anyone may get it after.
----@param account PhoneAccount
 ---@param wanted string? digits; empty = a random free number
 ---@return string? number the new number, nil on refusal
 ---@return string? errKey
@@ -339,13 +312,11 @@ function NumberUtility.changeAccountNumber(account, wanted)
     return new, errKey
 end
 
----@param number string
 ---@return string? citizenid, string? name, number? lastUsedAt epoch ms
 local function getHolder(number)
     return NumberUtility.resolveHolder(number)
 end
 
----@param number string
 ---@return string? citizenid, string? name, number? purchasedAt epoch ms
 local function getOwner(number)
     if type(number) ~= "string" then return nil end
@@ -356,3 +327,4 @@ end
 
 Export("GetNumberHolder", getHolder)
 Export("GetNumberOwner", getOwner)
+-- built from number.tlua by cfx-lua-ls

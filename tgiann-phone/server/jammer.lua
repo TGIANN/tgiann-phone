@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Jammers placed from the `jammer` item while tgiann-voice does not run (shared/jammer.lua). The same file in TGIANN
 ---Phone and TGIANN Radio: the framework keeps the last registration of an item, so whichever script registered last
 ---places it; the other one registers again when that script or tgiann-voice stops. Jammers stay in GlobalState
@@ -18,8 +19,6 @@ local nextUse = {}
 local counter = 0
 local expiring = false
 
----@param cid string
----@return number
 local function placedCount(cid)
     local count = 0
     for _, by in pairs(placedBy) do
@@ -28,7 +27,6 @@ local function placedCount(cid)
     return count
 end
 
----@param id string
 local function remove(id)
     placedBy[id] = nil
     DeleteResourceKvpNoSync(PLACER_KVP .. id)
@@ -55,9 +53,6 @@ local function watchBatteries()
     end)
 end
 
----@param jammer JammerData
----@param cid string|nil
----@param id? string
 local function add(jammer, cid, id)
     if not id then
         counter = counter + 1
@@ -91,7 +86,6 @@ end
 -- placers of jammers that did not come back (the server restarted)
 for id in pairs(placers) do DeleteResourceKvpNoSync(PLACER_KVP .. id) end
 
----@param src number
 ---@return number|nil x, number|nil y, number|nil z
 local function pedCoords(src)
     local ped = GetPlayerPed(src)
@@ -101,24 +95,18 @@ local function pedCoords(src)
 end
 
 ---On foot and alive: placing and picking up need both
----@param src number
----@return boolean
 local function canHandle(src)
     local ped = GetPlayerPed(src)
     return ped ~= 0 and GetVehiclePedIsIn(ped, false) == 0 and not tgiLib.IsTargetDead(src)
 end
 
 ---Whether a live jammer of the kind covers the player's server position (calls, messages, radio talk check it)
----@param src number
----@param kind "radio"|"phone"
----@return boolean
 function JammerServer.covers(src, kind)
     if JammerShared.voiceRunning() then return false end
     local x, y, z = pedCoords(src)
     return x ~= nil and JammerShared.covers(kind, x, y, z)
 end
 
----@param src number
 local function use(src)
     if JammerShared.voiceRunning() or not config.jammer.active then return end
     if (nextUse[src] or 0) > GetGameTimer() then return end
@@ -193,3 +181,4 @@ AddEventHandler("playerDropped", function()
     pending[source] = nil
     nextUse[source] = nil
 end)
+-- built from jammer.tlua by cfx-lua-ls

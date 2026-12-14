@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Shared services from tgiann-phone-lib: the social core, the messaging core and money helpers run inside
 ---the lib, this phone reaches them through the same global names it always used.
 PhoneLib = exports["tgiann-phone-lib"]
@@ -42,11 +43,10 @@ PHONE_CHAT_EVENTS = {
 ---@type table<string, table>
 PhoneMessengers = {}
 
----@param app string
----@param hooks MessengerHooks
 ---@return table api bound Messenger functions (call with a dot, no self)
 function CreatePhoneMessenger(app, hooks)
     local api = PhoneLib:CreateMessenger(app, hooks, PHONE_CHAT_EVENTS)
     PhoneMessengers[app] = api
     return api
 end
+-- built from phoneLib.tlua by cfx-lua-ls

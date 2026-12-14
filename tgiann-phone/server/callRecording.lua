@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Call recording through tgiann-voice-lib: captures the recorder's phone and
 ---every other participant; the lib stores the file (config.storage of the lib),
 ---the url lands on the recorder's log row and the recording shows up in their
@@ -8,7 +9,6 @@ local function libReady()
     return config.calls.recording.active and IsResourceStarted("tgiann-voice-lib")
 end
 
----@param call PhoneCall
 ---@return number[] sources of every joined participant
 local function joinedSources(call)
     local list = {}
@@ -18,7 +18,6 @@ local function joinedSources(call)
     return list
 end
 
----@param call PhoneCall
 ---@param source number recorder
 ---@return string? errorKey
 function CallRecording.start(call, source)
@@ -43,15 +42,12 @@ function CallRecording.start(call, source)
 end
 
 ---Participants changed while recording: keep the capture on everyone.
----@param call PhoneCall
 function CallRecording.refresh(call)
     if not call.recording or not libReady() then return end
     exports["tgiann-voice-lib"]:SetVoiceCaptureSources(call.recording.source, joinedSources(call))
 end
 
 ---Name of the recording in the Voice Recorder app: the other party, or "Group call".
----@param call PhoneCall
----@return string
 local function memoName(call)
     local by = call.recording.by
     local others = {}
@@ -66,7 +62,6 @@ end
 
 ---Stops the capture; the lib stores the file, the url is attached to the
 ---recorder's log row and saved as a memo in their Voice Recorder app.
----@param call PhoneCall
 function CallRecording.stop(call)
     local rec = call.recording
     if not rec then return end
@@ -106,3 +101,4 @@ lib.callback.register("tgiann-phone:callRecord", function(source, data)
     end
     return { ok = true }
 end)
+-- built from callRecording.tlua by cfx-lua-ls

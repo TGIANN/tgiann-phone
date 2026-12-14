@@ -1,11 +1,10 @@
+---@tlua nostrict
 local MAX_NOTES = 300
 local MAX_TITLE = 80
 local MAX_BODY = 10000
 local MAX_FOLDER_NAME = 40
 local PAGE_SIZE = 40
 
----@param row table
----@return table
 local function toNote(row)
     return {
         id = row.id,
@@ -20,8 +19,6 @@ local function toNote(row)
     }
 end
 
----@param data table
----@return string, string, integer?, boolean, boolean
 local function sanitizeNote(data)
     local title = type(data.title) == "string" and data.title:sub(1, MAX_TITLE) or ""
     local body = type(data.body) == "string" and data.body:sub(1, MAX_BODY) or ""
@@ -160,3 +157,4 @@ lib.callback.register("tgiann-phone:noteFolderDelete", function(source, folderId
     MySQL.update.await("DELETE FROM tgiann_phone_note_folders WHERE account_id = ? AND id = ?", { session.account.id, folderId })
     return true
 end)
+-- built from notes.tlua by cfx-lua-ls

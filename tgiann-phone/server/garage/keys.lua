@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Key script bridge of Garage: who holds keys, handing keys over, door locks.
 GarageKeys = {}
 
@@ -8,25 +9,18 @@ function GarageKeys.system()
     return tgiLib.VehicleKeySystem(config.garage.keys)
 end
 
----@param source number
 ---@param plate string normalised plate
----@param entity? number
----@return boolean
 function GarageKeys.has(source, plate, entity)
     return tgiLib.HasVehicleKey(source, plate, entity, config.garage.keys)
 end
 
 ---Gives a player keys of a vehicle (share without realparking).
----@param source number
 ---@param plate string normalised plate
 ---@param entity? number needed by qbx_vehiclekeys
----@return boolean
 function GarageKeys.give(source, plate, entity)
     return tgiLib.GiveVehicleKeyTo(source, plate, entity, "temporary", config.garage.keys)
 end
 
----@param entity number
----@param locked boolean
 function GarageKeys.setLocked(entity, locked)
     local status = locked and 2 or 1
     SetVehicleDoorsLocked(entity, status)
@@ -38,12 +32,9 @@ function GarageKeys.setLocked(entity, locked)
     end
 end
 
----@type table<number, { netId: number, expires: number }>
 local qbxGrants = {}
 
 ---Lets the client ask for qbx keys of the vehicle the valet just spawned for it (one use, short lived).
----@param source number
----@param netId number
 function GarageKeys.allowQbxGrant(source, netId)
     qbxGrants[source] = { netId = netId, expires = GetGameTimer() + QBX_GRANT_TTL }
 end
@@ -62,3 +53,4 @@ end)
 AddEventHandler("playerDropped", function()
     qbxGrants[source] = nil
 end)
+-- built from keys.tlua by cfx-lua-ls

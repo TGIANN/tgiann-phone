@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---In-app social notifications (likes, replies, reposts, quotes, mentions, follows).
 SocialNotifications = {}
 
@@ -14,11 +15,6 @@ local SELECT_NOTIF = [[
 ]]
 
 ---Stores a notification; nil when skipped (self or duplicate).
----@param app string
----@param receiverId number
----@param kind SocialNotificationKind
----@param actorId number
----@param postId? number
 ---@return number? id
 function SocialNotifications.add(app, receiverId, kind, actorId, postId)
     if receiverId == actorId then return nil end
@@ -35,10 +31,6 @@ function SocialNotifications.add(app, receiverId, kind, actorId, postId)
     )
 end
 
----@param app string
----@param profileId number
----@param rows table[]
----@return SocialNotification[]
 local function toItems(app, profileId, rows)
     local postIds, seen = {}, {}
     for _, row in ipairs(rows) do
@@ -67,8 +59,6 @@ local function toItems(app, profileId, rows)
 end
 
 ---Newest first.
----@param app string
----@param profileId number
 ---@param before any notification id cursor
 ---@return SocialNotification[] items
 ---@return boolean hasMore
@@ -88,18 +78,11 @@ function SocialNotifications.list(app, profileId, before)
     return toItems(app, profileId, rows), hasMore
 end
 
----@param app string
----@param profileId number
----@param id number
----@return SocialNotification?
 function SocialNotifications.get(app, profileId, id)
     local rows = MySQL.query.await(SELECT_NOTIF .. " AND n.id = ?", { app, profileId, id }) or {}
     return toItems(app, profileId, rows)[1]
 end
 
----@param app string
----@param profileId number
----@return number
 function SocialNotifications.unread(app, profileId)
     return MySQL.scalar.await(
         "SELECT COUNT(*) FROM tgiann_phone_social_notifications WHERE app = ? AND profile_id = ? AND seen = 0",
@@ -107,8 +90,6 @@ function SocialNotifications.unread(app, profileId)
     ) or 0
 end
 
----@param app string
----@param profileId number
 function SocialNotifications.markSeen(app, profileId)
     MySQL.update.await(
         "UPDATE tgiann_phone_social_notifications SET seen = 1 WHERE app = ? AND profile_id = ? AND seen = 0",
@@ -116,8 +97,7 @@ function SocialNotifications.markSeen(app, profileId)
     )
 end
 
----@param app string
----@param profileId number
 function SocialNotifications.clear(app, profileId)
     MySQL.update.await("DELETE FROM tgiann_phone_social_notifications WHERE app = ? AND profile_id = ?", { app, profileId })
 end
+-- built from notifications.tlua by cfx-lua-ls

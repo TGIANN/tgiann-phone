@@ -1,7 +1,7 @@
+---@tlua nostrict
 ---Client-side notification: TRANSIENT only (not saved to the account).
 ---For persistent notifications use the SERVER exports AddNotification /
 ---AddNotificationToNumber — they store to the database and survive restarts.
----@param data PhoneNotificationData
 function AddPhoneNotification(data)
     -- Pocketed phone: lift it for the pulse banner first, so the UI is there to show it
     if not Phone.isOpen then
@@ -19,12 +19,10 @@ function AddPhoneNotification(data)
     UiUtility.sendNuiMessage("addNotification", data)
 end
 
----@param id number
 function RemovePhoneNotification(id)
     UiUtility.sendNuiMessage("removeNotification", id)
 end
 
----@param list PhoneNotificationData[]
 function SetPhoneNotifications(list)
     UiUtility.sendNuiMessage("setNotifications", list)
 end
@@ -76,3 +74,4 @@ RegisterNuiCallback("notificationDismissed", function(data, cb)
     Editable.onNotificationDismissed(data.app, data.ids)
     cb("ok")
 end)
+-- built from notification.tlua by cfx-lua-ls

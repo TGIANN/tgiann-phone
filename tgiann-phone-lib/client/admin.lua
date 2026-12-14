@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---World tools of the phone admin panel's camera tab (shared/admin/settings.lua) and the "waiting work" notice trigger.
 
 local LEFT, RIGHT, UP, DOWN = 174, 175, 172, 173
@@ -16,7 +17,6 @@ end)
 
 ---The data spec of a camera setting (min / max come from the panel schema, so the tool and the field agree).
 ---@param path string[] keys under the camera section
----@return { min: number, max: number }
 local function specOf(path)
     local spec = PhoneLibPanel.files.settings.sections.camera
     for _, key in ipairs(path) do spec = spec.fields[key] end
@@ -32,11 +32,7 @@ end
 ---@field decimals integer
 ---@field unit string
 
----@param list PhoneLibTuneValue[]
----@param v table<string, number>
----@param selected integer
 ---@param mouse boolean the mouse turns the view
----@return table[]
 local function rows(list, v, selected, mouse)
     local lang = AdminPanel.Tools.Lang()
     local out = { { icon = { "arrowLeftKey", "arrowRightKey" }, label = t("UI_ADMIN_LIB_TOOL_PICK") } }
@@ -53,11 +49,7 @@ end
 
 ---Left / right picks a value, up / down changes it (shift / ctrl faster / slower); onChange shows the draft at once.
 ---Returns the values, nil when cancelled.
----@param list PhoneLibTuneValue[]
----@param values table<string, number>
----@param onChange fun(values: table<string, number>)
 ---@param opts { frame?: fun(), mouse?: boolean } frame runs every frame (a preview drawn by the tool); mouse = the mouse turns the view
----@return table<string, number>|nil
 local function tune(list, values, onChange, opts)
     local v, raw = {}, {}
     for _, item in ipairs(list) do
@@ -105,13 +97,6 @@ local function tune(list, values, onChange, opts)
     return result
 end
 
----@param lensName "front"|"back"
----@param key string
----@param label string
----@param speed number
----@param decimals integer
----@param unit? string
----@return PhoneLibTuneValue
 local function lensValue(lensName, key, label, speed, decimals, unit)
     local spec = specOf({ "lens", lensName, key })
     return { key = key, label = t(label), min = spec.min, max = spec.max, speed = speed, decimals = decimals, unit = unit or "m" }
@@ -133,9 +118,7 @@ local LENS_VALUES = {
 }
 
 ---The real phone camera of this lib on the admin, with the draft lens values: the mouse turns the view.
----@param lensName "front"|"back"
 ---@param data table data.value = the lens section
----@return table|nil
 local function editLens(lensName, data)
     local value = data.value
     if type(value) ~= "table" then return nil end
@@ -260,3 +243,4 @@ AdminPanel.OnWorldEdit("ring", function(data)
     }, { d = tonumber(data.value) or 15.0 })
     return values and AdminPanel.Tools.Round(values.d, 1) or nil
 end)
+-- built from admin.tlua by cfx-lua-ls

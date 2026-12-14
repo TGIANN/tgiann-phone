@@ -1,9 +1,8 @@
+---@tlua nostrict
 ---Useable items whose names come from the admin panel. A useable item can not be unregistered, so every name is
 ---registered once and calls the handler that owns it now (nothing when no feature uses that name any more).
 
----@type table<string, { item: string|false, handler: fun(source: number, itemData: any) }>
 local owners = {}
----@type table<string, boolean>
 local registered = {}
 
 ---Item names a feature may not take: the phone and SIM items, and names another feature uses now. A name once
@@ -28,7 +27,6 @@ end
 
 ---@param id string the feature ("billingPaper", "billingPos")
 ---@param item string|false the item name, false = the feature is off
----@param handler fun(source: number, itemData: any)
 function SetUseableItem(id, item, handler)
     owners[id] = { item = item, handler = handler }
     if not item or registered[item] then return end
@@ -39,3 +37,4 @@ function SetUseableItem(id, item, handler)
         end
     end)
 end
+-- built from useableItems.tlua by cfx-lua-ls

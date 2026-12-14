@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Health awards: checked after every tracker upload. Daily ones at most once a day, streaks when a ring closes, lifetime
 ---totals every few minutes. Earned awards keep a count with the first and last time, and send a notification.
 PhoneHealthAwards = {}
@@ -33,7 +34,6 @@ local LIFETIME = {
 ---Move streak milestones and the perfect week (every 7 perfect days in a row).
 local MOVE_STREAKS = { [7] = "move_streak_7", [30] = "move_streak_30", [100] = "move_streak_100" }
 
----@type table<number, { day: string, got: table<string, boolean>, best: number?, streaked: boolean? }>
 local dayState = {}
 ---@type table<number, number> last lifetime check per account
 local lifetimeAt = {}
@@ -46,17 +46,12 @@ local function bitCount(mask)
     return count
 end
 
----@param accountId number
----@return table<string, { count: number, first: number, last: number }>
 local function loadAwards(accountId)
     local row = MySQL.single.await("SELECT `awards` FROM `tgiann_phone_health_profile` WHERE `account_id` = ?", { accountId })
     return row and type(row.awards) == "string" and json.decode(row.awards) or {}
 end
 PhoneHealthAwards.load = loadAwards
 
----@param account PhoneAccount
----@param awards table
----@param id string
 local function grant(account, awards, id)
     local now = os.time() * 1000
     local entry = awards[id] or { count = 0, first = now }
@@ -77,16 +72,12 @@ local function grant(account, awards, id)
 end
 
 ---@param value any oxmysql DATE (string, or ms timestamp with dateStrings off)
----@return string
 local function dayString(value)
     if type(value) == "number" then return os.date("%Y-%m-%d", math.floor(value / 1000)) end
     return tostring(value):sub(1, 10)
 end
 
 ---Days in a row (today included) the test held; a day with no row breaks the run.
----@param accountId number
----@param test fun(row: table): boolean
----@return integer
 local function streakOf(accountId, test)
     local rows = MySQL.query.await(
         "SELECT `day`, `kcal`, `exercise_s`, `stand_hours` FROM `tgiann_phone_health_days` WHERE `account_id` = ? AND `day` < ? ORDER BY `day` DESC LIMIT ?",
@@ -100,7 +91,6 @@ local function streakOf(accountId, test)
     return streak
 end
 
----@param account PhoneAccount
 ---@param row table today's health row
 function PhoneHealthAwards.check(account, row)
     local accountId = account.id
@@ -163,3 +153,4 @@ function PhoneHealthAwards.check(account, row)
         end
     end
 end
+-- built from healthAwards.tlua by cfx-lua-ls

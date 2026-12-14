@@ -1,3 +1,4 @@
+---@tlua nostrict
 -- Phone in hand in the admin panel (data/animations.json, every player reads it): the phone prop, the GTA
 -- "cellphone@" animation sets, the poses of every phone state and when the phone leaves the hand. The section is
 -- config.animations (shared/admin/live.lua), read by client/animations.lua.
@@ -22,7 +23,6 @@ local dictFields = {}
 for _, key in ipairs(DICT_KEYS) do dictFields[key] = DICT end
 
 ---@param extra? table more fields of the pose
----@return table
 local function pose(extra)
     local fields = { enter = CLIP, base = BASE, exit = CLIP, fromText = CLIP, toText = CLIP }
     for k, v in pairs(extra or {}) do fields[k] = v end
@@ -113,28 +113,15 @@ local XYZ = { { key = "x", label = "X" }, { key = "y", label = "Y" }, { key = "z
 local ON = { path = "animations.active", equals = true }
 local PROP_ON = { path = "animations.prop.active", equals = true }
 
----@param path string
----@param label string
----@param unit string
----@param limit number
----@param step number
----@return table
 local function vec(path, label, unit, limit, step)
     return { widget = "vec", path = path, axes = XYZ, step = step, decimals = unit == "m" and 3 or 1, unit = unit, limit = limit, label = label, advanced = true, showIf = PROP_ON }
 end
 
----@param path string
----@param label string
----@param hint? string
----@return table
 local function clip(path, label, hint)
     return { widget = "text", path = path, max = 64, mono = true, label = label, hint = hint }
 end
 
 ---Clip fields of one pose: the looped clip, then the steps it has.
----@param key string
----@param steps string[]
----@return table[]
 local function poseFields(key, steps)
     local fields = { clip("animations." .. key .. ".base", "UI_ADMIN_ANIM_BASE", "UI_ADMIN_ANIM_BASE_HINT") }
     for _, step in ipairs(steps) do
@@ -221,3 +208,4 @@ PhoneAdmin.tab(9, {
         } },
     },
 })
+-- built from animations.tlua by cfx-lua-ls

@@ -1,3 +1,4 @@
+---@tlua nostrict
 -- lb-phone features tgiann-phone does not have. Every export still exists so calling scripts never
 -- break: each one returns a safe value and prints one warning per export when config.debug is on.
 -- Replace a stub with a real body here when the matching feature is added to tgiann-phone.
@@ -39,13 +40,9 @@ end)
 
 ---Trays scripts create and later update/remove by id.
 ---Only the creating resource may touch its entries, all of them go away when it stops.
----@type table<string, table<string|number, LbCompatOwned>>
 local owned = { musicTray = {}, liveTray = {} }
 local ownedSeq = 0
 
----@param kind string
----@param id? string|number
----@param data table
 ---@return string|number id
 local function own(kind, id, data)
     ownedSeq += 1
@@ -54,16 +51,12 @@ local function own(kind, id, data)
     return id
 end
 
----@param kind string
----@param id any
----@return LbCompatOwned?
 local function ownedBy(kind, id)
     local entry = owned[kind][id]
     if entry and entry.resource == (GetInvokingResource() or cache.resource) then return entry end
     return nil
 end
 
----@param kind string
 ---@param id any nil = every entry of the calling resource
 ---@return boolean removed
 local function disown(kind, id)
@@ -79,8 +72,6 @@ local function disown(kind, id)
     return true
 end
 
----@param kind string
----@param id any
 ---@param patch any table or a single key
 ---@param value any used with a single key
 ---@return boolean success, string? errorReason
@@ -124,3 +115,4 @@ AddEventHandler("onResourceStop", function(resource)
         end
     end
 end)
+-- built from client_stubs.tlua by cfx-lua-ls

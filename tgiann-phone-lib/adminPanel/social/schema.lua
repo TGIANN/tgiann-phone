@@ -1,3 +1,4 @@
+---@tlua nostrict
 -- Social app moderation (reports, closed reports, accounts) inside the tgiann-lib admin panel of a phone resource.
 -- The lib social core answers through its SocialAdmin* exports; these files run inside the script that shows the tabs:
 --   shared_scripts: after "@tgiann-lib/adminPanel/init.lua" and the languages, before the schema files:
@@ -44,8 +45,6 @@ end
 
 local KEY = { keyMax = 60, keyPattern = "^[%w_]+:%d+$" }
 
----@param max? number
----@return table
 local function text(max) return { type = "text", max = max or 200, optional = true } end
 local NUMBER = { type = "number", optional = true }
 local BOOL = { type = "bool", optional = true }
@@ -69,8 +68,6 @@ local ACCOUNT_SECTIONS = {
     hasPassword = BOOL, otherLogins = NUMBER, passwordText = text(160),
 }
 
----@param base table
----@return table
 local function file(base)
     local out = { store = "remote", keyMax = KEY.keyMax, keyPattern = KEY.keyPattern }
     for key, value in pairs(base) do out[key] = value end
@@ -78,8 +75,6 @@ local function file(base)
 end
 
 ---The ban form of a report and of an account.
----@param action string
----@return table
 local function banButton(action)
     return {
         widget = "action", path = "id", action = action, button = "UI_ADMIN_SOCIAL_BAN", icon = "ban", tone = "danger", hint = "UI_ADMIN_SOCIAL_BAN_ANY_HINT",
@@ -100,8 +95,6 @@ local function banButton(action)
     }
 end
 
----@param spec PhoneSocialAdminSpec
----@param open boolean
 ---@return table[] cards
 local function reportCards(spec, open)
     local multi = #spec.apps > 1
@@ -139,7 +132,6 @@ local function reportCards(spec, open)
     return cards
 end
 
----@param spec PhoneSocialAdminSpec
 ---@return table[] cards
 local function accountCards(spec)
     local facts = {
@@ -185,7 +177,6 @@ local function accountCards(spec)
 end
 
 ---Adds the reports, closed reports and accounts files and tabs of some social apps to the script's schema.
----@param spec PhoneSocialAdminSpec
 function PhoneSocialAdmin.add(spec)
     assert(type(spec.id) == "string" and spec.id:match("^%a%w*$"), "PhoneSocialAdmin.add: id must be letters and digits")
     assert(type(spec.apps) == "table" and #spec.apps > 0, "PhoneSocialAdmin.add: apps required")
@@ -202,7 +193,6 @@ function PhoneSocialAdmin.add(spec)
         filter = { path = "app", options = options }
     end
     local multi = #spec.apps > 1
-    ---@param ... string|false
     ---@return string[] the row lines, the app name only when there are several apps
     local function sub(...)
         local out = {}
@@ -265,3 +255,4 @@ function PhoneSocialAdmin.add(spec)
         cards = accountCards(spec),
     })
 end
+-- built from schema.tlua by cfx-lua-ls

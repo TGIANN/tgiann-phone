@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Clock app bridge: the account's clock pushed into the NUI, saves to the server, and a ringing
 ---alarm or finished timer lifting the pocketed phone like an incoming call.
 ClockRing = { active = false }
@@ -33,10 +34,10 @@ RegisterNuiCallback("clockRinging", function(data, cb)
 end)
 
 ---Answer / decline keys snooze or stop a ringing alarm (repeat or stop a finished timer).
----@param action "accept"|"decline"
 ---@return boolean handled
 function ClockRing.key(action)
     if not ClockRing.active then return false end
     UiUtility.sendNuiMessage("clockKey", { action = action })
     return true
 end
+-- built from clock.tlua by cfx-lua-ls

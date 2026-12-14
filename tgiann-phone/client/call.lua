@@ -1,8 +1,8 @@
+---@tlua nostrict
 ---Call bridge: server state pushes into the NUI and NUI actions to the server.
 ---Audio (who hears whom) is handled in client/voice.lua.
 
 ---Last call state of this phone (keybinds act on it).
----@type PhoneCallView?
 local currentCall = nil
 local talkThread = false
 
@@ -13,8 +13,6 @@ StartLocalCall = nil
 ---@type (fun(action: string, data: any): any)?
 LocalCallAction = nil
 
----@param action string
----@param data any
 ---@return boolean handled, any result
 local function localAction(action, data)
     if not (currentCall and currentCall.localCall and LocalCallAction) then return false end
@@ -99,8 +97,6 @@ local function declineCall()
 end
 
 ---This phone's own seat still rings (incoming call or a group call invite).
----@param view PhoneCallView
----@return boolean
 local function ringingForMe(view)
     for _, p in ipairs(view.participants or {}) do
         if p.number == view.me then return p.state == "ringing" end
@@ -240,3 +236,4 @@ end)
 RegisterNuiCallback("callBlock", function(data, cb)
     cb(lib.callback.await("tgiann-phone:callBlock", false, data))
 end)
+-- built from call.tlua by cfx-lua-ls

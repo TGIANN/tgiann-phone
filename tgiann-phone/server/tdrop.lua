@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---TDrop: share a phone number, a note, a map location or a gallery photo / video with nearby
 ---players (Nearby share). Requests are transient (never stored): every receiver gets an actions
 ---banner, accepting saves the payload server-side (contact into their phone store, note into their
@@ -16,9 +17,8 @@
 ---@field media? { url: string, type: "image"|"video", orientation: string } shared gallery item (kind "media")
 ---@field app? { id: string, message: any } custom app content (kind "app"): accepting opens the app with message
 
----@alias TDropResultStatus "accepted"|"declined"|"timeout"|"cancelled"|"failed"
 
----@type table<number, TDropRequest>
+
 local pending = {}
 -- Offset keeps the banner id (-requestId) clear of UI fallback ids and POS request ids
 local nextRequestId = 2000000
@@ -29,24 +29,17 @@ local MAX_CANCEL_BATCH = 32
 local MAX_MEDIA_URL = 500
 local MAX_APP_MESSAGE = 2000
 
----@param session PhoneSession?
----@return boolean
 local function isDiscoverable(session)
     if not session or session.status ~= "ready" or not session.account then return false end
     return session.account.settings.tDropEnabled == true
 end
 
----@param session PhoneSession
----@return string
 local function displayName(session)
     local profileName = session.account.settings.profileName
     if type(profileName) == "string" and profileName ~= "" then return profileName end
     return tgiLib.getCharacterName(session.xPlayer)
 end
 
----@param a number
----@param b number
----@return boolean
 local function withinRange(a, b)
     local pedA, pedB = GetPlayerPed(a), GetPlayerPed(b)
     if pedA == 0 or pedB == 0 then return false end
@@ -54,10 +47,6 @@ local function withinRange(a, b)
 end
 
 ---Tells the sender the outcome. The receiver's banner is pulled unless the receiver answered it themselves.
----@param requestId number
----@param request TDropRequest
----@param status TDropResultStatus
----@param receiverAnswered? boolean
 local function report(requestId, request, status, receiverAnswered)
     TriggerClientEvent("tgiann-phone:tdropResult", request.from, { requestId = requestId, status = status })
     if not receiverAnswered then
@@ -66,8 +55,6 @@ local function report(requestId, request, status, receiverAnswered)
 end
 
 ---Closes a still pending request (timeout, cancel, player drop).
----@param requestId number
----@param status TDropResultStatus
 local function finishRequest(requestId, status)
     local request = pending[requestId]
     if not request then return end
@@ -98,9 +85,6 @@ end)
 
 ---Sends a share request to one player, who gets an actions banner. A script share (scripted) skips the range
 ---and the receiver's TDrop switch, and may send a note's text directly (title + body).
----@param source number
----@param data table
----@param scripted? boolean
 ---@return table result { ok, requestId?, timeout?, error? }
 function TDropSend(source, data, scripted)
     if not config.tDrop.active or type(data) ~= "table" then return { ok = false } end
@@ -110,7 +94,6 @@ function TDropSend(source, data, scripted)
     local target = tonumber(data.target)
     if not target or target == source then return { ok = false } end
 
-    ---@type TDropRequest
     local request
     local message, detail
     if data.kind == "note" and scripted and type(data.body) == "string" then
@@ -227,8 +210,6 @@ lib.callback.register("tgiann-phone:tdropCancel", function(source, data)
 end)
 
 ---Persistent result notification on the receiver's phone (saved / why it failed).
----@param target number
----@param message string
 local function notifyReceiver(target, message)
     AddPhoneNotification(target, {
         app = "tdrop",
@@ -389,3 +370,4 @@ end)
 Export("IsTDropDiscoverable", function(source)
     return config.tDrop.active == true and isDiscoverable(Sessions.get(source))
 end)
+-- built from tdrop.tlua by cfx-lua-ls

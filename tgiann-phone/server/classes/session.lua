@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---A player's live phone session: which account/device their open phone runs on.
 ---@class PhoneSession : OxClass
 ---@field source number
@@ -19,7 +20,6 @@ PhoneSession = Class("PhoneSession")
 
 local BUSY_TIMEOUT_MS = 15000
 
----@type table<string, boolean>
 local phoneItemSet = {}
 for _, name in ipairs(config.phoneItemNames or {}) do
     phoneItemSet[name] = true
@@ -31,8 +31,6 @@ local function itemMetadataMode()
 end
 
 ---Phone items in the inventory, lowest slot first.
----@param xPlayer table
----@return PhoneItemRef[]
 local function listPhoneItems(xPlayer)
     local list = {}
     for _, item in pairs(tgiLib.getPlayerItems(xPlayer) or {}) do
@@ -44,11 +42,9 @@ local function listPhoneItems(xPlayer)
     return list
 end
 
----@param xPlayer table
 ---@return table? item first phone item found by name
 local function findPhoneByName(xPlayer)
     for _, itemName in ipairs(config.phoneItemNames) do
-        ---@type table?
         local item = tgiLib.getItemByName(xPlayer, itemName)
         if item and (item.amount or item.count or 0) > 0 then
             item.name = item.name or itemName
@@ -59,9 +55,6 @@ local function findPhoneByName(xPlayer)
 end
 
 ---Same physical phone: the uid when the phone has one, the account id otherwise.
----@param a table?
----@param b table?
----@return boolean
 local function sameIdentity(a, b)
     a = a or {}
     b = b or {}
@@ -69,13 +62,10 @@ local function sameIdentity(a, b)
     return a.uid == nil and a.id == b.id
 end
 
----@return string
 local function newPhoneUid()
     return ("PH%d%04d"):format(os.time(), math.random(0, 9999))
 end
 
----@param source number
----@param xPlayer table
 function PhoneSession:constructor(source, xPlayer)
     self.source = source
     self.xPlayer = xPlayer
@@ -86,7 +76,6 @@ function PhoneSession:constructor(source, xPlayer)
 end
 
 ---Starts an account/SIM action; false while another one is still running.
----@return boolean
 function PhoneSession:beginAction()
     local now = GetGameTimer()
     if self.busyUntil > now then return false end
@@ -99,7 +88,6 @@ function PhoneSession:endAction()
 end
 
 ---Name written next to the holder: the phone profile name, the character name without one.
----@return string
 function PhoneSession:getDisplayName()
     local profileName = self.account and self.account.settings and self.account.settings.profileName
     if type(profileName) == "string" and profileName ~= "" then return profileName end
@@ -140,9 +128,6 @@ function PhoneSession:syncSimValidity()
 end
 
 ---Points the session at the phone item that was used to open it.
----@param itemName string?
----@param slot number?
----@param info table?
 function PhoneSession:setItem(itemName, slot, info)
     self.itemName = itemName
     self.itemSlot = slot
@@ -150,10 +135,6 @@ function PhoneSession:setItem(itemName, slot, info)
     self.carryCache = nil
 end
 
----@param itemName string
----@param slot number?
----@param info table?
----@return boolean
 function PhoneSession:isSameItem(itemName, slot, info)
     if not itemMetadataMode() then return true end
     return self.itemName == itemName and self.itemSlot == slot and sameIdentity(info, self.itemInfo)
@@ -161,7 +142,6 @@ end
 
 ---Item metadata mode: the phone item this session runs on is still in the inventory
 ---(same slot and identity, or found again by its uid after it moved). Refreshes itemInfo.
----@return boolean
 function PhoneSession:checkItem()
     if not itemMetadataMode() then return true end
     if not self.itemName or not self.itemSlot then return false end
@@ -185,7 +165,6 @@ end
 
 ---Still carries the phone this session runs on (rings and notifications skip a dropped or stored phone: the
 ---screen stays mounted while pocketed and would play their sounds). No side effects, unlike ensureItem.
----@return boolean
 function PhoneSession:carriesPhone()
     if not config.usePhoneItem then return true end
     -- Read often (every ring, notification and broadcast): the inventory is asked again only after a phone item
@@ -233,7 +212,6 @@ function PhoneSession:ensureItem()
 end
 
 ---Resolves the session status from the device store.
----@return PhoneSessionStatus
 function PhoneSession:resolve()
     local deviceData = ActiveDeviceStore:get(self)
     self.simNumber = deviceData and deviceData.sim or nil
@@ -269,7 +247,6 @@ end
 
 ---Binds an account to this session's phone (writes the device store).
 ---A SIM physically inside this phone stays in it across logins, so does the phone uid.
----@param account PhoneAccount
 ---@return boolean attached false when the phone item is gone
 function PhoneSession:attachAccount(account)
     if not self:checkItem() then return false end
@@ -317,7 +294,6 @@ function PhoneSession:getNumber()
 end
 
 ---Resolves where a contact store physically lives for this session.
----@param store PhoneContactStore
 ---@return string? ownerType, string? ownerKey nil when the store is not available
 function PhoneSession:getContactOwner(store)
     if store == "sim" then
@@ -338,7 +314,6 @@ function PhoneSession:getContactOwner(store)
 end
 
 ---Store new contacts go to: the account's pick, else the first reachable one (sim, phone, account).
----@return PhoneContactStore?
 function PhoneSession:getDefaultContactStore()
     local preferred = self.account and self.account.settings and self.account.settings.contactStore or "sim"
     if self:getContactOwner(preferred) then return preferred end
@@ -349,7 +324,6 @@ function PhoneSession:getDefaultContactStore()
 end
 
 ---Every contact store reachable from this session.
----@return { store: PhoneContactStore, ownerType: string, ownerKey: string }[]
 function PhoneSession:getContactOwners()
     local owners = {}
     for _, store in ipairs({ "sim", "phone", "account" }) do
@@ -362,8 +336,6 @@ function PhoneSession:getContactOwners()
 end
 
 ---Inserts/removes a SIM card in this phone (device store + account mirror).
----@param simNumber string|nil
----@param simGen number|nil
 ---A locked phone never touches the account mirror: that belongs to the account's active phone.
 ---@return boolean written false when the phone item is gone
 function PhoneSession:setSim(simNumber, simGen)
@@ -381,13 +353,11 @@ function PhoneSession:setSim(simNumber, simGen)
 end
 
 ---Stable id of the physical phone for Find: the phone uid (item metadata mode), the character otherwise.
----@return string?
 function PhoneSession:getDeviceId()
     if itemMetadataMode() then return self.phoneUid end
     return self.citizenid and ("cid:%s"):format(self.citizenid) or nil
 end
 
----@return boolean
 function PhoneSession:hasSim()
     return config.simCard.active and self.simNumber ~= nil
 end
@@ -428,9 +398,6 @@ Sessions = {
 }
 
 ---A session only lives as long as the character it was made for (relog / character switch drops it).
----@param source number
----@param closeClient boolean
----@return PhoneSession?
 local function currentSession(source, closeClient)
     local session = Sessions.bySource[source]
     if not session then return nil end
@@ -444,22 +411,17 @@ local function currentSession(source, closeClient)
     return session
 end
 
----@param source number
----@return PhoneSession?
 function Sessions.get(source)
     return currentSession(source, true)
 end
 
 ---Session of a phone that is signed in and unlocked: every account-bound action goes through this.
----@param source number
----@return PhoneSession?
 function Sessions.getReady(source)
     local session = currentSession(source, true)
     if not session or session.status ~= "ready" or not session.account then return nil end
     return session
 end
 
----@param source number
 ---@return PhoneSession? session nil when the player can not be resolved
 function Sessions.getOrCreate(source)
     local session = currentSession(source, false)
@@ -473,7 +435,6 @@ function Sessions.getOrCreate(source)
     return session
 end
 
----@param source number
 function Sessions.destroy(source)
     if not Sessions.bySource[source] then return end
     Sessions.bySource[source] = nil
@@ -481,8 +442,6 @@ function Sessions.destroy(source)
 end
 
 ---Runs a callback for every open session bound to the account.
----@param accountId number
----@param cb fun(session: PhoneSession)
 function Sessions.forEachOfAccount(accountId, cb)
     for _, session in pairs(Sessions.bySource) do
         if session.account and session.account.id == accountId and session.status == "ready" then
@@ -493,7 +452,6 @@ end
 
 ---A SIM was replaced at the store: every phone still running an older copy of
 ---that number loses service on the spot (the card stays in, shown as disabled).
----@param number string
 ---@param generation number the generation that stays valid
 function Sessions.disableSimCopies(number, generation)
     for source, session in pairs(Sessions.bySource) do
@@ -507,8 +465,6 @@ function Sessions.disableSimCopies(number, generation)
 end
 
 ---Pushes the locked state to every open session running an outdated device of the account.
----@param account PhoneAccount
----@param exceptSource number
 function Sessions.lockOutdatedDevices(account, exceptSource)
     for source, session in pairs(Sessions.bySource) do
         if source ~= exceptSource and session.account and session.account.id == account.id then
@@ -534,3 +490,4 @@ end)
 RegisterNetEvent("tgiann-phone:characterUnloaded", function()
     Sessions.destroy(source)
 end)
+-- built from session.tlua by cfx-lua-ls

@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Call audio on the Mumble natives (tgiann-radio-v2 pattern). The server
 ---decides who hears whom and pushes two sets per phone:
 ---  send = players whose Mumble channels my voice must reach (call peers and
@@ -15,7 +16,6 @@ local SPATIAL_TICK_MS = 100
 local VOICE = "tgiann-voice"
 local SPATIAL_EPSILON = 0.02
 
----@type table<number, PhoneVoiceHear>
 local hearing = {}
 local submixes = {}
 ---@type number? speaker phone source the bystander voices come out of
@@ -41,8 +41,6 @@ local OPEN_BAND = { freq_low = 20.0, freq_hi = 20000.0, rm_mix = 0.0, fudge = 0.
 local withFx = {}
 
 ---Puts the phone filter on a submix (again after a panel edit).
----@param id number
----@param fx? PhoneCallVoiceEffect
 local function applyEffect(id, fx)
     local on = fx and fx.active ~= false
     if not on and not withFx[id] then return end
@@ -58,8 +56,6 @@ local function applyEffect(id, fx)
     end
 end
 
----@param name string
----@param fx? PhoneCallVoiceEffect
 local function createSubmix(name, fx)
     local id = CreateAudioSubmix(name)
     applyEffect(id, fx)
@@ -69,7 +65,6 @@ local function createSubmix(name, fx)
 end
 
 ---Phone band on the speaker submix: the call effect with the loudspeaker overrides on top.
----@return PhoneCallVoiceEffect?
 local function speakerEffect()
     local voice = config.calls.voice
     local base = voice.effect
@@ -95,7 +90,6 @@ end)
 
 ---Left/right output of the speaker phone for this listener: distance falloff,
 ---then a balance pan from the camera heading towards the phone.
----@param holder number
 ---@return number left, number right
 local function spatialVolumes(holder)
     local voice = config.calls.voice
@@ -122,8 +116,6 @@ local function spatialVolumes(holder)
     return left, right
 end
 
----@param left number
----@param right number
 local function setSpatialVolumes(left, right)
     if not submixes.speaker then return end
     if math.abs(left - lastLeft) < SPATIAL_EPSILON and math.abs(right - lastRight) < SPATIAL_EPSILON then return end
@@ -144,13 +136,11 @@ local function startSpatial()
     end)
 end
 
----@param source number
 local function resetHearing(source)
     MumbleSetVolumeOverrideByServerId(source, -1.0)
     MumbleSetSubmixForServerId(source, -1)
 end
 
----@param data { send?: number[], hear?: table<number, PhoneVoiceHear> }
 local function applyVoice(data)
     local newHearing = {}
     local holder = nil
@@ -201,3 +191,4 @@ AddEventHandler("onResourceStop", function(resource)
     if resource ~= cache.resource then return end
     applyVoice({})
 end)
+-- built from voice.tlua by cfx-lua-ls

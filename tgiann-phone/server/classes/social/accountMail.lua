@@ -1,21 +1,14 @@
+---@tlua nostrict
 ---tgiann-phone Mail as the mailer of the shared social account flow (tgiann-phone-lib server/social/authFlow.lua):
 ---addresses, mailbox checks and the code / notice mails in this phone's language.
 SocialAccountMail = {}
 
----@param from string
----@param to string
----@param subject string
----@param message string
----@param actions? MailAction[]
----@return boolean
 local function send(from, to, subject, message, actions)
     local ok = MailService.send({ to = to, from = from, subject = subject, message = message, actions = actions })
     return ok == true
 end
 
----@param app string
 ---@param name string brand shown as the sender and inside the texts
----@return SocialAuthMailer
 function SocialAccountMail.mailer(app, name)
     return {
         enabled = function()
@@ -56,3 +49,4 @@ function SocialAccountMail.mailer(app, name)
         end,
     }
 end
+-- built from accountMail.tlua by cfx-lua-ls

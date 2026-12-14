@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Paid plans of social profiles (premium, verified badge): purchase as a one-time, timed or renewing plan,
 ---cancel/resume, and the loop that renews subscriptions and ends expired plans. Admin grants are never charged.
 ---Each plan keeps its state in <plan>_until/_admin/_auto/_citizenid/_since/_lifetime columns; verified also keeps
@@ -18,15 +19,10 @@ SocialPlans.list = { "premium", "verified" }
 
 local PLANS = { premium = true, verified = true }
 
----@param plan any
----@return boolean
 function SocialPlans.isPlan(plan)
     return PLANS[plan] == true
 end
 
----@param app string
----@param plan SocialPlan
----@return SocialPlanSettings?
 function SocialPlans.settingsOf(app, plan)
     local instance = SocialApp.get(app)
     local hook = instance and instance.hooks.plan
@@ -36,28 +32,15 @@ function SocialPlans.settingsOf(app, plan)
 end
 
 ---Grace time (ms) a failed renewal keeps the plan on.
----@param app string
----@param plan SocialPlan
----@return number
 function SocialPlans.graceOf(app, plan)
     local settings = SocialPlans.settingsOf(app, plan)
     return settings and math.max(0, math.floor(tonumber(settings.graceDays) or 0)) * DAY or 0
 end
 
----@param row SocialProfileRow
----@param plan SocialPlan
----@param field "until"|"admin"|"auto"|"citizenid"|"since"|"lifetime"
----@return any
 local function col(row, plan, field)
     return row[plan .. "_" .. field]
 end
 
----@param app string
----@param plan SocialPlan
----@param profileId number
----@param kind SocialPlanLogKind
----@param amount number
----@param by? string
 function SocialPlans.log(app, plan, profileId, kind, amount, by)
     MySQL.insert.await(
         "INSERT INTO tgiann_phone_social_premium_log (app, product, profile_id, kind, amount, at, `by`) VALUES (?, ?, ?, ?, ?, ?, NULLIF(?, ''))",
@@ -65,11 +48,6 @@ function SocialPlans.log(app, plan, profileId, kind, amount, by)
     )
 end
 
----@param app string
----@param plan SocialPlan
----@param profileId number
----@param event SocialPlanEvent
----@param amount? number
 local function emit(app, plan, profileId, event, amount)
     local instance = SocialApp.get(app)
     local hook = instance and instance.hooks.onPlan
@@ -77,9 +55,6 @@ local function emit(app, plan, profileId, event, amount)
 end
 
 ---Plan held right now: admin grant, bought for good, inside the paid period, or inside the grace days of a failed renewal.
----@param row SocialProfileRow
----@param plan SocialPlan
----@return boolean
 function SocialPlans.holds(row, plan)
     if SocialApp.bool(col(row, plan, "admin")) or SocialApp.bool(col(row, plan, "lifetime")) then return true end
     local untilAt = tonumber(col(row, plan, "until"))
@@ -89,8 +64,6 @@ function SocialPlans.holds(row, plan)
 end
 
 ---SQL condition (1/0) matching holds() for a profiles alias.
----@param app string
----@param plan SocialPlan
 ---@param alias string profiles table alias
 ---@return string sql
 ---@return any[] params
@@ -102,8 +75,6 @@ function SocialPlans.holdsSql(app, plan, alias)
 end
 
 ---Writes the `verified` flag readers use from the plan columns; returns whether it changed.
----@param app string
----@param profileId number
 ---@return boolean changed
 function SocialPlans.syncVerified(app, profileId)
     local holds, params = SocialPlans.holdsSql(app, "verified", "p")
@@ -114,16 +85,10 @@ function SocialPlans.syncVerified(app, profileId)
     return (tonumber(changed) or 0) > 0
 end
 
----@param app string
----@param plan SocialPlan
----@param profileId number
 local function afterChange(app, plan, profileId)
     if plan == "verified" then SocialPlans.syncVerified(app, profileId) end
 end
 
----@param row SocialProfileRow
----@param plan SocialPlan
----@return SocialPlanStatus
 function SocialPlans.status(row, plan)
     local admin = SocialApp.bool(col(row, plan, "admin"))
     local lifetime = SocialApp.bool(col(row, plan, "lifetime"))
@@ -142,9 +107,6 @@ function SocialPlans.status(row, plan)
 end
 
 ---Citizen who pays: the one who bought it, else an online character of the account, else the last saved one.
----@param row SocialProfileRow
----@param plan SocialPlan
----@return string?
 function SocialPlans.payerOf(row, plan)
     local payer = col(row, plan, "citizenid")
     if type(payer) == "string" and payer ~= "" then return payer end
@@ -154,10 +116,6 @@ function SocialPlans.payerOf(row, plan)
 end
 
 ---Takes the whole amount from the citizen's bank, cash or the custom money account, or nothing.
----@param citizenid string
----@param amount number
----@param settings SocialPlanSettings
----@return boolean
 function SocialPlans.charge(citizenid, amount, settings)
     if settings.moneyType == "cash" then return MoneyUtility.chargeAccount(citizenid, "cash", amount) end
     if settings.moneyType == "custom" then return MoneyUtility.chargeAccount(citizenid, settings.customAccount, amount) end
@@ -166,8 +124,6 @@ end
 
 ---Plan money goes to the city treasury ledger when billing runs; without billing it simply leaves the economy.
 ---A custom currency is not money, it never reaches the ledger.
----@param amount number
----@param settings SocialPlanSettings
 local function toTreasury(amount, settings)
     if amount <= 0 or settings.moneyType == "custom" then return end
     local instance = SocialApp.get(settings.app)
@@ -175,9 +131,6 @@ local function toTreasury(amount, settings)
     if hook then hook(amount, settings.plan) end
 end
 
----@param app string
----@param plan SocialPlan
----@param row SocialProfileRow
 ---@param citizenid string payer
 ---@return boolean ok
 ---@return string? error
@@ -211,9 +164,6 @@ function SocialPlans.buy(app, plan, row, citizenid)
 end
 
 ---Turns auto renewal off; the plan stays until the paid period ends.
----@param app string
----@param plan SocialPlan
----@param row SocialProfileRow
 ---@return boolean ok
 ---@return string? error
 function SocialPlans.cancel(app, plan, row)
@@ -225,9 +175,6 @@ function SocialPlans.cancel(app, plan, row)
 end
 
 ---Turns auto renewal back on while the paid period still runs (subscription plans only).
----@param app string
----@param plan SocialPlan
----@param row SocialProfileRow
 ---@return boolean ok
 ---@return string? error
 function SocialPlans.resume(app, plan, row)
@@ -239,12 +186,6 @@ function SocialPlans.resume(app, plan, row)
 end
 
 ---Admin grant: permanent, a number of extra days, or a full revoke (purchases included).
----@param app string
----@param plan SocialPlan
----@param profileId number
----@param mode "permanent"|"days"|"revoke"
----@param days? number
----@param by string
 function SocialPlans.adminSet(app, plan, profileId, mode, days, by)
     local now = SocialApp.now()
     if mode == "permanent" then
@@ -263,9 +204,6 @@ function SocialPlans.adminSet(app, plan, profileId, mode, days, by)
     afterChange(app, plan, profileId)
 end
 
----@param app string
----@param plan SocialPlan
----@param profileId number
 ---@return number? at epoch ms of the last failed renewal
 local function lastFailAt(app, plan, profileId)
     return tonumber(MySQL.scalar.await(
@@ -275,10 +213,6 @@ local function lastFailAt(app, plan, profileId)
 end
 
 ---One due subscription: renew, record a failure inside the grace days, or end it. Only subscription plans renew.
----@param app string
----@param plan SocialPlan
----@param settings SocialPlanSettings
----@param row SocialProfileRow
 local function renewRow(app, plan, settings, row)
     local now = SocialApp.now()
     local untilAt = tonumber(col(row, plan, "until")) or now
@@ -312,10 +246,6 @@ local function renewRow(app, plan, settings, row)
 end
 
 ---Non-renewing plans (cancelled or timed) whose paid period ran out since the previous pass: their badge goes away.
----@param app string
----@param plan SocialPlan
----@param from number
----@param to number
 local function endLapsed(app, plan, from, to)
     local rows = MySQL.query.await(
         ("SELECT id FROM tgiann_phone_social_profiles WHERE app = ? AND %s_admin = 0 AND %s_lifetime = 0 AND %s_auto = 0 AND %s_until > ? AND %s_until <= ? LIMIT ?"):format(plan, plan, plan, plan, plan),
@@ -329,7 +259,6 @@ local function endLapsed(app, plan, from, to)
 end
 
 ---Verified flags whose plan ran out while the server was down or between passes.
----@param app string
 local function clearStaleVerified(app)
     local holds, params = SocialPlans.holdsSql(app, "verified", "p")
     local rows = MySQL.query.await(
@@ -377,3 +306,4 @@ MySQL.ready(function()
         end
     end)
 end)
+-- built from plans.tlua by cfx-lua-ls

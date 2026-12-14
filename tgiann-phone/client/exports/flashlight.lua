@@ -1,3 +1,4 @@
+---@tlua nostrict
 local HAND_BONE = 57005
 local DRAW_RANGE = 60.0
 
@@ -35,8 +36,6 @@ local function refreshDrawing()
     end
 end
 
----@param serverId number
----@param on boolean
 local function setLit(serverId, on)
     lit[serverId] = on or nil
     refreshDrawing()
@@ -48,7 +47,6 @@ AddStateBagChangeHandler("flashlight", nil, function(bagName, _, value)
     setLit(serverId, value == true)
 end)
 
----@param on boolean
 local function publish(on)
     if published == on then return end
     published = on
@@ -86,3 +84,4 @@ PhoneExports.isPhoneFlashlightOn = isPhoneFlashlightOn
 
 Export("SetPhoneFlashlight", setPhoneFlashlight)
 Export("IsPhoneFlashlightOn", isPhoneFlashlightOn)
+-- built from flashlight.tlua by cfx-lua-ls

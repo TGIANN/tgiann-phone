@@ -1,7 +1,6 @@
+---@tlua nostrict
 ---SIM card system: numbers live on SIM items, phones only work with one inserted.
 
----@param source number
----@return PhoneSession?
 local function getReadySession(source)
     if not config.simCard.active then return nil end
     return Sessions.getReady(source)
@@ -9,11 +8,8 @@ end
 
 ---SIM card items in the player's inventory. A card whose generation fell
 ---behind the registry (replaced at the store) is flagged so the list can say so.
----@param xPlayer table
----@return { slot: number, number?: string, generation?: number, disabled?: boolean }[]
 local function getSimItems(xPlayer)
     local sims = {}
-    ---@type table<any, any>
     local items = tgiLib.getPlayerItems(xPlayer) or {}
     for _, item in pairs(items) do
         if item and item.name == config.simCard.itemName and (item.amount or item.count or 0) > 0 and item.slot then
@@ -42,8 +38,6 @@ lib.callback.register("tgiann-phone:simList", function(source)
     return { ok = true, sims = getSimItems(session.xPlayer) }
 end)
 
----@param session PhoneSession
----@param slot number
 ---@return table result
 local function insertSim(session, slot)
     if session.simNumber or not session:checkItem() then return { ok = false, error = "UI_SIM_INSERT_FAILED" } end
@@ -100,7 +94,6 @@ end)
 
 ---The removed SIM keeps its number and generation in the item metadata. The phone is emptied
 ---first so a failed write can never duplicate the card.
----@param session PhoneSession
 ---@return table result
 local function removeSim(session)
     if not session:beginAction() then return { ok = false, error = "UI_SIM_REMOVE_FAILED" } end
@@ -147,3 +140,4 @@ lib.addCommand("phonegivesim", {
     if not xPlayer then return end
     xPlayer:addItem(config.simCard.itemName, 1)
 end)
+-- built from sim.tlua by cfx-lua-ls

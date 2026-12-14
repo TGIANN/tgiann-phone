@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Find > People: location sharing between accounts, share requests, the live people loop and last known positions.
 MapsShare = {}
 
@@ -24,13 +25,10 @@ local lastSaved = {}
 local readyAccount = {}
 local loopRunning = false
 
----@param value number
----@return number
 local function round(value)
     return math.floor(value * 100 + 0.5) / 100
 end
 
----@param duration any
 ---@return boolean valid, number? expiresAt epoch ms, nil = never
 function MapsShare.expiresFor(duration)
     local allowed = false
@@ -51,21 +49,17 @@ function MapsShare.expiresFor(duration)
     return false, nil
 end
 
----@param accountId number
 local function pushChanged(accountId)
     Sessions.forEachOfAccount(accountId, function(session)
         TriggerClientEvent("tgiann-phone:mapsSharesChanged", session.source)
     end)
 end
 
----@param accountId number
 local function invalidate(accountId)
     sharesByTarget[accountId] = nil
     cacheGen[accountId] = (cacheGen[accountId] or 0) + 1
 end
 
----@param ownerId number
----@param targetId number
 local function sharesChanged(ownerId, targetId)
     invalidate(targetId)
     pushChanged(ownerId)
@@ -73,11 +67,6 @@ local function sharesChanged(ownerId, targetId)
 end
 
 ---LocationShare as seen by the viewer; nil when the other account is gone.
----@param id number
----@param otherId number
----@param expiresAt number?
----@param since number
----@return table?
 local function toShare(id, otherId, expiresAt, since)
     local other = Accounts.getById(otherId)
     if not other then return nil end
@@ -93,7 +82,6 @@ local function toShare(id, otherId, expiresAt, since)
 end
 
 ---Deletes the account's expired shares and tells the other side.
----@param accountId number
 local function pruneExpired(accountId)
     local rows = MySQL.query.await(
         "SELECT id, owner_account, target_account FROM tgiann_phone_location_shares WHERE (owner_account = ? OR target_account = ?) AND expires_at IS NOT NULL AND expires_at <= ?",
@@ -111,8 +99,6 @@ end
 
 ---Creates or refreshes the share owner -> target; the target is told about a new share.
 ---@param session PhoneSession owner
----@param target PhoneAccount
----@param expiresAt number?
 ---@return table? share
 local function startShare(session, target, expiresAt)
     local ownerId = session.account.id
@@ -151,8 +137,6 @@ local function startShare(session, target, expiresAt)
 end
 
 ---Target account behind a number coming from the NUI.
----@param session PhoneSession
----@param value any
 ---@return PhoneAccount? target, string? error
 local function targetOf(session, value)
     local number = MapsServer.number(value)
@@ -308,9 +292,6 @@ lib.callback.register("tgiann-phone:mapsShareRespond", function(source, data)
 end)
 
 ---Active shares pointing at a viewer (cached); expired ones are deleted and both sides told.
----@param accountId number
----@param now number
----@return { id: number, owner: number, expiresAt?: number }[]
 local function activeShares(accountId, now)
     local shares = sharesByTarget[accountId]
     if not shares then
@@ -347,7 +328,6 @@ local function activeShares(accountId, now)
 end
 
 ---Loads the saved positions of owners not seen yet in one query.
----@param ownerIds number[]
 local function loadLastKnown(ownerIds)
     local missing, placeholders = {}, {}
     for _, id in ipairs(ownerIds) do
@@ -369,7 +349,6 @@ local function loadLastKnown(ownerIds)
     end
 end
 
----@param saves table[]
 local function writeLastKnown(saves)
     if #saves == 0 then return end
     local values, params = {}, {}
@@ -388,8 +367,6 @@ local function writeLastKnown(saves)
 end
 
 ---Live position of a player's ped (OneSync), nil without a ped.
----@param source number
----@return { x: number, y: number, heading: number }?
 local function pedPosition(source)
     local ped = GetPlayerPed(source)
     if ped == 0 then return nil end
@@ -398,7 +375,6 @@ local function pedPosition(source)
 end
 
 ---Pushes PersonLocation[] to every watcher (or only one), skipping unchanged lists.
----@param only? number
 local function tick(only)
     local now = MapsServer.now()
     local list = {}
@@ -520,8 +496,6 @@ lib.callback.register("tgiann-phone:mapsPeopleWatch", function(source, data)
 end)
 
 ---Keeps the last known position of an account that shares its location (player leaving / switching account).
----@param accountId number
----@param position { x: number, y: number, heading: number }
 local function saveIfSharing(accountId, position)
     local now = MapsServer.now()
     local sharing = MySQL.scalar.await(
@@ -535,8 +509,6 @@ local function saveIfSharing(accountId, position)
     writeLastKnown({ { accountId = accountId, x = position.x, y = position.y, heading = position.heading, updatedAt = now } })
 end
 
----@param accountId number?
----@param source number
 local function leaveAccount(accountId, source)
     if not accountId then return end
     local position = pedPosition(source)
@@ -559,3 +531,4 @@ AddEventHandler("tgiann-phone:hook:sessionDestroyed", function(playerId)
     readyAccount[playerId] = nil
     leaveAccount(previous, playerId)
 end)
+-- built from mapsShare.tlua by cfx-lua-ls

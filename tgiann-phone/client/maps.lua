@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Maps: position/route stream, waypoint, area lookups, postals, pins and Find hooks.
 Maps = {}
 
@@ -14,7 +15,6 @@ local PIN_LABEL_MAX = 60
 local PIN_TEXT_MAX = 200
 local STYLES = { "day", "night" }
 
----@type table<integer, MapTurn>
 local TURN_BY_DIRECTION = { "uturn", "straight", "left", "right", "straight", "left", "right" }
 
 local CATEGORY_ICONS = {
@@ -31,21 +31,14 @@ local CATEGORY_ICONS = {
     government = "building-2",
 }
 
----@param value number
----@return number
 local function round1(value)
     return math.floor(value * 10 + 0.5) / 10
 end
 
----@param value any
----@return boolean
 local function isFiniteNumber(value)
     return type(value) == "number" and value == value and value ~= math.huge and value ~= -math.huge
 end
 
----@param value any
----@param max number
----@return string?
 local function optText(value, max)
     if type(value) ~= "string" then return nil end
     value = value:gsub("^%s+", ""):gsub("%s+$", "")
@@ -53,16 +46,11 @@ local function optText(value, max)
     return value:sub(1, max)
 end
 
----@type MapPostal[]
 local postals = {}
 local postalsRaw = LoadResourceFile(cache.resource, "data/postals.json")
 local postalsDecoded = postalsRaw and json.decode(postalsRaw)
 if type(postalsDecoded) == "table" then postals = postalsDecoded end
 
----@param x number
----@param y number
----@param list? MapPostal[]
----@return string?
 function Maps.nearestPostal(x, y, list)
     list = list or postals
     local best, bestDist = nil, nil
@@ -77,9 +65,6 @@ function Maps.nearestPostal(x, y, list)
     return best
 end
 
----@param a number
----@param b number
----@return number
 function Maps.headingDelta(a, b)
     local delta = math.abs(a - b) % 360
     return delta > 180 and 360 - delta or delta
@@ -96,9 +81,6 @@ end
 
 ---GenerateDirectionsToCoord flickers: 0/8 (recalculating) keep the last hint and a
 ---new hint needs a few samples in a row before it replaces the shown one.
----@param state MapsTurnState
----@param direction? integer
----@return MapTurn?
 function Maps.debounceTurn(state, direction)
     local turn = direction and TURN_BY_DIRECTION[direction]
     if turn == nil then return state.committed end
@@ -121,9 +103,6 @@ function Maps.debounceTurn(state, direction)
     return state.committed
 end
 
----@param prev? MapPosition
----@param next MapPosition
----@return boolean
 function Maps.positionChanged(prev, next)
     if not prev then return true end
     local dx, dy = next.x - prev.x, next.y - prev.y
@@ -134,9 +113,6 @@ end
 
 local ROUTE_FIELDS = { "x", "y", "distance", "approximate", "eta", "street", "turn", "turnDistance", "arrived", "pathId" }
 
----@param prev? RouteInfo
----@param next RouteInfo
----@return boolean
 function Maps.routeChanged(prev, next)
     if not prev then return true end
     if prev.active ~= next.active then return true end
@@ -148,10 +124,6 @@ function Maps.routeChanged(prev, next)
     return false
 end
 
----@param x number
----@param y number
----@param z number
----@return MapInfoAt
 local function areaAt(x, y, z)
     local streetHash = GetStreetNameAtCoord(x, y, z)
     local street = streetHash and streetHash ~= 0 and GetStreetNameFromHashKey(streetHash) or nil
@@ -165,13 +137,10 @@ local function areaAt(x, y, z)
     return { street = street, zone = zone, postal = Maps.nearestPostal(x, y) }
 end
 
----@type MapInfoAt
 local area = {}
----@type vector3?
 local areaCoords = nil
 
 ---@param force boolean refresh street/zone/postal even when the player barely moved
----@return MapPosition
 local function readPosition(force)
     local entity = cache.vehicle or cache.ped
     local coords = GetEntityCoords(entity)
@@ -190,7 +159,6 @@ local function readPosition(force)
     }
 end
 
----@return vector3?
 local function waypointCoords()
     if not IsWaypointActive() then return nil end
     local blip = GetFirstBlipInfoId(8)
@@ -198,21 +166,18 @@ local function waypointCoords()
     return GetBlipInfoIdCoord(blip)
 end
 
----@return MapPoint?
 local function waypointPoint()
     local coords = waypointCoords()
     if not coords then return nil end
     return { x = round1(coords.x), y = round1(coords.y) }
 end
 
----@type MapsTurnState
 local turnState = { count = 0 }
 
 -- The route line follows the game's own GPS route (the roads the minimap draws), sampled along its length
 local PATH_POINTS = 120
 local PATH_MIN_STEP = 10.0
 local PATH_RESAMPLE = 20.0
----@type { target?: vector3, from?: vector3, path?: number[][], id: number }
 local pathCache = { id = 0 }
 
 -- GPS route kinds tried in order: the waypoint route, then the generic one
@@ -220,7 +185,6 @@ local PATH_KINDS = { 0, 1 }
 
 ---Points along the active GPS route, nil while the game has none (the map then draws a straight line).
 ---@param length number route length in metres
----@return number[][]?
 local function sampleGpsPath(length)
     local step = math.max(PATH_MIN_STEP, length / PATH_POINTS)
     for _, kind in ipairs(PATH_KINDS) do
@@ -237,9 +201,6 @@ local function sampleGpsPath(length)
 end
 
 ---Cached GPS path: sampled again when the waypoint changes or the player moved on.
----@param target vector3
----@param coords vector3
----@param length? number
 local function routePath(target, coords, length)
     local moved = not pathCache.from or #(coords.xy - pathCache.from.xy) > PATH_RESAMPLE
     local retarget = not pathCache.target or #(target.xy - pathCache.target.xy) > 1.0
@@ -259,7 +220,6 @@ local function resetTurn()
     turnState.count = 0
 end
 
----@return RouteInfo
 local function buildRoute()
     local target = waypointCoords()
     if not target then
@@ -307,12 +267,9 @@ end
 
 local trackWanted = false
 local trackRunning = false
----@type MapPosition?
 local lastPosition = nil
----@type RouteInfo?
 local lastRoute = nil
 
----@return boolean
 local function trackActive()
     return trackWanted and Phone.isOpen
 end
@@ -417,7 +374,6 @@ local BLIP_DENY_PREFIXES = {
 }
 
 ---Sprites with a known meaning; these win over the deny list.
----@type table<string, MapBlipLabel>
 local BLIP_LABELS = {
     radar_hospital = { labelKey = "MAPS_BLIP_HOSPITAL", category = "health" },
     radar_weapon_health = { labelKey = "MAPS_BLIP_MEDICAL", category = "health" },
@@ -493,8 +449,6 @@ local BLIP_LABELS = {
     radar_handcuffs_closed_vagos = { labelKey = "MAPS_BLIP_PRISON", category = "government" },
 }
 
----@param name string
----@return boolean
 local function blipDenied(name)
     if BLIP_LABELS[name] then return false end
     if BLIP_DENY[name] then return true end
@@ -506,15 +460,12 @@ local function blipDenied(name)
 end
 
 ---"radar_bat_cargo" -> "Bat Cargo".
----@param name string
----@return string
 function Maps.humanizeBlipName(name)
     local words = name:gsub("^radar_", ""):gsub("_", " ")
     return (words:gsub("(%w)(%w*)", function(first, rest) return first:upper() .. rest end))
 end
 
 ---Sprite id -> radar name, only for sprites that can be a place.
----@type table<integer, string>
 local blipScanSprites = {}
 for name, ids in pairs(PhoneBlipSprites) do
     if not blipDenied(name) then
@@ -522,13 +473,9 @@ for name, ids in pairs(PhoneBlipSprites) do
     end
 end
 
----@type table<integer, string>
 local hudHexByIndex = {}
----@type table<integer, integer>
 local hudIndexByColour = {}
 
----@param blip integer
----@return string
 local function blipHex(blip)
     local colour = GetBlipColour(blip)
     local hudIndex = colour ~= BLIP_VARIANT_COLOUR and hudIndexByColour[colour] or nil
@@ -545,9 +492,6 @@ local function blipHex(blip)
     return hex
 end
 
----@param kept vector3[]
----@param coords vector3
----@return boolean
 local function nearKept(kept, coords)
     for i = 1, #kept do
         local dx, dy = kept[i].x - coords.x, kept[i].y - coords.y
@@ -557,7 +501,6 @@ local function nearKept(kept, coords)
 end
 
 ---One pass over the blip pool: static coordinate blips shown on the pause map become places.
----@return MapPlace[]
 function Maps.collectBlipPlaces()
     local places = {}
     for sprite, name in pairs(blipScanSprites) do
@@ -590,11 +533,9 @@ function Maps.collectBlipPlaces()
     return places
 end
 
----@type table<string, MapPin>
 local pins = {}
 local pinsQueued = false
 
----@return MapPlace[]
 local function pinPlaces()
     local list = {}
     for _, pin in pairs(pins) do
@@ -614,17 +555,12 @@ local function pushPins()
     end)
 end
 
----@param id any
----@return string?
 local function pinKey(id)
     if type(id) == "number" then id = tostring(id) end
     if type(id) ~= "string" or id == "" then return nil end
     return id:sub(1, 64)
 end
 
----@param key string
----@param data table
----@return MapPlace?, string?
 local function buildPin(key, data)
     if not isFiniteNumber(data.x) or not isFiniteNumber(data.y) then return nil, "invalid coords" end
     if math.abs(data.x) > 20000 or math.abs(data.y) > 20000 then return nil, "invalid coords" end
@@ -643,9 +579,6 @@ local function buildPin(key, data)
     }
 end
 
----@param id string|number
----@param data MapPinInput
----@param resource string
 ---@return boolean ok, string? err
 function Maps.addPin(id, data, resource)
     local key = pinKey(id)
@@ -660,9 +593,6 @@ function Maps.addPin(id, data, resource)
     return true
 end
 
----@param id string|number
----@param patch table
----@param resource string
 ---@return boolean ok, string? err
 function Maps.updatePin(id, patch, resource)
     local key = pinKey(id)
@@ -689,8 +619,6 @@ function Maps.updatePin(id, patch, resource)
     return true
 end
 
----@param id string|number
----@param resource string
 ---@return boolean ok, string? err
 function Maps.removePin(id, resource)
     local key = pinKey(id)
@@ -714,8 +642,6 @@ AddEventHandler("onResourceStop", function(resource)
     if removed then pushPins() end
 end)
 
----@param data any
----@return number?, number?
 local function readPoint(data)
     if type(data) ~= "table" then return nil, nil end
     local x, y = tonumber(data.x), tonumber(data.y)
@@ -725,7 +651,6 @@ local function readPoint(data)
     return x, y
 end
 
----@return MapPlace[]
 local function allPlaces()
     local places = Maps.collectBlipPlaces()
     local pinList = pinPlaces()
@@ -743,7 +668,6 @@ RegisterNuiCallback("mapsBoot", function(_, cb)
     local position = readPosition(true)
     lastPosition = position
     lastRoute = nil
-    ---@type MapsBootData
     local boot = {
         position = position,
         waypoint = waypointPoint(),
@@ -883,3 +807,4 @@ AddEventHandler("tgiann-phone:mapsDeviceSound", function()
         soundPlaying = false
     end)
 end)
+-- built from maps.tlua by cfx-lua-ls

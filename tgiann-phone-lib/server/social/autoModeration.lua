@@ -1,20 +1,15 @@
+---@tlua nostrict
 ---Report thresholds of config.reportModeration: deletes a post or bans an account once enough different people
 ---reported it. Apps with an admin module act through it (hooks fire as for an admin); others fall back to the core.
 SocialAutoModeration = {}
 
 local DAY_LIMIT = 365
----@type table<string, { removePost: (fun(id: number): boolean), ban: fun(profileId: number, value: table, by: string) }>
 local actions = {}
 
----@param app string
----@param handlers { removePost: (fun(id: number): boolean), ban: fun(profileId: number, value: table, by: string) }
 function SocialAutoModeration.register(app, handlers)
     actions[app] = handlers
 end
 
----@param base table
----@param override table?
----@return table
 local function merged(base, override)
     local rule = {}
     for key, value in pairs(base or {}) do rule[key] = value end
@@ -23,8 +18,6 @@ local function merged(base, override)
 end
 
 ---@param apps table[] rows { app, deletePost, banAccount } of the admin panel
----@param app string
----@return table?
 local function appRow(apps, app)
     for _, row in ipairs(apps or {}) do
         if row.app == app then return row end
@@ -32,8 +25,6 @@ local function appRow(apps, app)
     return nil
 end
 
----@param app string
----@param key "deletePost"|"banAccount"
 ---@return table? rule enabled rule with a valid threshold
 local function ruleOf(app, key)
     local settings = config.reportModeration
@@ -47,9 +38,6 @@ local function ruleOf(app, key)
     return rule
 end
 
----@param app string
----@param postId number
----@return number
 local function postReporters(app, postId)
     return tonumber(MySQL.scalar.await(
         "SELECT COUNT(DISTINCT reporter_id) FROM tgiann_phone_social_reports WHERE app = ? AND kind = 'post' AND target_id = ? AND status = 'open'",
@@ -58,9 +46,6 @@ local function postReporters(app, postId)
 end
 
 ---Different people who reported the profile, its posts or its messages (open or already removed reports).
----@param app string
----@param profileId number
----@return number
 local function profileReporters(app, profileId)
     return tonumber(MySQL.scalar.await([[
         SELECT COUNT(DISTINCT r.reporter_id) FROM tgiann_phone_social_reports r
@@ -76,9 +61,6 @@ local function profileReporters(app, profileId)
     ]], { app, profileId, app, profileId, app, app .. ":" .. profileId })) or 0
 end
 
----@param app string
----@param postId number
----@param by string
 local function deletePost(app, postId, by)
     local handlers = actions[app]
     local done
@@ -90,10 +72,6 @@ local function deletePost(app, postId, by)
     if done then SocialReports.closePost(app, postId, by, "removed") end
 end
 
----@param app string
----@param profileId number
----@param rule table
----@param by string
 local function ban(app, profileId, rule, by)
     if SocialBans.isBanned(app, profileId) then return end
     -- only the permanent switch bans for good: a broken day count (hand edited file) falls back to 7 days
@@ -113,9 +91,6 @@ local function ban(app, profileId, rule, by)
 end
 
 ---Runs after a new report; quiet when every rule is off.
----@param app string
----@param kind SocialReportKind
----@param targetId number
 function SocialAutoModeration.check(app, kind, targetId)
     local postRule, banRule = ruleOf(app, "deletePost"), ruleOf(app, "banAccount")
     if not postRule and not banRule then return end
@@ -130,3 +105,4 @@ function SocialAutoModeration.check(app, kind, targetId)
         end
     end)
 end
+-- built from autoModeration.tlua by cfx-lua-ls

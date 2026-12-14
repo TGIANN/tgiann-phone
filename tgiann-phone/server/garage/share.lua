@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Garage car sharing through tgiann-realparking (not offered without it).
 local SHARE_ERRORS = {
     SHARE_DISABLED = "share_disabled",
@@ -10,14 +11,10 @@ local SHARE_ERRORS = {
     NOT_SHARED = "not_shared",
 }
 
----@param code? string
----@return string
 local function shareError(code)
     return code and SHARE_ERRORS[code] or "failed"
 end
 
----@param source number
----@param data any
 ---@return PhoneSession?, string? plate, GarageEntry? entry, string? error
 local function ownedRequest(source, data)
     local session, plate = GarageServer.request(source, data)
@@ -29,8 +26,6 @@ local function ownedRequest(source, data)
     return session, plate, entry, nil
 end
 
----@param number any
----@return { citizenid: string, name: string }?
 local function holderOf(number)
     local digits = PhoneExports.digits(number)
     if not digits then return nil end
@@ -70,3 +65,4 @@ lib.callback.register("tgiann-phone:garageUnshare", function(source, data)
     if not ok then return { ok = false, error = shareError(code) } end
     return { ok = true }
 end)
+-- built from share.tlua by cfx-lua-ls

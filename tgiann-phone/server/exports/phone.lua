@@ -1,7 +1,6 @@
+---@tlua nostrict
 PhoneExports = {}
 
----@param number any
----@return string?
 function PhoneExports.digits(number)
     if type(number) == "number" then number = ("%d"):format(math.floor(number)) end
     if type(number) ~= "string" then return nil end
@@ -10,14 +9,10 @@ function PhoneExports.digits(number)
     return digits
 end
 
----@param source any
----@return boolean
 function PhoneExports.isOnline(source)
     return type(source) == "number" and source > 0 and GetPlayerName(source) ~= nil
 end
 
----@param source any
----@return PhoneSession?
 function PhoneExports.sessionOf(source)
     source = tonumber(source)
     if not source or not PhoneExports.isOnline(source) then return nil end
@@ -30,14 +25,11 @@ function PhoneExports.sessionOf(source)
     return session
 end
 
----@param source any
----@return string?
 function PhoneExports.numberOfSource(source)
     local session = PhoneExports.sessionOf(source)
     return session and session:getNumber() or nil
 end
 
----@param source number
 ---@return string|false number, string|false name
 function PhoneExports.currentPhone(source)
     local session = Sessions.bySource[source]
@@ -45,8 +37,6 @@ function PhoneExports.currentPhone(source)
     return session:getNumber() or false, session:getDisplayName() or false
 end
 
----@param number string
----@return number[]
 function PhoneExports.sourcesOfNumber(number)
     local sources = {}
     for source, session in pairs(Sessions.bySource) do
@@ -57,8 +47,6 @@ function PhoneExports.sourcesOfNumber(number)
     return sources
 end
 
----@param identifier any
----@return number?
 function PhoneExports.sourceOfIdentifier(identifier)
     if type(identifier) ~= "string" or identifier == "" then return nil end
     local xPlayer = tgiLib.getPlayerById(identifier)
@@ -66,16 +54,12 @@ function PhoneExports.sourceOfIdentifier(identifier)
     return tgiLib.getSource(xPlayer)
 end
 
----@param phoneNumber any
----@return PhoneAccount?
 function PhoneExports.accountOfNumber(phoneNumber)
     local number = PhoneExports.digits(phoneNumber)
     if not number then return nil end
     return Accounts.getByNumber(number)
 end
 
----@param identifier string
----@return string?
 local function numberOfIdentifier(identifier)
     local source = PhoneExports.sourceOfIdentifier(identifier)
     if source then return PhoneExports.numberOfSource(source) end
@@ -121,7 +105,6 @@ end
 Export("GetPhoneNumberByIdentifier", getPhoneNumberByIdentifier)
 
 ---First online player whose phone answers to the number.
----@param phoneNumber string|number
 ---@return number? source
 local function getSourceByNumber(phoneNumber)
     local number = PhoneExports.digits(phoneNumber)
@@ -132,9 +115,6 @@ PhoneExports.getSourceByNumber = getSourceByNumber
 Export("GetSourceByNumber", getSourceByNumber)
 
 ---Whether the player has a working phone (optionally the one answering to phoneNumber).
----@param source number
----@param phoneNumber? string|number
----@return boolean
 local function hasPhone(source, phoneNumber)
     local session = PhoneExports.sessionOf(source)
     if not session then return false end
@@ -146,7 +126,6 @@ PhoneExports.hasPhone = hasPhone
 Export("HasPhone", hasPhone)
 
 ---Settings of the phone account behind a number (pin and face ids left out).
----@param phoneNumber string|number
 ---@return PhoneSettings? settings
 local function getPhoneSettings(phoneNumber)
     local account = PhoneExports.accountOfNumber(phoneNumber)
@@ -161,8 +140,6 @@ PhoneExports.getPhoneSettings = getPhoneSettings
 Export("GetPhoneSettings", getPhoneSettings)
 
 ---Whether the phone behind a number is in flight mode.
----@param phoneNumber string|number
----@return boolean
 local function isFlightModeOn(phoneNumber)
     local account = PhoneExports.accountOfNumber(phoneNumber)
     return account ~= nil and account.settings.flightMode == true
@@ -171,7 +148,6 @@ PhoneExports.isFlightModeOn = isFlightModeOn
 Export("IsFlightModeOn", isFlightModeOn)
 
 ---Signs the account out of every online phone answering to the number (the account itself stays).
----@param phoneNumber string|number
 ---@return boolean ok, number[]|string resetSourcesOrError
 local function factoryResetPhone(phoneNumber)
     local number = PhoneExports.digits(phoneNumber)
@@ -191,7 +167,6 @@ PhoneExports.factoryResetPhone = factoryResetPhone
 Export("FactoryResetPhone", factoryResetPhone)
 
 ---Phone settings other resources may need.
----@return PhoneConfigInfo
 local function getPhoneConfig()
     local framework
     if config.framework == "aicore" then
@@ -222,8 +197,6 @@ Export("IsLocationSharingOn", function() return config.locationSharing ~= false 
 Export("GetPhoneConfig", getPhoneConfig)
 
 ---Phone item the player's phone runs on (item mode), nil when phones are not items or the player has none.
----@param source number
----@return { name: string, slot: number, metadata: table }?
 local function getActivePhoneItem(source)
     source = tonumber(source)
     if not config.usePhoneItem or not source or not PhoneExports.isOnline(source) then return nil end
@@ -236,7 +209,6 @@ Export("GetActivePhoneItem", getActivePhoneItem)
 
 ---What a phone item holds, read from its metadata (item mode): formatted number, account email and profile name.
 ---@param metadata table phone item metadata
----@return { number?: string, email?: string, name?: string, hasSim: boolean, setUp: boolean }?
 local function getPhoneItemInfo(metadata)
     if type(metadata) ~= "table" then return nil end
     local account = metadata.id and Accounts.getById(metadata.id) or nil
@@ -252,3 +224,4 @@ local function getPhoneItemInfo(metadata)
 end
 PhoneExports.getPhoneItemInfo = getPhoneItemInfo
 Export("GetPhoneItemInfo", getPhoneItemInfo)
+-- built from phone.tlua by cfx-lua-ls

@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Vehicle model hash -> spawn name, label and brand from the framework's vehicle list.
 GarageModels = {}
 
@@ -7,16 +8,9 @@ GarageModels = {}
 ---@field brand? string
 ---@field type? string CreateVehicleServerSetter type when the framework knows it
 
----@type table<number, GarageModelInfo>
 local byHash
----@type table<string, GarageModelInfo>
 local byName
 
----@param name any
----@param label any
----@param brand any
----@param hash any
----@param vehicleType any
 local function add(name, label, brand, hash, vehicleType)
     if type(name) ~= "string" or name == "" then return end
     local info = {
@@ -84,7 +78,6 @@ function GarageModels.resolve(hash, nameHint)
     return signed, model, nil, nil
 end
 
----@param hash any
 ---@return string vehicleType
 function GarageModels.spawnType(hash)
     ensure()
@@ -96,8 +89,6 @@ local AIR = { heli = true, plane = true, blimp = true }
 local WATER = { boat = true, submarine = true }
 
 ---Impound price group of a model: car, air or boat.
----@param hash any
----@return "car"|"air"|"boat"
 function GarageModels.kind(hash)
     local spawnType = GarageModels.spawnType(hash)
     if AIR[spawnType] then return "air" end
@@ -111,3 +102,4 @@ AddEventHandler("onResourceStart", function(resource)
         byHash, byName = nil, nil
     end
 end)
+-- built from models.tlua by cfx-lua-ls

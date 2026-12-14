@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Settings > General > Transfer or Reset Phone: reset all settings, reset the home screen layout, or erase all content
 ---and settings (the account and its number stay, the phone runs setup again). Asks the passcode when there is one.
 
@@ -11,21 +12,18 @@ local ACCOUNT_TABLES = {
     "tgiann_phone_map_places", "tgiann_phone_clock", "tgiann_phone_app_installs", "tgiann_phone_health_days", "tgiann_phone_health_profile",
 }
 
----@param account PhoneAccount
 local function resetSettings(account)
     local kept = {}
     for _, key in ipairs(KEEP_ON_SETTINGS_RESET) do kept[key] = account.settings[key] end
     account:saveSettings(kept)
 end
 
----@param account PhoneAccount
 local function resetHome(account)
     account:saveHomeLayout({}, {}, {}, nil)
     account.settings.appOrder = nil
     account:saveSettings(account.settings)
 end
 
----@param session PhoneSession
 local function eraseAll(session)
     local account = session.account --[[@as PhoneAccount]]
     for _, tableName in ipairs(ACCOUNT_TABLES) do
@@ -68,3 +66,4 @@ lib.callback.register("tgiann-phone:resetPhone", function(source, data)
     TriggerEvent("tgiann-phone:hook:phoneReset", source, account.id, data.kind)
     return { ok = true, state = session:buildUiPayload() }
 end)
+-- built from reset.tlua by cfx-lua-ls

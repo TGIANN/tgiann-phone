@@ -1,20 +1,15 @@
+---@tlua nostrict
 ---Printed invoices: issuers hand out a paper item, whoever uses it may open the invoice on the phone for a while.
 BillingItems = {}
 
 ---@type table<string, table<number, number>> citizenid -> invoice id -> GetGameTimer when the view ends
 local views = {}
 
----@param citizenid string
----@param invoiceId number
----@param minutes number
 function BillingService.grantView(citizenid, invoiceId, minutes)
     views[citizenid] = views[citizenid] or {}
     views[citizenid][invoiceId] = GetGameTimer() + math.max(1, minutes) * 60000
 end
 
----@param citizenid string
----@param invoiceId number
----@return boolean
 function BillingService.viewGranted(citizenid, invoiceId)
     local list = views[citizenid]
     local expiresAt = list and list[invoiceId]
@@ -25,8 +20,6 @@ function BillingService.viewGranted(citizenid, invoiceId)
     return false
 end
 
----@param session PhoneSession
----@param id any
 ---@return table result
 function BillingItems.print(session, id)
     local paper = config.billing.paperItem
@@ -68,3 +61,4 @@ function BillingItems.bind()
         TriggerClientEvent("tgiann-phone:showPaper", source, invoice, invoice.receiverCitizenid == tostring(xPlayer:getCid()))
     end)
 end
+-- built from items.tlua by cfx-lua-ls

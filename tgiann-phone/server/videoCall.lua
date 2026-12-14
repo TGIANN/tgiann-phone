@@ -1,10 +1,10 @@
+---@tlua nostrict
 ---Video calls: WebRTC runs in the phones, tgiann-phone-lib relays the signaling and hands out the ICE servers.
 ---Every active call keeps a lib video session with its joined phones (number -> source).
 
 ---@type table<number, number> call id -> lib video session id
 local sessions = {}
 
----@param source number
 ---@return PhoneCall? call
 local function joinedIn(source)
     local call = Calls.bySource(source)
@@ -57,3 +57,4 @@ lib.callback.register("tgiann-phone:callVideo", function(source, data)
     call:setVideo(source, data.on == true)
     return { ok = true }
 end)
+-- built from videoCall.tlua by cfx-lua-ls

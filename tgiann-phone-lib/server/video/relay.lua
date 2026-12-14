@@ -1,8 +1,8 @@
+---@tlua nostrict
 ---ICE servers of video calls: STUN for everyone, TURN credentials generated here so relay secrets never reach a client.
 
 local relay = config.videoRelay
 
----@return table[]
 local function stunServers()
     local list = {}
     for _, url in ipairs(relay.stun or {}) do
@@ -12,7 +12,6 @@ local function stunServers()
 end
 
 ---Cloudflare Realtime TURN: short-lived credentials generated from the TURN key.
----@return table[]?
 local function cloudflareServers()
     local cf = relay.cloudflare
     if not cf or cf.turnKeyId == "" or cf.apiToken == "" then
@@ -41,8 +40,6 @@ local function cloudflareServers()
 end
 
 ---coturn with use-auth-secret: username "<expiry>:<player>", credential = base64(HMAC-SHA1(secret, username)).
----@param source number
----@return table[]?
 local function coturnServers(source)
     local secret = relay.coturn and relay.coturn.secret or ""
     local urls = relay.coturn and relay.coturn.urls
@@ -71,3 +68,4 @@ lib.callback.register("tgiann-phone-lib:videoIceServers", function(source)
     for _, server in ipairs(extra or {}) do servers[#servers + 1] = server end
     return { ok = true, iceServers = servers }
 end)
+-- built from relay.tlua by cfx-lua-ls

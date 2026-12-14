@@ -1,13 +1,9 @@
+---@tlua nostrict
 ---Likes and bookmarks on posts; keeps the post counters in sync.
 SocialReactions = {}
 
 local COLUMNS = { like = "like_count", bookmark = "bookmark_count" }
 
----@param app string
----@param profileId number
----@param postId number
----@param kind SocialReactionKind
----@return boolean
 function SocialReactions.has(app, profileId, postId, kind)
     return MySQL.scalar.await(
         "SELECT 1 FROM tgiann_phone_social_reactions WHERE app = ? AND post_id = ? AND profile_id = ? AND kind = ?",
@@ -16,11 +12,6 @@ function SocialReactions.has(app, profileId, postId, kind)
 end
 
 ---Idempotent set.
----@param app string
----@param profileId number
----@param postId number
----@param kind SocialReactionKind
----@param on boolean
 ---@return boolean? on nil when the post does not exist
 ---@return number count counter after the change
 ---@return boolean changed
@@ -46,13 +37,10 @@ function SocialReactions.set(app, profileId, postId, kind, on)
     return on, counts and counts[kind == "like" and "likes" or "bookmarks"] or 0, changed
 end
 
----@param app string
----@param profileId number
----@param postId number
----@param kind SocialReactionKind
 ---@return boolean? on
 ---@return number count
 ---@return boolean changed
 function SocialReactions.toggle(app, profileId, postId, kind)
     return SocialReactions.set(app, profileId, postId, kind, not SocialReactions.has(app, profileId, postId, kind))
 end
+-- built from reactions.tlua by cfx-lua-ls

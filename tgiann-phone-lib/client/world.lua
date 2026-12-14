@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Game world facts the phone pages show: weather with a believable temperature, the clock and where the player is.
 
 local PEAK_HOUR = 15
@@ -28,18 +29,12 @@ for name in pairs(WEATHER_MODEL) do
     WEATHER_BY_HASH[joaat(name) & 0xFFFFFFFF] = name
 end
 
----@return string
 local function currentWeather()
     local _, _, transition = GetWeatherTypeTransition()
     local hash = transition > 0.5 and GetNextWeatherTypeHashName() or GetPrevWeatherTypeHashName()
     return WEATHER_BY_HASH[hash & 0xFFFFFFFF] or "clear"
 end
 
----@param weather string
----@param hour number
----@param minute number
----@param unit "C"|"F"
----@return number
 local function temperatureAt(weather, hour, minute, unit)
     local model = WEATHER_MODEL[weather]
     local celsius = model.mean + model.swing * math.cos((hour + minute / 60 - PEAK_HOUR) / 24 * 2 * math.pi)
@@ -61,3 +56,4 @@ exports("GameLocation", function()
     local streetHash = GetStreetNameAtCoord(coords.x, coords.y, coords.z)
     return { street = GetStreetNameFromHashKey(streetHash), zone = GetLabelText(GetNameOfZone(coords.x, coords.y, coords.z)) }
 end)
+-- built from world.tlua by cfx-lua-ls

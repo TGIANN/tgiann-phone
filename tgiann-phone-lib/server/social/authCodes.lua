@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---One-time 6 digit e-mail codes of the social apps (sign up, password reset, e-mail change). They stay on the
 ---server, the player only sees them inside the mail. A new code kills the older ones of the same purpose.
 SocialAuthCodes = {}
@@ -6,8 +7,6 @@ local CODES = "tgiann_phone_social_codes"
 local HOUR = 3600000
 
 ---Code rules of an app: its `authSettings` hook, else the lib defaults.
----@param app string
----@return { ttl: number, maxTries: number, resend: number, maxPerHour: number }
 function SocialAuthCodes.settings(app)
     local instance = SocialApp.get(app)
     local hook = instance and instance.hooks.authSettings
@@ -20,8 +19,6 @@ function SocialAuthCodes.settings(app)
     }
 end
 
----@param row table?
----@return SocialAuthCodeRow?
 local function decode(row)
     if not row then return nil end
     row.expires_at = tonumber(row.expires_at) or 0
@@ -32,25 +29,15 @@ local function decode(row)
 end
 
 ---Newest code of the address for one purpose (dead ones included).
----@param app string
----@param purpose SocialAuthPurpose
----@param address string
----@return SocialAuthCodeRow?
 function SocialAuthCodes.latest(app, purpose, address)
     return decode(MySQL.single.await(("SELECT * FROM %s WHERE app = ? AND purpose = ? AND address = ? ORDER BY id DESC LIMIT 1"):format(CODES), { app, purpose, address }))
 end
 
----@param row SocialAuthCodeRow
----@return boolean
 function SocialAuthCodes.isLive(row)
     return row.expires_at > SocialApp.now()
 end
 
 ---Seconds until another code may go to the address (resend cooldown and the hourly cap), 0 = now.
----@param app string
----@param purpose SocialAuthPurpose
----@param address string
----@return number
 function SocialAuthCodes.waitFor(app, purpose, address)
     local now, cfg = SocialApp.now(), SocialAuthCodes.settings(app)
     local wait = 0
@@ -65,11 +52,6 @@ function SocialAuthCodes.waitFor(app, purpose, address)
 end
 
 ---Stores a fresh code unless the address has to wait.
----@param app string
----@param purpose SocialAuthPurpose
----@param address string
----@param profileId number?
----@param payload table?
 ---@return string? code nil while the address has to wait
 ---@return number wait seconds before the next code may be sent
 ---@return number? id
@@ -89,19 +71,14 @@ function SocialAuthCodes.issue(app, purpose, address, profileId, payload)
 end
 
 ---Removes a code whose mail could not be sent, so it does not hold the cooldown.
----@param id number
 function SocialAuthCodes.discard(id)
     MySQL.update.await(("DELETE FROM %s WHERE id = ?"):format(CODES), { id })
 end
 
----@param id number
----@param payload table
 function SocialAuthCodes.setPayload(id, payload)
     MySQL.update.await(("UPDATE %s SET payload = ? WHERE id = ?"):format(CODES), { json.encode(payload), id })
 end
 
----@param value any
----@return string?
 local function typedCode(value)
     if type(value) == "number" then value = ("%06d"):format(math.floor(value)) end
     if type(value) ~= "string" then return nil end
@@ -111,11 +88,7 @@ end
 
 ---Checks a typed code. Every try (right or wrong) spends one of maxTries, the right one consumes the code.
 ---A row that `match` rejects counts as missing.
----@param app string
----@param purpose SocialAuthPurpose
----@param address string
 ---@param value any typed code
----@param match? fun(row: SocialAuthCodeRow): boolean
 ---@return SocialAuthCodeRow? row the consumed code
 ---@return string? error
 ---@return number? triesLeft
@@ -138,3 +111,4 @@ function SocialAuthCodes.verify(app, purpose, address, value, match)
     if (tonumber(consumed) or 0) < 1 then return nil, "UI_SOCIAL_MSG_CODE_EXPIRED" end
     return row
 end
+-- built from authCodes.tlua by cfx-lua-ls

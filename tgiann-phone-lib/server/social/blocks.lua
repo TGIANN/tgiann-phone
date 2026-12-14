@@ -1,12 +1,9 @@
+---@tlua nostrict
 ---Blocks between social profiles. A block cuts the follows both ways and declines pending DM requests.
 SocialBlocks = {}
 
 local LIST_LIMIT = 200
 
----@param app string
----@param blockerId number
----@param blockedId number
----@return boolean
 function SocialBlocks.isBlocked(app, blockerId, blockedId)
     return MySQL.scalar.await(
         "SELECT 1 FROM tgiann_phone_social_blocks WHERE app = ? AND blocker_id = ? AND blocked_id = ?",
@@ -14,10 +11,6 @@ function SocialBlocks.isBlocked(app, blockerId, blockedId)
     ) ~= nil
 end
 
----@param app string
----@param a number
----@param b number
----@return boolean
 function SocialBlocks.eitherBlocked(app, a, b)
     if not a or not b then return false end
     return MySQL.scalar.await(
@@ -26,10 +19,6 @@ function SocialBlocks.eitherBlocked(app, a, b)
     ) ~= nil
 end
 
----@param app string
----@param blockerId number
----@param blockedId number
----@param on boolean
 ---@return boolean ok
 ---@return string? error
 function SocialBlocks.set(app, blockerId, blockedId, on)
@@ -56,9 +45,6 @@ function SocialBlocks.set(app, blockerId, blockedId, on)
 end
 
 ---Profiles the blocker blocked, newest block first.
----@param app string
----@param blockerId number
----@return SocialProfileSummary[]
 function SocialBlocks.listOf(app, blockerId)
     local rows = MySQL.query.await([[
         SELECT p.* FROM tgiann_phone_social_blocks b
@@ -72,8 +58,6 @@ function SocialBlocks.listOf(app, blockerId)
 end
 
 ---SQL fragment hiding profiles blocked either way by the viewer.
----@param app string
----@param viewerId number
 ---@param column? string profile id column, "p.profile_id" by default
 ---@return string sql
 ---@return any[] params
@@ -87,15 +71,10 @@ function SocialBlocks.exclusion(app, viewerId, column)
 end
 
 ---Appends the exclusion to a query being built; no-op without a viewer.
----@param sql string
----@param params any[]
----@param app string
----@param viewerId number?
----@param column? string
----@return string
 function SocialBlocks.apply(sql, params, app, viewerId, column)
     if not viewerId then return sql end
     local fragment, extra = SocialBlocks.exclusion(app, viewerId, column)
     for _, value in ipairs(extra) do params[#params + 1] = value end
     return sql .. fragment
 end
+-- built from blocks.tlua by cfx-lua-ls

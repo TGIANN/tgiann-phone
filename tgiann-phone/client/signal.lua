@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Cell signal bars: the best tower wins (full bars inside its full range, then 3/2/1 in equal steps up to its max range),
 ---minus the interior penalty or the highest dead zone penalty the player stands in. config.signal.active turns it on;
 ---towers and zones are admin lib records (shared/admin/signal.lua) kept up to date by the lib (snapshot + deltas).
@@ -24,24 +25,18 @@ PhoneSignal = {
 -- while tgiann-voice runs it measures the bars from this phone's towers (server/voiceBridge.lua), jammers included
 local VOICE = "tgiann-voice"
 
----@return boolean
 local function voiceRunning()
     return GetResourceState(VOICE) == "started"
 end
 
----@type { interiorPenalty: number, towers: { x: number, y: number, z: number, full: number, max: number }[], zones: { type: string, x: number, y: number, z: number, radius?: number, penalty: number }[] }
 local settings = { interiorPenalty = 1, towers = {}, zones = {} }
 
 ---Ring radius where the bars drop below `bars`
----@param tower { full: number, max: number }
 ---@param bars number 1-4
----@return number
 local function ringRadius(tower, bars)
     return tower.full + (tower.max - tower.full) * (4 - bars) / 3
 end
 
----@param distance number
----@param tower { full: number, max: number }
 ---@return number bars 0-4
 local function towerBars(distance, tower)
     if distance <= tower.full then return 4 end
@@ -85,7 +80,6 @@ local function measure()
 end
 
 ---The phone shows and checks the signal: the panel's switch, or a jammer cut it with the switch off
----@return boolean
 local function signalOn()
     return config.signal.active == true or PhoneSignal.bars < 4
 end
@@ -94,12 +88,10 @@ local function send()
     UiUtility.sendNuiMessageAsync("signal", { active = signalOn(), bars = PhoneSignal.bars })
 end
 
----@return boolean
 function PhoneSignal.noService()
     return signalOn() and PhoneSignal.bars <= 0
 end
 
----@param bars number
 local function setBars(bars)
     if bars == PhoneSignal.bars then return end
     PhoneSignal.bars = bars
@@ -127,8 +119,6 @@ local function clearPreviewBlips()
     preview.blips = {}
 end
 
----@param blip number
----@param label string
 local function nameBlip(blip, label)
     BeginTextCommandSetBlipName("STRING")
     AddTextComponentSubstringPlayerName(label)
@@ -137,8 +127,6 @@ end
 
 ---@param x number left edge
 ---@param y number cell centre
----@param width number
----@param bars number
 local function addCoverageRun(x, y, width, bars)
     local blip = AddBlipForArea(x + width / 2, y, 0.0, width, COVERAGE_CELL)
     SetBlipColour(blip, BAR_COLORS[bars].blip)
@@ -227,31 +215,17 @@ local function buildPreviewBlips()
     CreateThread(buildCoverageBlips)
 end
 
----@param x number
----@param y number
----@param z number
----@param scale number
----@param height number
----@param rgb number[]
----@param alpha number
 local function drawCylinder(x, y, z, scale, height, rgb, alpha)
     ---@diagnostic disable-next-line: param-type-mismatch
     DrawMarker(1, x, y, z, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, scale, scale, height, rgb[1], rgb[2], rgb[3], alpha, false, false, 2, false, nil, nil, false)
 end
 
----@param x number
----@param y number
----@param z number
----@param radius number
----@param rgb number[]
----@param alpha number
 local function drawSphere(x, y, z, radius, rgb, alpha)
     ---@diagnostic disable-next-line: param-type-mismatch
     DrawMarker(28, x, y, z, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, radius, radius, radius, rgb[1], rgb[2], rgb[3], alpha, false, false, 2, false, nil, nil, false)
 end
 
 ---Closest towers that reach the player and the dead zones around, rebuilt every PREVIEW_REFRESH_MS
----@param coords vector3
 local function previewScene(coords)
     local reaching = {}
     for _, tower in ipairs(settings.towers) do
@@ -292,7 +266,6 @@ local function previewLoop()
     end
 end
 
----@param on boolean
 local function setPreview(on)
     if on == preview.on then return end
     preview.on = on
@@ -388,9 +361,6 @@ for _, file in ipairs({ TOWERS, ZONES, "signal" }) do
     end)
 end
 
----@param x number
----@param y number
----@param z number
 local function teleport(x, y, z)
     local ped = cache.ped
     RequestCollisionAtCoord(x, y, z)
@@ -407,19 +377,12 @@ local function teleport(x, y, z)
 end
 
 ---Ground height under a map point, 0.0 when that spot is not loaded in this game.
----@param x number
----@param y number
----@return number
 local function groundZ(x, y)
     local found, ground = GetGroundZFor_3dCoord(x + 0.0, y + 0.0, 1000.0, false)
     return found and ground or 0.0
 end
 
 ---"Street, Area" of a point, only the area when no street is known there
----@param x number
----@param y number
----@param z number
----@return string
 local function placeName(x, y, z)
     local area = GetFilenameForAudioConversation(GetNameOfZone(x, y, z))
     if area == "NULL" then area = "" end
@@ -430,7 +393,6 @@ local function placeName(x, y, z)
 end
 
 ---Texts of the map editor page (it has no language of its own)
----@return table<string, string>
 local function editorTexts()
     local texts, lang = {}, GetLang()
     for key, text in pairs(config.langs.en) do
@@ -440,7 +402,6 @@ local function editorTexts()
 end
 
 ---The point a write puts its place at, read in this game (ground height, interior, street name)
----@param values table
 ---@return table payload
 local function writePayload(values)
     local payload = {
@@ -505,3 +466,4 @@ end)
 
 Export("GetSignalBars", function() return signalOn() and PhoneSignal.bars or 4 end)
 Export("HasNoSignal", PhoneSignal.noService)
+-- built from signal.tlua by cfx-lua-ls

@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Client-side phone lifecycle: open/close, the pocket peek and the server-resolved phone state.
 ---@class PhoneController : OxClass
 ---@field isOpen boolean fully open, the UI has focus
@@ -33,23 +34,19 @@ function PhoneController:constructor()
     self.isDead = false
 end
 
----@return boolean
 function PhoneController:blockedByDeath()
     return self.isDead and config.dead.blockPhone == true
 end
 
 ---A weapon in hand keeps the phone shut (weapons.blockArmed).
----@return boolean
 function PhoneController:blockedByWeapon()
     return cache.weapon and config.weapons.blockArmed == true or false
 end
 
----@return boolean
 function PhoneController:answerBlocked()
     return self.isDead and config.dead.blockAnswer == true
 end
 
----@param payload table
 function PhoneController:readSettings(payload)
     local ready = payload.status == "ready"
     self.email = ready and payload.email or nil
@@ -137,7 +134,6 @@ end
 
 ---Putting the phone away during a call keeps the call in view: the phone
 ---drops to the peek strip (pulse) instead of leaving the screen.
----@return boolean
 function PhoneController:keepsCallInView()
     return (self.callOngoing or self.appCallOngoing) and config.notifications.peek.active
 end
@@ -183,8 +179,6 @@ end
 
 ---Lifts the pocketed phone so the pulse shows (no focus, the player keeps
 ---playing). holdMs nil = stays up until endPeek / holdPeek says otherwise.
----@param holdMs? number
----@param reason "notification"|"call"
 function PhoneController:peek(holdMs, reason)
     if self.isOpen or not config.notifications.peek.active then return end
     if reason == "notification" and self.doNotDisturb then return end
@@ -207,7 +201,6 @@ function PhoneController:peek(holdMs, reason)
 end
 
 ---Extends (holdMs) or pins (nil) the current peek.
----@param holdMs? number
 function PhoneController:holdPeek(holdMs)
     if not self.peeking then return end
     if holdMs == nil then
@@ -251,16 +244,12 @@ function PhoneController:applySettings(patch)
     end
 end
 
----@param disabled boolean
 function PhoneController:setDisabled(disabled)
     self.disabled = disabled
     if disabled then self:forceClose() end
 end
 
 ---Another phone logged into this phone's account: show the locked screen live.
----@param email string
----@param hasSim boolean
----@param lostMode { message: string, number?: string }?
 function PhoneController:onDeviceLocked(email, hasSim, lostMode)
     if not self.isOpen and not self.peeking then return end
     UiUtility.sendNuiMessage("phoneState", { status = "locked", lockedBy = email, hasSim = hasSim, lostMode = type(lostMode) == "table" and lostMode or nil })
@@ -294,7 +283,6 @@ function PhoneController:forceClose()
     self:emitVisibility()
 end
 
----@param dead boolean
 function PhoneController:setDead(dead)
     if self.isDead == dead then return end
     self.isDead = dead
@@ -334,3 +322,4 @@ end)
 OnPlayerLogout(function()
     Phone.isDead = false
 end)
+-- built from phoneController.tlua by cfx-lua-ls

@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Clock app: alarms, world clock cities, saved timers and the running timer / stopwatch of an account.
 ---One row per account, every section a JSON column the UI replaces as a whole.
 
@@ -8,10 +9,8 @@ local ALL_DAYS = 127
 local MAX_TIMER_MS = 86399000
 local COLUMNS = { alarms = true, cities = true, presets = true, timer = true, stopwatch = true, prefs = true }
 
----@type table<number, number|false>
 local pushedAccount = {}
 
----@return table<string, boolean>
 local function soundSet()
     local set = {}
     for _, sound in ipairs(config.clock.sounds or {}) do
@@ -20,30 +19,21 @@ local function soundSet()
     return set
 end
 
----@return string
 local function defaultSound()
     local first = (config.clock.sounds or {})[1]
     return first and first.id or "clock_radar"
 end
 
----@param value any
----@return string
 local function cleanLabel(value)
     if type(value) ~= "string" then return "" end
     return value:gsub("[%c]", ""):sub(1, MAX_LABEL)
 end
 
----@param value any
----@return string?
 local function cleanId(value)
     if type(value) ~= "string" or #value > MAX_ID or not value:match("^[%w_%-]+$") then return nil end
     return value
 end
 
----@param value any
----@param min number
----@param max number
----@return integer?
 local function cleanInt(value, min, max)
     value = tonumber(value)
     if not value or value ~= value then return nil end
@@ -52,18 +42,11 @@ local function cleanInt(value, min, max)
     return value
 end
 
----@param value any
----@param sounds table<string, boolean>
----@return string
 local function cleanSound(value, sounds)
     if type(value) == "string" and sounds[value] then return value end
     return defaultSound()
 end
 
----@param list any
----@param max number
----@param clean fun(item: any): any
----@return table
 local function cleanList(list, max, clean)
     local out = {}
     if type(list) ~= "table" then return out end
@@ -163,13 +146,10 @@ function CLEANERS.prefs(value)
 end
 
 ---Config label: a language key, or plain text when no such key exists.
----@param value string
----@return string
 local function configLabel(value)
     return type(value) == "string" and (t(value) or value) or ""
 end
 
----@return table[]
 local function defaultPresets()
     local list = {}
     for i, preset in ipairs(config.clock.defaultPresets or {}) do
@@ -178,22 +158,17 @@ local function defaultPresets()
     return list
 end
 
----@return string[]
 local function defaultCities()
     local list = {}
     for _, row in ipairs(config.clock.defaultCities or {}) do list[#list + 1] = row.city end
     return list
 end
 
----@param raw any
----@return any
 local function decode(raw)
     if type(raw) ~= "string" or raw == "" then return nil end
     return json.decode(raw)
 end
 
----@param accountId number
----@return table
 local function loadState(accountId)
     local row = MySQL.single.await(
         "SELECT alarms, cities, presets, timer, stopwatch, prefs FROM tgiann_phone_clock WHERE account_id = ?",
@@ -244,7 +219,6 @@ lib.callback.register("tgiann-phone:clockSave", function(source, data)
 end)
 
 ---Sends the clock of the account now on the player's phone, once per account change.
----@param playerId number
 local function pushState(playerId)
     local session = Sessions.bySource[playerId]
     local accountId = session and session.status == "ready" and session.account and session.account.id or false
@@ -269,3 +243,4 @@ end)
 AddEventHandler("playerDropped", function()
     pushedAccount[source] = nil
 end)
+-- built from clock.tlua by cfx-lua-ls

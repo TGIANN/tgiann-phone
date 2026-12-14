@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Social posts: create, read, feeds, soft delete. Hashtags and mentions are indexed on create.
 SocialPosts = {}
 
@@ -33,16 +34,12 @@ SocialPosts.PAGE_SIZE = PAGE_SIZE
 ---@type table<string, number> "app:profileId" -> GetGameTimer of the last post
 local lastPost = {}
 
----@param raw string?
----@return string[]
 local function decodeMedia(raw)
     if type(raw) ~= "string" or raw == "" then return {} end
     local list = json.decode(raw)
     return type(list) == "table" and list or {}
 end
 
----@param row SocialPostRow
----@return SocialProfileSummary
 local function authorOf(row)
     if row.author_handle then
         return SocialProfiles.toSummary({
@@ -65,9 +62,7 @@ local function authorOf(row)
     return profile and SocialProfiles.toSummary(profile) or { id = row.profile_id, handle = "", displayName = "", avatarUrl = nil, verified = false, premium = false, badges = {} }
 end
 
----@param ids number[]
 ---@param extra any[] params placed before the ids
----@return any[]
 local function withIds(ids, extra)
     local params = {}
     for _, value in ipairs(extra) do params[#params + 1] = value end
@@ -76,9 +71,6 @@ local function withIds(ids, extra)
 end
 
 ---Mentioned profile summaries keyed by post id.
----@param app string
----@param postIds number[]
----@return table<number, SocialProfileSummary[]>
 local function mentionsOf(app, postIds)
     local map = {}
     if #postIds == 0 then return map end
@@ -99,10 +91,6 @@ local function mentionsOf(app, postIds)
 end
 
 ---Liked / bookmarked / reposted flags of the viewer keyed by post id.
----@param app string
----@param postIds number[]
----@param viewerId number?
----@return table<number, SocialViewerFlags>
 local function viewerFlags(app, postIds, viewerId)
     local map = {}
     if not viewerId or #postIds == 0 then return map end
@@ -131,9 +119,6 @@ local function viewerFlags(app, postIds, viewerId)
 end
 
 ---Live quoted/reposted originals keyed by id.
----@param app string
----@param rows SocialPostRow[]
----@return table<number, SocialPostRow>
 local function quotesOf(app, rows)
     local map, ids, seen = {}, {}, {}
     for _, row in ipairs(rows) do
@@ -152,10 +137,6 @@ local function quotesOf(app, rows)
     return map
 end
 
----@param row SocialPostRow
----@param ctx SocialPostContext
----@param quote? SocialPost
----@return SocialPost
 local function build(row, ctx, quote)
     local replyTo = nil
     if row.kind == "reply" and row.parent_id then
@@ -188,10 +169,6 @@ local function build(row, ctx, quote)
 end
 
 ---Payloads for a list of rows with every batch loader run once over the rows and their quoted posts.
----@param app string
----@param rows SocialPostRow[]
----@param viewerId number?
----@return SocialPost[]
 local function payloads(app, rows, viewerId)
     if #rows == 0 then return {} end
     local quotes = quotesOf(app, rows)
@@ -217,16 +194,10 @@ local function payloads(app, rows, viewerId)
     return items
 end
 
----@param row SocialPostRow
----@param viewerId number?
----@return SocialPost
 function SocialPosts.toPayload(row, viewerId)
     return payloads(row.app, { row }, viewerId)[1]
 end
 
----@param app string
----@param rows SocialPostRow[]
----@param viewerId number?
 ---@return SocialPost[] items
 ---@return boolean hasMore
 local function toPage(app, rows, viewerId)
@@ -237,19 +208,12 @@ end
 SocialPosts.page = toPage
 
 ---Positive integer cursor or nil.
----@param value any
----@return integer?
 function SocialPosts.cursor(value)
     local number = tonumber(value)
     if not number or number < 1 then return nil end
     return math.floor(number)
 end
 
----@param sql string
----@param params any[]
----@param column string
----@param before any
----@return string
 local function beforeClause(sql, params, column, before)
     local cursor = SocialPosts.cursor(before)
     if not cursor then return sql end
@@ -258,25 +222,17 @@ local function beforeClause(sql, params, column, before)
 end
 SocialPosts.before = beforeClause
 
----@param app string
----@param id number
----@return SocialPostRow?
 local function getRow(app, id)
     return MySQL.single.await(SELECT_POST .. " WHERE p.app = ? AND p.id = ? AND p.deleted = 0", { app, id })
 end
 SocialPosts.getRow = getRow
 
 ---Row by id, deleted or not.
----@param app string
----@param id number
----@return SocialPostRow?
 function SocialPosts.getRowAny(app, id)
     return MySQL.single.await(SELECT_POST .. " WHERE p.app = ? AND p.id = ?", { app, id })
 end
 
 ---Rows by id, deleted or not, in one query (admin report pages).
----@param app string
----@param ids number[]
 ---@return table<number, SocialPostRow> id -> row
 function SocialPosts.getRowsAny(app, ids)
     local out = {}
@@ -287,20 +243,12 @@ function SocialPosts.getRowsAny(app, ids)
     return out
 end
 
----@param app string
----@param id number
----@param viewerId number?
----@return SocialPost?
 function SocialPosts.get(app, id, viewerId)
     local row = getRow(app, tonumber(id) or 0)
     return row and SocialPosts.toPayload(row, viewerId) or nil
 end
 
 ---Live posts keyed by id.
----@param app string
----@param ids number[]
----@param viewerId number?
----@return table<number, SocialPost>
 function SocialPosts.byIds(app, ids, viewerId)
     local map = {}
     if #ids == 0 then return map end
@@ -313,9 +261,6 @@ function SocialPosts.byIds(app, ids, viewerId)
 end
 
 ---Every kind the profile wrote, newest first.
----@param app string
----@param profileId number
----@param viewerId number?
 ---@param before any post id cursor
 ---@return SocialPost[] items
 ---@return boolean hasMore
@@ -329,9 +274,6 @@ function SocialPosts.listByProfile(app, profileId, viewerId, before)
     return toPage(app, MySQL.query.await(sql .. " ORDER BY p.id DESC LIMIT ?", params) or {}, viewerId)
 end
 
----@param app string
----@param viewerId number?
----@param mode "foryou"|"following"
 ---@param before any post id cursor
 ---@return SocialPost[] items
 ---@return boolean hasMore
@@ -355,16 +297,11 @@ function SocialPosts.feed(app, viewerId, mode, before)
     return toPage(app, MySQL.query.await(sql .. " ORDER BY p.id DESC LIMIT ?", params) or {}, viewerId)
 end
 
----@param target any[]
----@param source any[]
 local function append(target, source)
     for _, value in ipairs(source) do target[#target + 1] = value end
 end
 
 ---Highlight flag (1/0) of the author of a post, deleted posts included.
----@param app string
----@param id number
----@return integer?
 local function authorHighlightOf(app, id)
     local premium, params = SocialProfiles.highlightSql(app, "a")
     local sqlParams = {}
@@ -378,9 +315,6 @@ local function authorHighlightOf(app, id)
 end
 
 ---Replies of a post: authors whose plan highlights replies first, then oldest first. The `after` reply id is a keyset cursor over (highlight, id).
----@param app string
----@param parentId number
----@param viewerId number?
 ---@param after any reply id cursor
 ---@return SocialPost[] items
 ---@return boolean hasMore
@@ -409,9 +343,6 @@ function SocialPosts.replies(app, parentId, viewerId, after)
 end
 
 ---Posts the profile bookmarked or liked, newest post first.
----@param app string
----@param profileId number
----@param kind "bookmark"|"like"
 ---@param before any post id cursor
 ---@return SocialPost[] items
 ---@return boolean hasMore
@@ -428,9 +359,6 @@ function SocialPosts.reacted(app, profileId, kind, before)
 end
 
 ---Current counters keyed by post id.
----@param app string
----@param ids number[]
----@return table<number, SocialPostCounts>
 function SocialPosts.countsOf(app, ids)
     local map = {}
     if #ids == 0 then return map end
@@ -448,9 +376,6 @@ function SocialPosts.countsOf(app, ids)
 end
 
 ---Records first views of live posts not written by the viewer and bumps their view counters.
----@param app string
----@param profileId number
----@param ids number[]
 ---@return number[] newIds posts whose counter went up
 function SocialPosts.addViews(app, profileId, ids)
     if #ids == 0 then return {} end
@@ -485,10 +410,6 @@ function SocialPosts.addViews(app, profileId, ids)
 end
 
 ---Live repost row id of the profile for a post.
----@param app string
----@param profileId number
----@param postId number
----@return number?
 function SocialPosts.repostOf(app, profileId, postId)
     return MySQL.scalar.await(
         "SELECT id FROM tgiann_phone_social_posts WHERE app = ? AND kind = 'repost' AND quote_id = ? AND profile_id = ? AND deleted = 0 LIMIT 1",
@@ -497,10 +418,6 @@ function SocialPosts.repostOf(app, profileId, postId)
 end
 
 ---Unique lowercase words after the marker ("#" or "@") that start a word.
----@param body string
----@param marker string
----@param maxLength number
----@return string[]
 local function collectTokens(body, marker, maxLength)
     local seen, list = {}, {}
     for rawWord in (" " .. body):gmatch("[^%w_]" .. marker .. "([%w_]+)") do
@@ -513,10 +430,6 @@ local function collectTokens(body, marker, maxLength)
     return list
 end
 
----@param app string
----@param postId number
----@param body string
----@param now number
 local function indexBody(app, postId, body, now)
     local tags = collectTokens(body, "#", TAG_MAX)
     if #tags > 0 then
@@ -555,8 +468,6 @@ local function indexBody(app, postId, body, now)
     )
 end
 
----@param media any
----@param max number
 ---@return string[]? list
 ---@return string? error
 local function cleanMedia(app, media, max)
@@ -572,10 +483,6 @@ local function cleanMedia(app, media, max)
     return list
 end
 
----@param app string
----@param column string
----@param id number?
----@param delta integer
 function SocialPosts.bump(app, column, id, delta)
     if not id then return end
     MySQL.update.await(
@@ -585,9 +492,6 @@ function SocialPosts.bump(app, column, id, delta)
 end
 local bumpPost = SocialPosts.bump
 
----@param app string
----@param profileId number
----@param delta 1|-1
 local function bumpProfilePosts(app, profileId, delta)
     MySQL.update.await(
         "UPDATE tgiann_phone_social_profiles SET posts_count = GREATEST(posts_count + ?, 0) WHERE app = ? AND id = ?",
@@ -596,9 +500,6 @@ local function bumpProfilePosts(app, profileId, delta)
 end
 
 ---Target row for a reply/quote/repost; a repost resolves to its original.
----@param app string
----@param id number?
----@return SocialPostRow?
 local function targetRow(app, id)
     if not id then return nil end
     local row = getRow(app, id)
@@ -606,9 +507,6 @@ local function targetRow(app, id)
     return row
 end
 
----@param app string
----@param profileId number
----@param data SocialCreateInput
 ---@return SocialPost? post
 ---@return string? error
 function SocialPosts.create(app, profileId, data)
@@ -689,8 +587,6 @@ function SocialPosts.create(app, profileId, data)
     return post
 end
 
----@param app string
----@param row SocialPostRow
 local function softDelete(app, row)
     MySQL.update.await("UPDATE tgiann_phone_social_posts SET deleted = 1 WHERE app = ? AND id = ?", { app, row.id })
     bumpProfilePosts(app, row.profile_id, -1)
@@ -701,9 +597,6 @@ local function softDelete(app, row)
 end
 
 ---Soft delete by the author.
----@param app string
----@param id number
----@param byProfileId number
 ---@return SocialPostRow? row the deleted row
 ---@return string? error
 function SocialPosts.delete(app, id, byProfileId)
@@ -714,8 +607,6 @@ function SocialPosts.delete(app, id, byProfileId)
 end
 
 ---Soft delete by a moderator, whoever wrote the post.
----@param app string
----@param id number
 ---@return SocialPostRow? row the deleted row
 function SocialPosts.adminDelete(app, id)
     local row = getRow(app, tonumber(id) or 0)
@@ -727,10 +618,6 @@ end
 local EDIT_KINDS = { post = true, quote = true, reply = true }
 
 ---Edit of the body of an own post inside the edit window a held plan (or the app's limits.editMinutes) gives. Hashtags and mentions are indexed again.
----@param app string
----@param id number
----@param byProfileId number
----@param body any
 ---@return SocialPost? post
 ---@return string? error
 function SocialPosts.edit(app, id, byProfileId, body)
@@ -766,3 +653,4 @@ function SocialPosts.edit(app, id, byProfileId, body)
     TriggerEvent("tgiann-phone:hook:socialPostUpdated", app, post)
     return post
 end
+-- built from posts.tlua by cfx-lua-ls

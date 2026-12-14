@@ -1,11 +1,10 @@
----@param app PhoneCustomAppInput
+---@tlua nostrict
 ---@param resource? string resource that owns the app (removed when it stops)
 ---@return boolean ok, string? err
 local function addPhoneApp(app, resource)
     return CustomApps.add(app, resource or cache.resource, "custom")
 end
 
----@param id string
 ---@param resource? string only an app added by this resource is removed
 ---@return boolean ok, string? err
 local function removePhoneApp(id, resource)
@@ -19,8 +18,6 @@ local function sendPhoneAppMessage(id, data)
     return CustomApps.sendMessage(id, data)
 end
 
----@param id string
----@param installed boolean
 ---@return boolean ok, string? errKey
 local function setPhoneAppInstalled(id, installed)
     if type(id) ~= "string" or id == "" then return false, "missing identifier" end
@@ -28,14 +25,12 @@ local function setPhoneAppInstalled(id, installed)
     return AppMarket.setInstalled(id, installed == true)
 end
 
----@param id string
 ---@return boolean installed
 local function isPhoneAppInstalled(id)
     if type(id) ~= "string" or id == "" then return false end
     return AppMarket.isInstalled(id)
 end
 
----@return PhoneAppListItem[]
 local function getPhoneApps()
     local list = {}
     for _, id in ipairs(PhoneApps.BUILTIN) do
@@ -78,3 +73,4 @@ Export("SendPhoneAppMessage", sendPhoneAppMessage)
 Export("SetPhoneAppInstalled", setPhoneAppInstalled)
 Export("IsPhoneAppInstalled", isPhoneAppInstalled)
 Export("GetPhoneApps", getPhoneApps)
+-- built from customApps.tlua by cfx-lua-ls

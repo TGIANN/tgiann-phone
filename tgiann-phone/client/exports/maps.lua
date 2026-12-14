@@ -1,12 +1,11 @@
+---@tlua nostrict
 ---@param id string|number unique pin id (per resource)
----@param data MapPinInput
 ---@param resource? string resource that owns the pin (removed when it stops)
 ---@return boolean ok, string? err
 local function addMapPin(id, data, resource)
     return Maps.addPin(id, data, resource or cache.resource)
 end
 
----@param id string|number
 ---@param patch table any MapPinInput fields to change
 ---@param resource? string only a pin added by this resource is changed
 ---@return boolean ok, string? err
@@ -14,7 +13,6 @@ local function updateMapPin(id, patch, resource)
     return Maps.updatePin(id, patch, resource or cache.resource)
 end
 
----@param id string|number
 ---@param resource? string only a pin added by this resource is removed
 ---@return boolean ok, string? err
 local function removeMapPin(id, resource)
@@ -34,3 +32,4 @@ end)
 Export("RemoveMapPin", function(id)
     return removeMapPin(id, GetInvokingResource())
 end)
+-- built from maps.tlua by cfx-lua-ls

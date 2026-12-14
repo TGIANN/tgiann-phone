@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Moderation of the social apps on the lib social core: report queue, accounts, verified badge, ban, password and
 ---post removal. An app registers with exports["tgiann-phone-lib"]:RegisterSocialAdminModule(app, def): label and lang
 ---(the admin login notice), enabled(), hooks, and actions = { name = fun(value, adminName): ok, errKey? } (its
@@ -20,18 +21,10 @@ local SEARCH_MAX = 30
 ---@type table<string, PhoneSocialAdminEntry> app -> registered moderation
 local socials = {}
 
----@param value any
----@param min number
----@param max number
----@return boolean
 local function isInt(value, min, max)
     return type(value) == "number" and value == math.floor(value) and value >= min and value <= max
 end
 
----@param def PhoneSocialAdminModule
----@param key string
----@param ... any
----@return any
 local function hook(def, key, ...)
     local fn = def.hooks and def.hooks[key]
     if not fn then return nil end
@@ -42,8 +35,6 @@ local function hook(def, key, ...)
     return nil
 end
 
----@param source number
----@return string
 local function adminName(source)
     local xPlayer = source and tgiLib.getPlayer(source)
     local name = xPlayer and tgiLib.getCharacterName(xPlayer)
@@ -51,7 +42,6 @@ local function adminName(source)
     return "admin:" .. tostring(source)
 end
 
----@param value table
 ---@return boolean ok
 ---@return string? reason
 local function validBan(value)
@@ -65,13 +55,10 @@ local function validBan(value)
     return true
 end
 
----@param text string
----@return string
 local function escapeLike(text)
     return (text:gsub("[\\%%_]", "\\%0"))
 end
 
----@param apps any
 ---@return string[] apps that registered a moderation module
 local function knownApps(apps)
     local list = {}
@@ -83,8 +70,6 @@ end
 
 ---Language key of a report reason: Kiwitter keeps plain reasons ("spam" -> UI_SOCIAL_REPORT_SPAM), the other apps
 ---store the key itself.
----@param reason any
----@return string
 local function reasonKey(reason)
     reason = tostring(reason or "other")
     if reason:sub(1, 3) == "UI_" then return reason end
@@ -101,20 +86,14 @@ local function firstMedia(media)
 end
 
 ---@param profile table? profile summary
----@return string
 local function handleOf(profile)
     if type(profile) ~= "table" or type(profile.handle) ~= "string" then return "" end
     return "@" .. profile.handle
 end
 
----@param app string
----@param def PhoneSocialAdminModule
 ---@return table api
 local function build(app, def)
-    ---@param row SocialProfileRow
-    ---@return table
     local function adminProfile(row)
-        ---@type table
         local profile = SocialProfiles.toSummary(row)
         profile.premiumUntil = tonumber(row.premium_until)
         profile.premiumAdmin = SocialApp.bool(row.premium_admin)
@@ -138,14 +117,11 @@ local function build(app, def)
         return profile
     end
 
-    ---@param id any
-    ---@return SocialProfileRow?
     local function profileRow(id)
         id = SocialPosts.cursor(id)
         return id and SocialProfiles.getById(app, id) or nil
     end
 
-    ---@param id number
     ---@return boolean ok
     ---@return string? errKey
     ---@return table? result
@@ -156,8 +132,6 @@ local function build(app, def)
         return true, nil, { profileId = id }
     end
 
-    ---@param id number
-    ---@return boolean
     local function removePost(id)
         local row = SocialPosts.adminDelete(app, id)
         if not row then return false end
@@ -165,16 +139,12 @@ local function build(app, def)
         return true
     end
 
-    ---@param profileId number
     local function purgePosts(profileId)
         if def.hooks and def.hooks.purgePosts then return def.hooks.purgePosts(profileId) end
         for _, row in ipairs(SocialProfiles.purgePosts(app, profileId, PURGE_MAX)) do hook(def, "postRemoved", row) end
         hook(def, "profileChanged", profileId)
     end
 
-    ---@param profileId number
-    ---@param value table
-    ---@param by string
     local function ban(profileId, value, by)
         SocialBans.set(app, profileId, { reason = value.reason, days = value.days, by = by })
         local row = SocialBans.get(app, profileId)
@@ -186,8 +156,6 @@ local function build(app, def)
     SocialAutoModeration.register(app, { removePost = removePost, ban = ban })
 
     ---Adds what each report points at (the post, the account, the message) to the report items.
-    ---@param items SocialReport[]
-    ---@return table[]
     local function withTargets(items)
         local postIds, profileIds, messageIds = {}, {}, {}
         for _, item in ipairs(items) do
@@ -223,7 +191,6 @@ local function build(app, def)
         local gone = SocialPosts.getRowsAny(app, goneIds)
         local list = {}
         for i, item in ipairs(items) do
-            ---@type table
             local report = item
             local post = item.kind == "post" and posts[item.targetId]
             if post then
@@ -345,7 +312,6 @@ local function build(app, def)
         end,
     }
 
-    ---@return { profiles: number, premiumActive: number, postsToday: number }
     local function stats()
         local premium, params = SocialProfiles.premiumSql(app, "p")
         local premiumParams = { app }
@@ -367,9 +333,7 @@ local function build(app, def)
 end
 
 ---A report as the panel shows it: flat values only (the export and the latent event to the panel carry it).
----@param app string
 ---@param r table report with its target (withTargets)
----@return table
 local function flatReport(app, r)
     local target = r.target
     local text, media, subject = "", nil, nil
@@ -410,9 +374,7 @@ local function flatReport(app, r)
 end
 
 ---An account as the panel shows it.
----@param app string
 ---@param p table adminProfile
----@return table
 local function flatAccount(app, p)
     local ban = p.ban
     return {
@@ -442,8 +404,6 @@ local function flatAccount(app, p)
 end
 
 ---Rows of the report list, newest first, of several apps at once.
----@param apps string[]
----@param closed boolean
 ---@param before any report id cursor
 ---@return table[] items
 ---@return number? cursor of the next page
@@ -664,3 +624,4 @@ exports("SocialAdminAction", function(app, name, value, source)
     out.ok = true
     return out
 end)
+-- built from social.tlua by cfx-lua-ls

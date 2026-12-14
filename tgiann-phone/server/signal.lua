@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Cell signal: clients measure their bars (client/signal.lua) and report them; calls and messages check them here.
 ---config.signal.active turns it on. Towers and dead zones are admin lib records (shared/admin/signal.lua) that reach
 ---every player as snapshot + deltas; the map editor in the panel writes them through the callback below, which
@@ -17,12 +18,10 @@ local barsOf = {}
 
 SignalStore = {}
 
----@return boolean
 function SignalStore.active()
     return config.signal.active == true
 end
 
----@param source number
 ---@return number bars 0-4 (always 4 with the signal system off); tgiann-voice measures them while it runs, jammers included
 function SignalStore.bars(source)
     if PhoneVoice.running() then return PhoneVoice.bars(source) end
@@ -32,8 +31,6 @@ function SignalStore.bars(source)
     return barsOf[source] or 4
 end
 
----@param source number
----@return boolean
 function SignalStore.noService(source)
     return SignalStore.bars(source) <= 0
 end
@@ -75,21 +72,12 @@ end)
 
 -- Map editor (admin panel)
 
----@param value any
----@param min number
----@param max number
----@param fallback number
----@return number
 local function clampNumber(value, min, max, fallback)
     local number = tonumber(value)
     if not number or number ~= number then return fallback end
     return math.max(min, math.min(max, number))
 end
 
----@param fullRange any
----@param maxRange any
----@param fallbackFull number
----@param fallbackMax number
 ---@return number fullRange, number maxRange
 local function cleanRanges(fullRange, maxRange, fallbackFull, fallbackMax)
     local full = math.floor(clampNumber(fullRange, RANGE_MIN, RANGE_MAX - RANGE_GAP, fallbackFull))
@@ -97,16 +85,11 @@ local function cleanRanges(fullRange, maxRange, fallbackFull, fallbackMax)
     return full, math.max(full + RANGE_GAP, max)
 end
 
----@param value any
----@param fallback number
----@return number
 local function cleanPenalty(value, fallback)
     return math.floor(clampNumber(value, 1, 4, fallback))
 end
 
 ---Trimmed, at most LABEL_MAX characters (not bytes: street names carry no accents, typed names may).
----@param value any
----@return string
 local function cleanLabel(value)
     if type(value) ~= "string" then return "" end
     -- cut before any pattern: "%s+$" backtracks on long runs of spaces (16 KB froze the thread for seconds)
@@ -119,9 +102,6 @@ local function cleanLabel(value)
     return text
 end
 
----@param value any
----@param limit number
----@return number?
 local function coord(value, limit)
     local number = tonumber(value)
     if not number or number ~= number or math.abs(number) > limit then return nil end
@@ -131,7 +111,6 @@ end
 local nextId = 1
 
 ---A key no tower or zone has (a hand-edited data file can hold keys past nextId).
----@return string
 local function newKey()
     while AdminPanel.Get(TOWERS, tostring(nextId)) or AdminPanel.Get(ZONES, tostring(nextId)) do nextId = nextId + 1 end
     local key = tostring(nextId)
@@ -160,10 +139,7 @@ for _, file in ipairs({ TOWERS, ZONES }) do
 end
 
 ---A name nobody uses yet: "Vespucci Blvd, Pillbox Hill", then "... 2".
----@param base any
----@param fallback string
 ---@param except string? key of the record being renamed
----@return string
 local function freeLabel(base, fallback, except)
     base = cleanLabel(base)
     if base == "" then base = fallback end
@@ -182,8 +158,6 @@ local function freeLabel(base, fallback, except)
     return label
 end
 
----@param file string
----@param key string
 ---@param value table|nil nil deletes
 local function commit(file, key, value)
     AdminPanel.Commit({ file = file, action = value and "create" or "delete", key = key, value = value })
@@ -191,8 +165,6 @@ local function commit(file, key, value)
 end
 
 ---Where the edit puts the place: the admin's own position (here) or the map point with the ground height their game read.
----@param source number
----@param payload table
 ---@return number? x, number? y, number? z
 local function placeOf(source, payload)
     if payload.here then
@@ -205,7 +177,6 @@ local function placeOf(source, payload)
 end
 
 ---The interior origin the admin's game read; refused when another MLO zone already has it.
----@param payload table
 ---@param except string? key of the zone being moved
 ---@return table? origin, string? errKey
 local function interiorOf(payload, except)
@@ -220,7 +191,6 @@ local function interiorOf(payload, except)
     return { x = x, y = y, z = z }, nil
 end
 
----@param kind any
 ---@return string file
 local function fileOf(kind)
     return kind == "zone" and ZONES or TOWERS
@@ -228,7 +198,6 @@ end
 
 local GONE = "UI_ADMIN_SIGNAL_ERR_GONE"
 
----@type table<string, fun(payload: table, source: number): table>
 local OPS = {
     addTower = function(payload, source)
         local x, y, z = placeOf(source, payload)
@@ -319,3 +288,4 @@ end)
 
 Export("GetSignalBars", SignalStore.bars)
 Export("HasNoSignal", SignalStore.noService)
+-- built from signal.tlua by cfx-lua-ls

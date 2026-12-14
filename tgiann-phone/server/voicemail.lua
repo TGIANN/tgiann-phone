@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Voicemail: a caller nobody answered (missed, declined, phone off) hears the
 ---greeting and records a message through tgiann-voice-lib; the message lands
 ---in the callee's Voicemail list with a notification.
@@ -11,22 +12,17 @@ local function libReady()
 end
 
 ---A ringing 1-on-1 call can turn into a voicemail session for the caller.
----@param call PhoneCall
----@return boolean
 function Voicemail.canStart(call)
     return libReady() and call.status == "ringing" and call.fixedLine == nil and #call.order == 2
 end
 
 ---Same for a call that never rang (callee offline).
----@param call PhoneCall
----@return boolean
 function Voicemail.canStartOffline(call)
     return libReady() and call.fixedLine == nil and #call.order == 2
 end
 
 ---Turns the call into a voicemail session for its owner: the greeting plays
 ---on their phone, the recording starts when the UI reports the tone.
----@param call PhoneCall
 ---@param target string number the message is for
 function Voicemail.start(call, target)
     call.status = "voicemail"
@@ -37,9 +33,6 @@ function Voicemail.start(call, target)
 end
 
 ---The greeting and tone are over on the caller's phone: capture their voice.
----@param call PhoneCall
----@param source number
----@return boolean
 function Voicemail.record(call, source)
     local vm = call.voicemail
     if not vm or vm.recording or call.status ~= "voicemail" then return false end
@@ -59,9 +52,6 @@ function Voicemail.record(call, source)
     return true
 end
 
----@param toNumber string
----@param fromNumber string
----@param url string
 ---@param duration number ms
 local function save(toNumber, fromNumber, url, duration)
     local id = MySQL.insert.await(
@@ -79,7 +69,6 @@ local function save(toNumber, fromNumber, url, duration)
 end
 
 ---Ends the voicemail session: a running recording is stored and delivered, then the call closes.
----@param call PhoneCall
 function Voicemail.finish(call)
     local vm = call.voicemail
     if not vm then
@@ -99,8 +88,6 @@ function Voicemail.finish(call)
     call:finish("ended")
 end
 
----@param row table
----@return PhoneVoicemail
 local function toVoicemail(row)
     return {
         id = row.id,
@@ -112,7 +99,6 @@ local function toVoicemail(row)
     }
 end
 
----@param source number
 ---@return string? number
 local function numberOf(source)
     local session = Sessions.getReady(source)
@@ -179,3 +165,4 @@ lib.callback.register("tgiann-phone:callsWith", function(source, data)
     end
     return { ok = true, calls = calls, hasMore = hasMore }
 end)
+-- built from voicemail.tlua by cfx-lua-ls

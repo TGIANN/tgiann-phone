@@ -1,3 +1,4 @@
+---@tlua nostrict
 -- lb-phone exports that drive the phone itself: partial visibility, home indicator, service bars, the camera,
 -- components (gallery, camera, emoji, color, contact pickers) and the hand animations.
 
@@ -25,7 +26,6 @@ end)
 
 -- Camera
 
----@param selfie boolean
 local function setSelfie(selfie)
     if PhoneCamera.active and PhoneCamera.front ~= selfie then PhoneLib:CameraFlip() end
 end
@@ -51,11 +51,8 @@ end)
 -- Components: the phone UI answers through the same endpoints custom app pages use (fetchPhone)
 
 local fetchSeq = 0
----@type table<number, table>
 local fetchPending = {}
 
----@param event string
----@param data any
 ---@return any result nil when the player closed the picker or the phone
 local function fetchPhone(event, data)
     fetchSeq += 1
@@ -103,7 +100,6 @@ export("ShowComponent", function(options, cb)
     end)
 end)
 
----@param data table?
 ---@return string? url
 local function takeWithCamera(data)
     local opened = ensureOpen()
@@ -139,7 +135,6 @@ end)
 
 ---@param group any lb-phone PhoneAnimations
 ---@param keep PhoneAnimPoseConfig current pose, its text transitions stay
----@return PhoneAnimPoseConfig?
 local function toPose(group, keep)
     if type(group) ~= "table" or type(group.onFoot) ~= "table" or type(group.onFoot.base) ~= "table" then return nil end
     local onFoot = group.onFoot
@@ -174,3 +169,4 @@ end)
 export("ResetAnimations", function()
     if PhoneAnimations and PhoneAnimations.resetPoses then PhoneAnimations.resetPoses() end
 end)
+-- built from client_phone.tlua by cfx-lua-ls

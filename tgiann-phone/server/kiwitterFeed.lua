@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Kiwitter showcase feed: public posts mirrored to a Discord channel through a webhook, kept in sync on edit and delete.
 ---One request at a time, Discord rate limits respected.
 
@@ -31,25 +32,20 @@ local TEXT = {
     edited = " \u{00B7} " .. t("KIWITTER_FEED_EDITED"),
 }
 
----@type KiwitterFeedJob[]
 local queue = {}
 local pumping = false
 local fullWarned = false
 
----@return KiwitterDiscordFeedConfig
 local function settings()
     return GetKiwitterSettings().discordFeed
 end
 
 ---"#1D9BF0" -> 0x1D9BF0
----@param value any
----@return number?
 local function hexColor(value)
     local hex = type(value) == "string" and value:match("^#(%x%x%x%x%x%x)$")
     return hex and tonumber(hex, 16) or nil
 end
 
----@return string?
 local function webhookUrl()
     local url = config.webhooks and config.webhooks.kiwitterFeed
     if type(url) ~= "string" or not url:match("^https://") then return nil end
@@ -57,8 +53,6 @@ local function webhookUrl()
 end
 
 ---POST url (with wait=true) or the url of one sent message; the webhook's own query (thread_id) is kept.
----@param messageId? string
----@return string?
 local function endpoint(messageId)
     local url = webhookUrl()
     if not url then return nil end
@@ -68,17 +62,12 @@ local function endpoint(messageId)
     return base .. "?wait=true" .. (query ~= "" and "&" .. query or "")
 end
 
----@param value any
----@return string?
 local function httpsOf(value)
     if type(value) ~= "string" or not value:match("^https://") then return nil end
     return value
 end
 
 ---Cuts to `max` characters with an ellipsis, never leaving a lone escape backslash at the end.
----@param text string
----@param max number
----@return string
 local function clip(text, max)
     local length = utf8.len(text)
     if not length then return text:sub(1, max) end
@@ -88,8 +77,6 @@ local function clip(text, max)
     return cut .. "\u{2026}"
 end
 
----@param text string
----@return string
 local function escapePlain(text)
     text = text:gsub("[\\%*_~`|<>%[%]]", "\\%0")
     text = text:gsub("@(everyone)%f[^%w_]", "@" .. ZWSP .. "%1")
@@ -98,8 +85,6 @@ local function escapePlain(text)
 end
 
 ---Headings, subtext, lists and numbered lists at line starts stay plain text.
----@param text string
----@return string
 local function escapeLineStarts(text)
     text = ("\n" .. text):gsub("\n([ \t]*)([#%-]+[ \t])", "\n%1\\%2")
     text = text:gsub("\n([ \t]*%d+)%.([ \t])", "\n%1\\.%2")
@@ -107,8 +92,6 @@ local function escapeLineStarts(text)
 end
 
 ---Discord markdown escaped; links, @handles and #hashtags stay readable.
----@param text string
----@return string
 local function escapeMarkdown(text)
     local parts, last = {}, 1
     for start, link, finish in text:gmatch("()(https?://[^%s<>]+)()") do
@@ -120,38 +103,29 @@ local function escapeMarkdown(text)
     return escapeLineStarts(table.concat(parts))
 end
 
----@param url string
----@return boolean
 local function isVideo(url)
     local extension = url:match("^[^?#]*"):match("%.(%w+)$")
     return extension ~= nil and VIDEO_EXTENSIONS[extension:lower()] == true
 end
 
----@param author SocialProfileSummary
----@return string
 local function nameOf(author)
     local name = ("%s (@%s)"):format(author.displayName or "", author.handle or "")
     if author.verified then name = name .. TEXT.verified end
     return name
 end
 
----@param author SocialProfileSummary
----@return table
 local function authorOf(author)
     local icon = type(author.avatarUrl) == "string" and IsImageUrlAllowed(author.avatarUrl) or nil
     return { name = clip(nameOf(author), AUTHOR_MAX), icon_url = httpsOf(icon) }
 end
 
 ---@param ms number? epoch ms
----@return string?
 local function isoOf(ms)
     local seconds = tonumber(ms)
     if not seconds then return nil end
     return os.date("!%Y-%m-%dT%H:%M:%S.000Z", math.floor(seconds / 1000)) --[[@as string]]
 end
 
----@param poll SocialPoll
----@return table
 local function pollField(poll)
     local lines = {}
     for i, option in ipairs(poll.options or {}) do
@@ -164,8 +138,6 @@ local function pollField(poll)
     return { name = TEXT.poll, value = table.concat(lines, "\n") }
 end
 
----@param quote SocialPost?
----@return table
 local function quoteField(quote)
     if not quote or not quote.author then return { name = TEXT.quoteGone, value = TEXT.quoteGoneText } end
     local text = ""
@@ -183,9 +155,6 @@ local function quoteField(quote)
 end
 
 ---Webhook body for a post. `withIdentity` adds the webhook name and picture (not allowed on edits).
----@param post SocialPost
----@param withIdentity boolean
----@return table
 local function messageOf(post, withIdentity)
     local feed = settings()
     local link = GALLERY_URL:format(post.id)
@@ -247,8 +216,6 @@ local function messageOf(post, withIdentity)
     return message
 end
 
----@param post SocialPost
----@return boolean
 local function wanted(post)
     local feed = settings()
     if post.kind == "post" then return true end
@@ -257,20 +224,15 @@ local function wanted(post)
     return false
 end
 
----@param postId number
----@return string?
 local function messageIdOf(postId)
     return MySQL.scalar.await("SELECT message_id FROM tgiann_phone_kiwitter_feed WHERE post_id = ?", { postId })
 end
 
----@param postId number
 local function forget(postId)
     MySQL.update.await("DELETE FROM tgiann_phone_kiwitter_feed WHERE post_id = ?", { postId })
 end
 
----@param headers table
 ---@param name string lowercase header name
----@return number?
 local function headerOf(headers, name)
     for key, value in pairs(headers) do
         if type(key) == "string" and key:lower() == name then return tonumber(value) end
@@ -278,10 +240,6 @@ local function headerOf(headers, name)
     return nil
 end
 
----@param method string
----@param url string
----@param payload? table
----@return KiwitterFeedResponse
 local function request(method, url, payload)
     local p = promise.new()
     PerformHttpRequest(url, function(status, body, headers, errorData)
@@ -291,8 +249,6 @@ local function request(method, url, payload)
 end
 
 ---Milliseconds to wait after a 429.
----@param response KiwitterFeedResponse
----@return number
 local function retryAfterOf(response)
     local text = tostring(response.body or "") .. tostring(response.error or "")
     local seconds = tonumber(text:match('"retry_after"%s*:%s*([%d%.]+)')) or headerOf(response.headers, "retry-after") or 1
@@ -300,23 +256,17 @@ local function retryAfterOf(response)
 end
 
 ---Milliseconds to wait before the next request when the bucket is empty.
----@param response KiwitterFeedResponse
----@return number
 local function bucketWaitOf(response)
     if headerOf(response.headers, "x-ratelimit-remaining") ~= 0 then return 0 end
     local reset = headerOf(response.headers, "x-ratelimit-reset-after")
     return reset and math.ceil(reset * 1000) + RATE_MARGIN or 0
 end
 
----@param job KiwitterFeedJob
----@param status number
 local function warn(job, status)
     print(("^3[tgiann-phone] Kiwitter feed: Discord refused the %s of post #%d (HTTP %d), check config.webhooks.kiwitterFeed^7"):format(job.kind, job.postId, status))
 end
 
 ---Sends one job and returns how long the queue waits before the next request.
----@param job KiwitterFeedJob
----@return number
 local function run(job)
     local method, url, payload
     if job.kind == "create" then
@@ -380,7 +330,6 @@ local function pump()
     pumping = false
 end
 
----@param job KiwitterFeedJob
 local function push(job)
     if #queue >= QUEUE_MAX then
         if not fullWarned then
@@ -397,16 +346,12 @@ local function push(job)
 end
 
 ---Removes the waiting jobs that match.
----@param match fun(job: KiwitterFeedJob): boolean
 local function dropJobs(match)
     for i = #queue, 1, -1 do
         if match(queue[i]) then table.remove(queue, i) end
     end
 end
 
----@param postId number
----@param kind KiwitterFeedJobKind
----@return KiwitterFeedJob?
 local function waiting(postId, kind)
     for _, job in ipairs(queue) do
         if job.postId == postId and job.kind == kind then return job end
@@ -431,13 +376,10 @@ AddEventHandler("tgiann-phone:hook:socialPostUpdated", function(app, post)
 end)
 
 ---A delete toggle of the Discord feed settings (admin panel, Kiwitter), on unless set to false.
----@param name "deleteOnPostDelete"|"deleteOnAccountDelete"|"deleteOnBan"
----@return boolean
 local function deletes(name)
     return settings()[name] ~= false
 end
 
----@param postId number
 local function pushDelete(postId)
     if waiting(postId, "delete") then return end
     push({ kind = "delete", postId = postId, tries = 0 })
@@ -450,8 +392,6 @@ AddEventHandler("tgiann-phone:hook:socialPostDeleted", function(app, postId)
 end)
 
 ---Takes a profile off the channel: its waiting sends are dropped, its sent cards deleted when `toggle` is on.
----@param profileId number
----@param toggle "deleteOnAccountDelete"|"deleteOnBan"
 local function removeAuthor(profileId, toggle)
     dropJobs(function(job) return job.authorId == profileId end)
     if not deletes(toggle) then return end
@@ -473,3 +413,4 @@ AddEventHandler("tgiann-phone:hook:socialProfileBanned", function(app, profileId
     if app ~= APP or type(profileId) ~= "number" or not webhookUrl() then return end
     removeAuthor(profileId, "deleteOnBan")
 end)
+-- built from kiwitterFeed.tlua by cfx-lua-ls

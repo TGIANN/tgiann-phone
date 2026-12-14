@@ -1,7 +1,6 @@
+---@tlua nostrict
 ---Hand props of phone animations: removed when their owner drops or the resource stops.
 
----@param model string|number
----@return number
 local function modelKey(model)
     local hash = type(model) == "string" and joaat(model) or model
     return hash % 0x100000000
@@ -33,8 +32,6 @@ AdminPanel.OnApplied("animations", addModels)
 ---@type table<number, number[]> source -> net ids of the phone prop (and the selfie stick it hangs on)
 local props = {}
 
----@param netId number
----@param source number
 ---@return number? entity a phone prop this player made
 local function ownProp(netId, source)
     local entity = NetworkGetEntityFromNetworkId(netId)
@@ -43,7 +40,6 @@ local function ownProp(netId, source)
     return entity
 end
 
----@param source number
 local function deleteProp(source)
     local netIds = props[source]
     props[source] = nil
@@ -86,3 +82,4 @@ AddEventHandler("onResourceStop", function(resourceName)
         deleteProp(source)
     end
 end)
+-- built from animations.tlua by cfx-lua-ls

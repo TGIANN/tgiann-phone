@@ -1,13 +1,12 @@
+---@tlua nostrict
 ---Read-only billing data about the local player. Nothing here creates, pays or changes an invoice.
 
----@return boolean
 local function hasUnpaidInvoices()
     if not PhoneApps.isEnabled("billing") then return false end
     return lib.callback.await("tgiann-phone:billingReadHasUnpaidInvoices", false) == true
 end
 
 ---@param amount number compared with what the player still owes on unpaid invoices, invalid or negative counts as 0
----@return boolean
 local function hasUnpaidInvoicesOver(amount)
     if not PhoneApps.isEnabled("billing") then return false end
     local limit = tonumber(amount) or 0
@@ -15,14 +14,12 @@ local function hasUnpaidInvoicesOver(amount)
     return lib.callback.await("tgiann-phone:billingReadHasUnpaidInvoicesOver", false, limit) == true
 end
 
----@return BillingOpenInvoice[]
 local function getUnpaidInvoices()
     if not PhoneApps.isEnabled("billing") then return {} end
     local list = lib.callback.await("tgiann-phone:billingReadUnpaidInvoices", false)
     return type(list) == "table" and list or {}
 end
 
----@param options? BillingReceivedOptions
 ---@return BillingInvoice[] invoices open ones first, then the rest newest first
 ---@return boolean hasMore
 local function getReceivedInvoices(options)
@@ -41,7 +38,6 @@ local function getInvoice(id)
     return type(invoice) == "table" and invoice or nil
 end
 
----@return BillingSummary
 local function getBillingSummary()
     local summary = PhoneApps.isEnabled("billing") and lib.callback.await("tgiann-phone:billingReadSummary", false) or nil
     if type(summary) == "table" then return summary end
@@ -61,3 +57,4 @@ Export("GetUnpaidInvoices", getUnpaidInvoices)
 Export("GetReceivedInvoices", getReceivedInvoices)
 Export("GetInvoice", getInvoice)
 Export("GetBillingSummary", getBillingSummary)
+-- built from billing.tlua by cfx-lua-ls

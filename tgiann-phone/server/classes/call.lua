@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---One phone call: 1-on-1 or group, addressed by phone numbers. Audio is the
 ---phone's own (server/callVoice.lua + client/voice.lua on the Mumble
 ---natives): every state change rebuilds who hears whom. Fixed lines
@@ -33,7 +34,6 @@ Calls = {
 local function now() return os.time() * 1000 end
 
 ---Open, ready phones answering to a number.
----@param number string
 ---@return number[] sources
 function Calls.sourcesOf(number)
     local sources = {}
@@ -45,8 +45,6 @@ function Calls.sourcesOf(number)
     return sources
 end
 
----@param number string
----@return PhoneFixedLine?
 function Calls.fixedLine(number)
     for _, line in ipairs(config.calls.fixedLines) do
         if line.number == number then return line end
@@ -56,11 +54,8 @@ end
 
 ---How a line's members see a caller: `alias` replaces the number when the line hides it, `label` is the name shown
 ---(phone profile name when the line shows names). nil = the caller shows as is.
----@param line PhoneFixedLine
 ---@param caller string the number that brought the line into the call
----@param callId number
 ---@param hidden? boolean script call placed with a hidden number
----@return { number: string, alias?: string, label?: string }?
 function Calls.lineMask(line, caller, callId, hidden)
     local alias = (hidden or not line.revealNumber) and ("line-%d"):format(callId) or nil
     local name = line.revealName and not hidden
@@ -72,9 +67,6 @@ function Calls.lineMask(line, caller, callId, hidden)
 end
 
 ---The other party a phone's log row and summary name: the caller for everyone else, the first other seat for the caller.
----@param call PhoneCall
----@param number string
----@return string
 local function otherOf(call, number)
     if number ~= call.owner then return call.owner end
     for _, n in ipairs(call.order) do
@@ -89,8 +81,6 @@ Calls.lineCallsOff = {}
 
 ---Ready phones of players holding one of the jobs (fixed lines), skipping phones already in a call
 ---and the caller's own phone (an officer dialing the police line).
----@param line PhoneFixedLine
----@param exceptNumber? string
 ---@return number[] sources
 function Calls.fixedLineSources(line, exceptNumber)
     local sources = {}
@@ -106,15 +96,10 @@ function Calls.fixedLineSources(line, exceptNumber)
 end
 
 ---A number that was ever handed out (a phone can be off but still has a mailbox).
----@param number string
----@return boolean
 function Calls.numberExists(number)
     return MySQL.scalar.await("SELECT 1 FROM tgiann_phone_numbers WHERE number = ?", { number }) ~= nil
 end
 
----@param owner string
----@param blocked string
----@return boolean
 function Calls.isBlocked(owner, blocked)
     local found = MySQL.scalar.await(
         "SELECT 1 FROM tgiann_phone_blocked WHERE number = ? AND blocked = ?",
@@ -123,8 +108,6 @@ function Calls.isBlocked(owner, blocked)
     return found ~= nil
 end
 
----@param source number
----@return PhoneCall?
 function Calls.bySource(source)
     for _, call in pairs(Calls.byId) do
         if call:participantOf(source) then return call end
@@ -133,7 +116,6 @@ function Calls.bySource(source)
 end
 
 ---@param owner string caller's number
----@param ownerSource number
 function PhoneCall:constructor(owner, ownerSource)
     Calls.nextId += 1
     self.id = Calls.nextId
@@ -148,9 +130,7 @@ function PhoneCall:constructor(owner, ownerSource)
     self.participants[owner].joinedAt = self.startedAt
 end
 
----@param number string
 ---@param sources number[] phones that ring for this participant (several for fixed lines)
----@param state PhoneCallParticipantState
 function PhoneCall:addParticipant(number, sources, state)
     if self.participants[number] then
         for i, n in ipairs(self.order) do
@@ -176,8 +156,6 @@ function PhoneCall:addParticipant(number, sources, state)
 end
 
 ---The participant a player source belongs to (joined or still ringing on that phone).
----@param source number
----@return PhoneCallParticipant?
 function PhoneCall:participantOf(source)
     for _, p in pairs(self.participants) do
         if p.source == source and p.state == "joined" then return p end
@@ -191,8 +169,6 @@ function PhoneCall:participantOf(source)
 end
 
 ---The seat a phone holds or held in this call, left seats included (final views).
----@param source number
----@return PhoneCallParticipant?
 function PhoneCall:seatOf(source)
     local live = self:participantOf(source)
     if live then return live end
@@ -204,8 +180,6 @@ end
 
 ---How a job line seat sees a number in this call when the line hides callers: every number that is not a line gets
 ---an alias, so a member can not learn the caller through a third party either. nil = shown as is.
----@param number? string
----@return string?
 function PhoneCall:lineAlias(number)
     local mask = self.lineMask
     if not mask or not mask.alias or not number then return nil end
@@ -220,7 +194,6 @@ end
 
 ---Title and number a job line member's notification, log row or memo shows for another party.
 ---@param lineNumber string the line seat's number
----@param number string
 ---@return string title, string number
 function PhoneCall:lineShows(lineNumber, number)
     local mask = self.lineMask
@@ -229,7 +202,6 @@ function PhoneCall:lineShows(lineNumber, number)
     return label or FormatPhoneNumber(number), number
 end
 
----@return number
 function PhoneCall:joinedCount()
     local n = 0
     for _, p in pairs(self.participants) do
@@ -239,7 +211,6 @@ function PhoneCall:joinedCount()
 end
 
 ---Seats taken right now: joined phones plus pending rings.
----@return number
 function PhoneCall:seatCount()
     local n = 0
     for _, p in pairs(self.participants) do
@@ -249,12 +220,10 @@ function PhoneCall:seatCount()
 end
 
 ---A number that is done with this call can be reached by other calls again.
----@param number string
 function PhoneCall:releaseNumber(number)
     if Calls.byNumber[number] == self.id then Calls.byNumber[number] = nil end
 end
 
----@return boolean
 function PhoneCall:anyRinging()
     for _, p in pairs(self.participants) do
         if p.state == "ringing" then return true end
@@ -263,7 +232,6 @@ function PhoneCall:anyRinging()
 end
 
 ---Every source that should see this call's state.
----@return number[]
 function PhoneCall:sources()
     local list = {}
     for _, p in pairs(self.participants) do
@@ -277,7 +245,6 @@ function PhoneCall:sources()
 end
 
 ---Placed as a video call or someone in it streams their camera.
----@return boolean
 function PhoneCall:isVideo()
     if not config.videoCalls.active then return false end
     if self.video then return true end
@@ -288,8 +255,6 @@ function PhoneCall:isVideo()
 end
 
 ---A video call turns this seat's camera on when it connects, unless the call has no room for another camera.
----@param me PhoneCallParticipant?
----@return boolean
 function PhoneCall:videoFor(me)
     if not self:isVideo() then return false end
     local cameras = self:joinedCount() + ((me and me.state == "ringing") and 1 or 0)
@@ -297,8 +262,6 @@ function PhoneCall:videoFor(me)
 end
 
 ---State snapshot for one phone.
----@param source number
----@return PhoneCallView
 function PhoneCall:toView(source)
     local me = self:seatOf(source)
     -- An invite into a live call rings on this phone like a fresh incoming call
@@ -357,9 +320,6 @@ function PhoneCall:push(extraSources)
 end
 
 ---Rings a number (or a fixed line); the ring timeout marks it missed.
----@param number string
----@param sources number[]
----@param line? PhoneFixedLine
 ---@param invitedBy? string number that added this seat to a live call
 function PhoneCall:ring(number, sources, line, invitedBy)
     self:addParticipant(number, sources, "ringing")
@@ -389,8 +349,6 @@ function PhoneCall:ring(number, sources, line, invitedBy)
 end
 
 ---A ringing phone answered.
----@param source number
----@return boolean
 function PhoneCall:accept(source)
     local p = self:participantOf(source)
     if not p or p.state ~= "ringing" then return false end
@@ -428,7 +386,6 @@ function PhoneCall:syncVoice()
 end
 
 ---A ringing phone declined.
----@param source number
 function PhoneCall:decline(source)
     local p = self:participantOf(source)
     if not p or p.state ~= "ringing" then return end
@@ -464,7 +421,6 @@ function PhoneCall:decline(source)
 end
 
 ---Ring timeout ran out for a participant.
----@param number string
 function PhoneCall:missed(number)
     local p = self.participants[number]
     if not p or p.state ~= "ringing" then return end
@@ -489,7 +445,6 @@ function PhoneCall:missed(number)
 end
 
 ---A joined participant hangs up (or a ringing phone cancels its own call).
----@param source number
 function PhoneCall:hangup(source)
     local p = self:participantOf(source)
     if not p then return end
@@ -526,7 +481,6 @@ end
 
 ---Rings another number into an active call; it joins once that phone answers.
 ---@param source number inviter
----@param number string
 ---@return string? error lang key
 function PhoneCall:invite(source, number)
     local inviter = self:participantOf(source)
@@ -546,8 +500,6 @@ function PhoneCall:invite(source, number)
     return nil
 end
 
----@param source number
----@param on boolean
 function PhoneCall:setHold(source, on)
     local p = self:participantOf(source)
     if not p or p.state ~= "joined" then return end
@@ -556,8 +508,6 @@ function PhoneCall:setHold(source, on)
     self:push()
 end
 
----@param source number
----@param on boolean
 function PhoneCall:setMuted(source, on)
     local p = self:participantOf(source)
     if not p or p.state ~= "joined" then return end
@@ -566,8 +516,6 @@ function PhoneCall:setMuted(source, on)
     self:push()
 end
 
----@param source number
----@param on boolean
 function PhoneCall:setVideo(source, on)
     local p = self:participantOf(source)
     if not p or p.state ~= "joined" or p.video == on then return end
@@ -575,8 +523,6 @@ function PhoneCall:setVideo(source, on)
     self:push()
 end
 
----@param source number
----@param on boolean
 function PhoneCall:setSpeaker(source, on)
     local p = self:participantOf(source)
     if not p or p.state ~= "joined" then return end
@@ -586,7 +532,6 @@ function PhoneCall:setSpeaker(source, on)
 end
 
 ---Missed-call notification for the phone(s) of a number.
----@param p PhoneCallParticipant
 function PhoneCall:notifyMissed(p)
     local numbers = {}
     if p.line then
@@ -613,7 +558,6 @@ function PhoneCall:notifyMissed(p)
 end
 
 ---Ends the call for everyone, writes the logs.
----@param reason PhoneCallEndReason
 ---@param leaver? number source that hung up last (gets the final state too)
 function PhoneCall:finish(reason, leaver)
     if self.status == "ended" then return end
@@ -647,8 +591,6 @@ function PhoneCall:finish(reason, leaver)
 end
 
 ---Seconds a participant actually talked.
----@param p PhoneCallParticipant
----@return number?
 local function talkSeconds(p)
     if not p.joinedAt then return nil end
     return math.max(0, math.floor(((p.endedAt or now()) - p.joinedAt) / 1000))
@@ -717,8 +659,6 @@ function PhoneCall:notifySummary()
 end
 
 ---Where a dialed number leads: the ringing phones, or why it can not be reached.
----@param fromNumber string
----@param target string
 ---@return string? errorKey, number[]? sources, PhoneFixedLine? line
 function Calls.resolveTarget(fromNumber, target)
     if target == fromNumber then return "UI_CALL_ERR_SELF" end
@@ -748,8 +688,6 @@ function Calls.resolveTarget(fromNumber, target)
 end
 
 ---Starts a call from a phone.
----@param source number
----@param target string
 ---@param video? boolean placed as a video call
 ---@return string? errorKey, PhoneCall? call
 function Calls.start(source, target, video)
@@ -803,10 +741,7 @@ function Calls.start(source, target, video)
 end
 
 ---Starts a script call from a player under any caller number (skips the caller's own phone checks).
----@param source number
----@param callerNumber string
 ---@param target string digits
----@param hideNumber? boolean
 ---@return string? errorKey, PhoneCall? call
 function Calls.startAs(source, callerNumber, target, hideNumber)
     if Calls.byNumber[callerNumber] then return "UI_CALL_ERR_BUSY" end
@@ -821,3 +756,4 @@ function Calls.startAs(source, callerNumber, target, hideNumber)
     TriggerEvent("tgiann-phone:hook:callStarted", call.id)
     return nil, call
 end
+-- built from call.tlua by cfx-lua-ls

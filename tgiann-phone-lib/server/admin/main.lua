@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Admin helpers of the phone resources. The panel itself is the tgiann-lib admin lib (shared/admin/*.lua, /phoneadmin);
 ---this file keeps the admin check, the business pickers' helpers and the "waiting work" notice.
 
@@ -7,8 +8,6 @@ PhoneLibAdmin = {}
 ---@type table<string, { label: fun(): string, count: fun(): number, resource: string|nil }>
 PhoneLibAdmin.pendingExtra = {}
 
----@param src number
----@return boolean
 function PhoneLibAdmin.isAdmin(src)
     return Editable.isAdmin(src)
 end
@@ -17,8 +16,6 @@ end
 AdminPanel.IsAdmin = PhoneLibAdmin.isAdmin
 
 ---Texts of a module for every language: the keys of `langs` (a resource's config.langs) that start with one of the prefixes.
----@param langs table<string, table<string, string>>
----@param prefixes string[]
 ---@return table<string, table<string, string>> code -> key -> text
 function PhoneLibAdmin.texts(langs, prefixes)
     local out = {}
@@ -39,10 +36,6 @@ end
 
 ---Ownable business rules of the admin lists: an exact key name, "prefix*" for a group, or "@resource" for every
 ---business of one script.
----@param rule string
----@param keyName string
----@param ownerResource? string
----@return boolean
 function PhoneLibAdmin.ownableRuleMatches(rule, keyName, ownerResource)
     if rule == keyName then return true end
     if rule:sub(1, 1) == "@" then return ownerResource ~= nil and rule:sub(2) == ownerResource end
@@ -51,7 +44,6 @@ function PhoneLibAdmin.ownableRuleMatches(rule, keyName, ownerResource)
 end
 
 ---Every tgiann-lib ownable business for the admin pickers, named in the server language.
----@return { keyName: string, label: string, resource: string? }[]
 function PhoneLibAdmin.ownableBusinesses()
     local list = {}
     if not IsResourceStarted("tgiann-lib") then return list end
@@ -86,7 +78,6 @@ AddEventHandler("onResourceStop", function(resource)
 end)
 
 ---Pending work: told to an admin once, a few seconds after their character loads.
----@type table<number, boolean>
 local notified = {}
 
 RegisterNetEvent("tgiann-phone-lib:admin:playerLoaded", function()
@@ -108,3 +99,4 @@ end)
 AddEventHandler("playerDropped", function()
     notified[source] = nil
 end)
+-- built from main.tlua by cfx-lua-ls

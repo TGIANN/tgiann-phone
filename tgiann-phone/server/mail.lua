@@ -1,3 +1,4 @@
+---@tlua nostrict
 local PAGE_SIZE = 30
 local MAX_SUBJECT = 100
 local MAX_ADDRESS = 80
@@ -25,37 +26,24 @@ local FULL_COLUMNS = "m.id, m.sender, m.sender_name, m.recipient, m.subject, m.m
 
 MailService = {}
 
----@type table<number, boolean>
 local loadedSources = {}
----@type table<number, MailLogins>
 local loginCache = {}
----@type table<number, number>
 local sendBlockedUntil = {}
----@type table<number, { count: number, blockedUntil: number }>
 local failedLogins = {}
 
----@param value any
----@return boolean
 local function isTrue(value)
     return value == true or value == 1
 end
 
----@param value any
----@return string
 local function trim(value)
     if type(value) ~= "string" then return "" end
     return (value:gsub("^%s+", ""):gsub("%s+$", ""))
 end
 
----@param text string
----@return integer
 local function charLength(text)
     return utf8.len(text) or #text
 end
 
----@param text string
----@param limit integer
----@return string
 local function utf8Sub(text, limit)
     local length = utf8.len(text)
     if not length then return text:sub(1, limit) end
@@ -63,35 +51,26 @@ local function utf8Sub(text, limit)
     return text:sub(1, utf8.offset(text, limit + 1) - 1)
 end
 
----@param count integer
----@return string
 local function placeholders(count)
     return string.rep("?,", count):sub(1, -2)
 end
 
----@param value any
----@return table
 local function decodeList(value)
     if type(value) ~= "string" then return {} end
     local decoded = json.decode(value)
     return type(decoded) == "table" and decoded or {}
 end
 
----@param value any
----@return integer?
 local function toId(value)
     local number = tonumber(value)
     if not number or number ~= number or number < 1 or number >= 2147483648 then return nil end
     return math.floor(number)
 end
 
----@param errorKey string
----@return { ok: boolean, error: string }
 local function fail(errorKey)
     return { ok = false, error = errorKey }
 end
 
----@param value any
 ---@return string? address, string? localPart
 local function normalizeAddress(value)
     if type(value) ~= "string" then return nil end
@@ -103,8 +82,6 @@ local function normalizeAddress(value)
     return address, localPart
 end
 
----@param value any
----@return string?
 local function normalizeNewAddress(value)
     local address, localPart = normalizeAddress(value)
     if not address or not localPart then return nil end
@@ -113,33 +90,23 @@ local function normalizeNewAddress(value)
     return address
 end
 
----@param password any
----@return boolean
 local function isValidPassword(password)
     return type(password) == "string" and #password >= MIN_PASSWORD and #password <= MAX_PASSWORD
 end
 
----@param address string
----@return table?
 local function getExtraAccount(address)
     return MySQL.single.await("SELECT id, address, password FROM tgiann_phone_mail_accounts WHERE address = ?", { address })
 end
 
----@param address string
----@return boolean
 local function addressExists(address)
     if Accounts.getByEmail(address) then return true end
     return MySQL.scalar.await("SELECT 1 FROM tgiann_phone_mail_accounts WHERE address = ?", { address }) ~= nil
 end
 
----@param account PhoneAccount
----@return string
 local function primaryAddress(account)
     return account.email:lower()
 end
 
----@param accountId number
----@return MailLogins
 local function getLogins(accountId)
     local cached = loginCache[accountId]
     if cached then return cached end
@@ -147,7 +114,6 @@ local function getLogins(accountId)
         "SELECT address, active FROM tgiann_phone_mail_logins WHERE account_id = ? ORDER BY created_at, address",
         { accountId }
     )
-    ---@type MailLogins
     local logins = { list = {}, set = {} }
     for i = 1, #rows do
         local address = rows[i].address:lower()
@@ -159,22 +125,15 @@ local function getLogins(accountId)
     return loginCache[accountId]
 end
 
----@param account PhoneAccount
----@param address string
----@return boolean
 local function accountHasAddress(account, address)
     if primaryAddress(account) == address then return true end
     return getLogins(account.id).set[address] == true
 end
 
----@param account PhoneAccount
----@return string
 local function activeAddress(account)
     return getLogins(account.id).active or primaryAddress(account)
 end
 
----@param accountId number
----@param address string
 local function addLogin(accountId, address)
     local logins = getLogins(accountId)
     MySQL.update.await("UPDATE tgiann_phone_mail_logins SET active = 0 WHERE account_id = ?", { accountId })
@@ -189,8 +148,6 @@ local function addLogin(accountId, address)
     logins.active = address
 end
 
----@param accountId number
----@param address string
 local function removeLogin(accountId, address)
     local logins = getLogins(accountId)
     MySQL.update.await("DELETE FROM tgiann_phone_mail_logins WHERE account_id = ? AND address = ?", { accountId, address })
@@ -201,8 +158,6 @@ local function removeLogin(accountId, address)
     if logins.active == address then logins.active = nil end
 end
 
----@param account PhoneAccount
----@param address string
 local function setActive(account, address)
     local logins = getLogins(account.id)
     if address == primaryAddress(account) then
@@ -217,8 +172,6 @@ local function setActive(account, address)
     logins.active = address
 end
 
----@param account PhoneAccount
----@return MailBoot
 local function buildBoot(account)
     local primary = primaryAddress(account)
     local logins = getLogins(account.id)
@@ -250,24 +203,17 @@ local function buildBoot(account)
     }
 end
 
----@param source number
----@return PhoneSession?
 local function readySession(source)
     if not PhoneApps.isEnabled("mail") then return nil end
     return Sessions.getReady(source)
 end
 
----@param session PhoneSession
----@param value any
----@return string?
 local function resolveOwned(session, value)
     local address = normalizeAddress(value)
     if not address or not accountHasAddress(session.account, address) then return nil end
     return address
 end
 
----@param list any
----@return number[]
 local function sanitizeIds(list)
     local ids = {}
     if type(list) ~= "table" then return ids end
@@ -278,9 +224,6 @@ local function sanitizeIds(list)
     return ids
 end
 
----@param address string
----@param delta MailDelta
----@param exceptSource? number
 local function pushToAddress(address, delta, exceptSource)
     local targets = {}
     for source in pairs(loadedSources) do
@@ -294,15 +237,11 @@ local function pushToAddress(address, delta, exceptSource)
     end
 end
 
----@param text any
----@return string
 local function toPreview(text)
     if type(text) ~= "string" then return "" end
     return utf8Sub(trim((text:gsub("%s+", " "))), PREVIEW_LENGTH)
 end
 
----@param row table
----@return MailSummary
 local function toSummary(row)
     return {
         id = row.id,
@@ -319,8 +258,6 @@ local function toSummary(row)
     }
 end
 
----@param row table
----@return Mail
 local function toMail(row)
     local attachments = decodeList(row.attachments)
     local storedActions = decodeList(row.actions)
@@ -346,8 +283,6 @@ local function toMail(row)
     }
 end
 
----@param list any
----@param strict boolean
 ---@return string[]? urls, string? errorKey
 local function sanitizeAttachments(list, strict)
     local urls = {}
@@ -372,8 +307,6 @@ local function sanitizeAttachments(list, strict)
     return urls
 end
 
----@param list any
----@return MailAction[]
 local function sanitizeActions(list)
     local actions = {}
     if type(list) ~= "table" then return actions end
@@ -396,9 +329,6 @@ local function sanitizeActions(list)
     return actions
 end
 
----@param address string
----@param localPart string
----@return string
 local function mailboxDisplayName(address, localPart)
     local account = Accounts.getByEmail(address)
     local profileName = account and account.settings and account.settings.profileName
@@ -406,7 +336,6 @@ local function mailboxDisplayName(address, localPart)
     return localPart
 end
 
----@param from any
 ---@return string sender, string senderName, boolean isMailbox
 local function resolveScriptSender(from)
     local address, localPart
@@ -421,8 +350,6 @@ local function resolveScriptSender(from)
     return name, name, false
 end
 
----@param address string
----@return PhoneAccount[]
 local function recipientAccounts(address)
     local list, seen = {}, {}
     local primary = Accounts.getByEmail(address)
@@ -442,7 +369,6 @@ local function recipientAccounts(address)
     return list
 end
 
----@param mailIds number[]
 local function purgeOrphans(mailIds)
     if #mailIds == 0 then return end
     MySQL.update.await(
@@ -451,8 +377,6 @@ local function purgeOrphans(mailIds)
     )
 end
 
----@param data MailSendData
----@param player? { source: number, address: string, accountId: number }
 ---@return boolean ok, number|string idOrError, MailSummary? copy
 local function deliver(data, player)
     local strict = player ~= nil
@@ -547,7 +471,6 @@ local function deliver(data, player)
         end
     end
 
-    ---@type MailRecord
     local record = {
         id = id,
         to = to,
@@ -563,7 +486,6 @@ local function deliver(data, player)
     return true, id, sentCopy or inboxCopy
 end
 
----@param data MailSendData
 ---@return boolean ok, number|string idOrError
 function MailService.send(data)
     if not PhoneApps.isEnabled("mail") then return false, "UI_MAIL_ERR_DISABLED" end
@@ -573,7 +495,6 @@ function MailService.send(data)
 end
 
 ---@param address any full address or local part
----@param password any
 ---@return boolean ok, string? reason UI_MAIL_ERR_* lang key
 function MailService.createAccount(address, password)
     local normalized = normalizeNewAddress(address)
@@ -588,8 +509,6 @@ function MailService.createAccount(address, password)
     return true
 end
 
----@param phoneNumber any
----@return string?
 function MailService.getAddressByNumber(phoneNumber)
     if type(phoneNumber) ~= "string" and type(phoneNumber) ~= "number" then return nil end
     local account = Accounts.getByNumber(tostring(phoneNumber))
@@ -597,21 +516,16 @@ function MailService.getAddressByNumber(phoneNumber)
 end
 
 ---Lowercased full address (a bare local part gets the phone domain), nil when it is not valid.
----@param value any
----@return string?
 function MailService.normalizeAddress(value)
     return (normalizeAddress(value))
 end
 
 ---@param address string normalized address
----@return boolean
 function MailService.addressExists(address)
     return addressExists(address)
 end
 
 ---Addresses signed in on the phone account, its phone e-mail first.
----@param account PhoneAccount
----@return string[]
 function MailService.addressesOf(account)
     local list = { primaryAddress(account) }
     for _, address in ipairs(getLogins(account.id).list) do
@@ -620,8 +534,6 @@ function MailService.addressesOf(account)
     return list
 end
 
----@param id any
----@return boolean
 function MailService.delete(id)
     id = toId(id)
     if not id then return false end
@@ -635,8 +547,6 @@ function MailService.delete(id)
     return affected > 0
 end
 
----@param source number
----@return string?
 function MailService.getAccountForSource(source)
     local session = readySession(source)
     if not session then return nil end
@@ -644,10 +554,6 @@ function MailService.getAccountForSource(source)
 end
 
 ---Extra accounts: signs the address out of every phone unless dontLogOut. A phone email changes its phone account password.
----@param address any
----@param password any
----@param dontLogOut? boolean
----@return boolean
 function MailService.changePassword(address, password, dontLogOut)
     local normalized = normalizeAddress(address)
     if not normalized or not isValidPassword(password) then return false end
@@ -666,14 +572,11 @@ function MailService.changePassword(address, password, dontLogOut)
     return true
 end
 
----@param source number
----@return boolean
 local function isLoginThrottled(source)
     local entry = failedLogins[source]
     return entry ~= nil and os.time() < entry.blockedUntil
 end
 
----@param source number
 local function registerLoginFailure(source)
     local entry = failedLogins[source] or { count = 0, blockedUntil = 0 }
     entry.count += 1
@@ -905,3 +808,4 @@ AddEventHandler("playerDropped", function()
     sendBlockedUntil[source] = nil
     failedLogins[source] = nil
 end)
+-- built from mail.tlua by cfx-lua-ls

@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---GIF and sticker search for Messages through GIPHY. The key stays on the server.
 ---Every answer is cached in memory and in the database (survives restarts) and shared by all players: the same search
 ---or trending page is fetched from GIPHY once. Outgoing requests are counted per hour; past config.giphy.requestsPerHour
@@ -14,7 +15,6 @@ local KINDS = { gifs = true, stickers = true }
 ---@field at number fetched (os.time ms)
 ---@field result table
 
----@type table<string, GiphyCacheEntry>
 local memory = {}
 ---@type table<string, promise> GIPHY requests on their way, shared by everyone asking the same thing
 local inFlight = {}
@@ -25,7 +25,6 @@ local function now()
     return os.time() * 1000
 end
 
----@return boolean
 local function budgetLeft()
     local cutoff = now() - HOUR_MS
     local kept = {}
@@ -36,14 +35,11 @@ local function budgetLeft()
     return #sent < (tonumber(config.giphy.requestsPerHour) or 80)
 end
 
----@param text string
----@return string
 local function urlEncode(text)
     return (text:gsub("[^%w%-_%.~]", function(c) return ("%%%02X"):format(c:byte()) end))
 end
 
 ---@param item table GIPHY object
----@return table?
 local function toItem(item)
     local images = type(item.images) == "table" and item.images or {}
     local small = images.fixed_width or images.downsized or {}
@@ -52,8 +48,6 @@ local function toItem(item)
     return { id = item.id, url = url }
 end
 
----@param key string
----@return GiphyCacheEntry?
 local function cached(key)
     local hit = memory[key]
     if hit then return hit end
@@ -66,8 +60,6 @@ local function cached(key)
     return hit
 end
 
----@param key string
----@param result table
 local function store(key, result)
     local at = now()
     memory[key] = { at = at, result = result }
@@ -75,9 +67,6 @@ local function store(key, result)
 end
 
 ---One GIPHY call; nil when it failed.
----@param url string
----@param offset number
----@return table?
 local function fetch(url, offset)
     sent[#sent + 1] = now()
     local p = promise.new()
@@ -95,11 +84,7 @@ local function fetch(url, offset)
 end
 
 ---Fresh cache, else GIPHY (one request per key at a time), else the stale copy, else busy.
----@param key string
----@param url string
----@param offset number
 ---@param ttl number ms
----@return table
 local function answer(key, url, offset, ttl)
     local hit = cached(key)
     if hit and now() - hit.at < ttl then return hit.result end
@@ -148,3 +133,4 @@ CreateThread(function()
         end
     end
 end)
+-- built from giphy.tlua by cfx-lua-ls

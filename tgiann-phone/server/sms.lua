@@ -1,7 +1,7 @@
+---@tlua nostrict
 ---The phone's native Messages app: a Messenger instance addressed by phone
 ---numbers. Live messages reach every open phone answering to the number.
 
----@param source number
 ---@return string? number
 local function numberOf(source)
     local session = Sessions.getReady(source)
@@ -10,8 +10,6 @@ local function numberOf(source)
 end
 
 ---Preview line of a message without text: photo count or the shared card.
----@param message PhoneMessage
----@return string
 function NotificationTextOf(message)
     if message.body then return message.body end
     local attachment = message.attachment
@@ -33,7 +31,6 @@ function NotificationTextOf(message)
 end
 
 ---Next time a phone may text a job line (GetGameTimer ms).
----@type table<number, number>
 local lineTextAt = {}
 AddEventHandler("playerDropped", function() lineTextAt[source] = nil end)
 
@@ -110,3 +107,4 @@ lib.addCommand("phonefillsms", {
     end
     tgiLib.notif(source, ("Created %d test conversations"):format(count), "success")
 end)
+-- built from sms.tlua by cfx-lua-ls

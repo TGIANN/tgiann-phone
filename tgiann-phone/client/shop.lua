@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Phone store: clerk peds with a press-E prompt, the store panel lives in the phone NUI.
 Shop = {
     isOpen = false,
@@ -6,7 +7,6 @@ Shop = {
 }
 
 ---@param key string store record key
----@return string
 local function clerkName(key)
     return "tgiann_phone_shop_" .. key
 end
@@ -47,9 +47,6 @@ local function openShop(key)
     Editable.shopOpened()
 end
 
----@param result table
----@param successKey string
----@param ... any
 local function notifyResult(result, successKey, ...)
     if result and result.ok then
         tgiLib.notif(t(successKey, ...), "success")
@@ -143,7 +140,6 @@ local function buildStores()
 end
 
 ---The store settings the world uses: a price or phone list edit does not rebuild the clerks.
----@return string
 local function worldSettings()
     local cfg = config.shop
     return json.encode({ cfg.active, cfg.interact, cfg.blip })
@@ -165,3 +161,4 @@ AdminPanel.OnChange("shopLocations", nil, buildStores)
 AddEventHandler("onResourceStop", function(resource)
     if resource == cache.resource then destroyStores() end
 end)
+-- built from shop.tlua by cfx-lua-ls

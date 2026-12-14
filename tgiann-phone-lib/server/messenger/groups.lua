@@ -1,12 +1,10 @@
+---@tlua nostrict
 ---Group conversations of a Messenger instance: owner / admin / member roles, system lines for every change.
 
 local MAX_TITLE = 60
 local MAX_DESCRIPTION = 200
 local DEFAULT_MAX_MEMBERS = 64
 
----@param value any
----@param max number
----@return string?
 local function cleanText(value, max)
     if type(value) ~= "string" then return nil end
     value = value:gsub("%c", ""):match("^%s*(.-)%s*$")
@@ -14,29 +12,20 @@ local function cleanText(value, max)
     return ClipText(value, max)
 end
 
----@param value any
----@return string?
 local function cleanUrl(value)
     return type(value) == "string" and value:match("^https?://") and value:sub(1, 255) or nil
 end
 
----@return number
 local function now()
     return os.time() * 1000
 end
 
----@param self Messenger
----@return number
 local function maxMembers(self)
     return self.hooks.maxGroupMembers and tonumber(self.hooks.maxGroupMembers()) or DEFAULT_MAX_MEMBERS
 end
 
 ---System line in a group ("X added Y"): the UI renders it from the key and the addresses.
 ---@param self Messenger
----@param conversationId number
----@param by string
----@param key string
----@param extra? table
 function Messenger:systemLine(conversationId, by, key, extra)
     local payload = extra or {}
     payload.key = key
@@ -45,8 +34,6 @@ function Messenger:systemLine(conversationId, by, key, extra)
 end
 
 ---Creates a group with the creator as owner.
----@param ownerAddress string
----@param data { title: string, avatarUrl?: string, description?: string, members: string[] }
 ---@return number? conversationId
 ---@return string? error
 function Messenger:createGroup(ownerAddress, data)
@@ -84,10 +71,6 @@ function Messenger:createGroup(ownerAddress, data)
     return id
 end
 
----@param self Messenger
----@param address string
----@param conversationId number
----@return boolean
 local function isGroupAdmin(self, address, conversationId)
     local conversation = Messenger.conversationRow(conversationId)
     if not conversation or conversation.app ~= self.app or conversation.kind ~= "group" then return false end
@@ -96,10 +79,6 @@ local function isGroupAdmin(self, address, conversationId)
 end
 
 ---Group name / picture / description change (owner and admins).
----@param address string
----@param conversationId number
----@param data { title?: string, avatarUrl?: string, description?: string }
----@return boolean
 function Messenger:updateGroup(address, conversationId, data)
     if not isGroupAdmin(self, address, conversationId) then return false end
     local title = data.title ~= nil and cleanText(data.title, MAX_TITLE) or nil
@@ -121,9 +100,6 @@ function Messenger:updateGroup(address, conversationId, data)
 end
 
 ---Adds people to a group (owner and admins).
----@param address string
----@param conversationId number
----@param targets string[]
 ---@return boolean
 ---@return string? error
 function Messenger:addMembers(address, conversationId, targets)
@@ -149,8 +125,6 @@ function Messenger:addMembers(address, conversationId, targets)
 end
 
 ---Someone joins a group on their own (the consumer checked the right to: a community, a password...).
----@param address string
----@param conversationId number
 ---@return boolean
 ---@return string? error
 function Messenger:join(address, conversationId)
@@ -168,7 +142,6 @@ function Messenger:join(address, conversationId)
 end
 
 ---Owner hands the group to the oldest admin, else the oldest member, when leaving.
----@param conversationId number
 local function promoteNextOwner(conversationId)
     local nextOwner = MySQL.scalar.await(
         "SELECT address FROM tgiann_phone_conversation_members WHERE conversation_id = ? ORDER BY FIELD(role, 'admin', 'member'), joined_at LIMIT 1",
@@ -180,10 +153,7 @@ local function promoteNextOwner(conversationId)
 end
 
 ---Removes a member (owner and admins; admins cannot remove the owner or other admins), or the caller leaves.
----@param address string
----@param conversationId number
 ---@param target string? nil = leave
----@return boolean
 function Messenger:removeMember(address, conversationId, target)
     local conversation = Messenger.conversationRow(conversationId)
     if not conversation or conversation.app ~= self.app or conversation.kind ~= "group" then return false end
@@ -208,11 +178,6 @@ function Messenger:removeMember(address, conversationId, target)
 end
 
 ---Owner promotes a member to admin or takes it back.
----@param address string
----@param conversationId number
----@param target string
----@param admin boolean
----@return boolean
 function Messenger:setAdmin(address, conversationId, target, admin)
     if self:roleOf(address, conversationId) ~= "owner" or target == address then return false end
     local targetRole = self:roleOf(target, conversationId)
@@ -225,3 +190,4 @@ function Messenger:setAdmin(address, conversationId, target, admin)
     self:deliverConversation(conversationId, self:membersOf(conversationId))
     return true
 end
+-- built from groups.tlua by cfx-lua-ls

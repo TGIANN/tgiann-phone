@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---TGIANN Voice support. While tgiann-voice runs it measures the cell signal for calls from this phone's towers, dead
 ---zones and signal settings (pushed here, again on every panel edit and whenever tgiann-voice starts), its jammers
 ---included; SignalStore reads the bars from it. The phone keeps its own call effect and routing.
@@ -7,12 +8,10 @@ local TOWERS, ZONES = "signalTowers", "signalZones"
 
 PhoneVoice = {}
 
----@return boolean
 function PhoneVoice.running()
     return GetResourceState(VOICE) == "started"
 end
 
----@param source number
 ---@return number bars 0-4
 function PhoneVoice.bars(source)
     local ok, bars = pcall(function() return exports[VOICE]:getPlayerSignal(source, "phone") end)
@@ -20,22 +19,17 @@ function PhoneVoice.bars(source)
 end
 
 ---Voice settings as they ran before the phone set them, given back when the phone stops
----@type table<string, any>?
 local saved
 ---What the phone set last: a setting someone changed since keeps their value when the phone stops
----@type table<string, any>
 local pushed = {}
 local ready = false
 
 ---A setting as tgiann-voice runs it (checked, with its default)
----@param key string
----@return any
 local function voiceSetting(key)
     return GlobalState[("%s:setting:%s"):format(VOICE, key)]
 end
 
 ---The phone's towers and zones, for calls only: the radio keeps tgiann-voice's own map
----@return { towers: table[], zones: table[] }
 local function signalSet()
     local towers, zones = {}, {}
     for _, row in pairs(AdminPanel.All(TOWERS)) do
@@ -110,3 +104,4 @@ AddEventHandler("onResourceStop", function(resource)
     end
     if any then pcall(function() exports[VOICE]:setConfig({ settings = restore }) end) end
 end)
+-- built from voiceBridge.tlua by cfx-lua-ls

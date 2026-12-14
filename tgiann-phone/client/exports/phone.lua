@@ -1,3 +1,4 @@
+---@tlua nostrict
 PhoneExports = {}
 
 ---Opens the phone in the background (the usual open checks still apply).
@@ -62,7 +63,6 @@ local function isFlightModeOn()
     return Phone.settings.flightMode == true
 end
 
----@param value any
 ---@return string digits "" when empty
 local function digitsOf(value)
     if type(value) == "number" then value = ("%d"):format(math.floor(value)) end
@@ -126,3 +126,4 @@ Export("GetPhoneNumber", getPhoneNumber)
 Export("GetPhoneSettings", getPhoneSettings)
 Export("IsFlightModeOn", isFlightModeOn)
 Export("HasPhone", hasPhone)
+-- built from phone.tlua by cfx-lua-ls

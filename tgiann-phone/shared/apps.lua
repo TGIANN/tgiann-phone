@@ -1,3 +1,4 @@
+---@tlua nostrict
 PhoneApps = {}
 
 PhoneApps.CORE = { phone = true, settings = true, appmarket = true, mail = true }
@@ -34,9 +35,6 @@ PhoneApps.META = {
     health = { category = "health", size = 22840, developer = "TGIANN", addedAt = 1792540800000 },
 }
 
----@param list string[]?
----@param id string
----@return boolean
 local function listed(list, id)
     if type(list) ~= "table" then return false end
     for i = 1, #list do
@@ -46,16 +44,13 @@ local function listed(list, id)
 end
 
 ---Turned off in the admin panel (Apps tab). Custom app ids are always on.
----@param id string
----@return boolean
 function PhoneApps.isEnabled(id)
     if PhoneApps.CORE[id] then return true end
     return not listed(config.disabledApps, id)
 end
 
----@param id string
----@return boolean
 function PhoneApps.isDefaultInstalled(id)
     if PhoneApps.SYSTEM[id] then return true end
     return not listed(config.marketOnlyApps, id)
 end
+-- built from apps.tlua by cfx-lua-ls

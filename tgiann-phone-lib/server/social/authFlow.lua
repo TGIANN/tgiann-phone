@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---E-mail side of the social app accounts, shared by every phone: sign up with an e-mail code, login by e-mail,
 ---password reset and e-mail change. Each app registers an adapter once; the adapter's `mail` carries the phone's
 ---own mail system (tgiann-phone Mail, LB, 17mov, codem, sd-phone, cylex_phone) and the mail texts.
@@ -5,18 +6,12 @@ SocialAuthFlow = {}
 
 local PURPOSES = { signup = true, reset = true, email = true }
 
----@type table<string, SocialAuthAdapter>
 local adapters = {}
 
----@param app string
----@param adapter SocialAuthAdapter
 function SocialAuthFlow.register(app, adapter)
     adapters[app] = adapter
 end
 
----@param errorKey string
----@param extra? table
----@return table
 local function fail(errorKey, extra)
     local result = extra or {}
     result.ok = false
@@ -25,8 +20,6 @@ local function fail(errorKey, extra)
 end
 
 ---"j***@domain" for phones that must not see the full address.
----@param address string?
----@return string?
 function SocialAuthFlow.mask(address)
     if type(address) ~= "string" then return nil end
     local localPart, domain = address:match("^(.-)@(.+)$")
@@ -35,9 +28,6 @@ function SocialAuthFlow.mask(address)
 end
 
 ---Profile by handle (with or without @) or by e-mail.
----@param app string
----@param login any
----@return SocialProfileRow?
 function SocialAuthFlow.findByLogin(app, login)
     local text = SocialApp.trim(login)
     if not text or text == "" then return nil end
@@ -49,8 +39,6 @@ function SocialAuthFlow.findByLogin(app, login)
     return SocialProfiles.getByHandle(app, (text:gsub("^@", "")))
 end
 
----@param adapter SocialAuthAdapter
----@param value any
 ---@return string? address
 ---@return string? error
 local function cleanAddress(adapter, value)
@@ -60,20 +48,11 @@ local function cleanAddress(adapter, value)
     return address
 end
 
----@param app string
----@return number
 local function minutes(app)
     return math.floor(SocialAuthCodes.settings(app).ttl / 60000)
 end
 
 ---Issues a code and mails it; a failed mail gives the cooldown back.
----@param app string
----@param adapter SocialAuthAdapter
----@param purpose SocialAuthPurpose
----@param address string
----@param profileId number?
----@param payload table?
----@param vars { displayName?: string, handle?: string }
 ---@return boolean sent
 ---@return number wait seconds before the next code
 local function sendCode(app, adapter, purpose, address, profileId, payload, vars)
@@ -85,21 +64,12 @@ local function sendCode(app, adapter, purpose, address, profileId, payload, vars
 end
 
 ---A live code already waiting for the same requester keeps the flow going instead of an error.
----@param app string
----@param purpose SocialAuthPurpose
----@param address string
----@param owns fun(row: SocialAuthCodeRow): boolean
----@return SocialAuthCodeRow?
 local function pendingOf(app, purpose, address, owns)
     local row = SocialAuthCodes.latest(app, purpose, address)
     if row and SocialAuthCodes.isLive(row) and owns(row) then return row end
     return nil
 end
 
----@param source number
----@param data any
----@param cb fun(app: string, adapter: SocialAuthAdapter, ctx: SocialAuthContext, data: table): table
----@return table
 local function withApp(source, data, cb)
     if type(data) ~= "table" then return fail("UI_SOCIAL_MSG_FAILED") end
     local adapter = type(data.app) == "string" and adapters[data.app] or nil
@@ -110,10 +80,6 @@ local function withApp(source, data, cb)
 end
 
 ---Signed-in owner of an unbanned profile.
----@param source number
----@param data any
----@param cb fun(app: string, adapter: SocialAuthAdapter, profile: SocialProfileRow, data: table): table
----@return table
 local function withOwner(source, data, cb)
     return withApp(source, data, function(app, adapter, ctx)
         local profile = ctx.profile
@@ -124,10 +90,6 @@ local function withOwner(source, data, cb)
     end)
 end
 
----@param app string
----@param adapter SocialAuthAdapter
----@param login any
----@return table
 local function startReset(app, adapter, login)
     local row = SocialAuthFlow.findByLogin(app, login)
     if not row or not row.email or not adapter.mail.enabled() then return { ok = true } end
@@ -283,10 +245,6 @@ end
 
 ---"Log in with Mail": the player's own mailboxes prove the address, no code and no password. Only addresses the
 ---phone is signed into count (codem cannot list them, so the option stays empty there).
----@param adapter SocialAuthAdapter
----@param ctx SocialAuthContext
----@param source number
----@return string[]
 local function ownAddresses(adapter, ctx, source)
     if not adapter.mail.enabled() then return {} end
     local list = {}
@@ -335,3 +293,4 @@ function SocialAuthFlow.mailContinue(source, data)
         return adapter.signedUp(source, ctx.accountId, created)
     end)
 end
+-- built from authFlow.tlua by cfx-lua-ls

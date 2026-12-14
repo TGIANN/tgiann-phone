@@ -1,10 +1,10 @@
+---@tlua nostrict
 ---tgiann-realparking backend (config.garage.useTgiannRealparking): vehicles, valet take-out and sharing
 ---all go through realparking exports.
 GarageRealparking = {}
 
 local RES = "tgiann-realparking"
 
----@return boolean
 function GarageRealparking.active()
     return config.garage.useTgiannRealparking == true and IsResourceStarted(RES)
 end
@@ -12,9 +12,7 @@ end
 local STATES = { garaged = true, out = true, impounded = true }
 
 ---@param row table GetPlayerVehicleDetails row
----@param kind "car"|"air"|"boat"
 ---@param from? vector3 player coords, picks the nearest impound
----@return PhoneVehicleImpound?
 local function impoundOf(row, kind, from)
     local impound = type(row.impound) == "table" and row.impound or nil
     if not impound then return nil end
@@ -30,9 +28,6 @@ local function impoundOf(row, kind, from)
 end
 
 ---@param row table GetPlayerVehicleDetails row
----@param citizenid string
----@param from? vector3
----@return GarageEntry?
 local function fromRow(row, citizenid, from)
     local plate = GarageUtil.plate(row.plate)
     if not plate then return nil end
@@ -76,10 +71,7 @@ local function fromRow(row, citizenid, from)
     return { vehicle = vehicle, props = props, ownerCid = ownerCid, parked = parked }
 end
 
----@param citizenid string
----@param job? string
 ---@param from? vector3 player coords
----@return GarageEntry[]
 function GarageRealparking.list(citizenid, job, from)
     local rows = exports[RES]:GetPlayerVehicleDetails(citizenid, job) or {}
     local list = {}
@@ -90,46 +82,33 @@ function GarageRealparking.list(citizenid, job, from)
     return list
 end
 
----@return boolean
 function GarageRealparking.canTakeOut()
     return true
 end
 
 ---Removes the parked record of a vehicle that the valet just spawned.
----@param entry GarageEntry
----@return boolean
 function GarageRealparking.takeOut(entry)
     if entry.vehicle.state ~= "garaged" then return true end
     return exports[RES]:TakeVehicleOut(entry.vehicle.plate) == true
 end
 
----@param plate string
----@return { cid: string, name: string }[]
 function GarageRealparking.shares(plate)
     return exports[RES]:GetVehicleShares(plate) or {}
 end
 
----@param ownerCid string
----@param plate string
----@param targetCid string
 ---@return boolean ok, string? error realparking error key
 function GarageRealparking.share(ownerCid, plate, targetCid)
     local ok, err = exports[RES]:ShareVehicle(ownerCid, plate, targetCid)
     return ok == true, err
 end
 
----@param ownerCid string
----@param plate string
----@param targetCid string
 ---@return boolean ok, string? error realparking error key
 function GarageRealparking.unshare(ownerCid, plate, targetCid)
     local ok, err = exports[RES]:UnshareVehicle(ownerCid, plate, targetCid)
     return ok == true, err
 end
 
----@param plate string
----@param citizenid string
----@return boolean
 function GarageRealparking.isSharedWith(plate, citizenid)
     return exports[RES]:IsVehicleSharedWith(plate, citizenid) == true
 end
+-- built from realparking.tlua by cfx-lua-ls

@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Where a player's phone identity (account id + number + device counter) lives.
 ---Item metadata mode (usePhoneItem + usePhoneAsMetadata): on the used phone item's
 ---metadata (phones are physical, tradable).
@@ -8,30 +9,22 @@ DeviceStore = Class("DeviceStore")
 
 function DeviceStore:constructor() end
 
----@param session PhoneSession
----@return PhoneDeviceData?
 function DeviceStore:get(session) ---@diagnostic disable-line: unused-local
     error("DeviceStore:get must be implemented")
 end
 
----@param session PhoneSession
----@param deviceData PhoneDeviceData
 ---@return boolean written
 function DeviceStore:set(session, deviceData) ---@diagnostic disable-line: unused-local
     error("DeviceStore:set must be implemented")
 end
 
 ---Writes the SIM card inserted in this phone (nil = SIM removed).
----@param session PhoneSession
----@param simNumber string|nil
----@param simGen number|nil
 ---@return boolean written
 function DeviceStore:updateSim(session, simNumber, simGen) ---@diagnostic disable-line: unused-local
     error("DeviceStore:updateSim must be implemented")
 end
 
 ---Removes the account link from this phone; the SIM and the phone uid stay.
----@param session PhoneSession
 ---@return boolean written
 function DeviceStore:unlink(session) ---@diagnostic disable-line: unused-local
     error("DeviceStore:unlink must be implemented")
@@ -45,10 +38,6 @@ local SIM_KEYS = { "sim", "simGen" }
 local ACCOUNT_KEYS = { "id", "number", "device" }
 
 ---Merges the given keys onto the item's current metadata (other keys like durability stay).
----@param session PhoneSession
----@param values table
----@param keys string[]
----@return boolean
 local function writeItemKeys(session, values, keys)
     if not session:checkItem() then
         DebugLog("ItemDeviceStore write skipped, the phone item is gone, source:", session.source)
@@ -66,8 +55,6 @@ local function writeItemKeys(session, values, keys)
     return true
 end
 
----@param session PhoneSession
----@return PhoneDeviceData?
 function ItemDeviceStore:get(session)
     local info = session.itemInfo
     if not info or (not info.id and not info.sim and not info.uid) then return nil end
@@ -81,23 +68,14 @@ function ItemDeviceStore:get(session)
     }
 end
 
----@param session PhoneSession
----@param deviceData PhoneDeviceData
----@return boolean
 function ItemDeviceStore:set(session, deviceData)
     return writeItemKeys(session, deviceData, DEVICE_KEYS)
 end
 
----@param session PhoneSession
----@param simNumber string|nil
----@param simGen number|nil
----@return boolean
 function ItemDeviceStore:updateSim(session, simNumber, simGen)
     return writeItemKeys(session, { sim = simNumber, simGen = simNumber and simGen or nil }, SIM_KEYS)
 end
 
----@param session PhoneSession
----@return boolean
 function ItemDeviceStore:unlink(session)
     return writeItemKeys(session, {}, ACCOUNT_KEYS)
 end
@@ -106,8 +84,6 @@ end
 CitizenDeviceStore = Class("CitizenDeviceStore", DeviceStore)
 
 ---account_id 0 = the phone was erased, only the SIM columns still matter.
----@param session PhoneSession
----@return PhoneDeviceData?
 function CitizenDeviceStore:get(session)
     local row = MySQL.single.await(
         "SELECT account_id, device, sim_number, sim_generation FROM tgiann_phone_citizen_devices WHERE citizenid = ?",
@@ -125,9 +101,6 @@ function CitizenDeviceStore:get(session)
     }
 end
 
----@param session PhoneSession
----@param deviceData PhoneDeviceData
----@return boolean
 function CitizenDeviceStore:set(session, deviceData)
     MySQL.query.await(
         "INSERT INTO tgiann_phone_citizen_devices (citizenid, account_id, device) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE account_id = VALUES(account_id), device = VALUES(device)",
@@ -136,10 +109,6 @@ function CitizenDeviceStore:set(session, deviceData)
     return true
 end
 
----@param session PhoneSession
----@param simNumber string|nil
----@param simGen number|nil
----@return boolean
 function CitizenDeviceStore:updateSim(session, simNumber, simGen)
     if simNumber then
         MySQL.update.await(
@@ -155,8 +124,6 @@ function CitizenDeviceStore:updateSim(session, simNumber, simGen)
     return true
 end
 
----@param session PhoneSession
----@return boolean
 function CitizenDeviceStore:unlink(session)
     MySQL.update.await(
         "UPDATE tgiann_phone_citizen_devices SET account_id = 0, device = 0 WHERE citizenid = ?",
@@ -178,3 +145,4 @@ CreateThread(function()
     end
     ActiveDeviceStore = itemMetadataMode and ItemDeviceStore:new() or CitizenDeviceStore:new()
 end)
+-- built from deviceStore.tlua by cfx-lua-ls

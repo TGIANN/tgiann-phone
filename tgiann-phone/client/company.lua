@@ -1,25 +1,20 @@
+---@tlua nostrict
 ---Company messages and the player's company calls switch (server/company.lua).
 
 local companyCalls = true
 
----@param company string
----@param message? string
----@param anonymous? boolean
 ---@return number? messageId
 local function sendCompanyMessage(company, message, anonymous)
     return lib.callback.await("tgiann-phone:companyMessage", false, company, message, nil, anonymous == true)
 end
 
----@param company string
 ---@param coords? vector3 the player's position when left out
----@param anonymous? boolean
 ---@return number? messageId
 local function sendCompanyCoords(company, coords, anonymous)
     local point = coords or GetEntityCoords(cache.ped)
     return lib.callback.await("tgiann-phone:companyMessage", false, company, nil, { x = point.x, y = point.y }, anonymous == true)
 end
 
----@param enabled boolean
 ---@return boolean enabled
 local function setCompanyCalls(enabled)
     companyCalls = enabled == true
@@ -49,7 +44,6 @@ end)
 local baseNotificationClicked = Editable.onNotificationClicked
 
 -- A company message's buttons open as a context menu on tap
----@param data PhoneNotificationData
 ---@diagnostic disable-next-line: duplicate-set-field
 function Editable.onNotificationClicked(data)
     baseNotificationClicked(data)
@@ -65,3 +59,4 @@ function Editable.onNotificationClicked(data)
     end
     PhoneExports.showPhoneContextMenu({ title = data.title, buttons = list })
 end
+-- built from company.tlua by cfx-lua-ls

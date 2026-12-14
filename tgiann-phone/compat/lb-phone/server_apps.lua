@@ -1,3 +1,4 @@
+---@tlua nostrict
 -- lb-phone compatibility (server): phone & user, notifications, contacts, wallet, security, mail and messages.
 -- Every export here only translates lb-phone arguments and return values to tgiann-phone's own exports.
 
@@ -46,8 +47,6 @@ end)
 
 -- AirShare: the phone's TDrop. A script share needs no range and ignores the receiver's TDrop switch
 
----@param shareType string
----@param shareData table
 ---@return table? request TDropSend data without target
 local function airShareRequest(shareType, shareData)
     if shareType == "image" then
@@ -72,11 +71,6 @@ local function airShareRequest(shareType, shareData)
     return nil
 end
 
----@param sender any
----@param target any
----@param shareType any
----@param shareData any
----@return boolean
 local function airShare(sender, target, shareType, shareData)
     sender, target = tonumber(sender), tonumber(target)
     if not sender or not target or type(shareData) ~= "table" then return false end
@@ -134,8 +128,6 @@ end)
 -- Notifications
 
 ---lb-phone notification data to this phone's notification. Buttons and thumbnails ride along in clickData.lbPhone.
----@param data LbNotification
----@return PhoneNotificationData
 local function toNotification(data)
     local avatarUrl = IsImageUrlAllowed(data.avatar)
     if not avatarUrl and data.showAvatar then avatarUrl = "" end
@@ -279,12 +271,6 @@ end)
 
 -- Messages
 
----@param from any
----@param to any
----@param message any
----@param attachments any
----@param channelId any
----@return { channelId: number, messageId: number }?
 local function sendMessage(from, to, message, attachments, channelId)
     local ok, result = PhoneExports.sendSms(from, to, { body = message, media = attachments, conversationId = channelId })
     if not ok or type(result) ~= "table" then return nil end
@@ -321,3 +307,4 @@ AddEventHandler("tgiann-phone:hook:messageSent", function(app, fromAddress, toAd
         attachments = message.media and json.encode(message.media) or nil,
     })
 end)
+-- built from server_apps.tlua by cfx-lua-ls

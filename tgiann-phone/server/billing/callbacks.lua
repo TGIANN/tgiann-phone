@@ -1,8 +1,6 @@
+---@tlua nostrict
 ---Billing app NUI callbacks. The snapshot is sent once per session, deltas keep it fresh.
 
----@param source number
----@param cb fun(session: PhoneSession): table
----@return table
 local function withSession(source, cb)
     if not PhoneApps.isEnabled("billing") then return { ok = false, error = "UI_BILLING_UNAVAILABLE" } end
     local session = BillingService.readySession(source)
@@ -10,9 +8,6 @@ local function withSession(source, cb)
     return cb(session)
 end
 
----@param session PhoneSession
----@param box "received"|"sent"
----@param offset number
 ---@return BillingInvoice[] invoices
 ---@return boolean hasMore
 local function listBox(session, box, offset)
@@ -227,3 +222,4 @@ lib.callback.register("tgiann-phone:billingCitizenDebts", function(source, data)
         return { ok = true, summary = BillingStore.summary(citizenid), invoices = invoices }
     end)
 end)
+-- built from callbacks.tlua by cfx-lua-ls

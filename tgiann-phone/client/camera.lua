@@ -1,3 +1,4 @@
+---@tlua nostrict
 local ANCHOR_CHECK_MS = 200
 
 ---The selfie / back lens camera runs in tgiann-phone-lib. This mirrors its state for the phone's animations
@@ -53,7 +54,6 @@ AddEventHandler("onClientResourceStart", function(resource)
     if resource == "tgiann-phone-lib" then offerStick() end
 end)
 
----@return number|false
 local function propAnchor()
     return PhoneAnimations and PhoneAnimations.propEntity() or false
 end
@@ -111,8 +111,6 @@ end
 ---camera (PhoneController close paths); picking it up brings it back while the stream runs (PhoneController:open),
 ---or the stream would show the third-person view.
 ---Each streamer is tracked on its own: one ending does not drop the camera another still streams from.
----@param owner string
----@param on boolean
 function PhoneCamera.setStreaming(owner, on)
     PhoneCamera.streamers[owner] = on or nil
     PhoneCamera.streaming = next(PhoneCamera.streamers) ~= nil
@@ -128,8 +126,6 @@ AddEventHandler("onClientResourceStop", function(resource)
     if PhoneCamera.streamers[resource] then PhoneCamera.setStreaming(resource, false) end
 end)
 
----@param dx number
----@param dy number
 function PhoneCamera.look(dx, dy)
     PhoneLib:CameraLook(dx, dy)
 end
@@ -268,3 +264,4 @@ AddEventHandler("onResourceStop", function(resourceName)
     if resourceName ~= cache.resource then return end
     PhoneCamera.stop()
 end)
+-- built from camera.tlua by cfx-lua-ls

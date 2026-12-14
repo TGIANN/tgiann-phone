@@ -1,17 +1,15 @@
+---@tlua nostrict
 ---Battery of every physical phone (Find device id). The client runs the drain and reports the level; the server keeps
 ---it per device, hands it to whoever uses that phone next and writes it to the database every few minutes.
 
 local SAVE_INTERVAL_MS = 300000
 
----@type table<string, { level: number, dirty: boolean }>
 local levels = {}
 ---@type table<number, string> source -> device id its level belongs to
 local deviceOf = {}
 
 BatteryStore = {}
 
----@param deviceId string
----@return number
 local function levelOf(deviceId)
     local entry = levels[deviceId]
     if entry then return entry.level end
@@ -21,7 +19,6 @@ local function levelOf(deviceId)
     return entry.level
 end
 
----@param deviceId string
 local function save(deviceId)
     local entry = levels[deviceId]
     if not entry or not entry.dirty then return end
@@ -32,31 +29,23 @@ local function save(deviceId)
     )
 end
 
----@param source number
----@return string?
 local function currentDevice(source)
     local session = Sessions.get(source)
     return session and session:getDeviceId() or nil
 end
 
 ---Battery percent of the phone the player uses (100 with the battery off or without a phone).
----@param source number
----@return number
 function BatteryStore.get(source)
     if not config.battery.active then return 100 end
     local deviceId = currentDevice(source)
     return deviceId and levelOf(deviceId) or 100
 end
 
----@param source number
----@return boolean
 function BatteryStore.isDead(source)
     return config.battery.active and BatteryStore.get(source) <= 0
 end
 
 ---Sets the level of the player's phone and tells their client.
----@param source number
----@param level number
 function BatteryStore.set(source, level)
     local deviceId = currentDevice(source)
     if not deviceId then return end
@@ -66,7 +55,6 @@ function BatteryStore.set(source, level)
     TriggerClientEvent("tgiann-phone:battery", source, levels[deviceId].level)
 end
 
----@param source number
 function BatteryStore.save(source)
     local deviceId = deviceOf[source] or currentDevice(source)
     if deviceId then save(deviceId) end
@@ -98,7 +86,6 @@ RegisterNetEvent("tgiann-phone:batteryReport", function(level)
     levels[deviceId] = { level = math.max(0.0, math.min(100.0, level)), dirty = true }
 end)
 
----@param source number
 local function usePowerbank(source)
     local powerbank = config.battery.powerbank
     if not config.battery.active or not powerbank.active or not currentDevice(source) then return end
@@ -171,3 +158,4 @@ Export("SetPhoneBattery", BatteryStore.set)
 Export("IsPhoneBatteryDead", BatteryStore.isDead)
 Export("SavePhoneBattery", BatteryStore.save)
 Export("SaveAllPhoneBatteries", BatteryStore.saveAll)
+-- built from battery.tlua by cfx-lua-ls

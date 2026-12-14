@@ -1,10 +1,10 @@
+---@tlua nostrict
 ---@return boolean inCall a call is ringing, active or on voicemail on this phone
 local function isInCall()
     return Phone.callOngoing == true
 end
 
 ---@param number string|number number to call; the phone opens first
----@param options? { video?: boolean }
 ---@return boolean ok
 ---@return string? errKey
 local function startCall(number, options)
@@ -31,3 +31,4 @@ Export("StartCall", startCall)
 Export("SetAppCall", function(call)
     SetAppCall(call)
 end)
+-- built from calls.tlua by cfx-lua-ls

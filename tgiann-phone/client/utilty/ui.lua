@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Service exports of tgiann-phone-lib (camera, admin panel).
 PhoneLib = exports["tgiann-phone-lib"]
 
@@ -63,7 +64,6 @@ function UiUtility.applyKeepInput()
 end
 
 ---Hands the mouse to the game while the look key is held (the page has no focus meanwhile), or gives the cursor back.
----@param active boolean
 local function setLookHold(active)
     if lookHolding == active then return end
     lookHolding = active
@@ -79,7 +79,6 @@ function UiUtility.releaseLookHold()
     if open then setLookHold(false) end
 end
 
----@param down boolean
 function UiUtility.setLookKey(down)
     lookKeyDown = down and open and not typing and not adminPanel
 end
@@ -115,7 +114,6 @@ function UiUtility.open()
     end)
 end
 
----@return boolean
 function UiUtility.isOpen()
     return open
 end
@@ -136,7 +134,6 @@ function UiUtility.closed()
 end
 
 ---NUI reports text-field focus changes.
----@param focused boolean
 function UiUtility.setTyping(focused)
     typing = focused
     if focused then UiUtility.releaseLookHold() end
@@ -165,3 +162,4 @@ RegisterNuiCallback("inputFocus", function(data, cb)
     UiUtility.setTyping(data == true or (type(data) == "table" and data.focused == true))
     cb("ok")
 end)
+-- built from ui.tlua by cfx-lua-ls

@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Maps (Maps): saved places, plus helpers shared by the sharing and device files.
 MapsServer = {}
 
@@ -7,8 +8,6 @@ local MAX_ICON = 40
 local MAX_NOTE = 120
 
 ---Ready session of a player whose phone can use Maps.
----@param source number
----@return PhoneSession?
 function MapsServer.session(source)
     if not PhoneApps.isEnabled(APP) then return nil end
     return Sessions.getReady(source)
@@ -20,8 +19,6 @@ function MapsServer.now()
 end
 
 ---Single-line text: control characters removed, trimmed, cut to max characters.
----@param value any
----@param max number
 ---@return string? text nil when not a string
 function MapsServer.cleanText(value, max)
     if type(value) ~= "string" then return nil end
@@ -29,7 +26,6 @@ function MapsServer.cleanText(value, max)
     return (ClipText(text, max):match("^(.-)%s*$"))
 end
 
----@param value any
 ---@return string? digits nil when not a usable phone number
 function MapsServer.number(value)
     local digits = PhoneExports.digits(value)
@@ -38,7 +34,6 @@ function MapsServer.number(value)
 end
 
 ---Name and picture an account shows to others (the viewer's contacts win in the UI).
----@param account PhoneAccount?
 ---@return string? name, string? avatarUrl
 function MapsServer.profileOf(account)
     if not account then return nil, nil end
@@ -47,7 +42,6 @@ function MapsServer.profileOf(account)
     return name, ContactPhotos.sharedUrlOf(settings) or nil
 end
 
----@param value any
 ---@return string? icon lucide icon name, "" clears
 local function sanitizeIcon(value)
     if type(value) ~= "string" then return nil end
@@ -56,7 +50,6 @@ local function sanitizeIcon(value)
     return value
 end
 
----@param row table
 ---@return table savedPlace
 local function toSavedPlace(row)
     return {
@@ -70,8 +63,6 @@ local function toSavedPlace(row)
     }
 end
 
----@param accountId number
----@param id number
 ---@return table? row
 local function getRow(accountId, id)
     return MySQL.single.await(
@@ -155,3 +146,4 @@ lib.callback.register("tgiann-phone:mapsSavedDelete", function(source, data)
     MySQL.update.await("DELETE FROM tgiann_phone_map_places WHERE id = ? AND account_id = ?", { id, session.account.id })
     return { ok = true }
 end)
+-- built from maps.tlua by cfx-lua-ls

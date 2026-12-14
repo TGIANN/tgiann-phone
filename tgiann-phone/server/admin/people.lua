@@ -1,12 +1,10 @@
+---@tlua nostrict
 ---People tab of the phone admin panel: database rows asked for one page at a time (AdminPanel.OnQuery / OnFetch),
 ---the buttons run through tgiann-phone:admin:people. Only the asking admin sees answers.
 
 local LIMIT = 25
 
 ---A panel text ("Owned by {0}") in the server language, for row lines the panel shows as they are.
----@param key string
----@param ... any
----@return string
 local function uiText(key, ...)
     local text = GetLang()[key] or key
     local args = { ... }
@@ -25,10 +23,6 @@ local function onlineSources()
     return map
 end
 
----@param list table<string, table>
----@param citizenid string?
----@param name string?
----@return table?
 local function person(list, citizenid, name)
     if not citizenid or citizenid == "" then return nil end
     local entry = list[citizenid]
@@ -41,7 +35,6 @@ local function person(list, citizenid, name)
     return entry
 end
 
----@param query string
 ---@return table[] rows { key, record } for the panel list
 local function search(query)
     local found = {}
@@ -102,7 +95,6 @@ local function search(query)
 end
 
 ---App accounts of several phone accounts in one query, as the lines the panel shows ("kiwitter @sam, Banned")
----@param accountIds number[]
 ---@return table<number, string[]> account id -> its app accounts
 local function appsOf(accountIds)
     local byAccount = {}
@@ -123,7 +115,6 @@ local function appsOf(accountIds)
     return byAccount
 end
 
----@param citizenid string
 ---@return table|nil record
 local function detail(citizenid)
     local names = GetCharacterNames({ citizenid }) or {}
@@ -199,22 +190,17 @@ AdminPanel.Rule("people", function()
     return false, "ADMIN_ERR_INVALID", "people are changed with the buttons only"
 end)
 
----@param data table
----@return number?
 local function accountIdOf(data)
     local id = math.floor(tonumber(data.accountId) or 0)
     return id > 0 and id or nil
 end
 
----@param data table
----@return string?
 local function numberOf(data)
     local number = type(data.number) == "string" and data.number:gsub("%D", "") or ""
     return NumberUtility.isNumber(number) and number or nil
 end
 
 ---After a button changed a person: open panels get the fresh record.
----@param citizenid any
 local function refresh(citizenid)
     if type(citizenid) ~= "string" or not AdminPanel.Get("people", citizenid) then return end
     local record = detail(citizenid)
@@ -291,3 +277,4 @@ lib.callback.register("tgiann-phone:admin:people", function(source, name, data)
     end
     return result
 end)
+-- built from people.tlua by cfx-lua-ls

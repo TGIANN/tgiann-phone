@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---@class UiLoadData
 ---@field moneyLocale string tgiann-lib config.locale.moneyLocale
 ---@field moneyCurrency string tgiann-lib config.locale.moneyCurrency
@@ -21,7 +22,7 @@
 ---@field callSounds PhoneCallSoundsUi config.calls.sounds, validated
 ---@field numberMinLength integer config.numberMinLength, the shortest number the phone accepts
 
----@alias PhoneSessionStatus "setup"|"locked"|"ready"
+
 
 ---Phone settings in configs/config.lua.
 ---@class PhoneMainConfig
@@ -78,7 +79,7 @@
 ---@field error? string lang key
 ---@field state? PhoneStatePayload
 
----@alias PhoneContactStore "sim"|"phone"|"account"
+
 
 ---@class PhoneContact
 ---@field id number
@@ -161,7 +162,7 @@
 ---@field officials table<string, { minGrade?: number }> jobs that may look up any citizen's open invoices
 ---@field taxes table<string, PhoneBillingTax>
 
----@alias BillingTaxKind "vehicle"|"house"|"business"|"custom"
+
 
 ---@class PhoneBillingTax
 ---@field label string line item label on the invoice
@@ -199,8 +200,8 @@
 ---@field disputes { resolvers: table<string, PhoneAdminBillingEntry> }
 ---@field city { label: string, officials: table<string, PhoneAdminBillingEntry>, taxes: table<string, PhoneBillingTax> }
 
----@alias BillingSenderType "player"|"job"|"ownable"|"city"
----@alias BillingStatus "pending"|"unpaid"|"paid"|"declined"|"cancelled"|"disputed"|"refunded"
+
+
 
 ---@class BillingSender who an invoice is issued as
 ---@field type BillingSenderType
@@ -233,7 +234,7 @@
 ---@field commission? number business-wide commission percent, nil = 0
 ---@field roles table<string, BillingRoleEntry>
 
----@alias BillingBusinessSection "menu"|"prices"|"listOnly"|"roles"|"brand"|"commission"
+
 
 ---@class BillingBusinessOverview what the Business tab shows for one managed business
 ---@field type BillingSenderType
@@ -321,7 +322,7 @@
 ---@field photos? string[] pictures attached by the issuer, at most config.billing.maxPhotos
 ---@field photoUrl? string legacy single picture, read as a one-element `photos`
 
----@alias BillingOverdueMode "partial"|"debt"|"none"
+
 
 ---@class BillingInstallment one part of a split invoice
 ---@field seq number 1-based
@@ -609,7 +610,7 @@
 ---@field voicemailBeep PhoneCallSound
 
 ---Call sounds sent to the UI: file is the name without .ogg.
----@alias PhoneCallSoundsUi table<string, { active: boolean, file?: string, volume: number }>
+
 
 ---Key and command answering the phone without the screen.
 ---@class PhoneCallKey
@@ -712,7 +713,7 @@
 ---@field scenario boolean
 ---@field vehicleClasses number[]
 
----@alias PhoneAnimState "none"|"text"|"typing"|"speaker"|"call"|"selfie"|"stick"|"photo"|"landscape"
+
 
 ---A special number that rings every online phone of a job.
 ---Cell tower, a record of data/signalTowers.json (key = its number; admin panel map)
@@ -763,9 +764,9 @@
 ---@field revealName boolean members see the caller's name (calls and messages)
 ---@field revealNumber boolean members see the caller's number (calls and messages)
 
----@alias PhoneCallStatus "ringing"|"active"|"voicemail"|"ended"
----@alias PhoneCallEndReason "ended"|"cancelled"|"declined"|"noAnswer"|"missed"|"taken"
----@alias PhoneCallParticipantState "ringing"|"joined"|"left"|"declined"|"missed"|"blocked"
+
+
+
 
 ---@class PhoneCallParticipant
 ---@field number string dialed number (fixed line: the line number)
@@ -874,7 +875,7 @@
 ---@field deleteOnAccountDelete? boolean a deleted profile loses all its Discord messages (default true)
 ---@field deleteOnBan? boolean a banned profile loses all its Discord messages (default true)
 
----@alias KiwitterFeedJobKind "create"|"edit"|"delete"
+
 
 ---@class KiwitterFeedJob
 ---@field kind KiwitterFeedJobKind
@@ -972,7 +973,7 @@
 ---@field y number
 ---@field z number
 
----@alias CalendarSource "personal"|"public"
+
 
 ---@class CalendarEvent
 ---@field key string "p:<id>" personal, "e:<id>" tgiann-event
@@ -1058,7 +1059,7 @@
 ---@field maxExtraAccounts number extra mail accounts one phone can be signed in to
 ---@field deleteToTrash boolean deleted mails go to Trash first instead of being removed right away
 
----@alias MailFolder "inbox"|"sent"|"trash"
+
 
 ---@class MailActionData
 ---@field event string
@@ -1366,7 +1367,7 @@
 ---@field time number epoch ms
 ---@field mine boolean
 
----@alias PhoneAppSource "builtin"|"custom"|"config"
+
 
 ---Built-in app settings sent to the UI (admin panel Apps tab + store info).
 ---@class PhoneAppUiConfig
@@ -1448,11 +1449,11 @@
 ---@field removable boolean
 ---@field installed boolean
 
----@alias MapStyle "day"|"night"
----@alias MapTurn "left"|"right"|"straight"|"uturn"
----@alias MapShareDuration "1h"|"eod"|"forever"
----@alias MapPlaceSource "blip"|"pin"|"saved"|"postal"
----@alias MapPlaceCategory "health"|"police"|"fire"|"gas"|"bank"|"shop"|"food"|"services"|"entertainment"|"transport"|"government"|"other"|string
+
+
+
+
+
 
 ---@class MapPoint
 ---@field x number
@@ -1543,7 +1544,7 @@
 ---@field label? string
 
 ---Postal row from data/postals.json: { code, x, y }.
----@alias MapPostal [string, number, number]
+
 
 ---@class MapsBootData
 ---@field position MapPosition
@@ -1599,7 +1600,7 @@
 ---@field lostModeMessageMax number
 ---@field deviceSound PhoneMapsDeviceSoundConfig
 
----@alias PhoneVehicleState "garaged"|"out"|"impounded"
+
 
 ---@class PhoneVehicleGarage
 ---@field key string
@@ -1682,7 +1683,7 @@
 ---@field actions { lock: boolean, lights: boolean, engine: boolean }
 ---@field lockSound? { name: string, volume?: number, maxDistance?: number } lock/unlock beep file (tgiann-sounds or interact-sound)
 
----@alias PhoneGarageKeySystem "auto"|"tgiann-hotwire"|"qbx_vehiclekeys"|"qb-vehiclekeys"|"wasabi_carlock"|"none"
+
 
 ---@class PhoneGarageConfig
 ---@field keys PhoneGarageKeySystem
@@ -1748,3 +1749,4 @@
 ---@field muted? boolean
 ---@field speaker? boolean
 ---@field minimized? boolean the app shows its call minimized (the pulse carries it while the app is in front)
+-- built from type.tlua by cfx-lua-ls

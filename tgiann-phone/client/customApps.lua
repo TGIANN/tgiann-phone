@@ -1,11 +1,10 @@
+---@tlua nostrict
 CustomApps = {}
 
 local MAX_ID_LENGTH = 40
 local HANDLER_KEYS = { "onUse", "onOpen", "onClose", "onInstall", "onDelete" }
 
----@type table<string, PhoneCustomApp>
 local apps = {}
----@type table<string, boolean>
 local builtinIds = {}
 for _, id in ipairs(PhoneApps.BUILTIN) do
     builtinIds[id] = true
@@ -13,22 +12,17 @@ end
 
 local sessionReady = false
 
----@param value any
----@return string?
 local function optString(value)
     if type(value) == "string" and value ~= "" then return value end
     return nil
 end
 
----@param path string
----@return string
 local function toUrl(path)
     if path:find("http", 1, true) then return path end
     return "https://cfx-nui-" .. path:gsub("^/+", "")
 end
 
 ---@param ui? string raw ui value of a config app
----@return string?
 local function resourceFromUi(ui)
     if not ui then return nil end
     local host = ui:match("cfx%-nui%-([^/]+)")
@@ -37,15 +31,11 @@ local function resourceFromUi(ui)
     return ui:match("^/*([^/]+)/")
 end
 
----@param value any
----@return string?
 local function hexColor(value)
     return type(value) == "string" and value:match("^#%x%x%x%x%x%x$") or nil
 end
 
 ---Background stops (top to bottom) and the Dark look glyph color of a glyph icon.
----@param colors any
----@return { background: string[], accent?: string }?
 local function iconColors(colors)
     if type(colors) ~= "table" or type(colors.background) ~= "table" then return nil end
     local background = {}
@@ -57,8 +47,6 @@ local function iconColors(colors)
     return { background = background, accent = hexColor(colors.accent) }
 end
 
----@param images any
----@return string[]?
 local function imageList(images)
     if type(images) ~= "table" then return nil end
     local list = {}
@@ -68,8 +56,6 @@ local function imageList(images)
     return #list > 0 and list or nil
 end
 
----@param list any
----@return { id: string, label: string }[]?
 local function notifCategories(list)
     if type(list) ~= "table" then return nil end
     local out = {}
@@ -82,11 +68,6 @@ local function notifCategories(list)
     return #out > 0 and out or nil
 end
 
----@param app PhoneCustomAppInput
----@param source PhoneAppSource
----@param owner? string
----@param addedAt number
----@return PhoneAppEntry
 local function buildEntry(app, source, owner, addedAt)
     local ui = optString(app.ui)
     local removable = app.defaultApp ~= true
@@ -120,8 +101,6 @@ local function buildEntry(app, source, owner, addedAt)
 end
 
 ---Price and removable state of an app as the server's App Market keeps them; the phone shows these, not its own.
----@param id string
----@param market any
 local function applyMarket(id, market)
     local app = apps[id]
     if not app or app.entry.source == "config" or type(market) ~= "table" then return end
@@ -133,7 +112,6 @@ local function applyMarket(id, market)
     if ClientState.uiLoaded then UiUtility.sendNuiMessageAsync("customAppAdded", entry) end
 end
 
----@param app PhoneCustomApp
 local function registerOnServer(app)
     if app.entry.source == "config" then return end
     local entry = app.entry
@@ -147,21 +125,15 @@ local function registerOnServer(app)
     })
 end
 
----@param id string
----@return PhoneCustomApp?
 function CustomApps.get(id)
     return apps[id]
 end
 
----@param id string
----@return boolean
 function CustomApps.isBuiltin(id)
     return builtinIds[id] == true
 end
 
----@param app any
 ---@param owner? string resource that adds the app, nil for config.customApps
----@param source? PhoneAppSource
 ---@return boolean ok, string? err
 function CustomApps.add(app, owner, source)
     if type(app) ~= "table" then return false, "missing identifier" end
@@ -183,7 +155,6 @@ function CustomApps.add(app, owner, source)
     end
 
     local addedAt = existing and existing.entry.addedAt or GetCloudTimeAsInt() * 1000
-    ---@type PhoneCustomApp
     local entry = {
         entry = buildEntry(app, source, owner, addedAt),
         owner = owner,
@@ -196,7 +167,6 @@ function CustomApps.add(app, owner, source)
     return true
 end
 
----@param id any
 ---@param owner? string only this resource's app is removed
 ---@return boolean ok, string? err
 function CustomApps.remove(id, owner)
@@ -220,7 +190,6 @@ function CustomApps.sendMessage(id, message)
     return true
 end
 
----@return PhoneAppEntry[]
 function CustomApps.entries()
     local list = {}
     for _, app in pairs(apps) do
@@ -234,7 +203,6 @@ function CustomApps.sync()
     UiUtility.sendNuiMessage("customAppsSync", { apps = CustomApps.entries() })
 end
 
----@param app PhoneCustomApp
 ---@param ... string handler keys, called in order
 local function runHandlers(app, ...)
     local keys = { ... }
@@ -246,8 +214,6 @@ local function runHandlers(app, ...)
     end)
 end
 
----@param id string
----@param app PhoneCustomApp
 local function useAppWithoutUi(id, app)
     if app.entry.source == "config" then
         lib.callback("tgiann-phone:customAppServerUse", false, function() end, { id = id })
@@ -308,3 +274,4 @@ for id, app in pairs(config.customApps or {}) do
         if not ok then print(("^1[tgiann-phone] config.customApps[\"%s\"]: %s^7"):format(tostring(id), err)) end
     end
 end
+-- built from customApps.tlua by cfx-lua-ls

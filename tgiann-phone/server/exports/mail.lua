@@ -1,5 +1,5 @@
+---@tlua nostrict
 ---Sends a mail from a script or an address. `to` can also be a phone number (goes to that phone's email).
----@param data PhoneMailInput
 ---@return boolean ok, number|string mailIdOrError
 local function sendMail(data)
     if type(data) ~= "table" then return false, "UI_MAIL_ERR_FAILED" end
@@ -33,8 +33,6 @@ PhoneExports.sendMail = sendMail
 Export("SendMail", sendMail)
 
 ---Creates an extra mail account (address or local part, the mail domain is added).
----@param address string
----@param password string
 ---@return boolean ok, string? error
 local function createMailAccount(address, password)
     return MailService.createAccount(address, password)
@@ -43,7 +41,6 @@ PhoneExports.createMailAccount = createMailAccount
 Export("CreateMailAccount", createMailAccount)
 
 ---Mail address the phone behind a number uses (the active one while the phone is online).
----@param phoneNumber string|number
 ---@return string? address
 local function getMailAddress(phoneNumber)
     local number = PhoneExports.digits(phoneNumber)
@@ -56,7 +53,6 @@ PhoneExports.getMailAddress = getMailAddress
 Export("GetMailAddress", getMailAddress)
 
 ---Mail addresses signed in on the phone a player holds, its own phone address first (empty while the phone is off).
----@param source number
 ---@return string[] addresses
 local function getMailAddresses(source)
     if not PhoneApps.isEnabled("mail") then return {} end
@@ -67,8 +63,6 @@ PhoneExports.getMailAddresses = getMailAddresses
 Export("GetMailAddresses", getMailAddresses)
 
 ---Whether a mailbox with this address exists.
----@param address string
----@return boolean
 local function mailAddressExists(address)
     local normalized = MailService.normalizeAddress(address)
     return normalized ~= nil and MailService.addressExists(normalized) == true
@@ -77,7 +71,6 @@ PhoneExports.mailAddressExists = mailAddressExists
 Export("MailAddressExists", mailAddressExists)
 
 ---Deletes a mail from every mailbox.
----@param mailId number|string
 ---@return boolean ok
 local function deleteMail(mailId)
     local id = tonumber(mailId)
@@ -88,12 +81,10 @@ PhoneExports.deleteMail = deleteMail
 Export("DeleteMail", deleteMail)
 
 ---Changes a mail account password; other phones are signed out unless keepSignedIn.
----@param address string
----@param password string
----@param keepSignedIn? boolean
 ---@return boolean ok
 local function changeMailPassword(address, password, keepSignedIn)
     return MailService.changePassword(address, password, keepSignedIn) == true
 end
 PhoneExports.changeMailPassword = changeMailPassword
 Export("ChangeMailPassword", changeMailPassword)
+-- built from mail.tlua by cfx-lua-ls

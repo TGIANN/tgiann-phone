@@ -1,5 +1,4 @@
----@param name string
----@return PhoneFixedLine?
+---@tlua nostrict
 local function fixedLineOf(name)
     name = name:lower()
     for _, line in ipairs(config.calls.fixedLines) do
@@ -11,8 +10,6 @@ local function fixedLineOf(name)
     return nil
 end
 
----@param call PhoneCall
----@return string?
 local function calleeNumberOf(call)
     for _, number in ipairs(call.order) do
         if number ~= call.owner then return number end
@@ -20,8 +17,6 @@ local function calleeNumberOf(call)
     return nil
 end
 
----@param call PhoneCall
----@return PhoneCallInfo
 local function toCallInfo(call)
     local caller = call.participants[call.owner]
     local calleeNumber = calleeNumberOf(call)
@@ -55,9 +50,6 @@ local function toCallInfo(call)
 end
 
 ---Starts a call from a player to a number or a fixed line, optionally under another caller number.
----@param source number
----@param target string|number
----@param options? PhoneStartCallOptions
 ---@return boolean ok, number|string callIdOrError
 local function startCall(source, target, options)
     options = type(options) == "table" and options or {}
@@ -90,8 +82,6 @@ PhoneExports.startCall = startCall
 Export("StartCall", startCall)
 
 ---Live call by id.
----@param callId number|string
----@return PhoneCallInfo?
 local function getCall(callId)
     local call = Calls.byId[tonumber(callId) or 0]
     return call and toCallInfo(call) or nil
@@ -100,7 +90,6 @@ PhoneExports.getCall = getCall
 Export("GetCall", getCall)
 
 ---Whether the player is in a call (ringing included).
----@param source number
 ---@return boolean inCall, number? callId
 local function isInCall(source)
     local call = Calls.bySource(tonumber(source) or 0)
@@ -111,7 +100,6 @@ PhoneExports.isInCall = isInCall
 Export("IsInCall", isInCall)
 
 ---Ends the player's call like the red button: declines, cancels or hangs up.
----@param source number
 ---@return boolean ok
 local function endCall(source)
     source = tonumber(source)
@@ -132,3 +120,4 @@ local function endCall(source)
 end
 PhoneExports.endCall = endCall
 Export("EndCall", endCall)
+-- built from calls.tlua by cfx-lua-ls

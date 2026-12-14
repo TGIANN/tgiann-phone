@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---A message inside a conversation (Messenger core, app-agnostic).
 ---@class PhoneMessage
 ---@field id number
@@ -129,7 +130,7 @@
 ---@field plan? fun(plan: SocialPlan): SocialPlanSettings? settings of a paid plan (nil = the plan is not sold)
 ---@field onPlan? fun(plan: SocialPlan, profileId: number, event: SocialPlanEvent, amount?: number) renewal loop state change
 
----@alias SocialPlan "premium"|"verified"
+
 ---@alias SocialPlanMode "once"|"timed"|"subscription" once = bought for good, timed = one period without renewal, subscription = renews every period
 
 ---@class SocialPlanSettings
@@ -154,8 +155,8 @@
 ---@field features SocialBadgeFeatures what holding the plan unlocks
 ---@field currencySymbol? string custom currency sign, nil = the default money format
 
----@alias SocialPlanEvent "renewed"|"failed"|"expired"|"ended"
----@alias SocialPlanLogKind "buy"|"renew"|"fail"|"cancel"|"grant"|"revoke"|"expire"
+
+
 
 ---@class SocialPlanStatus
 ---@field on boolean held right now (grace included)
@@ -235,9 +236,9 @@
 ---@field author_badge_business? boolean|number
 ---@field author_badge_pref? SocialBadge
 
----@alias SocialPostKind "post"|"reply"|"quote"|"repost"
 
----@alias SocialBadge "government"|"business"|"verified"|"premium"
+
+
 
 ---@class SocialProfileSummary
 ---@field id number
@@ -277,7 +278,7 @@
 ---@field owned boolean created by this phone account
 ---@field active boolean the phone is signed into it
 
----@alias SocialAuthPurpose "signup"|"reset"|"email"
+
 
 ---Per-app side of the shared e-mail account flow (server/social/authFlow.lua).
 ---@class SocialAuthAdapter
@@ -409,8 +410,8 @@
 ---@field flags table<number, SocialViewerFlags>
 ---@field polls table<number, SocialPoll>
 
----@alias SocialReactionKind "like"|"bookmark"
----@alias SocialNotificationKind "like"|"reply"|"repost"|"quote"|"mention"|"follow"
+
+
 
 ---@class SocialNotification
 ---@field id number
@@ -445,8 +446,8 @@
 ---@field tag string
 ---@field count number
 
----@alias SocialReportKind "post"|"profile"|"message"
----@alias SocialDmStatus "pending"|"accepted"|"declined"
+
+
 
 ---@class SocialReport
 ---@field id number
@@ -525,7 +526,7 @@
 ---@field lens PhoneLibCameraLensConfig
 ---@field tripod { active: boolean, maxDistance: number, prop: string|false, propBack: number, propHeading: number }
 
----@alias PhoneLibVideoRelayType "none"|"cloudflare"|"coturn"|"custom"
+
 
 ---@class PhoneLibVideoRelayConfig
 ---@field type PhoneLibVideoRelayType
@@ -550,3 +551,4 @@
 ---@field deletePost PhoneLibReportRule
 ---@field banAccount PhoneLibBanRule
 ---@field apps { app: string, deletePost: PhoneLibReportRule, banAccount: PhoneLibBanRule }[] an app's own rules instead of the general ones
+-- built from type.tlua by cfx-lua-ls

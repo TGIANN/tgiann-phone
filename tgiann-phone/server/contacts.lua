@@ -1,8 +1,7 @@
+---@tlua nostrict
 ---Contacts live in one of three stores: the inserted SIM (follow the number),
 ---the physical phone (item uid / character) or the phone account (email login).
 
----@param source number
----@return PhoneSession?
 local function getReadySession(source)
     local session = Sessions.getReady(source)
     if not session then return nil end
@@ -11,9 +10,6 @@ local function getReadySession(source)
     return session
 end
 
----@param row table
----@param storeByOwner table<string, PhoneContactStore>
----@return PhoneContact
 local function toContact(row, storeByOwner)
     return {
         id = row.id,
@@ -36,16 +32,12 @@ end
 
 ---Optional fields travel as "" and hit the DB through NULLIF(?, '') — a nil in
 ---the parameter array would punch a hole and shift every later parameter.
----@param value any
----@param maxLen number
----@return string
 local function optText(value, maxLen)
     if type(value) ~= "string" then return "" end
     return value:sub(1, maxLen)
 end
 
 ---Whitelists the contact fields coming from the NUI.
----@param data table
 ---@return table? fields nil when the required fields are invalid
 local function sanitizeContact(data)
     local name = optText(data.name, 80)
@@ -67,9 +59,7 @@ end
 
 Contacts = {}
 
----@param id number
 ---@param store PhoneContactStore the store the row is shown under
----@return PhoneContact?
 function Contacts.byId(id, store)
     local row = MySQL.single.await("SELECT * FROM tgiann_phone_contacts WHERE id = ?", { id })
     return row and toContact(row, { [row.owner_type .. ":" .. row.owner_key] = store }) or nil
@@ -77,8 +67,6 @@ end
 
 ---Every contact the session's stores hold (SIM, phone, account), sorted by name.
 ---Ships with the phone state on open so names resolve from the first frame.
----@param session PhoneSession
----@return PhoneContact[]
 function Contacts.listFor(session)
     local owners = session:getContactOwners()
     if #owners == 0 then return {} end
@@ -129,8 +117,6 @@ lib.callback.register("tgiann-phone:contactsList", function(source)
 end)
 
 ---Finds a contact row the session is allowed to touch.
----@param session PhoneSession
----@param id number
 ---@return table? row
 local function getOwnedContact(session, id)
     local row = MySQL.single.await("SELECT * FROM tgiann_phone_contacts WHERE id = ?", { id })
@@ -236,8 +222,6 @@ end)
 
 ---Adds (or updates by number) a contact on the phone behind a number: the default store of the phone
 ---running it, else its SIM in SIM mode, else its account.
----@param phoneNumber string
----@param data PhoneContactInput
 ---@return number? id
 function Contacts.addToNumber(phoneNumber, data)
     local contactNumber = tostring(data.number or ""):gsub("%D", "")
@@ -302,3 +286,4 @@ function Contacts.addToNumber(phoneNumber, data)
     end
     return id
 end
+-- built from contacts.tlua by cfx-lua-ls

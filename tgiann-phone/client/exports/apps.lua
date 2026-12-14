@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---@param appId string app id of this phone ("messages", "kiwitter", "gallery"...)
 local function openPhoneApp(appId)
     if type(appId) ~= "string" or appId == "" then return end
@@ -13,7 +14,6 @@ local function closePhoneApp(appId, removeFromRecents)
     })
 end
 
----@param appId string
 ---@param hidden boolean true hides the app from the home screen
 local function setPhoneAppHidden(appId, hidden)
     if type(appId) ~= "string" or appId == "" then return end
@@ -27,3 +27,4 @@ PhoneExports.setPhoneAppHidden = setPhoneAppHidden
 Export("OpenPhoneApp", openPhoneApp)
 Export("ClosePhoneApp", closePhoneApp)
 Export("SetPhoneAppHidden", setPhoneAppHidden)
+-- built from apps.tlua by cfx-lua-ls

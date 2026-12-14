@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Health app: the tracker's minute uploads checked against the time that passed, kept per account per server day
 ---with hourly bins, the account's goals and its leaderboard visibility.
 PhoneHealth = {}
@@ -25,8 +26,6 @@ local function emptyHours()
     return hours
 end
 
----@param accountId number
----@param day string
 local function emptyRow(accountId, day)
     return {
         account_id = accountId, day = day, steps = 0, walk_m = 0, cycle_m = 0, swim_m = 0, climb_m = 0, kcal = 0,
@@ -35,8 +34,6 @@ local function emptyRow(accountId, day)
     }
 end
 
----@param accountId number
----@return table
 local function todayRow(accountId)
     local day = dayKey()
     local cached = today[accountId]
@@ -66,17 +63,12 @@ local function saveRow(row)
     })
 end
 
----@param value any
----@param cap number
----@return number
 local function clampDelta(value, cap)
     local n = tonumber(value)
     if not n or n ~= n or n < 0 then return 0 end
     return math.min(n, cap)
 end
 
----@param value any
----@return integer?
 local function heartRate(value)
     local n = tonumber(value)
     if not n or n ~= n or n < HR_MIN or n > HR_MAX then return nil end
@@ -143,8 +135,6 @@ RegisterNetEvent("tgiann-phone:healthFlush", function(data)
     TriggerEvent("tgiann-phone:hook:healthUpdated", src, accountId, row)
 end)
 
----@param accountId number
----@return table
 local function loadProfile(accountId)
     local row = MySQL.single.await("SELECT * FROM `tgiann_phone_health_profile` WHERE `account_id` = ?", { accountId })
     local goals = row and type(row.goals) == "string" and json.decode(row.goals) or {}
@@ -194,10 +184,6 @@ lib.callback.register("tgiann-phone:healthGet", function(source, data)
     }
 end)
 
----@param value any
----@param min number
----@param max number
----@return integer?
 local function goalValue(value, min, max)
     local n = tonumber(value)
     if not n or n ~= n then return nil end
@@ -222,7 +208,6 @@ lib.callback.register("tgiann-phone:healthGoals", function(source, data)
 end)
 
 ---Drops the cached day of an account (its health data was erased).
----@param accountId number
 function PhoneHealth.forget(accountId)
     today[accountId] = nil
     standing[accountId] = nil
@@ -235,3 +220,4 @@ end)
 CreateThread(function()
     MySQL.query.await("DELETE FROM `tgiann_phone_health_days` WHERE `day` < ?", { dayKey(-config.health.keepDays) })
 end)
+-- built from health.tlua by cfx-lua-ls

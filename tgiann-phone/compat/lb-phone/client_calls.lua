@@ -1,3 +1,4 @@
+---@tlua nostrict
 -- lb-phone calls (on tgiann-phone's StartCall), callbacks (same wire protocol as lb-phone: "lb-phone:cb:<event>" + "lb-phone:cb:response"),
 -- keybinds and the ox_inventory phone item hook.
 
@@ -24,7 +25,6 @@ export("CreateCall", function(options)
     end)
 end)
 
----@type table<number, table>
 local pending = {}
 
 RegisterNetEvent("lb-phone:cb:response", function(requestId, ...)
@@ -34,7 +34,6 @@ RegisterNetEvent("lb-phone:cb:response", function(requestId, ...)
     p:resolve(table.pack(...))
 end)
 
----@return number
 local function newRequestId()
     local id
     repeat
@@ -43,9 +42,6 @@ local function newRequestId()
     return id
 end
 
----@param event string
----@param ... any
----@return ...
 local function awaitCallback(event, ...)
     local requestId = newRequestId()
     local p = promise.new()
@@ -74,7 +70,6 @@ export("TriggerCallback", function(event, cb, ...)
     end)
 end)
 
----@type table<string, { resource: string, eventData: table }>
 local clientCallbacks = {}
 
 export("RegisterClientCallback", function(event, handler)
@@ -140,3 +135,4 @@ end)
 export("UsePhoneItem", function()
     PhoneExports.togglePhone()
 end)
+-- built from client_calls.tlua by cfx-lua-ls

@@ -1,11 +1,10 @@
+---@tlua nostrict
 ---Money cards in Messages: send money that lands at once, or ask for money that the other side pays with one tap.
 ---Cards are written by the server only (trusted attachments); their state lives in the card itself.
 
 ---@type table<number, true> requests being answered right now (double taps)
 local answering = {}
 
----@param source number
----@return PhoneSession?, string?
 local function sessionOf(source)
     local session = Sessions.getReady(source)
     local number = session and session:getNumber()
@@ -14,9 +13,6 @@ local function sessionOf(source)
 end
 
 ---Direct peer of a conversation, or the typed number.
----@param number string
----@param data table
----@return string?
 local function peerOf(number, data)
     if type(data.conversationId) == "number" then
         if not SmsMessenger.isMember(number, data.conversationId) then return nil end
@@ -26,8 +22,6 @@ local function peerOf(number, data)
     return NumberUtility.isNumber(to) and to ~= number and to or nil
 end
 
----@param data table
----@return string?
 local function noteOf(data)
     local note = type(data.note) == "string" and data.note:sub(1, 60) or nil
     return note ~= "" and note or nil
@@ -107,3 +101,4 @@ lib.callback.register("tgiann-phone:smsMoneyAnswer", function(source, data)
     end
     return { ok = updated ~= nil, message = updated }
 end)
+-- built from messageMoney.tlua by cfx-lua-ls

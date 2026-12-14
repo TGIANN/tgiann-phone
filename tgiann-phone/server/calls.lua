@@ -1,8 +1,8 @@
+---@tlua nostrict
 ---NUI callbacks of the call system + recents/blocked lists.
 
 local RECENTS_PAGE = 30
 
----@param source number
 ---@return PhoneSession? session, string? number
 local function getCallSession(source)
     local session = Sessions.getReady(source)
@@ -36,7 +36,6 @@ lib.callback.register("tgiann-phone:callDecline", function(source)
 end)
 
 ---The player's phone leaves its call: hang-up button, or the server finding it without signal (server/signal.lua)
----@param source number
 ---@param joinedOnly? boolean leave a phone that is still ringing alone
 ---@return boolean left
 function Calls.leave(source, joinedOnly)
@@ -102,8 +101,6 @@ lib.callback.register("tgiann-phone:callCurrent", function(source)
     return call and call:toView(source) or false
 end)
 
----@param row table
----@return PhoneCallLog
 local function toLog(row)
     return {
         id = row.id,
@@ -205,3 +202,4 @@ lib.addCommand("phonefillcalls", {
     end
     tgiLib.notif(source, ("Created %d call logs"):format(count), "success")
 end)
+-- built from calls.tlua by cfx-lua-ls

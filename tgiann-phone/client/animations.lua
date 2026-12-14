@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Phone in hand: a networked prop on the right hand and upper-body clips that follow the phone's use.
 ---Driven by the local tgiann-phone:hook:* events; a light watcher keeps the pose while something is wanted.
 
@@ -10,7 +11,6 @@ local FIGHT_WINDOW_MS = 3000
 local FIGHT_STRIKES = 3
 local YIELD_MS = 15000
 
----@type table<PhoneAnimState, string>
 local POSTURE = { text = "text", typing = "text", speaker = "text", call = "call", selfie = "selfie", stick = "selfie", photo = "photo", landscape = "landscape" }
 
 ---Situation sets from the most specific to the plainest (config dicts keys).
@@ -126,30 +126,24 @@ local SELFIE_POSES = {
 }
 local isSelfiePose = {}
 for _, name in ipairs(SELFIE_POSES) do isSelfiePose[name] = true end
----@type string|false
 local selfiePose = isSelfiePose[GetResourceKvpString(POSE_KVP) or ""] and GetResourceKvpString(POSE_KVP) or false
 
 PhoneAnimations = {}
 
 ---Phone prop in the player's hand, nil while there is none.
----@return number?
 function PhoneAnimations.propEntity()
     local entity = prop.entity
     return entity and DoesEntityExist(entity) and entity or nil
 end
 local watching = false
 
----@type table<string, boolean>
 local loadedDicts = {}
----@type table<string, number>
 local clipLength = {}
 
 -- dict -> game time before which a failed dict is not requested again
 local failedDicts = {}
 
----@param dict string
 ---@param timeout? number ms, ox_lib's default (30 s) when nil
----@return boolean
 local function loadDict(dict, timeout)
     if loadedDicts[dict] then return true end
     if (failedDicts[dict] or 0) > GetGameTimer() then return false end
@@ -171,8 +165,6 @@ local function releaseDicts()
     loadedDicts = {}
 end
 
----@param dict string
----@param clip string|false|nil
 ---@return number ms 0 when the clip is missing
 local function clipMs(dict, clip)
     if not clip then return 0 end
@@ -186,7 +178,6 @@ local function clipMs(dict, clip)
 end
 
 ---The player's situation, picks the animation set.
----@return string
 local function situation()
     local ped = cache.ped
     local vehicle = input.vehicle
@@ -200,17 +191,12 @@ local function situation()
     return "onFoot"
 end
 
----@param dict string?
----@param clip string|false|nil
----@return boolean
 local function hasClip(dict, clip)
     return dict ~= nil and clip and loadDict(dict) and clipMs(dict, clip) > 0 or false
 end
 
 ---Sets to look in for a pose, level by level from the situation's own to the plainest.
 ---A pose with a fixed dict (selfie) has just that one.
----@param set PhoneAnimPoseConfig?
----@return string[][]
 local function levelsOf(set)
     local own = set and set.dict
     if type(own) == "string" then return { { own } } end
@@ -226,11 +212,8 @@ end
 
 ---Pose tables another script set (lb-phone compat SetAnimations) until resetPoses. Kept apart from config.animations:
 ---the panel refills that table in place and would overwrite them, and a reset would bring back a stale copy.
----@type table<string, PhoneAnimPoseConfig>
 local overrides = {}
 
----@param key string
----@return PhoneAnimPoseConfig
 local function pose(key)
     return overrides[key] or cfg[key]
 end
@@ -238,8 +221,6 @@ end
 ---The chosen selfie pose's clip for a selfie state, nil for the panel's own selfie pose. The stick always holds the
 ---stick ("stick" without a pose), the panel's selfie arm does not point it at the face. nil with an assets resource
 ---from before the poses (the dict is missing) too: the stock clip plays.
----@param state PhoneAnimState
----@return string?
 local function selfiePoseClip(state)
     if (state ~= "selfie" and state ~= "stick") or input.vehicle or overrides.selfie then return nil end
     -- the first load waits: the pose is read after it, a pick made meanwhile wins
@@ -250,7 +231,6 @@ local function selfiePoseClip(state)
 end
 
 ---Looped clip of a state: its clip in the closest set that has it, else the reading pose of the same set.
----@param state PhoneAnimState
 ---@return string? dict, string? clip
 local function baseOf(state)
     local own = selfiePoseClip(state)
@@ -275,8 +255,6 @@ local function baseOf(state)
 end
 
 ---A step of a pose: "" (left empty in the panel) means no clip.
----@param clip any
----@return string|false
 local function clipOf(clip)
     return type(clip) == "string" and clip ~= "" and clip or false
 end
@@ -295,9 +273,6 @@ local function transitionOf(from, to)
 end
 
 ---Set holding a transition clip, only in the situation's own sets (a standing clip would look wrong in a seat).
----@param posture string
----@param clip string|false|nil
----@return string?
 local function transitionDict(posture, clip)
     local level = levelsOf(pose(posture))[1] or {}
     for _, dict in ipairs(level) do
@@ -306,15 +281,12 @@ local function transitionDict(posture, clip)
     return nil
 end
 
----@param view PhoneCallView
----@return table?
 local function mySeat(view)
     for _, seat in ipairs(view.participants or {}) do
         if seat.number == view.me then return seat end
     end
 end
 
----@return PhoneAnimState?
 local function callPose()
     local view = input.call
     if not view then return nil end
@@ -327,7 +299,6 @@ local function callPose()
     return "call"
 end
 
----@return PhoneAnimState
 local function desiredState()
     if not cfg.active or Phone.isDead then return "none" end
     if input.camera and input.open then
@@ -345,8 +316,6 @@ local function desiredState()
 end
 
 ---The phone has to leave the hand for now (pose comes back once this clears).
----@param ped number
----@return boolean
 local function isHidden(ped)
     if GetGameTimer() < fight.yieldUntil then return true end
     if not Editable.canHoldPhone() then return true end
@@ -364,8 +333,6 @@ local function isHidden(ped)
 end
 
 ---Short full-body moves that cancel upper-body clips: wait them out instead of replaying.
----@param ped number
----@return boolean
 local function isBusyMoving(ped)
     return IsPedJumping(ped) or IsPedClimbing(ped) or IsPedVaulting(ped) or IsPedInCover(ped, false)
         or IsPedGettingIntoAVehicle(ped) or GetIsTaskActive(ped, 2)
@@ -393,9 +360,6 @@ local ZERO_PLACE = { x = 0.0, y = 0.0, z = 0.0 }
 
 ---Rotation order 2 angles (x pitch, y roll, z yaw: R = Rz * Rx * Ry) of `rotation` turned by `tilt` degrees about its
 ---own X axis, so the handle's +Y (the stick) swings up toward its +Z; tilt 0 gives `rotation` back.
----@param rotation { x: number, y: number, z: number }
----@param tilt number
----@return vector3
 local function tiltedRotation(rotation, tilt)
     if tilt == 0.0 then return vector3(rotation.x + 0.0, rotation.y + 0.0, rotation.z + 0.0) end
     local x, y, z, t = math.rad(rotation.x), math.rad(rotation.y), math.rad(rotation.z), math.rad(tilt)
@@ -453,7 +417,6 @@ local function deleteProp()
     reportProp(false)
 end
 
----@return string
 local function propModel()
     if input.itemName then
         for _, row in ipairs(cfg.prop.itemModels or {}) do
@@ -464,7 +427,6 @@ local function propModel()
 end
 
 ---The parts and the phone at these spots along the handle.
----@param at number[]
 local function placeStick(at)
     stick.at = at
     local handle = stick.handle --[[@as number]]
@@ -503,7 +465,6 @@ local function slideStick()
     end)
 end
 
----@param hash number
 ---@return number entity 0 when it could not be made
 local function makeProp(hash)
     local coords = GetEntityCoords(cache.ped)
@@ -513,7 +474,6 @@ local function makeProp(hash)
     return entity
 end
 
----@return boolean
 local function propReady()
     return prop.entity ~= nil and DoesEntityExist(prop.entity) and prop.model == propModel() and prop.onStick == (current.state == "stick")
 end
@@ -574,9 +534,6 @@ local function ensureProp()
     if #netIds > 0 then reportProp(netIds) end
 end
 
----@param dict string
----@param clip string
----@param flag number
 local function play(dict, clip, flag)
     TaskPlayAnim(cache.ped, dict, clip, cfg.blend, cfg.blend, -1, flag, 0.0, false, false, false)
     current.dict = dict
@@ -604,7 +561,6 @@ end
 
 local startWatch
 
----@param target PhoneAnimState
 local function go(target)
     local from = current.posture
     local to = POSTURE[target] or "none"
@@ -711,7 +667,6 @@ local function refresh()
 end
 
 ---Plays other pose tables (text, call, selfie, photo...) instead of the panel's until resetPoses.
----@param poses table<string, PhoneAnimPoseConfig>
 function PhoneAnimations.setPoses(poses)
     for key, value in pairs(poses) do
         if cfg[key] ~= nil then overrides[key] = value end
@@ -735,8 +690,6 @@ function PhoneAnimations.selfiePoses()
 end
 
 ---Picks the selfie pose (false / unknown = the panel's own); a selfie in progress switches to it at once.
----@param name any
----@return string|false
 function PhoneAnimations.setSelfiePose(name)
     selfiePose = isSelfiePose[name] and name or false
     if selfiePose then
@@ -893,3 +846,4 @@ AdminPanel.OnChange("animations", nil, function()
     evaluate()
     CreateThread(refresh)
 end)
+-- built from animations.tlua by cfx-lua-ls

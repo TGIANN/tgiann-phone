@@ -1,13 +1,10 @@
+---@tlua nostrict
 ---Account bans. A banned profile is locked out of the app and hidden from feeds, search and lists.
 SocialBans = {}
 
 local DAY = 86400000
 local REASON_MAX = 200
 
----@param app string
----@param profileId number
----@param opts { reason?: string, days?: number, by: string }
----@return boolean
 function SocialBans.set(app, profileId, opts)
     local now = SocialApp.now()
     local reason = SocialApp.trim(opts.reason)
@@ -23,8 +20,6 @@ function SocialBans.set(app, profileId, opts)
     return true
 end
 
----@param app string
----@param profileId number
 ---@return boolean lifted
 function SocialBans.lift(app, profileId)
     local affected = MySQL.update.await("DELETE FROM tgiann_phone_social_bans WHERE app = ? AND profile_id = ?", { app, profileId })
@@ -32,9 +27,6 @@ function SocialBans.lift(app, profileId)
 end
 
 ---Active ban row; an expired row is deleted and counts as not banned.
----@param app string
----@param profileId number?
----@return SocialBanRow?
 function SocialBans.get(app, profileId)
     if not profileId then return nil end
     local row = MySQL.single.await(
@@ -51,8 +43,6 @@ function SocialBans.get(app, profileId)
 end
 
 ---Active ban rows of several profiles in one query (admin report pages); expired rows count as not banned.
----@param app string
----@param profileIds number[]
 ---@return table<number, SocialBanRow> profile id -> row
 function SocialBans.getMany(app, profileIds)
     local out = {}
@@ -65,22 +55,16 @@ function SocialBans.getMany(app, profileIds)
     return out
 end
 
----@param app string
----@param profileId number?
----@return boolean
 function SocialBans.isBanned(app, profileId)
     return SocialBans.get(app, profileId) ~= nil
 end
 
----@param row SocialBanRow
----@return SocialBan
 function SocialBans.payload(row)
     local untilAt = tonumber(row.until_at)
     return { reason = row.reason, bannedAt = tonumber(row.banned_at) or 0, ["until"] = untilAt, permanent = untilAt == nil }
 end
 
 ---SQL fragment hiding banned profiles.
----@param app string
 ---@param column? string profile id column, "p.profile_id" by default
 ---@return string sql
 ---@return any[] params
@@ -91,13 +75,9 @@ function SocialBans.exclusion(app, column)
 end
 
 ---Appends the exclusion to a query being built.
----@param sql string
----@param params any[]
----@param app string
----@param column? string
----@return string
 function SocialBans.apply(sql, params, app, column)
     local fragment, extra = SocialBans.exclusion(app, column)
     for _, value in ipairs(extra) do params[#params + 1] = value end
     return sql .. fragment
 end
+-- built from bans.tlua by cfx-lua-ls

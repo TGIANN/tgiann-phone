@@ -1,11 +1,10 @@
+---@tlua nostrict
 ---Persistent notification storage per phone account, plus live push to the
 ---account's open sessions.
 Notifications = {}
 
 local MAX_STORED = 50
 
----@param row table
----@return PhoneNotificationData
 local function fromRow(row)
     return {
         id = row.id,
@@ -19,9 +18,6 @@ end
 
 ---The player turned this notification type of the app off (Settings > Notifications). Actions banners always
 ---come through: something waits for the answer.
----@param account PhoneAccount
----@param data PhoneNotificationData
----@return boolean
 function Notifications.isMuted(account, data)
     if type(data.category) ~= "string" or data.actions then return false end
     local options = account.settings.appNotifOptions
@@ -36,8 +32,6 @@ end
 ---One notification for many online players (new feed posts): not stored, the payload is packed once for every
 ---receiver. Muted accounts are left out; a player without a ready phone account gets it like AddNotification's
 ---transient fallback.
----@param sources number[]
----@param data PhoneNotificationData
 function Notifications.addLive(sources, data)
     data.live = true
     data.time = data.time or os.time() * 1000
@@ -59,8 +53,6 @@ function Notifications.addLive(sources, data)
 end
 
 ---Stores a notification for an account and pushes it to its open sessions; a muted type is dropped.
----@param account PhoneAccount
----@param data PhoneNotificationData
 ---@return number? id
 function Notifications.add(account, data)
     if Notifications.isMuted(account, data) then return nil end
@@ -86,7 +78,6 @@ function Notifications.add(account, data)
 end
 
 ---Stores a notification for every account: online ones get it live, offline ones on their next load.
----@param data PhoneNotificationData
 function Notifications.addToEveryAccount(data)
     local online = {}
     for _, session in pairs(Sessions.bySource) do
@@ -113,8 +104,6 @@ function Notifications.addToEveryAccount(data)
     MySQL.query.await(query, params)
 end
 
----@param accountId number
----@return PhoneNotificationData[]
 function Notifications.getForAccount(accountId)
     local rows = MySQL.query.await(
         "SELECT * FROM tgiann_phone_notifications WHERE account_id = ? ORDER BY id DESC LIMIT ?",
@@ -128,8 +117,6 @@ function Notifications.getForAccount(accountId)
 end
 
 ---Deletes dismissed notifications (account-guarded).
----@param accountId number
----@param ids number[]
 function Notifications.removeByIds(accountId, ids)
     if #ids == 0 then return end
     local placeholders = {}
@@ -143,3 +130,4 @@ function Notifications.removeByIds(accountId, ids)
         params
     )
 end
+-- built from notifications.tlua by cfx-lua-ls

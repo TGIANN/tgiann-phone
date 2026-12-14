@@ -1,7 +1,7 @@
+---@tlua nostrict
 ---TDrop client bridge: nearby candidate scan + NUI callbacks.
 
 ---Server ids of players close enough to receive an TDrop.
----@return number[]
 local function getNearbyCandidates()
     local candidates = {}
     local myCoords = GetEntityCoords(cache.ped)
@@ -55,3 +55,4 @@ RegisterNetEvent("tgiann-phone:noteUpserted")
 AddEventHandler("tgiann-phone:noteUpserted", function(note)
     UiUtility.sendNuiMessage("noteUpserted", note)
 end)
+-- built from tdrop.tlua by cfx-lua-ls

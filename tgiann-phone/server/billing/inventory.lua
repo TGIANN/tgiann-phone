@@ -1,11 +1,8 @@
+---@tlua nostrict
 ---Billing item picker: the player's inventory with labels, images and tgiann-food-jobs packet contents.
 ---Labels and images come from tgiann-lib (tgiLib.itemName, shared/items.lua), so every inventory works the same.
 BillingInventory = {}
 
----@param cache table<string, table<string, integer>>
----@param jobKey string
----@param name string
----@return integer?
 local function menuPrice(cache, jobKey, name)
     if not cache[jobKey] then
         local map = {}
@@ -20,10 +17,6 @@ local function menuPrice(cache, jobKey, name)
     return cache[jobKey][name]
 end
 
----@param name string
----@param info table
----@param prices table<string, table<string, integer>>
----@return { items: BillingInventoryPackageItem[] }
 local function packageOf(name, info, prices)
     local jobKey = name:match("^packet(.+)$")
     local items = {}
@@ -42,8 +35,6 @@ local function packageOf(name, info, prices)
 end
 
 ---Inventory rows for the item picker: stacks merged by name, packets one row per slot.
----@param xPlayer table
----@return BillingInventoryItem[]
 function BillingInventory.list(xPlayer)
     local prices = {}
     local list, byName = {}, {}
@@ -78,3 +69,4 @@ lib.callback.register("tgiann-phone:billingInventory", function(source)
     if not session then return {} end
     return BillingInventory.list(session.xPlayer)
 end)
+-- built from inventory.tlua by cfx-lua-ls

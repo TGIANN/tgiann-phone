@@ -1,3 +1,4 @@
+---@tlua nostrict
 -- Buttons of the phone admin panel: each asks the server, which checks the admin again and answers { ok, msgKey }.
 
 AdminPanel.OnAction("billingRunTaxes", function()
@@ -14,8 +15,6 @@ end)
 
 -- People: the person is the open record (its key is the citizen id), the number / account is the list row the
 -- button sits in
----@param action string
----@param name string
 local function peopleAction(action, name)
     AdminPanel.OnAction(action, function(data)
         local values = type(data.values) == "table" and data.values or {}
@@ -61,9 +60,6 @@ local RING_LIMITS = {
     ["garage.remote.range"] = { 5, 150 },
 }
 
----@param v table
----@param digits number
----@return table
 local function roundVec(v, digits)
     local round = AdminPanel.Tools.Round
     return { x = round(v.x, digits), y = round(v.y, digits), z = round(v.z, digits) }
@@ -72,7 +68,6 @@ end
 ---Phone in hand (Animations): the phone prop in the admin's hand in the reading pose, moved with the gizmo.
 ---@param data table data.value = the prop section
 ---@param open boolean the unfolded phone
----@return table|nil
 local function editPhoneProp(data, open)
     local v = data.value
     if type(v) ~= "table" then return nil end
@@ -121,7 +116,6 @@ end
 ---Selfie stick (Animations): the stick at full length with the phone on it in the admin's hand, in the selfie pose,
 ---the handle moved with the gizmo (the same parts and spots as client/animations.lua).
 ---@param data table data.value = the prop section
----@return table|nil
 local function editStickProp(data)
     local v = data.value
     if type(v) ~= "table" then return nil end
@@ -199,3 +193,4 @@ AdminPanel.OnWorldEdit("ring", function(data)
     }, { d = tonumber(data.value) or 5.0 })
     return values and AdminPanel.Tools.Round(values.d, 1) or nil
 end)
+-- built from admin.tlua by cfx-lua-ls

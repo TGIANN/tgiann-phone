@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Live broadcasts for every phone app: one streamer, many viewers. Each broadcast rides a video session of its own
 ---scope whose members are "host" and "v<source>". Peer to peer the streamer's page sends its picture to every
 ---viewer (the consumer's viewer cap protects its upload); with LiveKit in configs/configServer.lua the streamer
@@ -12,31 +13,25 @@
 ---@field max number? viewer cap, nil = none
 ---@field room string LiveKit room name
 
----@type table<number, LiveBroadcast>
 local broadcasts = {}
 local nextId = 0
 local TOKEN_TTL = 6 * 3600
 
----@return boolean
 local function liveKitReady()
     local lk = config.liveKit
     return type(lk) == "table" and lk.url ~= "" and lk.apiKey ~= "" and lk.apiSecret ~= ""
 end
 
----@return "livekit"|"p2p"
 local function mode()
     return liveKitReady() and "livekit" or "p2p"
 end
 
----@param live LiveBroadcast
 local function syncMembers(live)
     local members = { host = live.host }
     for viewer in pairs(live.viewers) do members["v" .. viewer] = viewer end
     exports[cache.resource]:VideoSessionSync(live.session, members)
 end
 
----@param live LiveBroadcast
----@return number
 local function countOf(live)
     local n = 0
     for _ in pairs(live.viewers) do n += 1 end
@@ -140,3 +135,4 @@ AddEventHandler("playerDropped", function()
         end
     end
 end)
+-- built from live.tlua by cfx-lua-ls

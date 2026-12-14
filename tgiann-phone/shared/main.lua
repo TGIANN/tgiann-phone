@@ -1,4 +1,4 @@
----@param ... any
+---@tlua nostrict
 function DebugLog(...)
     if not config.debug then return end
     print(...)
@@ -8,8 +8,6 @@ local CURRENCY_SYMBOLS = { USD = "$", EUR = "€", GBP = "£", TRY = "₺", JPY 
 
 ---Money text for server-built messages, following tgiann-lib config.locale like the UI does:
 ---English locales put the symbol first with comma grouping ("$2,500"), others after with dot grouping ("2.500 €").
----@param amount number
----@return string
 function FormatMoney(amount)
     local locale = config.locale and config.locale.moneyLocale or "en-US"
     local code = config.locale and config.locale.moneyCurrency or "USD"
@@ -21,3 +19,4 @@ function FormatMoney(amount)
     if english then return sign .. symbol .. digits end
     return sign .. digits .. " " .. symbol
 end
+-- built from main.tlua by cfx-lua-ls

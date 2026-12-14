@@ -1,6 +1,5 @@
+---@tlua nostrict
 ---Adds a contact to the phone behind a number (updates it when the number is already saved).
----@param phoneNumber string|number
----@param data PhoneContactInput
 ---@return boolean ok, number|string contactIdOrError
 local function addContact(phoneNumber, data)
     local number = PhoneExports.digits(phoneNumber)
@@ -19,3 +18,4 @@ local function addContact(phoneNumber, data)
 end
 PhoneExports.addContact = addContact
 Export("AddContact", addContact)
+-- built from contacts.tlua by cfx-lua-ls

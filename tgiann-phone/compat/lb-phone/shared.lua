@@ -1,3 +1,4 @@
+---@tlua nostrict
 -- lb-phone named API: every lb-phone export and event also exists on this phone (exports["tgiann-phone"]:Name,
 -- "tgiann-phone:<event>"). With config.compat.lbPhone on, the same calls answer as exports["lb-phone"] too and the
 -- lb-phone events and state bags fire as well.
@@ -68,8 +69,6 @@ function LbPhoneCompat.toSocialApp(app)
 end
 
 ---Fixed line (configCalls.lua fixedLines) of an lb-phone company name: matched by job or label.
----@param company any
----@return PhoneFixedLine?
 function LbPhoneCompat.fixedLine(company)
     if type(company) ~= "string" or company == "" then return nil end
     local name = company:lower()
@@ -83,7 +82,6 @@ function LbPhoneCompat.fixedLine(company)
 end
 
 ---Cell towers of /phoneadmin > Cell Signal as vector3s
----@return vector3[]
 function LbPhoneCompat.cellTowers()
     local list = {}
     for _, tower in pairs(AdminPanel.All("signalTowers")) do list[#list + 1] = vector3(tower.x, tower.y, tower.z) end
@@ -91,7 +89,6 @@ function LbPhoneCompat.cellTowers()
 end
 
 ---Digits of a phone number ("(212) 345-6789" -> "2123456789").
----@param number any
 ---@return string? digits nil when nothing is left
 function LbPhoneCompat.digits(number)
     if type(number) == "number" then number = ("%d"):format(math.floor(number)) end
@@ -100,3 +97,4 @@ function LbPhoneCompat.digits(number)
     if digits == "" then return nil end
     return digits
 end
+-- built from shared.tlua by cfx-lua-ls

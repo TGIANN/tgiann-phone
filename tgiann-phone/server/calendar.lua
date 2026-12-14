@@ -1,3 +1,4 @@
+---@tlua nostrict
 local MAX_TITLE = 80
 local MAX_DESCRIPTION = 1000
 local MAX_LOCATION = 80
@@ -30,15 +31,11 @@ local EVENT_ERRORS = {
 }
 local PERSONAL_COLUMNS = "id, title, description, start_at, end_at, all_day, location, coords, category, reminder"
 
----@type table<number, boolean>
 local loadedSources = {}
 
----@type table<number, boolean>
 local reminderSet = {}
 local maxReminder = 0
----@type table<string, boolean>
 local categorySet = {}
----@type table<string, string>
 local categoryColor = {}
 
 ---Lookups of the Calendar settings (admin panel, App settings), built again after every edit there.
@@ -57,9 +54,6 @@ buildSets()
 AdminPanel.OnReady(buildSets)
 AdminPanel.OnApplied("appSettings", buildSets)
 
----@param label string|table<string, string>|nil
----@param id string
----@return string
 local function resolveTypeLabel(label, id)
     if type(label) == "string" and label ~= "" then return label end
     if type(label) == "table" then
@@ -68,25 +62,18 @@ local function resolveTypeLabel(label, id)
     return id
 end
 
----@return boolean
 local function eventsEnabled()
     return config.calendar.useTgiannEvent and IsResourceStarted("tgiann-event")
 end
 
----@param value any
----@return boolean
 local function isBool(value)
     return value == true or value == 1
 end
 
----@param value any
----@return boolean
 local function isFiniteNumber(value)
     return type(value) == "number" and value == value and value > -math.huge and value < math.huge
 end
 
----@param value any
----@return CalendarCoords?
 local function sanitizeCoords(value)
     if type(value) ~= "table" then return nil end
     local x, y, z = value.x, value.y, value.z
@@ -95,33 +82,23 @@ local function sanitizeCoords(value)
     return { x = x + 0.0, y = y + 0.0, z = z + 0.0 }
 end
 
----@param value any
----@return string
 local function trim(value)
     if type(value) ~= "string" then return "" end
     return (value:gsub("^%s+", ""):gsub("%s+$", ""))
 end
 
----@param text string
----@return integer?
 local function charCount(text)
     return utf8.len(text)
 end
 
----@param errorKey string?
----@return string
 local function mapEventError(errorKey)
     return EVENT_ERRORS[errorKey] or "UI_CAL_ERR_FAILED"
 end
 
----@param errorKey string
----@return CalendarResult
 local function fail(errorKey)
     return { ok = false, error = errorKey }
 end
 
----@param key any
----@return "p"|"e"|nil, integer?
 local function parseKey(key)
     if type(key) ~= "string" then return nil end
     local kind, id = key:match("^([pe]):(%d+)$")
@@ -129,8 +106,6 @@ local function parseKey(key)
     return kind, tonumber(id)
 end
 
----@param row table
----@return CalendarEvent
 local function toPersonal(row)
     local coords = type(row.coords) == "string" and row.coords ~= "" and json.decode(row.coords) or nil
     return {
@@ -151,9 +126,6 @@ local function toPersonal(row)
     }
 end
 
----@param record TgiannEventRecord
----@param citizenId string
----@return CalendarEvent
 local function toPublic(record, citizenId)
     return {
         key = "e:" .. record.id,
@@ -174,21 +146,14 @@ local function toPublic(record, citizenId)
     }
 end
 
----@param source number
----@return boolean
 local function isEventAdmin(source)
     return exports["tgiann-event"]:IsAdmin(source) == true
 end
 
----@param source number
----@param delta CalendarDelta
 local function pushDelta(source, delta)
     TriggerClientEvent("tgiann-phone:calendarDelta", source, delta)
 end
 
----@param accountId number
----@param exceptSource number
----@param delta CalendarDelta
 local function pushToAccount(accountId, exceptSource, delta)
     Sessions.forEachOfAccount(accountId, function(session)
         if session.source ~= exceptSource and loadedSources[session.source] then
@@ -197,24 +162,16 @@ local function pushToAccount(accountId, exceptSource, delta)
     end)
 end
 
----@param source number
----@return PhoneSession?
 local function readySession(source)
     if not PhoneApps.isEnabled("calendar") then return nil end
     return Sessions.getReady(source)
 end
 
----@param session PhoneSession
----@param filter table
----@return TgiannEventRecord[]
 local function fetchPublic(session, filter)
     filter.includePending = isEventAdmin(session.source)
     return exports["tgiann-event"]:GetEvents(filter) or {}
 end
 
----@param account PhoneAccount
----@param record TgiannEventRecord
----@param messageKey string
 local function notifyEventOwner(account, record, messageKey)
     Notifications.add(account, {
         app = "calendar",
@@ -226,14 +183,11 @@ end
 
 ---@param now number epoch ms
 ---@param start number epoch ms
----@param reminder number?
----@return integer
 local function reminderState(now, start, reminder)
     if reminder == nil or start < now then return 1 end
     return 0
 end
 
----@param data CalendarSavePayload
 ---@return table|string payload or an error key
 local function sanitizeSave(data)
     local title = trim(data.title)
@@ -288,7 +242,6 @@ lib.callback.register("tgiann-phone:calendarBoot", function(source)
         }
     end
 
-    ---@type CalendarBoot
     local boot = {
         eventsEnabled = false,
         isAdmin = false,
@@ -388,7 +341,6 @@ lib.callback.register("tgiann-phone:calendarSave", function(source, data)
         if not id then return fail("UI_CAL_ERR_FAILED") end
     end
 
-    ---@type CalendarEvent
     local event = toPersonal({
         id = id,
         title = clean.title,
@@ -571,8 +523,6 @@ AddEventHandler("playerDropped", function()
     loadedSources[source] = nil
 end)
 
----@param remainingMs number
----@return string
 local function reminderMessage(remainingMs)
     local minutes = math.ceil(remainingMs / 60000)
     if minutes <= 0 then return t("CALENDAR_REMINDER_NOW") end
@@ -608,7 +558,6 @@ local function processReminders()
             if account then
                 local location = row.location ~= "" and row.location or nil
                 local message = reminderMessage(row.start_at - now)
-                ---@type CalendarReminderClickData
                 local clickData = {
                     type = "calendar",
                     key = "p:" .. row.id,
@@ -644,3 +593,4 @@ CreateThread(function()
         if PhoneApps.isEnabled("calendar") then processReminders() end
     end
 end)
+-- built from calendar.tlua by cfx-lua-ls

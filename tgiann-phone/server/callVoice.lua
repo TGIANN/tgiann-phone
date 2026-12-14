@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Who hears whom in a call. Every state change rebuilds the send/hear sets of
 ---each phone and pushes them (client/voice.lua applies them on the Mumble
 ---natives). Speaker mode turns the players standing next to that phone into
@@ -20,14 +21,11 @@ local payloadOwner = {}
 ---@type table<number, table<number, number>> call id → { [bystander source] = speaker phone source }
 local listeners = {}
 
----@param source number
 local function clear(source)
     TriggerClientEvent("tgiann-phone:voiceSync", source, {})
 end
 
 ---Joined, not held participants with a phone.
----@param call PhoneCall
----@return PhoneCallParticipant[]
 local function liveParticipants(call)
     local list = {}
     for _, number in ipairs(call.order) do
@@ -38,7 +36,6 @@ local function liveParticipants(call)
 end
 
 ---Sources taking part in any call (joined or still ringing): they never become bystanders.
----@return table<number, boolean>
 local function callSources()
     local set = {}
     for _, call in pairs(Calls.byId) do
@@ -54,7 +51,6 @@ local function callSources()
 end
 
 ---Live speaker phones of active calls.
----@return { callId: number, source: number, coords: vector3, bucket: number }[]
 local function speakerPhones()
     local list = {}
     for id, call in pairs(Calls.byId) do
@@ -72,9 +68,6 @@ local function speakerPhones()
     return list
 end
 
----@param a table<number, number>?
----@param b table<number, number>?
----@return boolean
 local function sameListeners(a, b)
     a, b = a or {}, b or {}
     for k, v in pairs(a) do
@@ -87,7 +80,6 @@ local function sameListeners(a, b)
 end
 
 ---Recomputes the bystanders of every speaker phone.
----@param phones { callId: number, source: number, coords: vector3, bucket: number }[]
 ---@return table<number, boolean> ids of the calls whose bystanders changed
 local function assign(phones)
     local fresh = {}
@@ -128,8 +120,6 @@ local function assign(phones)
 end
 
 ---Ears and voices of every live seat. Ears hear the other seats, voices reach the other seats' ears.
----@param call PhoneCall
----@return { p: PhoneCallParticipant, ears: number[], voices: number[] }[]
 local function seatsOf(call)
     local bidirectional = config.calls.voice.speakerBidirectional ~= false
     local assigned = listeners[call.id] or {}
@@ -149,8 +139,6 @@ local function seatsOf(call)
 end
 
 ---Voice payload of every source touched by the call.
----@param call PhoneCall
----@return table<number, { send: number[], hear: table<number, PhoneVoiceHear> }>
 function CallVoice.payloads(call)
     local voice = config.calls.voice
     local seats = seatsOf(call)
@@ -179,7 +167,6 @@ function CallVoice.payloads(call)
 end
 
 ---Pushes the voice sets of one call and silences whoever it no longer reaches.
----@param call PhoneCall
 local function build(call)
     local reached = {}
     for source, payload in pairs(CallVoice.payloads(call)) do
@@ -196,7 +183,6 @@ local function build(call)
     touched[call.id] = reached
 end
 
----@param changed table<number, boolean>
 local function buildChanged(changed)
     for id in pairs(changed) do
         local call = Calls.byId[id]
@@ -205,7 +191,6 @@ local function buildChanged(changed)
 end
 
 ---Rebuilds and pushes the voice sets of everyone in (and around) the call.
----@param call PhoneCall
 function CallVoice.sync(call)
     local changed = assign(speakerPhones())
     changed[call.id] = true
@@ -213,8 +198,6 @@ function CallVoice.sync(call)
 end
 
 ---A phone left the call (hang up, drop): its audio goes back to proximity.
----@param call PhoneCall
----@param source number
 function CallVoice.release(call, source)
     clear(source)
     if payloadOwner[source] == call.id then payloadOwner[source] = nil end
@@ -222,7 +205,6 @@ function CallVoice.release(call, source)
 end
 
 ---The call is over: everyone it reached goes back to proximity.
----@param call PhoneCall
 function CallVoice.releaseAll(call)
     for source in pairs(touched[call.id] or {}) do
         if payloadOwner[source] == call.id then
@@ -248,3 +230,4 @@ end)
 AddEventHandler("playerDropped", function()
     payloadOwner[source] = nil
 end)
+-- built from callVoice.tlua by cfx-lua-ls

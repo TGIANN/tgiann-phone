@@ -1,3 +1,4 @@
+---@tlua nostrict
 -- lb-phone compatibility (server): exports of features tgiann-phone does not have (yet).
 -- They return lb-phone's "nothing" values so calling scripts keep running. With config.debug on,
 -- the first call of each one prints a warning to the server console.
@@ -8,7 +9,6 @@ LbServer.export("GetCellTowers", LbPhoneCompat.cellTowers)
 -- InstaPic, Trendy and DarkChat run on tgiann-phone-apps (InstaFrame, Tiktak, Shade); without it they return
 -- lb-phone's empty values
 
----@param name string
 ---@param ... any values returned without tgiann-phone-apps
 local function appsExport(name, ...)
     local defaults = table.pack(...)
@@ -28,7 +28,6 @@ appsExport("DeleteDarkChatChannel", false)
 appsExport("AddUserToDarkChatChannel", false)
 appsExport("RemoveUserFromDarkChatChannel", false)
 
----@param name string
 local function darkChatSender(name)
     LbServer.export(name, function(username, channel, value, cb)
         local handled, ok = LbServer.apps(name, username, channel, value)
@@ -78,3 +77,4 @@ end)
 AddEventHandler("tgiann-phone:newCompanyMessage", function(message)
     if LbPhoneCompat.active then TriggerEvent("lb-phone:newCompanyMessage", message) end
 end)
+-- built from server_stubs.tlua by cfx-lua-ls

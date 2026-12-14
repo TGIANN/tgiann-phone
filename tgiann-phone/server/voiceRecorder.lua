@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Voice Recorder app: a Mumble tap through tgiann-voice-lib captures the phone
 ---owner and everyone around them; the file lands on the recording client for
 ---the upload and the hosted url is kept per account.
@@ -7,17 +8,12 @@ local MAX_URL = 500
 local MAX_FOLDER_NAME = 40
 
 ---Running captures keyed by player source.
----@type table<number, { startedAt: number }>
 local recording = {}
 
 VoiceMemos = {}
 
 ---Files a stored recording in the account's Voice Recorder app (nil when the list is full).
----@param accountId number
----@param name string
----@param url string
 ---@param duration number? ms
----@return PhoneVoiceMemo?
 function VoiceMemos.insert(accountId, name, url, duration)
     local count = MySQL.scalar.await("SELECT COUNT(*) FROM tgiann_phone_voice_memos WHERE account_id = ?", { accountId })
     if count >= config.voiceRecorder.maxRecordings then return nil end
@@ -46,8 +42,6 @@ SetTimeout(2500, function()
     tgiLib.VersionCheck("tgiann-voice-lib", "1.4.0")
 end)
 
----@param row table
----@return PhoneVoiceMemo
 local function toMemo(row)
     return {
         id = row.id,
@@ -59,8 +53,6 @@ local function toMemo(row)
     }
 end
 
----@param ids any
----@return number[]
 local function sanitizeIds(ids)
     local list = {}
     if type(ids) ~= "table" then return list end
@@ -100,7 +92,6 @@ lib.callback.register("tgiann-phone:voiceList", function(source, data)
     return { memos = memos, folders = folders, hasMore = hasMore }
 end)
 
----@param source number
 ---@return string? errorKey
 local function captureBusy(source)
     if recording[source] then return "UI_VR_ERR_BUSY" end
@@ -287,3 +278,4 @@ AddEventHandler("playerDropped", function()
     recording[source] = nil
     if libReady() then exports["tgiann-voice-lib"]:StopVoiceCapture(source) end
 end)
+-- built from voiceRecorder.tlua by cfx-lua-ls

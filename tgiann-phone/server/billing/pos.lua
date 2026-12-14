@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---POS terminal: business staff pick a nearby player to charge, the customer confirms on a phone banner.
 ---The invoice is created unpaid first, so a declined or ignored request still leaves it on the customer's phone.
 
@@ -7,21 +8,14 @@
 ---@field target number
 ---@field banner? table notification sent again when the target reconnects
 
----@type table<number, BillingPosRequest>
 local pending = {}
 local nextRequestId = 1000000
 
----@param requestId number
----@param request BillingPosRequest
----@param status "paid"|"declined"|"expired"|"failed"
----@param errorKey? string
 local function report(requestId, request, status, errorKey)
     TriggerClientEvent("tgiann-phone:removeNotification", request.target, -requestId)
     TriggerClientEvent("tgiann-phone:posResult", request.employee, { requestId = requestId, status = status, error = errorKey })
 end
 
----@param requestId number
----@param status "declined"|"expired"
 local function finish(requestId, status)
     local request = pending[requestId]
     if not request then return end
@@ -29,8 +23,6 @@ local function finish(requestId, status)
     report(requestId, request, status)
 end
 
----@param employee number
----@return boolean
 local function hasOpenRequest(employee)
     for _, request in pairs(pending) do
         if request.employee == employee then return true end
@@ -38,8 +30,6 @@ local function hasOpenRequest(employee)
     return false
 end
 
----@param session PhoneSession
----@return table[]
 local function posSenders(session)
     local list = {}
     for _, sender in ipairs(BillingAuth.senders(session)) do
@@ -49,9 +39,6 @@ local function posSenders(session)
 end
 
 ---Main bank account when it covers the total, else the first source that does, else the main or the first one.
----@param session PhoneSession
----@param total number
----@return string?
 local function pickOption(session, total)
     local options = BillingMoney.options(session)
     local main
@@ -131,7 +118,6 @@ lib.callback.register("tgiann-phone:posCharge", function(source, data)
 end)
 
 ---Shows the open payment request again on a phone that was just opened.
----@param source number
 function BillingPosResend(source)
     for _, request in pairs(pending) do
         if request.target == source and request.banner then TriggerClientEvent("tgiann-phone:addNotification", source, request.banner) end
@@ -176,3 +162,4 @@ function BillingPos.bind()
         TriggerClientEvent("tgiann-phone:posOpen", source, { senders = senders, timeout = config.billing.pos.timeout })
     end)
 end
+-- built from pos.tlua by cfx-lua-ls

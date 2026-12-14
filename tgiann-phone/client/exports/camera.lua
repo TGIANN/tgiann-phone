@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---@return boolean open the phone camera is in use
 local function isPhoneCameraOpen()
     return PhoneCamera.active == true
@@ -22,7 +23,6 @@ local function closePhoneCamera()
 end
 
 ---Camera of another resource's video call (tgiann-phone-apps calls): the phone's own lens, prop and poses.
----@param open boolean
 local function setVideoCamera(open)
     PhoneCamera.setStreaming(GetInvokingResource() or "export", open == true)
 end
@@ -58,3 +58,4 @@ Export("OpenPhoneCamera", openPhoneCamera)
 Export("ClosePhoneCamera", closePhoneCamera)
 Export("SaveToPhoneGallery", saveToPhoneGallery)
 Export("SetVideoCamera", setVideoCamera)
+-- built from camera.tlua by cfx-lua-ls

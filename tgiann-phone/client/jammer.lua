@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Jammers on the client while tgiann-voice does not run (shared/jammer.lua). The same file in TGIANN Phone and TGIANN
 ---Radio: the props and pickup prompts of this script's own jammers (local objects within DRAW metres), and whether a
 ---live jammer of any of the two scripts covers the player (JammerClient.covered), checked once a second while any
@@ -14,38 +15,30 @@ local props = {}
 ---@type table<string, boolean> own jammer id -> pickup prompt shown
 local prompts = {}
 local covered = { radio = false, phone = false }
----@type fun(kind: "radio"|"phone", on: boolean)[]
 local listeners = {}
 local checking = false
 
----@param kind "radio"|"phone"
----@return boolean
 function JammerClient.covered(kind)
     return covered[kind]
 end
 
 ---Runs when a jammer starts or stops covering the player for a kind
----@param fn fun(kind: "radio"|"phone", on: boolean)
 function JammerClient.onChange(fn)
     listeners[#listeners + 1] = fn
 end
 
----@param id string
 local function removeProp(id)
     local prop = props[id]
     props[id] = nil
     if prop and DoesEntityExist(prop) then DeleteEntity(prop) end
 end
 
----@param id string
 local function removePrompt(id)
     if not prompts[id] then return end
     prompts[id] = nil
     tgiLibExports:RemoveDrawTextUi(("%s:jammer:%s"):format(cache.resource, id))
 end
 
----@param id string
----@param jammer JammerData
 local function spawnProp(id, jammer)
     props[id] = 0
     local loaded, model = pcall(lib.requestModel, JammerShared.MODEL)
@@ -73,8 +66,6 @@ local function spawnProp(id, jammer)
     props[id] = prop
 end
 
----@param id string
----@param jammer JammerData
 local function addPrompt(id, jammer)
     prompts[id] = true
     tgiLibExports:AddDrawTextUi({
@@ -89,8 +80,6 @@ local function addPrompt(id, jammer)
     })
 end
 
----@param kind "radio"|"phone"
----@param on boolean
 local function setCovered(kind, on)
     if covered[kind] == on then return end
     covered[kind] = on
@@ -168,3 +157,4 @@ AddEventHandler("onResourceStop", function(resource)
     for id in pairs(props) do removeProp(id) end
     for id in pairs(prompts) do removePrompt(id) end
 end)
+-- built from jammer.tlua by cfx-lua-ls

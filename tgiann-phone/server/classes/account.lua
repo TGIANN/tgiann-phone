@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---A phone account: email + password identity that owns a phone number.
 ---`activeDevice` is a monotonic counter — every login from a new phone bumps it,
 ---which invalidates every phone item still carrying an older device value.
@@ -16,7 +17,6 @@
 PhoneAccount = Class("PhoneAccount")
 
 ---@param value any raw column value (JSON string or already-decoded table)
----@return table
 local function decodeColumn(value)
     if type(value) == "string" then return json.decode(value) or {} end
     return type(value) == "table" and value or {}
@@ -38,8 +38,6 @@ function PhoneAccount:constructor(row)
     self.dockApps = type(row.dock_apps) == "string" and json.decode(row.dock_apps) or nil
 end
 
----@param password string
----@return boolean
 function PhoneAccount:verifyPassword(password)
     return self.password == password
 end
@@ -55,7 +53,6 @@ function PhoneAccount:bumpDevice()
 end
 
 ---@param device number device value carried by a phone item
----@return boolean
 function PhoneAccount:isDeviceValid(device)
     return device == self.activeDevice
 end
@@ -91,13 +88,10 @@ function PhoneAccount:ensureNumber()
 end
 
 ---Accounts made before the setup flag existed count as set up.
----@return boolean
 function PhoneAccount:isSetupDone()
     return self.settings.setupDone ~= false
 end
 
----@param citizenid string
----@return boolean
 function PhoneAccount:hasTgiFace(citizenid)
     for _, face in ipairs(self.settings.tgiFaces or {}) do
         if face.id == citizenid then return true end
@@ -105,7 +99,6 @@ function PhoneAccount:hasTgiFace(citizenid)
     return false
 end
 
----@param settings PhoneSettings
 function PhoneAccount:saveSettings(settings)
     self.settings = settings
     MySQL.update.await("UPDATE tgiann_phone_accounts SET settings = ? WHERE id = ?", {
@@ -113,10 +106,6 @@ function PhoneAccount:saveSettings(settings)
     })
 end
 
----@param layout PhoneHomeItem[]
----@param hiddenApps string[]
----@param hiddenWidgets string[]
----@param dockApps string[]?
 function PhoneAccount:saveHomeLayout(layout, hiddenApps, hiddenWidgets, dockApps)
     self.homeLayout = layout
     self.hiddenApps = hiddenApps
@@ -129,7 +118,6 @@ function PhoneAccount:saveHomeLayout(layout, hiddenApps, hiddenWidgets, dockApps
 end
 
 ---Data a phone item stores in its metadata.
----@return PhoneDeviceData
 function PhoneAccount:toDeviceData()
     return {
         id = self.id,
@@ -140,7 +128,6 @@ end
 
 ---Everything the UI needs for a ready (unlocked-capable) phone.
 ---The UI consumes one flat settings object; layout columns are merged in here.
----@return table
 function PhoneAccount:toUiPayload()
     local settings = {}
     for key, value in pairs(self.settings) do
@@ -159,3 +146,4 @@ function PhoneAccount:toUiPayload()
         settings = settings,
     }
 end
+-- built from account.tlua by cfx-lua-ls

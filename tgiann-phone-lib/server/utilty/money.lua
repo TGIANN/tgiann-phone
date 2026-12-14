@@ -1,14 +1,12 @@
+---@tlua nostrict
 MoneyUtility = {}
 
 local BANK = "tgiann-bank"
 
 ---Takes the whole amount from the citizen's bank (tgiann-bank main account when it runs, else the framework bank) or nothing.
----@param citizenid string
----@param amount number
 ---@param reason string bank history text
 ---@param note? string bank history note
 ---@param channel? string bank history channel
----@return boolean
 function MoneyUtility.chargeBank(citizenid, amount, reason, note, channel)
     if amount <= 0 then return true end
     if IsResourceStarted(BANK) then
@@ -26,12 +24,9 @@ function MoneyUtility.chargeBank(citizenid, amount, reason, note, channel)
 end
 
 ---Pays into the citizen's bank (tgiann-bank main account when it runs, else the framework bank of an online player).
----@param citizenid string
----@param amount number
 ---@param reason string bank history text
 ---@param note? string bank history note
 ---@param channel? string bank history channel
----@return boolean
 function MoneyUtility.payBank(citizenid, amount, reason, note, channel)
     if amount <= 0 then return true end
     if IsResourceStarted(BANK) then
@@ -48,10 +43,7 @@ function MoneyUtility.payBank(citizenid, amount, reason, note, channel)
 end
 
 ---Takes the whole amount from an online citizen's cash or framework money account, or nothing.
----@param citizenid string
 ---@param account string "cash" or the framework account name
----@param amount number
----@return boolean
 function MoneyUtility.chargeAccount(citizenid, account, amount)
     if amount <= 0 then return true end
     if account == "" then return false end
@@ -60,3 +52,4 @@ function MoneyUtility.chargeAccount(citizenid, account, amount)
     if (tonumber(tgiLib.getMoney(xPlayer, account)) or 0) < amount then return false end
     return tgiLib.removeMoney(xPlayer, account, amount) and true or false
 end
+-- built from money.tlua by cfx-lua-ls

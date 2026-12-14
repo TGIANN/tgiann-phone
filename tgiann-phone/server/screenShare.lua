@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Show phone nearby (TGI Panel): while it is on, every player standing next to the owner sees the owner's
 ---phone live. The owner's phone page records its DOM changes and this file relays them to whoever stands close
 ---enough; nobody has to ask or accept.
@@ -8,10 +9,8 @@ local LATENT_FROM = 8000
 local LATENT_BPS = 256000
 local BATCH_MAX = 2000000
 
----@type table<number, { viewers: table<number, true> }>
 local shares = {}
 
----@param owner number
 local function tellOwner(owner)
     local share = shares[owner]
     local viewers = {}
@@ -19,7 +18,6 @@ local function tellOwner(owner)
     TriggerClientEvent("tgiann-phone:screenShareState", owner, { on = share ~= nil, viewers = viewers })
 end
 
----@param owner number
 local function stop(owner)
     local share = shares[owner]
     if not share then return end
@@ -32,8 +30,6 @@ local function stop(owner)
 end
 
 ---Players close to the owner right now (ready phone sessions, capped).
----@param owner number
----@return table<number, true>?
 local function nearbyOf(owner)
     local ped = GetPlayerPed(owner)
     if ped == 0 then return nil end
@@ -49,8 +45,6 @@ local function nearbyOf(owner)
     return near
 end
 
----@param owner number
----@param share { viewers: table<number, true> }
 local function refresh(owner, share)
     local near = nearbyOf(owner)
     if not near then return stop(owner) end
@@ -95,8 +89,6 @@ lib.callback.register("tgiann-phone:screenShare", function(source, on)
 end)
 
 ---A batch of the owner's screen changes, passed on to every viewer as it came.
----@param src number
----@param batch any
 local function relay(src, batch)
     local share = shares[src]
     if not share or type(batch) ~= "table" or type(batch.data) ~= "string" then
@@ -146,3 +138,4 @@ AddEventHandler("playerDropped", function()
         end
     end
 end)
+-- built from screenShare.tlua by cfx-lua-ls

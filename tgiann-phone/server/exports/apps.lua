@@ -1,6 +1,5 @@
+---@tlua nostrict
 ---Install state of every app on the player's phone (built-ins, registered custom apps and explicit choices).
----@param source number
----@return table<string, boolean>
 local function getPhoneAppInstalls(source)
     local session = PhoneExports.sessionOf(source)
     if not session then return {} end
@@ -18,9 +17,6 @@ Export("RemovePhoneApp", function(id)
     return AppMarket.removeServerApp(id, GetInvokingResource() or cache.resource)
 end)
 
----@param source number
----@param appId string
----@return boolean
 local function isPhoneAppInstalled(source, appId)
     local id = AppMarket.validId(appId)
     local session = id and PhoneExports.sessionOf(source)
@@ -31,9 +27,6 @@ PhoneExports.isPhoneAppInstalled = isPhoneAppInstalled
 Export("IsPhoneAppInstalled", isPhoneAppInstalled)
 
 ---Installs or removes an app on the player's phone for free (core and non-removable apps can not be removed).
----@param source number
----@param appId string
----@param installed boolean
 ---@return boolean ok, string? error
 local function setPhoneAppInstalled(source, appId, installed)
     local id = AppMarket.validId(appId)
@@ -47,10 +40,9 @@ PhoneExports.setPhoneAppInstalled = setPhoneAppInstalled
 Export("SetPhoneAppInstalled", setPhoneAppInstalled)
 
 ---Whether the server has the app turned on (admin panel, Apps tab). Custom app ids are always on.
----@param appId string
----@return boolean
 local function isPhoneAppEnabled(appId)
     return type(appId) == "string" and PhoneApps.isEnabled(appId)
 end
 PhoneExports.isPhoneAppEnabled = isPhoneAppEnabled
 Export("IsPhoneAppEnabled", isPhoneAppEnabled)
+-- built from apps.tlua by cfx-lua-ls

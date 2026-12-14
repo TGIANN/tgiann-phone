@@ -1,19 +1,16 @@
+---@tlua nostrict
 local digits = PhoneExports.digits
 
----@param value any
----@return string?
 local function optString(value)
     if type(value) == "string" and value ~= "" then return value end
     return nil
 end
 
----@return PhoneContact[]
 local function contactList()
     local result = lib.callback.await("tgiann-phone:contactsList", false)
     return type(result) == "table" and result.ok and result.contacts or {}
 end
 
----@param number string|number
 ---@return PhoneContact? contact nil when no contact has this number
 local function getContact(number)
     local wanted = digits(number)
@@ -24,7 +21,6 @@ local function getContact(number)
     return nil
 end
 
----@param payload table
 ---@return boolean ok
 ---@return string? errKey
 local function saveContact(payload)
@@ -70,7 +66,6 @@ local function updateContact(number, data)
     return saveContact(payload)
 end
 
----@param number string|number
 ---@return boolean ok
 local function removeContact(number)
     local contact = getContact(number)
@@ -88,3 +83,4 @@ Export("GetContact", getContact)
 Export("AddContact", addContact)
 Export("UpdateContact", updateContact)
 Export("RemoveContact", removeContact)
+-- built from contacts.tlua by cfx-lua-ls

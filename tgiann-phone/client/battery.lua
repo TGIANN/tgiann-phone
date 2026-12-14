@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Battery of the phone in use: drains by the minute (pocket / open / call), charges from an export or a powerbank,
 ---turns the phone off at 0%. The server keeps the level per physical phone (server/battery.lua).
 
@@ -56,7 +57,6 @@ function PhoneBattery.set(level, report)
     end
 end
 
----@param charging boolean
 ---@param minutes? number stops by itself after this long
 function PhoneBattery.setCharging(charging, minutes)
     charging = charging == true
@@ -128,3 +128,4 @@ end)
 Export("IsPhoneBatteryDead", PhoneBattery.isDead)
 Export("SetPhoneCharging", function(charging) PhoneBattery.setCharging(charging == true) end)
 Export("IsPhoneCharging", function() return PhoneBattery.charging end)
+-- built from battery.tlua by cfx-lua-ls

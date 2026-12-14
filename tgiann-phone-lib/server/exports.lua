@@ -1,3 +1,4 @@
+---@tlua nostrict
 tgiLib.VersionCheck('tgiann-lib', '5.0.0')
 
 ---Service API of the lib. Consumers (tgiann-phone, tgiann-phone-apps) never load lib files: they fetch
@@ -54,8 +55,6 @@ local MESSENGER_METHODS = {
 }
 
 ---Methods bound to one instance, callable without `self` from another resource.
----@param instance Messenger
----@return table
 local function bindMessenger(instance)
     local api = { app = instance.app }
     for _, name in ipairs(MESSENGER_METHODS) do
@@ -151,3 +150,4 @@ exports("Utils", function()
         adminTexts = PhoneLibAdmin.texts,
     }
 end)
+-- built from exports.tlua by cfx-lua-ls

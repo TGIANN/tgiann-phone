@@ -1,28 +1,22 @@
+---@tlua nostrict
 ---Billing persistence: invoices, their line items, the event log and offline payouts.
 BillingStore = {}
 
 local PAGE_SIZE = 30
 BillingStore.PAGE_SIZE = PAGE_SIZE
 
----@return number
 local function now()
     return os.time() * 1000
 end
 BillingStore.now = now
 
----@param count number
----@return string
 local function placeholders(count)
     return ("?,"):rep(count):sub(1, -2)
 end
----@param value any
----@return boolean
 local function truthy(value)
     return value == true or value == 1
 end
 
----@param row table
----@return BillingInstallment
 local function toInstallment(row)
     return {
         seq = row.seq,
@@ -34,8 +28,6 @@ local function toInstallment(row)
     }
 end
 
----@param row table
----@return string[]
 local function photosOf(row)
     if row.photos then
         local list = json.decode(row.photos)
@@ -45,8 +37,6 @@ local function photosOf(row)
     return {}
 end
 
----@param row table
----@return BillingDispute?
 local function disputeOf(row)
     if not row.dispute_reason then return nil end
     return {
@@ -59,10 +49,6 @@ local function disputeOf(row)
     }
 end
 
----@param row table
----@param items? table[]
----@param parts? BillingInstallment[]
----@return BillingInvoice
 local function toInvoice(row, items, parts)
     parts = parts or {}
     local dueAt = row.due_at
@@ -113,8 +99,6 @@ local function toInvoice(row, items, parts)
     }
 end
 
----@param rows table[]
----@return BillingInvoice[]
 function BillingStore.hydrate(rows)
     if not rows or #rows == 0 then return {} end
     local ids, byId, splitIds, partsById = {}, {}, {}, {}
@@ -145,23 +129,18 @@ function BillingStore.hydrate(rows)
     return out
 end
 
----@param id number
----@return BillingInvoice?
 function BillingStore.get(id)
     local row = MySQL.single.await("SELECT * FROM tgiann_phone_invoices WHERE id = ?", { id })
     if not row then return nil end
     return BillingStore.hydrate({ row })[1]
 end
 
----@param ref string
----@return BillingInvoice?
 function BillingStore.getByRef(ref)
     local row = MySQL.single.await("SELECT * FROM tgiann_phone_invoices WHERE ref = ?", { ref })
     if not row then return nil end
     return BillingStore.hydrate({ row })[1]
 end
 
----@return string
 local function newRef()
     for _ = 1, 8 do
         local ref = "INV-" .. lib.string.random("AAA111")
@@ -170,8 +149,6 @@ local function newRef()
     return "INV-" .. lib.string.random("AAAA1111")
 end
 
----@param data { sender: BillingSender, issuerCitizenid: string, issuerName: string, receiverCitizenid: string, receiverName: string, receiverNumber?: string, total: number, subtotal: number, vatRate: number, vat: number, commission: number, brandColor?: string, brandLogo?: string, status: BillingStatus, note?: string, createdAt: number, dueAt?: number, overdueMode: BillingOverdueMode, penaltyMultiplier: number, installmentCount: number, installmentDays: number, requireSignature: boolean, photos?: string[] }
----@param items BillingItemInput[]
 ---@param parts { seq: number, amount: number, dueAt: number }[] empty for single payment invoices
 ---@return number id
 ---@return string ref
@@ -218,95 +195,65 @@ function BillingStore.insert(data, items, parts)
 end
 
 ---Moves the due dates of an invoice and its parts later by `shift` ms.
----@param id number
----@param shift number
 function BillingStore.shiftDue(id, shift)
     MySQL.update.await("UPDATE tgiann_phone_invoices SET due_at = due_at + ? WHERE id = ? AND due_at IS NOT NULL", { shift, id })
     MySQL.update.await("UPDATE tgiann_phone_invoice_installments SET due_at = due_at + ? WHERE invoice_id = ?", { shift, id })
 end
 
 ---Stores the receiver's signature once.
----@param id number
----@param signature string
----@return boolean
 function BillingStore.sign(id, signature)
     local time = now()
     return (MySQL.update.await("UPDATE tgiann_phone_invoices SET signature = ?, signed_at = ?, updated_at = ? WHERE id = ? AND signature IS NULL", { signature, time, time, id }) or 0) == 1
 end
 
----@param id number
----@param amount number
 function BillingStore.addPaid(id, amount)
     MySQL.update.await("UPDATE tgiann_phone_invoices SET paid_amount = paid_amount + ?, updated_at = ? WHERE id = ?", { amount, now(), id })
 end
 
 ---Adds an overdue penalty to the invoice total and, for split invoices, to the part it came from.
----@param id number
----@param amount number
----@param partId? number
 function BillingStore.addPenalty(id, amount, partId)
     if partId then MySQL.update.await("UPDATE tgiann_phone_invoice_installments SET penalty = penalty + ? WHERE id = ?", { amount, partId }) end
     MySQL.update.await("UPDATE tgiann_phone_invoices SET penalty = penalty + ?, updated_at = ? WHERE id = ?", { amount, now(), id })
 end
 
 ---Marks a single payment invoice overdue once, only while it is unpaid.
----@param id number
----@param time number
----@return boolean
 function BillingStore.markOverdue(id, time)
     return (MySQL.update.await("UPDATE tgiann_phone_invoices SET overdue_at = ?, updated_at = ? WHERE id = ? AND status = 'unpaid' AND overdue_at IS NULL", { time, time, id }) or 0) == 1
 end
 
----@param partId number
----@param time number
----@return boolean
 function BillingStore.markPartOverdue(partId, time)
     return (MySQL.update.await("UPDATE tgiann_phone_invoice_installments SET overdue_at = ? WHERE id = ? AND paid_at IS NULL AND overdue_at IS NULL", { time, partId }) or 0) == 1
 end
 
 ---First unpaid part of a split invoice.
----@param invoiceId number
----@return { id: number, seq: number, amount: number, penalty: number, due_at: number }?
 function BillingStore.nextPart(invoiceId)
     return MySQL.single.await("SELECT id, seq, amount, penalty, due_at FROM tgiann_phone_invoice_installments WHERE invoice_id = ? AND paid_at IS NULL ORDER BY seq LIMIT 1", { invoiceId })
 end
 
 ---Every open part of a split invoice, first due first.
----@param invoiceId number
----@return { id: number, seq: number, amount: number, penalty: number }[]
 function BillingStore.openParts(invoiceId)
     return MySQL.query.await("SELECT id, seq, amount, penalty FROM tgiann_phone_invoice_installments WHERE invoice_id = ? AND paid_at IS NULL ORDER BY seq", { invoiceId }) or {}
 end
 
 ---Marks a part paid only while it is still open: the guard that stops double payments of a part.
----@param partId number
----@return boolean
 function BillingStore.payPart(partId)
     return (MySQL.update.await("UPDATE tgiann_phone_invoice_installments SET paid_at = ? WHERE id = ? AND paid_at IS NULL", { now(), partId }) or 0) == 1
 end
 
----@param partId number
 function BillingStore.unpayPart(partId)
     MySQL.update.await("UPDATE tgiann_phone_invoice_installments SET paid_at = NULL WHERE id = ?", { partId })
 end
 
 ---Lowers what is left of a part after a partial collection.
----@param partId number
----@param amount number
 function BillingStore.reducePart(partId, amount)
     MySQL.update.await("UPDATE tgiann_phone_invoice_installments SET amount = amount - ? WHERE id = ?", { amount, partId })
 end
 
----@param invoiceId number
----@return boolean
 function BillingStore.hasOpenParts(invoiceId)
     return MySQL.scalar.await("SELECT 1 FROM tgiann_phone_invoice_installments WHERE invoice_id = ? AND paid_at IS NULL LIMIT 1", { invoiceId }) ~= nil
 end
 
 ---Unpaid single payment invoices past their due date that the overdue rule has not handled yet.
----@param time number
----@param limit number
----@return { id: number, receiver_number?: string }[]
 function BillingStore.overdueInvoices(time, limit)
     return MySQL.query.await([[
         SELECT id, receiver_number FROM tgiann_phone_invoices
@@ -316,9 +263,6 @@ function BillingStore.overdueInvoices(time, limit)
 end
 
 ---Unpaid parts of unpaid invoices past their due date that the overdue rule has not handled yet.
----@param time number
----@param limit number
----@return { id: number, invoice_id: number, seq: number, amount: number, penalty: number, receiver_number?: string }[]
 function BillingStore.overdueParts(time, limit)
     return MySQL.query.await([[
         SELECT p.id, p.invoice_id, p.seq, p.amount, p.penalty, i.receiver_number
@@ -330,10 +274,6 @@ function BillingStore.overdueParts(time, limit)
 end
 
 ---Moves an invoice to a new status only while it is still in one of `from`: the guard that stops double payments.
----@param id number
----@param status BillingStatus
----@param from BillingStatus[]
----@return boolean
 function BillingStore.transition(id, status, from)
     local time = now()
     local params = { status, time, status, time, id }
@@ -342,11 +282,6 @@ function BillingStore.transition(id, status, from)
     return (affected or 0) == 1
 end
 
----@param invoiceId number
----@param eventType string
----@param actor? string
----@param amount? number
----@param note? string
 function BillingStore.addEvent(invoiceId, eventType, actor, amount, note)
     MySQL.insert.await("INSERT INTO tgiann_phone_invoice_events (invoice_id, type, actor_citizenid, amount, note, created_at) VALUES (?, ?, NULLIF(?, ''), ?, NULLIF(?, ''), ?)", {
         invoiceId, eventType, actor or "", amount or 0, note or "", now(),
@@ -354,8 +289,6 @@ function BillingStore.addEvent(invoiceId, eventType, actor, amount, note)
 end
 
 ---Open invoices first (pending, unpaid, disputed), then the rest newest first.
----@param citizenid string
----@param offset number
 ---@return BillingInvoice[] invoices
 ---@return boolean hasMore
 function BillingStore.listReceived(citizenid, offset)
@@ -370,9 +303,6 @@ end
 
 ---Invoices issued by the player himself, every invoice of the businesses he may see in full,
 ---and his own invoices of the other businesses he bills for.
----@param citizenid string
----@param senders BillingSender[]
----@param offset number
 ---@return BillingInvoice[] invoices
 ---@return boolean hasMore
 function BillingStore.listSent(citizenid, senders, offset)
@@ -405,11 +335,7 @@ local BUSINESS_FILTERS = {
 }
 
 ---Every invoice issued in a business name, newest first, with the per-filter counts for the Business tab.
----@param senderType string
----@param senderId string
----@param filter "all"|"open"|"paid"|"closed"
 ---@param query string receiver, issuer or invoice number, "" for none
----@param offset number
 ---@return BillingInvoice[] invoices
 ---@return boolean hasMore
 ---@return { all: number, open: number, paid: number, closed: number } counts
@@ -440,8 +366,6 @@ function BillingStore.listBusiness(senderType, senderId, filter, query, offset)
     }
 end
 
----@param citizenid string
----@return { unpaidCount: number, unpaidTotal: number, pendingCount: number, overdueCount: number, disputedCount: number }
 function BillingStore.summary(citizenid)
     local time = now()
     local row = MySQL.single.await([[
@@ -466,22 +390,17 @@ function BillingStore.summary(citizenid)
 end
 
 ---Money that left an invoice for someone other than the business: "vat" (removed from the economy), "commission" and city "tax".
----@param kind "vat"|"commission"|"tax"
----@param amount number
----@param invoiceId number?
 ---@param job? string treasury job the city tax went to, nil for the billing treasury
 function BillingStore.addLedger(kind, amount, invoiceId, job)
     MySQL.insert.await("INSERT INTO tgiann_phone_billing_ledger (kind, amount, invoice_id, job, created_at) VALUES (?, ?, ?, NULLIF(?, ''), ?)", { kind, amount, invoiceId, job or "", now() })
 end
 
 ---City taxes collected into the billing treasury (not paid to a treasury job).
----@return number
 function BillingStore.treasuryBalance()
     return tonumber(MySQL.scalar.await("SELECT COALESCE(SUM(amount), 0) FROM tgiann_phone_billing_ledger WHERE kind = 'tax' AND job IS NULL")) or 0
 end
 
 ---Ledger totals per kind not paid to a treasury job; "vat" is the VAT removed from the economy.
----@return { vat: number, tax: number, commission: number }
 function BillingStore.ledgerTotals()
     local rows = MySQL.query.await("SELECT kind, COALESCE(SUM(amount), 0) AS total FROM tgiann_phone_billing_ledger WHERE job IS NULL GROUP BY kind") or {}
     local totals = { vat = 0, tax = 0, commission = 0 }
@@ -492,9 +411,6 @@ function BillingStore.ledgerTotals()
 end
 
 ---Open invoices of a citizen (pending, unpaid, disputed), newest first.
----@param citizenid string
----@param limit number
----@return BillingInvoice[]
 function BillingStore.listOpen(citizenid, limit)
     local rows = MySQL.query.await([[
         SELECT * FROM tgiann_phone_invoices WHERE receiver_citizenid = ? AND status IN ('pending', 'unpaid', 'disputed')
@@ -503,16 +419,11 @@ function BillingStore.listOpen(citizenid, limit)
     return BillingStore.hydrate(rows)
 end
 
----@param citizenid string
----@param amount number
----@param invoiceId number
 function BillingStore.addPayout(citizenid, amount, invoiceId)
     MySQL.insert.await("INSERT INTO tgiann_phone_billing_payouts (citizenid, amount, invoice_id, created_at) VALUES (?, ?, ?, ?)", { citizenid, amount, invoiceId, now() })
 end
 
 ---Removes and returns what an offline player earned from paid invoices.
----@param citizenid string
----@return number
 function BillingStore.takePayouts(citizenid)
     local rows = MySQL.query.await("SELECT id, amount FROM tgiann_phone_billing_payouts WHERE citizenid = ?", { citizenid }) or {}
     if #rows == 0 then return 0 end
@@ -524,3 +435,4 @@ function BillingStore.takePayouts(citizenid)
     MySQL.update.await(("DELETE FROM tgiann_phone_billing_payouts WHERE id IN (%s)"):format(placeholders(#ids)), ids)
     return total
 end
+-- built from store.tlua by cfx-lua-ls

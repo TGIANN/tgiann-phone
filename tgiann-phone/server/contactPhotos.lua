@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Person photos. Every account shows its own profile picture to other phones unless
 ---photo sharing is off; a custom picture saved on a contact wins on the phone that saved it.
 
@@ -12,21 +13,16 @@ local profiles = {}
 ---@type table<number, table<string, { url: string|false, expires: number }>> source -> number -> custom contact photo
 local viewers = {}
 
----@param count number
----@return string
 local function placeholders(count)
     return string.rep("?,", count):sub(1, -2)
 end
 
----@param value any
----@return table
 local function decodeSettings(value)
     if type(value) == "string" then return json.decode(value) or {} end
     return type(value) == "table" and value or {}
 end
 
 ---The picture an account shows to other phones.
----@param settings PhoneSettings
 ---@return string|false url false when sharing is off or no picture is set
 function ContactPhotos.sharedUrlOf(settings)
     if settings.photoSharing == "off" then return false end
@@ -34,14 +30,11 @@ function ContactPhotos.sharedUrlOf(settings)
     return type(url) == "string" and url ~= "" and url or false
 end
 
----@param key string
----@return boolean
 local function isFresh(key)
     local entry = profiles[key]
     return entry ~= nil and entry.expires > os.time()
 end
 
----@param numbers string[]
 local function loadNumbers(numbers)
     if #numbers == 0 then return end
     local column = config.simCard.active and "sim_number" or "phone_number"
@@ -77,7 +70,6 @@ local function loadEmails(emails)
 end
 
 ---Warms the cache for many numbers with one query.
----@param numbers string[]
 function ContactPhotos.prefetch(numbers)
     local missing, seen = {}, {}
     for _, number in ipairs(numbers) do
@@ -90,8 +82,6 @@ function ContactPhotos.prefetch(numbers)
 end
 
 ---Shared profile photo of the account answering to a number.
----@param number string?
----@return string?
 function ContactPhotos.profileOf(number)
     if type(number) ~= "string" or number == "" then return nil end
     if not isFresh("n:" .. number) then loadNumbers({ number }) end
@@ -99,8 +89,6 @@ function ContactPhotos.profileOf(number)
 end
 
 ---Shared profile photos by number or email, "" for none.
----@param keys string[]
----@return table<string, string>
 function ContactPhotos.profileMap(keys)
     local numbers, emails, wanted = {}, {}, {}
     for i = 1, math.min(#keys, MAX_KEYS) do
@@ -130,9 +118,6 @@ function ContactPhotos.profileMap(keys)
 end
 
 ---Custom picture the session saved on a contact with this number.
----@param session PhoneSession
----@param number string
----@return string|false
 local function customOf(session, number)
     local cache = viewers[session.source]
     if not cache then
@@ -161,9 +146,6 @@ local function customOf(session, number)
 end
 
 ---What one phone shows for a number: its own custom contact photo, else the person's shared photo.
----@param source number
----@param number string?
----@return string?
 function ContactPhotos.forViewer(source, number)
     if type(number) ~= "string" or number == "" then return nil end
     local session = Sessions.bySource[source]
@@ -179,22 +161,16 @@ function ContactPhotos.forViewer(source, number)
 end
 
 ---A number changed (admin, SIM cards off): both are read again, the old one may go to someone else.
----@param old string
----@param new string
 function ContactPhotos.numberMoved(old, new)
     profiles["n:" .. old] = nil
     profiles["n:" .. new] = nil
 end
 
 ---Drops the custom photo cache of a phone (its contacts changed).
----@param source number
 function ContactPhotos.forgetViewer(source)
     viewers[source] = nil
 end
 
----@param number string?
----@param email string?
----@param url string|false
 local function broadcast(number, email, url)
     local payload = { number = number, email = email and email:lower() or nil, url = url or "" }
     for source, session in pairs(Sessions.bySource) do
@@ -205,7 +181,6 @@ local function broadcast(number, email, url)
 end
 
 ---An account changed its picture or sharing: refresh the cache and tell every open phone.
----@param account PhoneAccount
 function ContactPhotos.changed(account)
     local url = ContactPhotos.sharedUrlOf(account.settings)
     local number = account:getNumber()
@@ -216,7 +191,6 @@ function ContactPhotos.changed(account)
 end
 
 ---A phone opened: its number may have moved to this account (SIM swap), so a cached photo that differs is replaced and pushed.
----@param session PhoneSession
 function ContactPhotos.sync(session)
     if not session.account then return end
     local number = session:getNumber()
@@ -244,3 +218,4 @@ end)
 Export("GetProfilePhoto", function(number)
     return ContactPhotos.profileOf(PhoneExports.digits(number))
 end)
+-- built from contactPhotos.tlua by cfx-lua-ls

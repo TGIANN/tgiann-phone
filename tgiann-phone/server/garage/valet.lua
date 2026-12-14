@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Garage valet: rules, price quote, cooldown and refunds. The delivery itself lives in valetSpawn.lua.
 GarageValet = {}
 
@@ -6,7 +7,6 @@ local BANK = "tgiann-bank"
 ---@type table<string, number> citizenid -> os.time() the cooldown ends
 local cooldowns = {}
 
----@param citizenid string
 ---@return number seconds
 function GarageValet.cooldownLeft(citizenid)
     local ends = cooldowns[citizenid]
@@ -19,23 +19,17 @@ function GarageValet.cooldownLeft(citizenid)
     return left
 end
 
----@param citizenid string
 function GarageValet.startCooldown(citizenid)
     local seconds = tonumber(config.garage.valet.cooldownSeconds) or 0
     if seconds > 0 then cooldowns[citizenid] = os.time() + seconds end
 end
 
----@param entry GarageEntry
----@return { x: number, y: number }?
 local function originOf(entry)
     local vehicle = entry.vehicle
     if vehicle.state == "impounded" then return vehicle.impound and vehicle.impound.garage or nil end
     return entry.parked or vehicle.garage or entry.lastCoords
 end
 
----@param session PhoneSession
----@param entry GarageEntry
----@return boolean
 local function jobAllowed(session, entry)
     local job = tgiLib.getJob(session.xPlayer)
     local jobName = job and job.name
@@ -55,7 +49,6 @@ end
 ---Boats, helicopters, planes and trains can not be brought by the valet.
 local NON_LAND_CLASSES = { [14] = true, [15] = true, [16] = true, [21] = true }
 
----@param session PhoneSession
 ---@param plate string normalised plate
 ---@return GarageEntry? entry
 ---@return number price
@@ -96,8 +89,6 @@ function GarageValet.validate(session, plate)
 end
 
 ---Gives a valet charge back (tgiann-bank main account when it runs, else the framework bank).
----@param citizenid string
----@param amount number
 function GarageValet.refund(citizenid, amount)
     if amount <= 0 then return end
     if IsResourceStarted(BANK) then
@@ -115,3 +106,4 @@ lib.callback.register("tgiann-phone:garageValetQuote", function(source, data)
     if not entry then return { ok = false, error = err, price = price, distance = distance } end
     return { ok = true, price = price, distance = distance }
 end)
+-- built from valet.tlua by cfx-lua-ls

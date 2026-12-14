@@ -1,11 +1,10 @@
+---@tlua nostrict
 -- Settings files of the phone resources' admin panels that stand in for the old config tables (tgiann-phone,
 -- tgiann-phone-apps): every section of such a file is config.<section>, filled from the file's defaults when the file
 -- is declared (so code that runs before the data is read sees real values) and refilled in place on every edit. In
 -- place = the same tables stay, so a file top `local cfg = config.battery` keeps seeing the panel's values.
 -- Included by each resource after @tgiann-lib/adminPanel/init.lua (its own config global, its own AdminPanel).
 
----@param target table
----@param source table
 local function fill(target, source)
     for key in pairs(target) do
         if source[key] == nil then target[key] = nil end
@@ -27,8 +26,6 @@ end
 
 ---Fields of the default an object section has but the record lacks (added in an update, a hand-edited file) are
 ---filled in. Lists (and empty tables) are values of their own and stay as saved.
----@param value table
----@param default table
 local function withDefaults(value, default)
     if default[1] ~= nil or next(default) == nil then return end
     for key, def in pairs(default) do
@@ -42,8 +39,6 @@ end
 
 ---Puts a section's value into config.<section>. Keys of the config table the section's schema does not know were set
 ---by a config file or another tab (config.calls.keys, config.calls.fixedLines) and stay.
----@param section string
----@param value any
 ---@param spec? table the section's data spec
 local function put(section, value, spec)
     local current = config[section]
@@ -79,3 +74,4 @@ function PhoneAdminLive(files, file)
         end
     end)
 end
+-- built from live.tlua by cfx-lua-ls

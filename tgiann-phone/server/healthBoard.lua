@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Health leaderboards: today, the last 7 days or all time, by steps, Move (kcal) or distance on foot. Accounts that
 ---hid themselves are left out; names and photos come from the phone profile. Boards are cached for a minute.
 
@@ -5,10 +6,8 @@ local CACHE_MS = 60 * 1000
 local RANGES = { day = true, week = true, all = true }
 local METRICS = { steps = "steps", kcal = "kcal", walk = "walk_m" }
 
----@type table<string, { at: number, rows: table[] }>
 local cache = {}
 
----@param range string
 ---@return string where, any[] params
 local function rangeWhere(range)
     if range == "day" then return "d.`day` = ?", { os.date("%Y-%m-%d") } end
@@ -16,7 +15,6 @@ local function rangeWhere(range)
     return "1 = 1", {}
 end
 
----@param settings any
 ---@return string name, string? avatar
 local function profileOf(settings, fallback)
     local s = type(settings) == "string" and json.decode(settings) or {}
@@ -26,9 +24,6 @@ local function profileOf(settings, fallback)
     return name, avatar
 end
 
----@param range string
----@param metric string
----@return table[]
 local function board(range, metric)
     local key = range .. ":" .. metric
     local hit = cache[key]
@@ -62,9 +57,6 @@ local function board(range, metric)
 end
 
 ---The caller's own value and rank on a board (rank nil when it has no value or hides itself).
----@param accountId number
----@param range string
----@param metric string
 local function mine(accountId, range, metric)
     local where, params = rangeWhere(range)
     local column = METRICS[metric]
@@ -108,3 +100,4 @@ lib.callback.register("tgiann-phone:healthHidden", function(source, hidden)
     for key in pairs(cache) do cache[key] = nil end
     return true
 end)
+-- built from healthBoard.tlua by cfx-lua-ls

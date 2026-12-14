@@ -1,3 +1,4 @@
+---@tlua nostrict
 -- lb-phone custom numbers: a script answers calls to a number on this client (taxi lines, hotlines...).
 -- The call runs on this phone only with the normal call screen; the script accepts, renames or ends it,
 -- the server's ForwardCall turns it into a real call (compat/lb-phone/server_calls.lua).
@@ -5,37 +6,26 @@
 local export = LbPhoneCompat.export
 local LOCAL_ID_BASE = -100000
 
----@type table<string, { resource: string, data: table }>
 local numbers = {}
----@type table<number, { resource: string, validator: function, data: table }>
 local dynamic = {}
 local dynamicSeq = 0
 local callSeq = 0
 
----@type LbCompatLocalCall?
 local active = nil
 
----@return number
 local function now()
     return GetCloudTimeAsInt() * 1000
 end
 
----@param call LbCompatLocalCall
 local function push(call)
     TriggerEvent("tgiann-phone:callState", call.view)
 end
 
----@param call LbCompatLocalCall
----@param name string
----@param ... any
 local function handler(call, name, ...)
     local fn = call.data[name]
     if fn then fn(...) end
 end
 
----@param call LbCompatLocalCall
----@param reason PhoneCallEndReason
----@param runOnEnd boolean
 local function finish(call, reason, runOnEnd)
     if active ~= call then return end
     active = nil
@@ -47,8 +37,6 @@ local function finish(call, reason, runOnEnd)
     if runOnEnd then handler(call, "onEnd") end
 end
 
----@param number string
----@return { resource: string, data: table }?
 local function entryOf(number)
     local entry = numbers[number]
     if entry then return entry end
@@ -69,7 +57,6 @@ function StartLocalCall(data)
 
     callSeq += 1
     local me = Phone.phoneNumber or ""
-    ---@type LbCompatLocalCall
     local call = {
         id = LOCAL_ID_BASE - callSeq,
         number = number,
@@ -126,9 +113,6 @@ function StartLocalCall(data)
 end
 
 ---The call screen of a local call: hang up, mute, speaker and the keypad.
----@param action string
----@param data any
----@return any
 function LocalCallAction(action, data)
     local call = active
     if not call then return false end
@@ -207,3 +191,4 @@ AddEventHandler("onResourceStop", function(resource)
     end
     if active and active.resource == resource then finish(active, "ended", false) end
 end)
+-- built from client_numbers.tlua by cfx-lua-ls

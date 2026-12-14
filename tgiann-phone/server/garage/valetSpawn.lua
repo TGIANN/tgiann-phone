@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Garage valet delivery: charge, spawn point from the client, server-side spawn, garage state, refund on failure.
 local SPAWN_POINT_TIMEOUT = 10000
 local SPAWN_WAIT = 5000
@@ -9,17 +10,12 @@ local busyCitizens = {}
 ---@type table<string, number> plate -> game timer the lock expires
 local busyPlates = {}
 
----@param map table<string, number>
----@param key string
----@return boolean
 local function isBusy(map, key)
     local expires = map[key]
     return expires ~= nil and expires > GetGameTimer()
 end
 
 ---Road point the player's client picked, checked against the player's server position.
----@param source number
----@return { x: number, y: number, z: number, h: number }?
 local function requestSpawnPoint(source)
     local p = promise.new()
     lib.callback("tgiann-phone:garageSpawnPoint", source, function(point) p:resolve(point or false) end)
@@ -39,9 +35,6 @@ local function requestSpawnPoint(source)
     return { x = x, y = y, z = z, h = h }
 end
 
----@param source number
----@param entry GarageEntry
----@param point { x: number, y: number, z: number, h: number }
 ---@return number? entity
 local function spawnVehicle(source, entry, point)
     local hash = entry.vehicle.hash
@@ -60,10 +53,6 @@ local function spawnVehicle(source, entry, point)
     return entity
 end
 
----@param source number
----@param session PhoneSession
----@param plate string
----@return { ok: boolean, error?: string, charged?: number }
 local function deliver(source, session, plate)
     local entry, price, _, err = GarageValet.validate(session, plate)
     if not entry then return { ok = false, error = err } end
@@ -74,7 +63,6 @@ local function deliver(source, session, plate)
         return { ok = false, error = "no_money" }
     end
 
-    ---@param code string
     local function fail(code)
         GarageValet.refund(citizenid, price)
         if price > 0 then GarageNotify.player(source, "valet", t("GARAGE_NOTIF_VALET_REFUND", name, FormatMoney(price))) end
@@ -122,3 +110,4 @@ lib.callback.register("tgiann-phone:garageValet", function(source, data)
     busyCitizens[citizenid], busyPlates[plate] = nil, nil
     return result
 end)
+-- built from valetSpawn.tlua by cfx-lua-ls

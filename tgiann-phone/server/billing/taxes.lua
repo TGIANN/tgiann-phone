@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---City taxes: every active tax bills each phone owner once per period, multiplied by what he owns.
 config.billing.city = config.billing.city or { label = "City Hall", officials = {}, taxes = {} }
 
@@ -8,16 +9,12 @@ local LOOP_SECONDS = 600
 local INSERT_CHUNK = 500
 local running = false
 
----@return BillingSender
 function BillingTaxes.sender()
     local label = tostring(config.billing.city.label or ""):sub(1, 64)
     return { type = "city", id = "city", label = label ~= "" and label or "City Hall", manager = false, role = { create = true, cancelAny = true, viewAll = true, commission = 0 } }
 end
 
 ---How many units of the tax the citizen owes.
----@param kind BillingTaxKind
----@param citizenid string
----@return number
 function BillingTaxes.countFor(kind, citizenid)
     if kind == "vehicle" then return math.max(0, math.floor(tonumber(Editable.countVehicles(citizenid)) or 0)) end
     if kind == "house" then return math.max(0, math.floor(tonumber(Editable.countHouses(citizenid)) or 0)) end
@@ -33,8 +30,6 @@ function BillingTaxes.countFor(kind, citizenid)
     return 0
 end
 
----@param citizenid string
----@return { citizenid: string, name: string, number?: string }
 local function receiverOf(citizenid)
     local name = GetCharacterNames({ citizenid })[citizenid]
     local number = MySQL.scalar.await("SELECT number FROM tgiann_phone_numbers WHERE holder_citizenid = ? LIMIT 1", { citizenid })
@@ -42,13 +37,6 @@ local function receiverOf(citizenid)
 end
 
 ---Creates one city invoice without checks.
----@param citizenid string
----@param label string
----@param price number
----@param quantity number
----@param dueDays number
----@param note string
----@return BillingInvoice
 local function charge(citizenid, label, price, quantity, dueDays, note)
     local sender = BillingTaxes.sender()
     return BillingService.insert({
@@ -67,7 +55,6 @@ local function charge(citizenid, label, price, quantity, dueDays, note)
 end
 
 ---Everyone with a phone: characters with a saved device or a SIM number in hand.
----@return string[]
 local function population()
     local rows = MySQL.query.await([[
         SELECT citizenid FROM tgiann_phone_citizen_devices
@@ -81,9 +68,6 @@ local function population()
 end
 
 ---Starts the clock of new citizens without billing them.
----@param key string
----@param citizenids string[]
----@param time number
 local function startClocks(key, citizenids, time)
     for from = 1, #citizenids, INSERT_CHUNK do
         local values, params = {}, {}
@@ -95,9 +79,6 @@ local function startClocks(key, citizenids, time)
     end
 end
 
----@param key string
----@param tax PhoneBillingTax
----@param citizenids string[]
 ---@return number sent
 local function runTax(key, tax, citizenids)
     local rows = MySQL.query.await("SELECT citizenid, last_at FROM tgiann_phone_billing_tax_runs WHERE tax_key = ?", { key }) or {}
@@ -129,7 +110,6 @@ local function runTax(key, tax, citizenids)
 end
 
 ---One pass over every active tax. Returns how many invoices were sent.
----@return number
 function BillingTaxes.run()
     if running or not PhoneApps.isEnabled("billing") then return 0 end
     local taxes = config.billing.city and config.billing.city.taxes or {}
@@ -144,10 +124,6 @@ function BillingTaxes.run()
 end
 
 ---Ad-hoc city invoice for other scripts.
----@param citizenid string
----@param label string
----@param amount number
----@param dueDays? number
 ---@return BillingInvoice? invoice
 ---@return string? errorKey
 function BillingTaxes.charge(citizenid, label, amount, dueDays)
@@ -167,3 +143,4 @@ MySQL.ready(function()
         end
     end)
 end)
+-- built from taxes.tlua by cfx-lua-ls

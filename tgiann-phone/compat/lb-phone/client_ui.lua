@@ -1,18 +1,16 @@
+---@tlua nostrict
 -- lb-phone exports that show something on the phone: notifications, apps, popups,
 -- context menus, contacts, Birdy (Kiwitter) posts and gallery saves.
 -- Each one maps lb-phone arguments onto tgiann-phone's own client exports (PhoneExports).
 
 local export = LbPhoneCompat.export
 
----@param value any
 ---@return string digits only, "" when empty
 local function digits(value)
     return LbPhoneCompat.digits(value) or ""
 end
 
 ---tgiann-phone app id for an lb-phone app id or a custom app identifier, nil when this phone has no such app.
----@param app any
----@return string?
 local function resolveApp(app)
     if type(app) ~= "string" then return nil end
     local appId = LbPhoneCompat.appIds[app:lower()]
@@ -21,8 +19,6 @@ local function resolveApp(app)
     return nil
 end
 
----@param value any
----@return string?
 local function optString(value)
     if type(value) == "string" and value ~= "" then return value end
     return nil
@@ -31,8 +27,6 @@ end
 -- Client-only notification ids stay far below the ids the phone UI hands out itself
 local notificationSeq = 1000000
 
----@param data table
----@return number?
 local function sendNotification(data)
     if type(data) ~= "table" or type(data.title) ~= "string" then return nil end
     notificationSeq += 1
@@ -74,8 +68,6 @@ export("CloseApp", function(options)
     PhoneExports.closePhoneApp(options.app and resolveApp(options.app) or nil, options.closeCompletely == true)
 end)
 
----@param app any
----@param hidden boolean
 local function setAppHidden(app, hidden)
     local appId = resolveApp(app)
     if not appId then return end
@@ -108,8 +100,6 @@ export("EnableWalkableCam", PhoneExports.openPhoneCamera)
 export("DisableWalkableCam", PhoneExports.closePhoneCamera)
 
 ---lb-phone buttons ({ title, color, disabled, bold, cb }) as tgiann-phone menu buttons.
----@param buttons any
----@return PhoneMenuButton[]
 local function menuButtons(buttons)
     local list = {}
     if type(buttons) ~= "table" then return list end
@@ -142,7 +132,6 @@ export("SetPopUp", function(data)
     })
 end)
 
----@param data LbCompatContextMenu|false
 local function setContextMenu(data)
     if type(data) ~= "table" then
         PhoneExports.closePhoneContextMenu()
@@ -156,7 +145,6 @@ export("SetContextMenu", setContextMenu)
 local baseNotificationClicked = Editable.onNotificationClicked
 
 -- lb-phone notification buttons (server SendNotification customData.buttons) open as a context menu on tap
----@param data PhoneNotificationData
 function Editable.onNotificationClicked(data)
     baseNotificationClicked(data)
     local lbData = type(data) == "table" and type(data.clickData) == "table" and data.clickData.lbPhone or nil
@@ -184,8 +172,6 @@ function Editable.onNotificationClicked(data)
 end
 
 ---lb-phone contact name: "firstname lastname", the number when both are empty.
----@param data table
----@return string
 local function contactName(data)
     local name = ("%s %s"):format(optString(data.firstname) or "", optString(data.lastname) or "")
     name = name:match("^%s*(.-)%s*$")
@@ -236,3 +222,4 @@ export("PostBirdy", function(data)
 end)
 
 export("SaveToGallery", PhoneExports.saveToPhoneGallery)
+-- built from client_ui.tlua by cfx-lua-ls

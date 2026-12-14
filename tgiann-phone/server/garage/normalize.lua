@@ -1,8 +1,7 @@
+---@tlua nostrict
 ---Builds the PhoneVehicle shape every backend returns.
 GarageNormalize = {}
 
----@param value any
----@return number[]?
 local function rgb(value)
     if type(value) ~= "table" then return nil end
     local r = tonumber(value.r or value[1])
@@ -12,8 +11,6 @@ local function rgb(value)
     return { math.floor(GarageUtil.clamp(r, 0, 255)), math.floor(GarageUtil.clamp(g, 0, 255)), math.floor(GarageUtil.clamp(b, 0, 255)) }
 end
 
----@param props table
----@return { primary: number[] }?
 local function colorsOf(props)
     local primary = rgb(props.customPrimaryColor) or rgb(props.color1)
     return primary and { primary = primary } or nil
@@ -31,8 +28,6 @@ end
 ---@field mileage? number
 ---@field job? string
 
----@param input GarageVehicleInput
----@return PhoneVehicle
 function GarageNormalize.vehicle(input)
     local props = input.props or {}
     local hash, model, label, brand = GarageModels.resolve(input.hash or props.model, input.spawnName)
@@ -57,8 +52,6 @@ function GarageNormalize.vehicle(input)
 end
 
 ---Live stats of a vehicle that is out in the world.
----@param vehicle PhoneVehicle
----@param entity number
 function GarageNormalize.applyLive(vehicle, entity)
     vehicle.state = "out"
     vehicle.engine = GarageUtil.health(GetVehicleEngineHealth(entity), vehicle.engine)
@@ -69,8 +62,6 @@ function GarageNormalize.applyLive(vehicle, entity)
 end
 
 ---Props for spawning: DB columns win over stale prop values.
----@param entry GarageEntry
----@return table
 function GarageNormalize.spawnProps(entry)
     local props = {}
     for key, value in pairs(entry.props or {}) do props[key] = value end
@@ -81,3 +72,4 @@ function GarageNormalize.spawnProps(entry)
     props.bodyHealth = entry.vehicle.body * 10
     return props
 end
+-- built from normalize.tlua by cfx-lua-ls

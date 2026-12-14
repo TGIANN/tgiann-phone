@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Follow graph between social profiles; keeps the profile counters in sync.
 SocialFollows = {}
 
@@ -7,9 +8,6 @@ local COOLDOWN = 1000
 ---@type table<string, number> "app:profileId" -> GetGameTimer of the last follow change
 local lastChange = {}
 
----@param app string
----@param followerId number
----@return boolean
 local function coolingDown(app, followerId)
     local key = app .. ":" .. followerId
     local time = GetGameTimer()
@@ -18,10 +16,6 @@ local function coolingDown(app, followerId)
     return false
 end
 
----@param app string
----@param followerId number
----@param followeeId number
----@param delta 1|-1
 local function bumpCounters(app, followerId, followeeId, delta)
     MySQL.update.await(
         "UPDATE tgiann_phone_social_profiles SET following_count = GREATEST(following_count + ?, 0) WHERE app = ? AND id = ?",
@@ -33,10 +27,6 @@ local function bumpCounters(app, followerId, followeeId, delta)
     )
 end
 
----@param app string
----@param followerId number
----@param followeeId number
----@return boolean
 function SocialFollows.isFollowing(app, followerId, followeeId)
     return MySQL.scalar.await(
         "SELECT 1 FROM tgiann_phone_social_follows WHERE app = ? AND follower_id = ? AND followee_id = ?",
@@ -44,9 +34,6 @@ function SocialFollows.isFollowing(app, followerId, followeeId)
     ) ~= nil
 end
 
----@param app string
----@param followerId number
----@param followeeId number
 ---@return boolean ok
 ---@return string? error
 ---@return boolean? added false when the follow already existed
@@ -65,9 +52,6 @@ function SocialFollows.follow(app, followerId, followeeId)
 end
 
 ---Removes a follow without the rate limit (blocks).
----@param app string
----@param followerId number
----@param followeeId number
 function SocialFollows.remove(app, followerId, followeeId)
     local affected = MySQL.update.await(
         "DELETE FROM tgiann_phone_social_follows WHERE app = ? AND follower_id = ? AND followee_id = ?",
@@ -76,9 +60,6 @@ function SocialFollows.remove(app, followerId, followeeId)
     if affected and affected > 0 then bumpCounters(app, followerId, followeeId, -1) end
 end
 
----@param app string
----@param followerId number
----@param followeeId number
 ---@return boolean ok
 ---@return string? error
 function SocialFollows.unfollow(app, followerId, followeeId)
@@ -87,12 +68,8 @@ function SocialFollows.unfollow(app, followerId, followeeId)
     return true
 end
 
----@param app string
 ---@param joinColumn string follows column holding the listed profile
 ---@param whereColumn string follows column holding the profile whose list it is
----@param id number
----@param viewerId number?
----@param offset any
 ---@return SocialFollowItem[] items
 ---@return boolean hasMore
 local function page(app, joinColumn, whereColumn, id, viewerId, offset)
@@ -120,20 +97,12 @@ local function page(app, joinColumn, whereColumn, id, viewerId, offset)
     return items, hasMore
 end
 
----@param app string
----@param id number
----@param viewerId number?
----@param offset any
 ---@return SocialFollowItem[] items
 ---@return boolean hasMore
 function SocialFollows.followers(app, id, viewerId, offset)
     return page(app, "follower_id", "followee_id", id, viewerId, offset)
 end
 
----@param app string
----@param id number
----@param viewerId number?
----@param offset any
 ---@return SocialFollowItem[] items
 ---@return boolean hasMore
 function SocialFollows.following(app, id, viewerId, offset)
@@ -141,10 +110,6 @@ function SocialFollows.following(app, id, viewerId, offset)
 end
 
 ---Followers of the profile among the given profile ids (online pushes).
----@param app string
----@param followeeId number
----@param profileIds number[]
----@return number[]
 function SocialFollows.followersAmong(app, followeeId, profileIds)
     if #profileIds == 0 then return {} end
     local params = { app, followeeId }
@@ -157,3 +122,4 @@ function SocialFollows.followersAmong(app, followeeId, profileIds)
     for i, row in ipairs(rows) do list[i] = row.follower_id end
     return list
 end
+-- built from follows.tlua by cfx-lua-ls

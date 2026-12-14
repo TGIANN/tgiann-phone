@@ -1,16 +1,11 @@
+---@tlua nostrict
 ---NUI entries of a Messenger instance: the consumer's callbacks hand the player source and the raw NUI data,
 ---the instance resolves the caller's address through its hooks and answers in one result shape.
 
----@param self Messenger
----@param source number
----@return string?
 local function callerOf(self, source)
     return self:addressOf(source)
 end
 
----@param source number
----@param data { offset?: number }
----@return ChatConversationsResult
 function Messenger:handleConversations(source, data)
     local address = callerOf(self, source)
     if not address then return { ok = false } end
@@ -23,9 +18,6 @@ function Messenger:handleConversations(source, data)
     return { ok = true, address = address, conversations = conversations, hasMore = hasMore }
 end
 
----@param source number
----@param data { conversationId: number, offset?: number }
----@return ChatMessagesResult
 function Messenger:handleMessages(source, data)
     local address = callerOf(self, source)
     if not address or type(data.conversationId) ~= "number" then return { ok = false } end
@@ -35,9 +27,6 @@ function Messenger:handleMessages(source, data)
 end
 
 ---Send into an existing conversation (direct or group) or start a direct one with `to`.
----@param source number
----@param data { conversationId?: number, to?: string, body?: string, media?: string[], attachment?: table, replyTo?: number, forwarded?: boolean }
----@return ChatSendResult
 function Messenger:handleSend(source, data)
     local address = callerOf(self, source)
     if not address then return { ok = false } end
@@ -85,9 +74,6 @@ function Messenger:handleSend(source, data)
     return { ok = true, message = message }
 end
 
----@param source number
----@param data { messageId: number, body?: string, attachment?: table }
----@return ChatSendResult
 function Messenger:handleEdit(source, data)
     local address = callerOf(self, source)
     if not address or type(data.messageId) ~= "number" then return { ok = false } end
@@ -96,9 +82,6 @@ function Messenger:handleEdit(source, data)
     return { ok = true, message = message }
 end
 
----@param source number
----@param data { messageId: number }
----@return ChatSendResult
 function Messenger:handleDelete(source, data)
     local address = callerOf(self, source)
     if not address or type(data.messageId) ~= "number" then return { ok = false } end
@@ -107,9 +90,6 @@ function Messenger:handleDelete(source, data)
     return { ok = true, message = message }
 end
 
----@param source number
----@param data { messageId: number, emoji?: string }
----@return ChatSendResult
 function Messenger:handleReact(source, data)
     local address = callerOf(self, source)
     if not address or type(data.messageId) ~= "number" then return { ok = false } end
@@ -118,9 +98,6 @@ function Messenger:handleReact(source, data)
     return { ok = true, message = message }
 end
 
----@param source number
----@param data { conversationId: number }
----@return boolean
 function Messenger:handleMarkRead(source, data)
     local address = callerOf(self, source)
     if not address or type(data.conversationId) ~= "number" then return false end
@@ -128,27 +105,18 @@ function Messenger:handleMarkRead(source, data)
     return true
 end
 
----@param source number
----@param data { conversationId: number, pinned?: boolean, archived?: boolean, mutedUntil?: number, clear?: boolean }
----@return { ok: boolean }
 function Messenger:handlePrefs(source, data)
     local address = callerOf(self, source)
     if not address or type(data.conversationId) ~= "number" then return { ok = false } end
     return { ok = self:setPrefs(address, data.conversationId, data) }
 end
 
----@param source number
----@param data { conversationId: number, ttl: number }
----@return { ok: boolean }
 function Messenger:handleTtl(source, data)
     local address = callerOf(self, source)
     if not address or type(data.conversationId) ~= "number" then return { ok = false } end
     return { ok = self:setTtl(address, data.conversationId, data.ttl) }
 end
 
----@param source number
----@param data { title: string, avatarUrl?: string, description?: string, members: string[] }
----@return { ok: boolean, conversation?: PhoneConversation, error?: string }
 function Messenger:handleCreateGroup(source, data)
     local address = callerOf(self, source)
     if not address then return { ok = false } end
@@ -162,9 +130,6 @@ function Messenger:handleCreateGroup(source, data)
 end
 
 ---Group admin actions in one entry: update, add, remove, leave, admin, members.
----@param source number
----@param data { conversationId: number, action: string, title?: string, avatarUrl?: string, description?: string, members?: string[], member?: string, admin?: boolean }
----@return { ok: boolean, error?: string, members?: table[] }
 function Messenger:handleGroup(source, data)
     local address = callerOf(self, source)
     if not address or type(data.conversationId) ~= "number" then return { ok = false } end
@@ -186,3 +151,4 @@ function Messenger:handleGroup(source, data)
     end
     return { ok = false }
 end
+-- built from handlers.tlua by cfx-lua-ls

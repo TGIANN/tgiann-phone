@@ -1,11 +1,10 @@
+---@tlua nostrict
 -- lb-phone compatibility (server): social media. Birdy is this phone's Kiwitter app, "mail" goes to the Mail app.
 -- InstaPic, Trendy and DarkChat are tgiann-phone-apps apps (InstaFrame, Tiktak, Shade): LbServer.apps forwards them.
 
 local KIWITTER = "kiwitter"
 
 ---This phone's Kiwitter post as an lb-phone Birdy post.
----@param post SocialPost
----@return LbBirdyPost
 local function toBirdyPost(post)
     local media = post.media
     return {
@@ -26,7 +25,6 @@ local function toBirdyPost(post)
 end
 
 ---@param username any "@name" or "name"
----@return string?
 local function handleOf(username)
     return type(username) == "string" and username or nil
 end
@@ -68,10 +66,6 @@ LbServer.export("DeleteBirdyAccount", function(username)
 end)
 
 ---Result of tgiann-phone-apps for a non-Birdy app, `fallback` without it.
----@param name string
----@param fallback any
----@param ... any
----@return any
 local function appsResult(name, fallback, ...)
     local handled, result = LbServer.apps(name, ...)
     if handled then return result end
@@ -125,3 +119,4 @@ AddEventHandler("tgiann-phone:hook:socialVerified", function(app, handle, verifi
     TriggerEvent("tgiann-phone:toggleVerified", "kiwitter", handle, verified == true)
     if LbPhoneCompat.active then TriggerEvent("lb-phone:toggleVerified", "twitter", handle, verified == true) end
 end)
+-- built from server_social.tlua by cfx-lua-ls

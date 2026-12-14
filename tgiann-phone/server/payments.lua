@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Person to person money of the phone (bank app without tgiann-bank, money cards in Messages).
 ---tgiann-bank moves it between main accounts while it runs; otherwise the framework bank money is used and an
 ---offline receiver gets it when their phone next opens.
@@ -5,13 +6,10 @@ PhoneMoney = {}
 
 local BANK = "tgiann-bank"
 
----@return boolean
 function PhoneMoney.bankActive()
     return IsResourceStarted(BANK)
 end
 
----@param amount number
----@return string
 function PhoneMoney.format(amount)
     local formatted = tostring(math.floor(tonumber(amount) or 0)):reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", "")
     return "$" .. formatted
@@ -21,8 +19,6 @@ end
 local BANK_REASONS = { NO_ACCOUNT = true, NO_PERMISSION = true, INVALID_AMOUNT = true, NO_MONEY_ACCOUNT = true }
 
 ---Who money sent to a phone number reaches (NumberUtility.resolveHolder).
----@param number string
----@return { citizenid: string, name: string, number: string }?
 function PhoneMoney.target(number)
     number = type(number) == "string" and number:gsub("%D", "") or ""
     local citizenid, name = NumberUtility.resolveHolder(number)
@@ -30,8 +26,6 @@ function PhoneMoney.target(number)
     return { citizenid = citizenid, name = name or FormatPhoneNumber(number), number = number }
 end
 
----@param citizenid string
----@param cb fun(source: number, session: PhoneSession)
 function PhoneMoney.forEachSession(citizenid, cb)
     for source, session in pairs(Sessions.bySource) do
         if session.status == "ready" and session.citizenid == citizenid then cb(source, session) end
@@ -39,8 +33,6 @@ function PhoneMoney.forEachSession(citizenid, cb)
 end
 
 ---Bank money the player can send.
----@param session PhoneSession
----@return number
 function PhoneMoney.balance(session)
     if PhoneMoney.bankActive() then
         local iban = exports[BANK]:GetMainIban(session.citizenid)
@@ -49,7 +41,6 @@ function PhoneMoney.balance(session)
     return math.floor(tonumber(tgiLib.getMoney(session.xPlayer, "bank")) or 0)
 end
 
----@param citizenid string
 local function pushBalance(citizenid)
     if PhoneMoney.bankActive() then return end
     PhoneMoney.forEachSession(citizenid, function(source, session)
@@ -59,9 +50,6 @@ end
 
 ---ai-core: one transfer with both ledger rows to an online receiver, straight into a stored character's bank otherwise
 ---(no payout waits for the phone). The open bank apps follow ai-core's money changes.
----@param session PhoneSession
----@param target { citizenid: string, name: string, number: string }
----@param amount number
 ---@return boolean ok
 ---@return string? errorKey
 ---@return { citizenid: string, name: string, number: string }? target
@@ -90,10 +78,6 @@ local function sendAiCore(session, target, amount)
 end
 
 ---Sends `amount` from the session's bank money to the holder of `number`. Returns a lang key on failure.
----@param session PhoneSession
----@param number string
----@param amount number
----@param note? string
 ---@return boolean ok
 ---@return string? errorKey
 ---@return { citizenid: string, name: string, number: string }? target
@@ -135,7 +119,6 @@ function PhoneMoney.send(session, number, amount, note)
 end
 
 ---Pays out money sent while the player was away (framework mode only).
----@param session PhoneSession
 function PhoneMoney.claim(session)
     if PhoneMoney.bankActive() or not session.xPlayer then return end
     local rows = MySQL.query.await("SELECT id, amount FROM tgiann_phone_money_payouts WHERE citizenid = ?", { session.citizenid }) or {}
@@ -151,3 +134,4 @@ function PhoneMoney.claim(session)
     tgiLib.addMoney(session.xPlayer, "bank", total)
     AddPhoneNotification(session.source, { app = "bank", category = "transfer", title = t("BANK_NOTIF_TITLE"), message = t("MONEY_NOTIF_AWAY", PhoneMoney.format(total)) })
 end
+-- built from payments.tlua by cfx-lua-ls

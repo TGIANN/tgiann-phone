@@ -1,12 +1,9 @@
+---@tlua nostrict
 -- Client part of the social moderation tabs (adminPanel/social/schema.lua): every button asks the server, which checks
 -- the admin again. A shown password stays on that admin's account card only.
 
 local BUTTONS = { "reportDismiss", "reportRemovePost", "reportBan", "accountBan", "accountUnban", "accountSetPassword" }
 
----@param spec PhoneSocialAdminSpec
----@param name string
----@param data table
----@return table?
 local function ask(spec, name, data)
     local form = type(data.values) == "table" and type(data.values.form) == "table" and data.values.form or {}
     return lib.callback.await(cache.resource .. ":socialAdmin", false, spec.id, name, data.key, form)
@@ -33,3 +30,4 @@ for _, spec in ipairs(PhoneSocialAdmin.specs) do
         return { ok = true }
     end)
 end
+-- built from client.tlua by cfx-lua-ls

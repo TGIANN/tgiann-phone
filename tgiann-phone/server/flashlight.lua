@@ -1,3 +1,4 @@
+---@tlua nostrict
 -- Other players draw the phone flashlight from the "flashlight" player bag (client/exports/flashlight.lua); only the server writes it.
 
 local SWITCH_ONS = 6
@@ -6,8 +7,6 @@ local WINDOW_MS = 2000
 ---@type table<number, { count: number, ends: number }> source -> switch-ons in the current window
 local windows = {}
 
----@param src number
----@return boolean
 local function allowOn(src)
     local now = GetGameTimer()
     local w = windows[src]
@@ -43,3 +42,4 @@ AddEventHandler("onResourceStop", function(resource)
         if state.flashlight then state:set("flashlight", false, true) end
     end
 end)
+-- built from flashlight.tlua by cfx-lua-ls

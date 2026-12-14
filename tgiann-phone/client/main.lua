@@ -1,3 +1,4 @@
+---@tlua nostrict
 OnLanguageChange(function(lang)
     UiUtility.changeUiLang({
         lang = GetLang(),
@@ -10,7 +11,6 @@ ClientState = {
 }
 
 ---Every job line (its label names the number in calls and messages); pinned ones lead the contacts list.
----@return { number: string, label: string, pinned: boolean }[]
 local function pinnedFixedLines()
     local list = {}
     for _, line in ipairs(config.calls.fixedLines) do
@@ -21,7 +21,6 @@ end
 
 ---Job line whose messages this player answers in the Messages app's line tab, false when none (the server
 ---checks again on every request).
----@return { number: string, label: string }|false
 local function lineInbox()
     local job = tgiLib.GetJobData()
     for _, line in ipairs(config.calls.fixedLines) do
@@ -40,7 +39,6 @@ local function resendLines()
 end
 
 ---Built-in apps turned off in the admin panel.
----@return string[]
 local function unavailableApps()
     local list = {}
     for _, id in ipairs(PhoneApps.BUILTIN) do
@@ -51,7 +49,6 @@ local function unavailableApps()
     return list
 end
 
----@return table<string, PhoneAppUiConfig>
 local function appConfig()
     local list = {}
     for _, id in ipairs(PhoneApps.BUILTIN) do
@@ -83,7 +80,6 @@ local CALL_SOUND_DEFAULTS = {
 }
 
 ---config.calls.sounds with bad file names or volumes replaced by the defaults.
----@return PhoneCallSoundsUi
 local function callSounds()
     local sounds = config.calls.sounds or {}
     local ring = sounds.ringtone or {}
@@ -103,8 +99,6 @@ local function callSounds()
 end
 
 ---Ringtones / message tones with their names in the server language (the panel keeps one name per language)
----@param list { id: string, label: table|string }[]
----@return { id: string, label: string }[]
 local function toneList(list)
     local out = {}
     for i, tone in ipairs(list) do out[i] = { id = tone.id, label = AdminPanel.Text(tone.label) } end
@@ -118,7 +112,6 @@ local function loadUiData()
     for key, _ in pairs(config.langs) do
         languages[#languages + 1] = key
     end
-    ---@type UiLoadData
     local uiData = {
         moneyLocale = config.locale and config.locale.moneyLocale or "en-US",
         moneyCurrency = config.locale and config.locale.moneyCurrency or "USD",
@@ -312,9 +305,6 @@ RegisterNuiCallback("setupChangeLanguage", function(data, cb)
     cb("ok")
 end)
 
----@param result any
----@param fallbackError string
----@return PhoneActionResult
 local function stateResult(result, fallbackError)
     if type(result) ~= "table" then return { ok = false, error = fallbackError } end
     if result.ok and type(result.state) == "table" then Phone:readSettings(result.state) end
@@ -417,3 +407,4 @@ end)
 RegisterNuiCallback("contactDelete", function(data, cb)
     cb(lib.callback.await("tgiann-phone:contactDelete", false, data))
 end)
+-- built from main.tlua by cfx-lua-ls

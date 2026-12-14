@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---ai-core backend: owned vehicles of ai-vehicles, garages and impounds of ai-garages. The valet spawns through
 ---ai-vehicles, which applies the stored look and fuel, gives the keys and marks the vehicle out.
 GarageAiCore = {}
@@ -5,7 +6,6 @@ GarageAiCore = {}
 local VEHICLES = "ai-vehicles"
 local SPAWN_TIMEOUT = 10000
 
----@return boolean
 function GarageAiCore.active()
     return config.framework == "aicore" and IsResourceStarted(VEHICLES)
 end
@@ -13,9 +13,6 @@ end
 local STATES = { garage = "garaged", out = "out", impound = "impounded" }
 
 ---@param owned table ai-vehicles OwnedVehicle
----@param citizenid string
----@param from? vector3
----@return GarageEntry?
 local function fromVehicle(owned, citizenid, from)
     local plate = GarageUtil.plate(owned.plate)
     if not plate then return nil end
@@ -44,9 +41,6 @@ end
 
 ---ai-vehicles keeps the vehicles of online characters (the phone's owner always is).
 ---@param citizenid string ai-core's citizenid is the character id
----@param _job? string
----@param from? vector3
----@return GarageEntry[]
 ---@diagnostic disable-next-line: unused-local
 function GarageAiCore.list(citizenid, _job, from)
     local owned = exports[VEHICLES]:GetVehicles({ type = "character", id = tostring(citizenid) }) or {}
@@ -58,15 +52,11 @@ function GarageAiCore.list(citizenid, _job, from)
     return list
 end
 
----@return boolean
 function GarageAiCore.canTakeOut()
     return true
 end
 
 ---Spawns the vehicle through ai-vehicles at the valet's spot.
----@param source number
----@param entry GarageEntry
----@param point { x: number, y: number, z: number, h: number }
 ---@return number? entity
 function GarageAiCore.spawn(source, entry, point)
     if not entry.vehicleId then return nil end
@@ -84,7 +74,7 @@ function GarageAiCore.spawn(source, entry, point)
 end
 
 ---ai-vehicles marked it out when it spawned it.
----@return boolean
 function GarageAiCore.takeOut()
     return true
 end
+-- built from aicore.tlua by cfx-lua-ls

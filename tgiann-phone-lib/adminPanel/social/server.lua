@@ -1,19 +1,16 @@
+---@tlua nostrict
 -- Server part of the social moderation tabs (adminPanel/social/schema.lua): database rows through the lib's
 -- SocialAdmin* exports one page at a time, the buttons through <resource>:socialAdmin, the badge switches through
 -- OnApplied. Only the asking admin sees what the buttons answer.
 
 local LIB = "tgiann-phone-lib"
 
----@return table
 local function phoneLib()
     return exports[LIB]
 end
 
 ---A panel text in the server language, for lines the panel shows as they are ("Banned until {0}").
 ---rawget: the language table writes "[KEY] Missing translation" for a key it lacks
----@param key string
----@param ... any
----@return string
 local function say(key, ...)
     local own, en = config.langs[config.lang] or {}, config.langs.en or {}
     local value = rawget(own, key) or rawget(en, key) or key
@@ -22,7 +19,6 @@ local function say(key, ...)
 end
 
 ---@param ms any database time stamp in milliseconds
----@return string
 local function dateOf(ms)
     local value = tonumber(ms)
     if not value then return "" end
@@ -40,9 +36,6 @@ local function parseKey(key)
     return app, id
 end
 
----@param spec PhoneSocialAdminSpec
----@param filter string
----@return string[]
 local function appsOf(spec, filter)
     if filter ~= "" and spec.appSet[filter] then return { filter } end
     local list = {}
@@ -50,26 +43,18 @@ local function appsOf(spec, filter)
     return list
 end
 
----@param spec PhoneSocialAdminSpec
----@param app string
----@return string
 local function appText(spec, app)
     local entry = spec.appSet[app]
     return entry and say(entry.label) or app
 end
 
----@param ban { banUntil?: number, banPermanent?: boolean }
----@return string
 local function banText(ban)
     if ban.banPermanent then return say("UI_ADMIN_SOCIAL_BANNED_PERMANENT") end
     if ban.banUntil then return say("UI_ADMIN_SOCIAL_BANNED_UNTIL", dateOf(ban.banUntil)) end
     return ""
 end
 
----@param spec PhoneSocialAdminSpec
----@param key string
 ---@param r table flat report of the lib
----@return table
 local function reportRecord(spec, key, r)
     r.appText = appText(spec, r.app)
     r.kindText = say("UI_ADMIN_SOCIAL_KIND_" .. tostring(r.kind):upper())
@@ -82,9 +67,7 @@ local function reportRecord(spec, key, r)
     return r
 end
 
----@param spec PhoneSocialAdminSpec
 ---@param a table account of the lib
----@return table
 local function accountRecord(spec, a)
     a.appText = appText(spec, a.app)
     if (a.name or "") == "" then a.name = a.handle end
@@ -104,9 +87,6 @@ local function accountRecord(spec, a)
 end
 
 ---After a button or switch changed an account: open panels get the fresh record.
----@param spec PhoneSocialAdminSpec
----@param app string
----@param id number
 local function refreshAccount(spec, app, id)
     local file, key = spec.id .. "Accounts", app .. ":" .. id
     if not AdminPanel.Get(file, key) then return end
@@ -114,8 +94,6 @@ local function refreshAccount(spec, app, id)
     if account then AdminPanel.Commit({ file = file, action = "create", key = key, value = accountRecord(spec, account) }) end
 end
 
----@param spec PhoneSocialAdminSpec
----@return number
 local function openReports(spec)
     return phoneLib():SocialAdminOpenReports(appsOf(spec, ""))
 end
@@ -159,15 +137,12 @@ AddEventHandler("tgiann-phone-lib:social:reports", function(app, change)
     end
 end)
 
----@type table<string, PhoneSocialAdminSpec>
 local specById = {}
 
 for _, spec in ipairs(PhoneSocialAdmin.specs) do
     specById[spec.id] = spec
     local reports, history, accounts = spec.id .. "Reports", spec.id .. "History", spec.id .. "Accounts"
 
-    ---@param closed boolean
-    ---@return fun(src: number, query: table): table
     local function reportPage(closed)
         return function(_, query)
             local items, cursor = phoneLib():SocialAdminReports(appsOf(spec, query.filter), closed, query.cursor)
@@ -180,8 +155,6 @@ for _, spec in ipairs(PhoneSocialAdmin.specs) do
         end
     end
 
-    ---@param closed boolean
-    ---@return fun(src: number, key: string): table?
     local function reportFetch(closed)
         return function(_, key)
             local app, id = parseKey(key)
@@ -248,7 +221,6 @@ for _, spec in ipairs(PhoneSocialAdmin.specs) do
     end)
 end
 
----@param form table
 ---@return boolean ok false = a bad duration (a timed ban must never turn into a permanent one)
 ---@return number? days of a timed ban, nil = permanent
 local function daysOf(form)
@@ -259,8 +231,6 @@ local function daysOf(form)
     return true, days
 end
 
----@param form table
----@return string?
 local function reasonOf(form)
     local reason = type(form.reason) == "string" and form.reason:match("^%s*(.-)%s*$") or ""
     return reason ~= "" and reason or nil
@@ -344,3 +314,4 @@ lib.callback.register(cache.resource .. ":socialAdmin", function(source, specId,
     end
     return { ok = true, msgKey = DONE[name] or "UI_ADMIN_SOCIAL_DONE" }
 end)
+-- built from server.tlua by cfx-lua-ls

@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Job line inbox: players text a job line (911...) in their normal Messages app, the line number is a plain sms
 ---address. Job members read and answer those chats in the Messages app's line tab ("smsline"), acting as the
 ---line: every reply goes out from the line number. The caller is masked by the line's revealName / revealNumber:
@@ -8,12 +9,9 @@ local APP = "smsline"
 LineInbox = {}
 
 ---Open line conversation of each member phone (no notification while looking at it).
----@type table<number, number>
 local activeBySource = {}
 
 ---The line a player answers messages for (first one by number), nil when none.
----@param source number
----@return PhoneFixedLine?
 function LineInbox.lineOf(source)
     local session = Sessions.getReady(source)
     if not session then return nil end
@@ -30,8 +28,6 @@ function LineInbox.lineOf(source)
 end
 
 ---Members whose line tab shows this line (a job on two lines answers the first one only, like LineInbox.lineOf).
----@param line PhoneFixedLine
----@return number[]
 local function memberSources(line)
     local sources = {}
     for _, source in ipairs(tgiLib.GetJobPlayers(line.jobs, line.onDuty == true)) do
@@ -42,8 +38,6 @@ local function memberSources(line)
 end
 
 ---Phone profile names of caller numbers, one query.
----@param numbers string[]
----@return table<string, string>
 local function namesOf(numbers)
     local names = {}
     if #numbers == 0 then return names end
@@ -56,21 +50,12 @@ end
 
 ---What members see instead of the caller's number: name and / or number by the line settings, a ticket number
 ---when the number is hidden (keeps every chat apart).
----@param line PhoneFixedLine
----@param conversationId number
----@param number string
----@param name? string
----@return string
 local function labelOf(line, conversationId, number, name)
     local tail = line.revealNumber and FormatPhoneNumber(number) or t("LINE_TICKET", conversationId)
     if line.revealName and name then return ("%s · %s"):format(name, tail) end
     return tail
 end
 
----@param message PhoneMessage
----@param line PhoneFixedLine
----@param label string
----@return PhoneMessage
 local function masked(message, line, label)
     local copy = table.clone(message)
     copy.reactions = nil -- reactor addresses would show the caller number
@@ -83,9 +68,6 @@ local function masked(message, line, label)
 end
 
 ---The caller of a line conversation (nil when the line is not in it).
----@param line PhoneFixedLine
----@param conversationId any
----@return string?
 local function callerOf(line, conversationId)
     if type(conversationId) ~= "number" then return nil end
     -- sms chats only (the messenger reads its own app), one-to-one only
@@ -95,9 +77,6 @@ local function callerOf(line, conversationId)
 end
 
 ---A caller wrote to a line (sms onSent hook): live to every member phone, notification unless looking at it.
----@param fromAddress string
----@param toAddress string
----@param message PhoneMessage
 function LineInbox.onSent(fromAddress, toAddress, message)
     local line = Calls.fixedLine(toAddress)
     if not line or not line.messages or Calls.fixedLine(fromAddress) then return end
@@ -122,8 +101,6 @@ function LineInbox.onSent(fromAddress, toAddress, message)
 end
 
 ---A message of a line chat changed (the caller edited or deleted it): the open line tabs swap it in, masked.
----@param message PhoneMessage
----@param members string[]
 function LineInbox.onUpdated(message, members)
     local line, caller
     for _, member in ipairs(members) do
@@ -196,9 +173,6 @@ end
 
 ---Members edit or delete what the line sent (any member, the line is one sender); the caller and the other
 ---members get the change through deliverUpdate / LineInbox.onUpdated.
----@param source number
----@param messageId any
----@param change fun(line: PhoneFixedLine): PhoneMessage?
 local function changeOwn(source, messageId, change)
     local line = LineInbox.lineOf(source)
     if not line or type(messageId) ~= "number" then return { ok = false } end
@@ -250,3 +224,4 @@ PhoneMessengers[APP] = api
 AddEventHandler("playerDropped", function()
     activeBySource[source] = nil
 end)
+-- built from lineInbox.tlua by cfx-lua-ls

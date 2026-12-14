@@ -1,3 +1,4 @@
+---@tlua nostrict
 AppMarket = {}
 
 ---@type table<string, PhoneCustomAppCatalogEntry>
@@ -22,7 +23,6 @@ local LINK_TLDS = {
     link = true, app = true, dev = true, info = true, ru = true, tk = true, be = true, to = true, re = true, shop = true,
 }
 
----@type table<string, boolean>
 local builtin = {}
 ---@type table<string, string> lower-case id -> the id as the catalog or the built-ins spell it
 local spelling = {}
@@ -37,20 +37,14 @@ local busy = {}
 local clientAdded = {}
 local clientCatalogSize = 0
 
----@return number
 local function now()
     return os.time() * 1000
 end
 
----@param value any
----@return boolean
 local function isTrue(value)
     return value == true or value == 1
 end
 
----@param text string
----@param max number
----@return string?
 local function utf8Cut(text, max)
     local len = utf8.len(text)
     if not len then return nil end
@@ -58,9 +52,6 @@ local function utf8Cut(text, max)
     return text:sub(1, utf8.offset(text, max + 1) - 1)
 end
 
----@param value any
----@param max number
----@return string?
 local function cleanLabel(value, max)
     if type(value) ~= "string" then return nil end
     local text = value:gsub("%c", " "):gsub("%s+", " "):match("^%s*(.-)%s*$")
@@ -68,16 +59,12 @@ local function cleanLabel(value, max)
     return utf8Cut(text, max)
 end
 
----@param value any
----@return integer
 local function toPrice(value)
     local price = tonumber(value) or 0
     if price ~= price or price <= 0 then return 0 end
     return math.floor(math.min(MAX_PRICE, price))
 end
 
----@param ui any
----@return string?
 local function resourceOfUi(ui)
     if type(ui) ~= "string" then return nil end
     local host = ui:match("^https?://cfx%-nui%-([^/]+)")
@@ -86,27 +73,19 @@ local function resourceOfUi(ui)
     return ui:match("^([^/]+)/")
 end
 
----@param id any
----@return string?
 function AppMarket.validId(id)
     if type(id) ~= "string" or #id == 0 or #id > 40 or not id:match("^[%w_%-%.]+$") then return nil end
     return id
 end
 
----@param id string
----@return boolean
 function AppMarket.isBuiltin(id)
     return builtin[id] == true
 end
 
----@param id string
----@return boolean
 function AppMarket.isKnown(id)
     return builtin[id] == true or CustomAppCatalog[id] ~= nil
 end
 
----@param id string
----@return boolean
 function AppMarket.isRemovable(id)
     if PhoneApps.SYSTEM[id] then return false end
     if builtin[id] then return true end
@@ -114,30 +93,23 @@ function AppMarket.isRemovable(id)
     return entry == nil or entry.removable
 end
 
----@param id string
----@return boolean
 local function defaultInstalled(id)
     if builtin[id] then return PhoneApps.isDefaultInstalled(id) end
     local entry = CustomAppCatalog[id]
     return entry ~= nil and not entry.removable
 end
 
----@param id string
 ---@param entry? PhoneCustomAppCatalogEntry nil removes the id
 local function setCatalogEntry(id, entry)
     CustomAppCatalog[id] = entry
     spelling[id:lower()] = entry and id or nil
 end
 
----@param id string
----@return boolean
 local function isPaid(id)
     local entry = CustomAppCatalog[id]
     return entry ~= nil and entry.price > 0
 end
 
----@param accountId number
----@return table<string, boolean>
 local function purchasedSet(accountId)
     local rows = MySQL.query.await("SELECT app_id FROM tgiann_phone_app_purchases WHERE account_id = ?", { accountId }) or {}
     local set = {}
@@ -149,8 +121,6 @@ end
 
 ---Explicit install choices of the account (absent ids follow the default rule). A paid app counts as installed only
 ---once the account bought it: an install row alone never gives it.
----@param accountId number
----@return table<string, boolean>
 function AppMarket.getInstalls(accountId)
     local rows = MySQL.query.await("SELECT app_id, installed FROM tgiann_phone_app_installs WHERE account_id = ?", { accountId }) or {}
     local map = {}
@@ -166,10 +136,7 @@ function AppMarket.getInstalls(accountId)
     return map
 end
 
----@param accountId number
----@param id string
 ---@param installs? table<string, boolean> explicit choices already loaded
----@return boolean
 function AppMarket.isInstalled(accountId, id, installs)
     if PhoneApps.CORE[id] then return true end
     if not PhoneApps.isEnabled(id) then return false end
@@ -186,8 +153,6 @@ function AppMarket.isInstalled(accountId, id, installs)
 end
 
 ---Install state of every built-in, every registered custom app and every explicitly chosen id.
----@param accountId number
----@return table<string, boolean>
 function AppMarket.getEffectiveInstalls(accountId)
     local installs = AppMarket.getInstalls(accountId)
     local result = {}
@@ -203,16 +168,10 @@ function AppMarket.getEffectiveInstalls(accountId)
     return result
 end
 
----@param accountId number
----@param id string
----@return boolean
 function AppMarket.isPurchased(accountId, id)
     return MySQL.scalar.await("SELECT 1 FROM tgiann_phone_app_purchases WHERE account_id = ? AND app_id = ?", { accountId, id }) ~= nil
 end
 
----@param accountId number
----@param exceptSource? number
----@param installs table<string, boolean>
 local function pushInstalls(accountId, exceptSource, installs)
     Sessions.forEachOfAccount(accountId, function(session)
         if session.source ~= exceptSource then
@@ -222,9 +181,6 @@ local function pushInstalls(accountId, exceptSource, installs)
 end
 
 ---Installs or removes an app without charging. Pushes the new state to the account's other open phones.
----@param accountId number
----@param id string
----@param installed boolean
 ---@param exceptSource? number session that already gets the state in its reply
 ---@return boolean ok
 ---@return string? error
@@ -253,8 +209,6 @@ function AppMarket.setInstalled(accountId, id, installed, exceptSource)
     return true, nil, installs
 end
 
----@param total any
----@param sum any
 ---@return number rating, number count
 local function ratingOf(total, sum)
     local count = tonumber(total) or 0
@@ -262,7 +216,6 @@ local function ratingOf(total, sum)
     return math.floor((tonumber(sum) or 0) / count * 10 + 0.5) / 10, count
 end
 
----@return table<string, PhoneAppMarketStats>
 function AppMarket.getStats()
     local stats = {}
     local function entryOf(id)
@@ -285,7 +238,6 @@ function AppMarket.getStats()
     return stats
 end
 
----@param id string
 ---@return number rating, number count
 local function ratingOfApp(id)
     local row = MySQL.single.await("SELECT COUNT(*) AS total, SUM(stars) AS stars FROM tgiann_phone_app_reviews WHERE app_id = ?", { id })
@@ -293,8 +245,6 @@ local function ratingOfApp(id)
     return ratingOf(row.total, row.stars)
 end
 
----@param text string
----@return boolean
 local function hasLink(text)
     local lower = text:lower()
     if lower:find("://", 1, true) or lower:find("www.", 1, true) then return true end
@@ -304,7 +254,6 @@ local function hasLink(text)
     return false
 end
 
----@param value any
 ---@return string? text
 ---@return boolean? rejected
 local function cleanReview(value)
@@ -316,15 +265,12 @@ local function cleanReview(value)
     return utf8Cut(text, max)
 end
 
----@param digits any
----@return string
 local function maskNumber(digits)
     digits = tostring(digits or ""):gsub("%D", "")
     if #digits ~= 10 then return "(***) ***-****" end
     return ("(%s) ***-**%s"):format(digits:sub(1, 3), digits:sub(9, 10))
 end
 
----@param row table
 ---@return string name, string? avatarUrl
 local function authorOf(row)
     local cached = Accounts.byId[row.account_id]
@@ -353,8 +299,6 @@ for id, app in pairs(config.customApps or {}) do
 end
 
 ---What the phones show of an app: the price and whether it can be removed come from the catalog, never from a phone.
----@param entry PhoneCustomAppCatalogEntry
----@return { price: number, removable: boolean }
 local function marketOf(entry)
     return { price = entry.price, removable = entry.removable }
 end
@@ -390,7 +334,6 @@ function AppMarket.addServerApp(app, owner)
     return true
 end
 
----@param id any
 ---@param owner string only this resource's app is removed
 ---@return boolean ok, string? err
 function AppMarket.removeServerApp(id, owner)
@@ -570,3 +513,4 @@ lib.callback.register("tgiann-phone:customAppServerUse", function(source, data)
     app.onServerUse(source)
     return true
 end)
+-- built from appMarket.tlua by cfx-lua-ls

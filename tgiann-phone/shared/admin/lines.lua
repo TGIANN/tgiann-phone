@@ -1,3 +1,4 @@
+---@tlua nostrict
 -- Job lines (911, 311...): every record of data/fixedLines.json is one line, its key the dialed number. They fill
 -- config.calls.fixedLines (read where used: call routing, the contacts pin, company and line messages, lb-phone compat).
 
@@ -21,7 +22,6 @@ PhoneAdmin.files.fixedLines = {
     },
 }
 
----@type table<string, table>
 local records = {}
 
 ---Rebuilt on every edit; sorted by number so the contacts pin keeps one order.
@@ -103,3 +103,4 @@ PhoneAdmin.tab(6, {
         } },
     },
 })
+-- built from lines.tlua by cfx-lua-ls

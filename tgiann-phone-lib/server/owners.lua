@@ -1,13 +1,11 @@
+---@tlua nostrict
 ---Stable numeric ids for string owners (citizen ids, phone numbers...). Social profiles and logins keep
 ---an INT account column: apps without a phone account (tgiann-phone-apps on any phone) use these ids.
 LibOwners = {}
 
----@type table<string, number>
 local cache = {}
 
 ---Id of an owner key, created on first use.
----@param key string
----@return number?
 function LibOwners.idOf(key)
     if type(key) ~= "string" or key == "" or #key > 80 then return nil end
     local cached = cache[key]
@@ -22,8 +20,6 @@ function LibOwners.idOf(key)
 end
 
 ---Owner key of an id (nil when unknown).
----@param id number
----@return string?
 function LibOwners.keyOf(id)
     for key, value in pairs(cache) do
         if value == id then return key end
@@ -35,3 +31,4 @@ end
 
 exports("OwnerId", LibOwners.idOf)
 exports("OwnerKey", LibOwners.keyOf)
+-- built from owners.tlua by cfx-lua-ls

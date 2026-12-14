@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Kiwitter in the phone admin panel (shared/admin/kiwitter.lua): app limits, the Premium and verified badge sale and
 ---what every badge unlocks from data/kiwitter.json, Premium grants and badges on accounts. Reports and account
 ---moderation come from tgiann-phone-lib (adminPanel/social).
@@ -8,33 +9,26 @@ local GRANT_MODES = { permanent = true, revoke = true, days = true }
 ---@type table? the settings record once the panel loaded data/kiwitter.json
 local data
 
----@return table
 local function settings()
     return data or PhoneAdmin.files.kiwitter.defaults
 end
 
 ---Every Kiwitter setting of the admin panel (posting, extra perk lines, Discord feed...).
----@return KiwitterSettings
 function GetKiwitterSettings()
     return settings()
 end
 
 ---Live settings of a plan (premium, verified) from the admin panel.
----@param plan SocialPlan
----@return PhoneAdminKiwitterPlan
 function GetKiwitterPlanSettings(plan)
     return settings()[plan]
 end
 
 ---Live app limits (post length, images, cooldown, polls, search...) from the admin panel.
----@return PhoneAdminKiwitterLimits
 function GetKiwitterLimits()
     return settings().limits
 end
 
 ---What holding a badge unlocks: the plan features for premium / verified, the badge's own for government / business.
----@param badge SocialBadge
----@return SocialBadgeFeatures?
 function GetKiwitterBadgeFeatures(badge)
     local entry = settings()[badge]
     if badge == "premium" or badge == "verified" then return entry.features end
@@ -50,16 +44,10 @@ AdminPanel.OnApplied("kiwitter", function()
     KiwitterService.pushAppConfig()
 end)
 
----@param value any
----@param min number
----@param max number
----@return boolean
 local function isInt(value, min, max)
     return type(value) == "number" and value == math.floor(value) and value >= min and value <= max
 end
 
----@param id any
----@return SocialProfileRow?
 local function profileRow(id)
     id = SocialPosts.cursor(id)
     return id and SocialProfiles.getById(APP, id) or nil
@@ -111,3 +99,4 @@ RegisterPhoneSocialAdminModule("kiwitter", function()
         actions = actions,
     }
 end)
+-- built from kiwitter.tlua by cfx-lua-ls

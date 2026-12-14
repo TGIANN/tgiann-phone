@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Health tracker: what the character's body does, measured once a second and sent to the server every minute.
 ---The server keeps it only while the player's phone is signed in.
 Health = { heartRate = 0, activity = "rest" }
@@ -23,7 +24,6 @@ local function resetAcc()
 end
 resetAcc()
 
----@param ped number
 ---@return string activity, number speed m/s
 local function activityOf(ped)
     local speed = GetEntitySpeed(ped)
@@ -39,10 +39,6 @@ local function activityOf(ped)
     return "rest", speed
 end
 
----@param ped number
----@param activity string
----@param speed number
----@return number
 local function targetHeartRate(ped, activity, speed)
     local model = config.health.heartRate
     local target = model[activity] or model.rest
@@ -53,8 +49,6 @@ local function targetHeartRate(ped, activity, speed)
     return math.min(model.max, target)
 end
 
----@param activity string
----@param speed number
 ---@return number kcal for one second
 local function kcalOf(activity, speed)
     local met = MET[activity] or 0
@@ -155,3 +149,4 @@ end)
 RegisterNuiCallback("healthLive", function(_, cb)
     cb({ heartRate = math.floor(Health.heartRate + 0.5), activity = Health.activity })
 end)
+-- built from health.tlua by cfx-lua-ls

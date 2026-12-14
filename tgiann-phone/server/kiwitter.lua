@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Kiwitter social app on the social core. The snapshot is sent once per session, deltas keep it fresh.
 KiwitterService = {}
 
@@ -33,50 +34,37 @@ local viewPending = {}
 ---@type table<number, number> post id -> GetGameTimer of the last views counts delta
 local viewSent = {}
 local viewFlushQueued = false
----@type { at: number, list: SocialTrend[] }?
 local trendsCache = nil
 ---@type table<number, { count: number, blockedUntil: number? }> source -> wrong password attempts
 local loginFails = {}
 
----@param source number
----@param delta SocialDelta
 local function send(source, delta)
     TriggerClientEvent("tgiann-phone:kiwitterDelta", source, delta)
 end
 
----@param delta SocialDelta
 local function broadcast(delta)
     for source in pairs(loaded) do send(source, delta) end
 end
 KiwitterService.broadcast = broadcast
 
----@param accountId number
----@param delta SocialDelta
----@param exceptSource? number
 local function pushToAccount(accountId, delta, exceptSource)
     Sessions.forEachOfAccount(accountId, function(session)
         if loaded[session.source] and session.source ~= exceptSource then send(session.source, delta) end
     end)
 end
 
----@param source number
----@return number?
 local function accountOfSource(source)
     local session = Sessions.getReady(source)
     return session and session.account.id or nil
 end
 
 ---Profile the phone is signed into.
----@param source number
----@return number?
 local function profileOfSource(source)
     local accountId = accountOfSource(source)
     return accountId and SocialLogins.activeOf(APP, accountId) or nil
 end
 
 ---Every loaded phone signed into the profile.
----@param profileId number
----@param delta SocialDelta
 local function pushToProfile(profileId, delta)
     for source in pairs(loaded) do
         if profileOfSource(source) == profileId then send(source, delta) end
@@ -84,8 +72,6 @@ local function pushToProfile(profileId, delta)
 end
 
 ---Phone notification to every account signed into the profile.
----@param profileId number
----@param data PhoneNotificationData
 local function notifyProfile(profileId, data)
     for _, accountId in ipairs(SocialLogins.accountsOf(APP, profileId)) do
         local account = Accounts.getById(accountId)
@@ -94,8 +80,6 @@ local function notifyProfile(profileId, data)
 end
 
 ---Copy without the author's own viewer state, for other phones.
----@param post SocialPost
----@return SocialPost
 local function neutral(post)
     local copy = table.clone(post)
     copy.viewer = { liked = false, reposted = false, bookmarked = false }
@@ -107,10 +91,6 @@ local function neutral(post)
     return copy
 end
 
----@param receiverId number
----@param kind SocialNotificationKind
----@param actor SocialProfileRow
----@param post? { id: number }
 local function notify(receiverId, kind, actor, post)
     local postId = post and post.id or nil
     local id = SocialNotifications.add(APP, receiverId, kind, actor.id, postId)
@@ -131,8 +111,6 @@ local function notify(receiverId, kind, actor, post)
 end
 
 ---Player setting "posts from everyone": unset follows the panel's Kiwitter > Posting setting.
----@param account PhoneAccount
----@return boolean
 local function wantsAllPosts(account)
     local value = account.settings.kiwitterAllPosts
     if value == nil then return GetKiwitterSettings().posting.notifyAllPosts == true end
@@ -141,8 +119,6 @@ end
 
 ---New top-level post to the online phones signed into another profile: followers always, everyone else when their
 ---phone asked for every post. Live only: one query, one packed event, nothing stored per receiver.
----@param author SocialProfileRow
----@param post SocialPost
 ---@param skip table<number, true> profiles already notified about this post (quoted author, mentions)
 local function notifyNewPost(author, post, skip)
     local accounts, sources, accountIds = {}, {}, {}
@@ -198,9 +174,6 @@ local function notifyNewPost(author, post, skip)
 end
 
 ---Price the phone and notifications show: a custom currency gets its own sign, bank and cash the money format.
----@param plan SocialPlan
----@param amount number
----@return string
 local function planMoney(plan, amount)
     local settings = GetKiwitterPlanSettings(plan)
     if settings.moneyType == "custom" and type(settings.currencySymbol) == "string" and settings.currencySymbol ~= "" then
@@ -209,10 +182,6 @@ local function planMoney(plan, amount)
     return FormatMoney(amount)
 end
 
----@param plan SocialPlan
----@param profileId number
----@param event SocialPlanEvent
----@param amount? number
 local function onPlan(plan, profileId, event, amount)
     KiwitterService.badgeChanged(profileId)
     local suffix = PLAN_NOTIFS[event]
@@ -229,7 +198,6 @@ local function onPlan(plan, profileId, event, amount)
     })
 end
 
----@type SocialHooks
 local kiwitterHooks = {
     limits = function()
         local limits = GetKiwitterLimits()
@@ -292,22 +260,15 @@ PhoneLib:RegisterSocialApp(APP, kiwitterHooks)
 Kiwitter = { hooks = kiwitterHooks }
 
 ---Phone account the session uses inside Kiwitter (nil = app unavailable).
----@param session PhoneSession
----@return number?
 function Kiwitter:accountOf(session)
     return session.account and session.account.id
 end
 
----@param receiverId number
----@param kind SocialNotificationKind
----@param actor SocialProfileRow
----@param post? { id: number }
 function Kiwitter:notify(receiverId, kind, actor, post)
     SocialApp.notify(APP, receiverId, kind, actor, post)
 end
 
 ---Limits the NUI needs (no server-only fields).
----@return SocialLimits
 local function publicLimits()
     local limits = Kiwitter.hooks.limits()
     return {
@@ -323,10 +284,6 @@ end
 
 ---`profile` is the one the phone is signed into (nil while signed out). A banned profile gets
 ---UI_SOCIAL_MSG_BANNED unless allowBanned is set; cb then receives the ban row.
----@param source number
----@param cb fun(session: PhoneSession, accountId: number, profile: SocialProfileRow?, ban: SocialBanRow?): table
----@param allowBanned? boolean
----@return table
 local function withSession(source, cb, allowBanned)
     if not PhoneApps.isEnabled("kiwitter") then return { ok = false, error = "UI_SOCIAL_MSG_FAILED" } end
     local session = Sessions.getReady(source)
@@ -340,9 +297,6 @@ local function withSession(source, cb, allowBanned)
     return cb(session, accountId, profile, ban or nil)
 end
 
----@param source number
----@param cb fun(session: PhoneSession, profile: SocialProfileRow, accountId: number): table
----@return table
 local function withProfile(source, cb)
     return withSession(source, function(session, accountId, profile)
         if not profile then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
@@ -351,9 +305,6 @@ local function withProfile(source, cb)
 end
 
 ---Owner-only actions (premium, password, deletion); phones logged in with the password are refused.
----@param source number
----@param cb fun(session: PhoneSession, profile: SocialProfileRow, accountId: number): table
----@return table
 local function withOwner(source, cb)
     return withProfile(source, function(session, profile, accountId)
         if profile.account_id ~= accountId then return { ok = false, error = "UI_KIWITTER_ERR_OWNER_ONLY" } end
@@ -361,16 +312,11 @@ local function withOwner(source, cb)
     end)
 end
 
----@param data any
----@return number?
 local function idOf(data)
     return type(data) == "table" and SocialPosts.cursor(data.id) or nil
 end
 
 ---Signed-in view of the profile; the e-mail is masked unless accountId is the owner's.
----@param row SocialProfileRow
----@param accountId number?
----@return SocialProfile
 local function ownProfile(row, accountId)
     local profile = SocialProfiles.toPayload(row)
     profile.mine = true
@@ -390,10 +336,7 @@ local function ownProfile(row, accountId)
 end
 
 ---Profile as one viewer sees it; a viewer blocked by the profile only gets the summary.
----@param row SocialProfileRow
----@param viewerId number?
 ---@param accountId? number viewer phone account, shows the owner the full e-mail
----@return SocialProfile
 local function profileFor(row, viewerId, accountId)
     if viewerId == row.id then
         local profile = ownProfile(row, accountId)
@@ -414,7 +357,6 @@ local function profileFor(row, viewerId, accountId)
 end
 
 ---Own profile delta to every loaded phone signed into it.
----@param profileId number
 function KiwitterService.pushProfile(profileId)
     local row = SocialProfiles.getById(APP, profileId)
     if not row then return end
@@ -433,7 +375,6 @@ function KiwitterService.pushProfile(profileId)
 end
 
 ---Public profile (badges) to every other loaded phone, so author summaries refresh in feeds.
----@param profileId number
 function KiwitterService.pushBadge(profileId)
     local row = SocialProfiles.getById(APP, profileId)
     if not row then return end
@@ -444,19 +385,15 @@ function KiwitterService.pushBadge(profileId)
 end
 
 ---Ban screen to every loaded phone signed into the banned profile.
----@param profileId number
----@param ban SocialBan
 function KiwitterService.pushBanned(profileId, ban)
     pushToProfile(profileId, { type = "banned", ban = ban })
 end
 
----@param profileId number
 function KiwitterService.pushUnbanned(profileId)
     pushToProfile(profileId, { type = "unbanned" })
 end
 
 ---Accounts a new password signed out of their profile.
----@param accountIds number[]
 function KiwitterService.pushSignedOut(accountIds)
     for _, accountId in ipairs(accountIds) do
         pushToAccount(accountId, { type = "signedOut", reason = "password" })
@@ -464,7 +401,6 @@ function KiwitterService.pushSignedOut(accountIds)
 end
 
 ---Premium, verified or badge choice changed: own profile to the owner, badge to everyone else.
----@param profileId number
 function KiwitterService.badgeChanged(profileId)
     KiwitterService.pushBadge(profileId)
     KiwitterService.pushProfile(profileId)
@@ -472,7 +408,6 @@ end
 
 ---New post: replies go to every loaded phone; other kinds go to the author's phones and the online
 ---followers, every other signed-in phone gets a feedHint for top-level posts.
----@param post SocialPost
 function KiwitterService.pushPost(post)
     local authorId = post.author.id
     local shared = { type = "post", post = neutral(post) }
@@ -509,7 +444,6 @@ function KiwitterService.pushPost(post)
 end
 
 ---Removed post to every loaded phone (it can sit in anyone's For you feed).
----@param id number
 function KiwitterService.pushRemoved(id)
     broadcast({ type = "postRemoved", id = id })
 end
@@ -526,7 +460,6 @@ end
 
 ---Moderator purge of a banned profile's live posts (newest PURGE_MAX): removals, the author's counters
 ---and the counters of the posts they replied to / quoted / reposted.
----@param profileId number
 ---@return number[] ids the removed post ids
 function KiwitterService.purgePosts(profileId)
     local rows = SocialProfiles.purgePosts(APP, profileId, PURGE_MAX)
@@ -553,8 +486,6 @@ function KiwitterService.purgePosts(profileId)
 end
 
 ---Current value of one counter to every loaded phone.
----@param id number?
----@param key "likes"|"replies"|"reposts"|"quotes"|"views"|"bookmarks"
 function KiwitterService.pushCount(id, key)
     if not id then return end
     local counts = SocialPosts.countsOf(APP, { id })[id]
@@ -588,23 +519,18 @@ local function flushViews()
     end
 end
 
----@param ids number[]
 local function queueViews(ids)
     for _, id in ipairs(ids) do viewPending[id] = true end
     if not viewFlushQueued then flushViews() end
 end
 
 ---Sign the phone shows next to a plan price: only a custom currency has one, bank and cash use the money format.
----@param plan SocialPlan
----@return string?
 local function planCurrencySymbol(plan)
     local settings = GetKiwitterPlanSettings(plan)
     if settings.moneyType ~= "custom" or type(settings.currencySymbol) ~= "string" or settings.currencySymbol == "" then return nil end
     return settings.currencySymbol
 end
 
----@param plan SocialPlan
----@return SocialPlanConfig
 local function planConfig(plan)
     local settings = GetKiwitterPlanSettings(plan)
     return {
@@ -617,13 +543,11 @@ local function planConfig(plan)
     }
 end
 
----@return table<SocialPlan, SocialPlanConfig>
 local function planConfigs()
     return { premium = planConfig("premium"), verified = planConfig("verified") }
 end
 
 ---What every badge unlocks, for the phone's editor limits, edit menu and reply highlight.
----@return table<SocialBadge, SocialBadgeFeatures>
 local function badgeFeatures()
     return {
         premium = GetKiwitterBadgeFeatures("premium") --[[@as SocialBadgeFeatures]],
@@ -639,8 +563,6 @@ function KiwitterService.pushAppConfig()
 end
 
 ---Remembered profiles of the phone account (switcher and signed-out list).
----@param accountId number
----@return SocialLoginAccount[]
 local function accountsOf(accountId)
     local list = {}
     for i, row in ipairs(SocialLogins.rowsOf(APP, accountId)) do
@@ -653,13 +575,10 @@ local function accountsOf(accountId)
 end
 
 ---Most profiles one phone account may create.
----@return number
 local function profileLimit()
     return math.max(math.floor(tonumber(GetKiwitterLimits().maxProfilesPerAccount) or 1), 1)
 end
 
----@param accountId number
----@return boolean
 local function ownsBannedProfile(accountId)
     return MySQL.scalar.await(
         "SELECT 1 FROM tgiann_phone_social_bans b JOIN tgiann_phone_social_profiles p ON p.id = b.profile_id AND p.app = b.app WHERE b.app = ? AND p.account_id = ? AND (b.`until` IS NULL OR b.`until` > ?) LIMIT 1",
@@ -667,18 +586,11 @@ local function ownsBannedProfile(accountId)
     ) ~= nil
 end
 
----@param accountId number
----@return boolean
 local function canCreateFor(accountId)
     return SocialProfiles.countByAccount(APP, accountId) < profileLimit()
 end
 
 ---Session snapshot; signed out = the remembered accounts. Both carry whether another profile can be created.
----@param source number
----@param accountId number
----@param profile SocialProfileRow?
----@param ban SocialBanRow?
----@return table
 local function snapshot(source, accountId, profile, ban)
     loaded[source] = true
     KiwitterPresence.track(source, profile and profile.id or nil)
@@ -722,18 +634,12 @@ local function snapshot(source, accountId, profile, ban)
 end
 
 ---Signs the phone into the profile and answers with its snapshot; other phones of the account reload.
----@param source number
----@param accountId number
----@param row SocialProfileRow
----@return table
 local function signInto(source, accountId, row)
     SocialLogins.activate(APP, accountId, row.id)
     pushToAccount(accountId, { type = "signedOut" }, source)
     return snapshot(source, accountId, row, nil)
 end
 
----@param source number
----@return boolean
 local function loginBlocked(source)
     local entry = loginFails[source]
     if not entry or not entry.blockedUntil then return false end
@@ -743,9 +649,6 @@ local function loginBlocked(source)
 end
 
 ---Counts a wrong password; the LOGIN_FAILS_MAX-th starts the cooldown.
----@param source number
----@param errorKey string
----@return table
 local function loginFailed(source, errorKey)
     local entry = loginFails[source] or { count = 0 }
     entry.count = entry.count + 1
@@ -757,7 +660,6 @@ local function loginFailed(source, errorKey)
 end
 
 ---@param ref any profile id or handle (with or without @)
----@return SocialProfileRow?
 local function profileByRef(ref)
     if type(ref) == "number" then return SocialProfiles.getById(APP, ref) end
     if type(ref) == "string" then return SocialProfiles.getByHandle(APP, (ref:gsub("^@", ""))) end
@@ -767,7 +669,6 @@ end
 ---Sets or clears (nil / "") a profile password. Every phone but the owner's is signed out of the
 ---profile and forgets it. Server API for other resources (lb-phone compat).
 ---@param ref number|string profile id or handle
----@param password string?
 ---@return boolean ok
 ---@return string? error lang key
 function KiwitterService.setPassword(ref, password)
@@ -786,8 +687,6 @@ function KiwitterService.setPassword(ref, password)
 end
 
 ---Handle of the profile the number's phone is signed into (nil when signed out or unknown).
----@param phoneNumber string
----@return string?
 function KiwitterService.getHandleByNumber(phoneNumber)
     if type(phoneNumber) ~= "string" or phoneNumber == "" then return nil end
     local account = Accounts.getByNumber(phoneNumber)
@@ -797,7 +696,6 @@ function KiwitterService.getHandleByNumber(phoneNumber)
 end
 
 ---@param ref any profile id or handle (with or without @)
----@return SocialProfileRow?
 function KiwitterService.getProfile(ref)
     return profileByRef(ref)
 end
@@ -808,8 +706,6 @@ local MAX_GRANT_DAYS = 3650
 ---Grants a plan (premium, verified) for good or for extra days, or takes it back with any purchase. Server API for
 ---other resources and the admin panel; never charged.
 ---@param ref number|string profile id or handle
----@param plan SocialPlan
----@param mode "permanent"|"days"|"revoke"
 ---@param days? number extra days for mode "days", added on top of a running period
 ---@param by? string who granted it, for the plan log (defaults to the calling resource)
 ---@return boolean ok
@@ -837,7 +733,6 @@ end
 
 ---Sets or clears the verified badge for good. Server API for other resources.
 ---@param ref number|string profile id or handle
----@param verified boolean
 ---@return boolean ok
 ---@return string? error lang key
 function KiwitterService.setVerified(ref, verified)
@@ -846,8 +741,6 @@ end
 
 ---Plan state of a profile, nil when the profile or plan is unknown.
 ---@param ref number|string profile id or handle
----@param plan SocialPlan
----@return SocialPlanStatus?
 function KiwitterService.getPlan(ref, plan)
     local row = profileByRef(ref)
     if not row or not SocialPlans.isPlan(plan) then return nil end
@@ -856,7 +749,6 @@ end
 
 ---Turns the government / business badges on or off; a nil field keeps its value.
 ---@param ref number|string profile id or handle
----@param patch { government?: boolean, business?: boolean }
 ---@return boolean ok
 ---@return string? error lang key
 function KiwitterService.setBadges(ref, patch)
@@ -947,7 +839,6 @@ lib.callback.register("tgiann-phone:kiwitterSetPassword", function(source, data)
 end)
 
 ---Own profile delta to every loaded phone whose profile is in `ids`.
----@param ids number[]
 local function pushProfilesOf(ids)
     local wanted, seen = {}, {}
     for _, id in ipairs(ids) do wanted[id] = true end
@@ -961,8 +852,6 @@ local function pushProfilesOf(ids)
 end
 
 ---Permanent removal with its pushes: every phone drops the profile, counters refresh.
----@param profile SocialProfileRow
----@return boolean
 local function removeProfile(profile)
     local ok, counterparts, affected = SocialProfiles.remove(APP, profile.id)
     if not ok then return false end
@@ -1120,7 +1009,6 @@ end)
 
 ---Posts as the profile: hook, validation and limits, pushes and notifications.
 ---@param source number posting phone, 0 for server calls
----@param profile SocialProfileRow
 ---@param data table { body?, media?, kind?, parentId?, quoteId?, poll? }
 ---@return SocialPost? post
 ---@return string? error lang key
@@ -1167,7 +1055,6 @@ end
 
 ---Posts as a profile with the same rules as the app. Server API for other resources (lb-phone compat).
 ---@param ref number|string profile id or handle
----@param data { body?: string, media?: string[], kind?: "post"|"reply"|"quote", parentId?: number, quoteId?: number, poll?: table }
 ---@return boolean ok
 ---@return number|string postIdOrError post id, or an error lang key
 function KiwitterService.createPost(ref, data)
@@ -1358,17 +1245,10 @@ lib.callback.register("tgiann-phone:kiwitterSearchProfiles", function(source, da
     end)
 end)
 
----@param data any
----@param key string
----@return any
 local function field(data, key)
     return type(data) == "table" and data[key] or nil
 end
 
----@param viewerId number?
----@param tag string
----@param before any
----@return table
 local function hashtagResult(viewerId, tag, before)
     local items, hasMore = SocialDiscovery.hashtag(APP, viewerId, tag, before)
     return { ok = true, items = items, hasMore = hasMore, count = SocialDiscovery.tagCount(APP, tag) }
@@ -1409,10 +1289,7 @@ lib.callback.register("tgiann-phone:kiwitterExplore", function(source)
     end)
 end)
 
----@param source number
----@param data any
 ---@param list fun(app: string, id: number, viewerId: number?, offset: any): SocialFollowItem[], boolean
----@return table
 local function followList(source, data, list)
     return withSession(source, function(_, _, viewer)
         local id = idOf(data)
@@ -1497,22 +1374,17 @@ lib.callback.register("tgiann-phone:kiwitterReport", function(source, data)
 end)
 
 ---Profile id inside a kiwitter address ("kiwitter:12" or "12").
----@param address any
----@return number?
 local function profileIdOf(address)
     if type(address) ~= "string" then return nil end
     return SocialPosts.cursor(address:match("^kiwitter:(%d+)$") or address:match("^(%d+)$"))
 end
 
----@param id number
----@return string
 local function addressOf(id)
     return "kiwitter:" .. id
 end
 
 ---@param ownerId number receiver of the request
 ---@param otherId number sender
----@return "pending"|"accepted"|"declined"|nil
 local function dmStatus(ownerId, otherId)
     return MySQL.scalar.await(
         "SELECT status FROM tgiann_phone_social_dm_requests WHERE app = ? AND owner_id = ? AND other_id = ?",
@@ -1520,10 +1392,6 @@ local function dmStatus(ownerId, otherId)
     )
 end
 
----@param ownerId number
----@param otherId number
----@param conversationId number
----@param status "pending"|"accepted"|"declined"
 local function setDmStatus(ownerId, otherId, conversationId, status)
     MySQL.update.await(
         "INSERT INTO tgiann_phone_social_dm_requests (app, owner_id, other_id, conversation_id, status, created_at) VALUES (?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE status = VALUES(status)",
@@ -1619,8 +1487,6 @@ lib.callback.register("tgiann-phone:kiwitterDmRequest", function(source, data)
 end)
 
 ---Extra perk lines of a plan from the admin panel, every language kept so the phone picks its own.
----@param plan SocialPlan
----@return table<string, string>[]
 local function planExtraPerks(plan)
     local list = {}
     for _, entry in ipairs(GetKiwitterSettings().extraPerks[plan] or {}) do
@@ -1629,8 +1495,6 @@ local function planExtraPerks(plan)
     return list
 end
 
----@param data any
----@return SocialPlan?
 local function planOf(data)
     local plan = type(data) == "table" and data.plan or nil
     return SocialPlans.isPlan(plan) and plan or nil
@@ -1670,11 +1534,7 @@ lib.callback.register("tgiann-phone:kiwitterPlanBuy", function(source, data)
     end)
 end)
 
----@param source number
----@param data any
 ---@param action fun(app: string, plan: SocialPlan, row: SocialProfileRow): boolean, string?
----@param message string
----@return table
 local function toggleRenewal(source, data, action, message)
     return withOwner(source, function(_, profile)
         local plan = planOf(data)
@@ -1714,3 +1574,4 @@ AddEventHandler("playerDropped", function()
     lastViewed[source] = nil
     loginFails[source] = nil
 end)
+-- built from kiwitter.tlua by cfx-lua-ls

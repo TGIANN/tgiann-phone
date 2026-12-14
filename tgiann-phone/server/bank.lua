@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Bank app: thin bridge to the tgiann-bank API exports plus live deltas through its hooks.
 ---Every session that loaded the bank snapshot keeps receiving deltas (even with the UI closed)
 ---until the player drops.
@@ -17,8 +18,6 @@ local viewing = {}
 ---@type table<number, string> source -> citizenid of its snapshot
 local loadedCid = {}
 
----@param source number
----@param iban string
 local function watch(source, iban)
     viewers[iban] = viewers[iban] or {}
     viewers[iban][source] = true
@@ -26,8 +25,6 @@ local function watch(source, iban)
     viewing[source][iban] = true
 end
 
----@param source number
----@param iban string
 local function unwatch(source, iban)
     local set = viewers[iban]
     if set then
@@ -37,29 +34,22 @@ local function unwatch(source, iban)
     if viewing[source] then viewing[source][iban] = nil end
 end
 
----@param source number
 local function unwatchAll(source)
     for iban in pairs(viewing[source] or {}) do unwatch(source, iban) end
     viewing[source] = nil
     loadedCid[source] = nil
 end
 
----@return boolean
 local function bankReady()
     return IsResourceStarted(BANK)
 end
 
----@param source number
----@return PhoneSession?
 local function getReadySession(source)
     local session = Sessions.getReady(source)
     if not session then return nil end
     return session
 end
 
----@param source number
----@param cb fun(session: PhoneSession): table
----@return table
 local function withSession(source, cb)
     if not bankReady() then return { ok = false, error = "UI_BANK_UNAVAILABLE" } end
     local session = getReadySession(source)
@@ -72,8 +62,6 @@ end
 -- Requests go through money cards in Messages.
 -- ---------------------------------------------------------------------------
 
----@param session PhoneSession
----@return table
 local function simpleAccount(session)
     return {
         id = 1,
@@ -87,7 +75,6 @@ local function simpleAccount(session)
     }
 end
 
----@param handler fun(session: PhoneSession, data: table): table
 local function simple(handler)
     return function(source, data)
         local session = getReadySession(source)
@@ -103,13 +90,7 @@ local HISTORY_LIMIT = 200
 local LEDGER_ACCOUNT_ID = 1
 local PERIOD_SECONDS = { day = 86400, week = 604800, month = 2592000 }
 
----@param amount number
----@param reason string
----@param balance number
 ---@param timestamp number epoch seconds
----@param id number
----@param accountId number
----@param actor? string
 local function ledgerRow(amount, reason, balance, timestamp, id, accountId, actor)
     return {
         id = id,
@@ -124,9 +105,6 @@ local function ledgerRow(amount, reason, balance, timestamp, id, accountId, acto
 end
 
 ---ai-core's ledger rows of the player's bank account for a period (ai-lib `money.history`, waits)
----@param session PhoneSession
----@param period string
----@return table[]
 local function ledgerHistory(session, period)
     local seconds = PERIOD_SECONDS[period]
     local page = tgiLib.GetMoneyHistory({ source = session.source, account = "bank" }, {
@@ -162,8 +140,6 @@ local SIMPLE = {
 }
 
 ---Callback that answers from tgiann-bank while it runs and from the simple bank otherwise.
----@param name string
----@param handler fun(source: number, data: any): table
 local function register(name, handler)
     lib.callback.register("tgiann-phone:" .. name, function(source, data)
         if bankReady() or not SIMPLE[name] then return handler(source, data) end
@@ -172,8 +148,6 @@ local function register(name, handler)
 end
 
 ---Bank results carry a lang key in `message`; the UI shows it through the phone lang table.
----@param result table
----@return table
 local function fromBankResult(result)
     if type(result) ~= "table" then return { ok = false, error = "UI_BANK_FAILED" } end
     return { ok = result.success == true, message = result.message, params = result.params, data = result }
@@ -304,8 +278,6 @@ end)
 -- Live deltas + phone notifications through the bank hooks
 -- ---------------------------------------------------------------------------
 
----@param iban string
----@param cb fun(source: number, session: PhoneSession)
 local function forEachMember(iban, cb)
     local set = viewers[iban]
     if not set then return end
@@ -323,8 +295,6 @@ local function forEachMember(iban, cb)
     end
 end
 
----@param citizenid string
----@param cb fun(source: number, session: PhoneSession)
 local function forEachOfCitizen(citizenid, cb)
     for source, cid in pairs(loadedCid) do
         if cid == citizenid then
@@ -336,16 +306,11 @@ local function forEachOfCitizen(citizenid, cb)
     end
 end
 
----@param source number
----@param delta table
 local function pushDelta(source, delta)
     TriggerClientEvent("tgiann-phone:bankDelta", source, delta)
 end
 
 ---Phone notification for everyone who can see the account (online phones only).
----@param iban string
----@param message string
----@param exceptSource? number
 local function notifyMembers(iban, message, exceptSource)
     forEachMember(iban, function(source)
         if source == exceptSource then return end
@@ -353,8 +318,6 @@ local function notifyMembers(iban, message, exceptSource)
     end)
 end
 
----@param amount number
----@return string
 local function money(amount)
     local formatted = tostring(math.floor(tonumber(amount) or 0)):reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", "")
     return "$" .. formatted
@@ -376,8 +339,6 @@ local function registerHooks()
 
     -- the bank waits for its hooks: the work runs on the next tick, so a money action never waits for the
     -- phone (deltas and notification inserts); threads start in creation order, deltas keep their order
-    ---@param event string
-    ---@param fn fun(payload: table)
     local function on(event, fn)
         bank:RegisterHook(event, function(payload)
             CreateThread(function() fn(payload) end)
@@ -511,3 +472,4 @@ AddEventHandler("playerDropped", function()
     loaded[source] = nil
     unwatchAll(source)
 end)
+-- built from bank.tlua by cfx-lua-ls

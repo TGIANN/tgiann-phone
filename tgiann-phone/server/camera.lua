@@ -1,3 +1,4 @@
+---@tlua nostrict
 local MAX_GALLERY_ITEMS = 200
 local MAX_URL = 500
 
@@ -5,14 +6,10 @@ local function voiceLibReady()
     return config.camera.voice.active and IsResourceStarted("tgiann-voice-lib")
 end
 
----@param row table
----@return table
 local function toGalleryItem(row)
     return { id = row.id, url = row.url, type = row.type, createdAt = row.created_at, albumId = row.album_id, orientation = row.orientation }
 end
 
----@param value any
----@return string
 local function sanitizeOrientation(value)
     if value == "portrait" or value == "square" then return value end
     return "landscape"
@@ -29,8 +26,6 @@ local storedHosts = {}
 
 ---Stores a photo or video where tgiann-media-lib's storage config says for tgiann-phone.
 ---@param name string file name prefix
----@param base64 string
----@param contentType "image/jpeg"|"video/webm"
 ---@return string? url
 local function storeMedia(name, base64, contentType)
     if not IsResourceStarted(MEDIA_LIB) then
@@ -49,8 +44,6 @@ local function storeMedia(name, base64, contentType)
 end
 
 ---Pictures the phone stored itself are trusted, whatever the blacklist says.
----@param url string
----@return boolean
 function IsPhoneUpload(url)
     local host = url:match("^https?://([^/?#]+)")
     if not host then return false end
@@ -78,9 +71,6 @@ end)
 
 ---Stores a JPEG made by another resource (base64, no data: prefix) and adds it to the player's gallery. Blocks until
 ---the upload ends.
----@param source number
----@param base64 string
----@param filename? string
 ---@return string? url
 local function saveGalleryImage(source, base64, filename)
     local session = Sessions.getReady(source)
@@ -254,7 +244,6 @@ lib.callback.register("tgiann-phone:videoStop", function(source, discard)
     return exports["tgiann-voice-lib"]:SendVoiceCaptureToClient(source, source, "tgiann-phone:videoVoice", config.camera.voice.transferBps) == true
 end)
 
----@type table<number, boolean>
 local snippetBusy = {}
 
 ---Records a few seconds of the player's voice (push to talk) for another resource and sends the clip (BCV2, base64)
@@ -275,3 +264,4 @@ Export("RecordVoiceSnippet", function(source, ms, eventName)
     end)
     return true
 end)
+-- built from camera.tlua by cfx-lua-ls

@@ -1,3 +1,4 @@
+---@tlua nostrict
 -- lb-phone compatibility (server): lets scripts written for lb-phone run on this phone.
 -- Every exports["lb-phone"]:X(...) call lands here and is translated to this phone's systems.
 -- Files: server.lua (helpers, checks, state bags), server_callbacks.lua (RegisterCallback & co),
@@ -21,8 +22,6 @@ local OWN_EXPORTS = {
 }
 
 ---Registers exports["tgiann-phone"]:<Name>, and exports["lb-phone"]:<Name> (plus the camelCase spelling) with the layer on.
----@param name string
----@param fn function
 function LbServer.export(name, fn)
     LbServer.registered[name] = true
     if not OWN_EXPORTS[name] then Export(name, fn) end
@@ -36,29 +35,19 @@ end
 
 ---Fires "tgiann-phone:<name>" and, with the layer on, "lb-phone:<lbName or name>" on the server; with target also on
 ---that client (-1 = everyone) with clientArgs.
----@param name string
----@param lbName? string
----@param ... any
 function LbServer.event(name, lbName, ...)
     TriggerEvent(("tgiann-phone:%s"):format(name), ...)
     if LbPhoneCompat.active then TriggerEvent(("lb-phone:%s"):format(lbName or name), ...) end
 end
 
----@param target number
----@param name string
----@param lbName? string
----@param ... any
 function LbServer.clientEvent(target, name, lbName, ...)
     TriggerClientEvent(("tgiann-phone:%s"):format(name), target, ...)
     if LbPhoneCompat.active then TriggerClientEvent(("lb-phone:%s"):format(lbName or name), target, ...) end
 end
 
----@type table<string, boolean>
 local warned = {}
 
 ---Prints one warning per export name while config.debug is on.
----@param name string
----@param reason string
 function LbServer.warnOnce(name, reason)
     if not config.debug or warned[name] then return end
     warned[name] = true
@@ -66,7 +55,6 @@ function LbServer.warnOnce(name, reason)
 end
 
 ---Registers an export for an app this phone does not have: it returns the documented "nothing" values.
----@param name string
 ---@param ... any values returned to the caller
 function LbServer.stub(name, ...)
     local values = table.pack(...)
@@ -77,8 +65,6 @@ function LbServer.stub(name, ...)
 end
 
 ---Calls an optional lb-phone style callback argument (a function or a cross-resource function reference).
----@param cb any
----@param ... any
 function LbServer.callback(cb, ...)
     if type(cb) == "function" or type(cb) == "table" then cb(...) end
 end
@@ -93,13 +79,9 @@ LbServer.sourceOfIdentifier = PhoneExports.sourceOfIdentifier
 -- AddCheck / RemoveCheck: other scripts can block phone actions. Only an explicit `false` blocks,
 -- checks are removed when the script that added them stops.
 
----@type table<number, LbCheck>
 local checks = {}
 local nextCheckId = 0
 
----@param event string
----@param source number
----@param ... any
 ---@return boolean allowed
 function LbServer.runChecks(event, source, ...)
     local ids = {}
@@ -140,8 +122,6 @@ Export("LbRunChecks", function(event, source, ...)
 end)
 
 ---Forwards an lb-phone export to tgiann-phone-apps (InstaPic = InstaFrame, Trendy = Tiktak, DarkChat = Shade).
----@param name string
----@param ... any
 ---@return boolean handled false when tgiann-phone-apps is not running
 ---@return ... any the export's results
 function LbServer.apps(name, ...)
@@ -152,13 +132,10 @@ end
 -- State bags (Player(source).state): phoneNumber and phoneName follow the equipped phone.
 -- phoneOpen, flashlight, phoneLandscape... are set by the client compat file.
 
----@type table<number, string|false>
 local knownNumber = {}
 ---@type table<string, boolean> numbers generated for an account before a player equipped them
 local pendingGenerated = {}
 
----@param source number
----@param key string
 ---@param value any never nil, false clears
 function LbServer.setState(source, key, value)
     if not LbPhoneCompat.active then return end
@@ -167,7 +144,6 @@ function LbServer.setState(source, key, value)
 end
 
 -- the player bag values lb-phone sets from its client, by their type; anything else is refused
----@type table<string, "boolean" | "number">
 local CLIENT_STATES = { phoneOpen = "boolean", instapicIsLive = "boolean", phoneLandscape = "boolean", lbPhoneVariation = "number" }
 local CLIENT_STATE_SETS = 20
 local CLIENT_STATE_WINDOW_MS = 2000
@@ -207,7 +183,6 @@ AddEventHandler("onResourceStop", function(resource)
     end
 end)
 
----@param source number
 function LbServer.refreshPhoneState(source)
     local number, name = PhoneExports.currentPhone(source)
     LbServer.setState(source, "phoneNumber", number)
@@ -257,7 +232,6 @@ AddEventHandler("playerDropped", function()
 end)
 
 ---The phone number state bag is ready right after spawn, not only after the first phone open.
----@param source number
 local function equip(source)
     if not LbServer.isOnline(source) then return end
     LbServer.sessionOf(source)
@@ -276,3 +250,4 @@ CreateThread(function()
         equip(tonumber(id) --[[@as number]])
     end
 end)
+-- built from server.tlua by cfx-lua-ls

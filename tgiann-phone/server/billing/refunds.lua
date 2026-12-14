@@ -1,10 +1,7 @@
+---@tlua nostrict
 ---Refunds: money of a paid invoice sent back to the receiver, in full or in parts.
 BillingRefunds = {}
 
----@param id number
----@param amount number
----@param actor { citizenid?: string, name: string }
----@param reason? string
 function BillingStore.addRefund(id, amount, actor, reason)
     local time = BillingStore.now()
     MySQL.insert.await("INSERT INTO tgiann_phone_invoice_refunds (invoice_id, amount, actor_citizenid, actor_name, reason, created_at) VALUES (?, ?, NULLIF(?, ''), ?, NULLIF(?, ''), ?)", {
@@ -17,8 +14,6 @@ function BillingStore.addRefund(id, amount, actor, reason)
     if row.refunded_amount >= paid then BillingStore.transition(id, "refunded", { "paid" }) end
 end
 
----@param id number
----@return BillingRefund[]
 function BillingStore.refundsOf(id)
     local rows = MySQL.query.await("SELECT id, amount, actor_name, reason, created_at FROM tgiann_phone_invoice_refunds WHERE invoice_id = ? ORDER BY created_at, id", { id }) or {}
     local list = {}
@@ -30,25 +25,17 @@ function BillingStore.refundsOf(id)
 end
 
 ---What the receiver paid so far. Paid invoices from before `paid_amount` was tracked count as paid in full.
----@param invoice BillingInvoice
----@return number
 function BillingRefunds.paidOf(invoice)
     if invoice.paidAmount > 0 then return invoice.paidAmount end
     if invoice.status == "paid" or invoice.status == "refunded" then return invoice.total + (invoice.penalty or 0) end
     return 0
 end
 
----@param invoice BillingInvoice
----@return number
 function BillingRefunds.refundable(invoice)
     return math.max(0, BillingRefunds.paidOf(invoice) - (invoice.refundedAmount or 0))
 end
 
 ---Moves the money and records the refund. Call it under the invoice lock.
----@param invoice BillingInvoice
----@param amount number
----@param actor { citizenid?: string, name: string }
----@param reason? string
 ---@return boolean ok
 ---@return string? errorKey
 function BillingRefunds.apply(invoice, amount, actor, reason)
@@ -59,9 +46,6 @@ function BillingRefunds.apply(invoice, amount, actor, reason)
     return true
 end
 
----@param value any
----@param max number
----@return string?
 function BillingRefunds.cleanText(value, max)
     if type(value) ~= "string" then return nil end
     local text = value:gsub("^%s+", ""):gsub("%s+$", "")
@@ -72,10 +56,6 @@ function BillingRefunds.cleanText(value, max)
 end
 
 ---Refunds a paid invoice; `amount` nil sends back everything left.
----@param invoiceId number
----@param amount? number
----@param actor { citizenid?: string, name: string }
----@param reason? string
 ---@return boolean ok
 ---@return string? errorKey
 ---@return number? amount
@@ -102,10 +82,6 @@ function BillingRefunds.run(invoiceId, amount, actor, reason)
     return true, nil, amount
 end
 
----@param session PhoneSession
----@param id any
----@param amount any
----@param reason any
 ---@return table result
 function BillingService.refund(session, id, amount, reason)
     local settings = config.billing.refunds
@@ -124,3 +100,4 @@ function BillingService.refund(session, id, amount, reason)
     if not ok then return { ok = false, error = err } end
     return { ok = true, message = "UI_BILLING_MSG_REFUNDED", params = { math.floor(value) } }
 end
+-- built from refunds.tlua by cfx-lua-ls

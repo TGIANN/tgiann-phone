@@ -1,7 +1,7 @@
+---@tlua nostrict
 ---Shared NUI callbacks of every messaging app of this phone: the UI sends `app` and the matching
 ---tgiann-phone-lib Messenger handles the request with the app's own hooks.
 
----@param data any
 ---@return table? api
 local function messengerOf(data)
     if type(data) ~= "table" or type(data.app) ~= "string" then return nil end
@@ -75,3 +75,4 @@ lib.callback.register("tgiann-phone:chatMarkRead", function(source, data)
     if not messenger then return false end
     return messenger.handleMarkRead(source, data)
 end)
+-- built from chat.tlua by cfx-lua-ls

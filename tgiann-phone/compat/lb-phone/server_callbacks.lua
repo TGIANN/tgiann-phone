@@ -1,3 +1,4 @@
+---@tlua nostrict
 -- lb-phone compatibility (server): RegisterCallback, BaseCallback, AwaitClientCallback, TriggerClientCallback.
 -- Uses the same network protocol as lb-phone so custom apps keep working unchanged:
 --   client -> server: "lb-phone:cb:<name>" (requestId, ...) answered with client event "lb-phone:cb:response" (requestId, ...)
@@ -7,20 +8,15 @@ local CLIENT_TIMEOUT_MS = 15000
 local LATENT_OVER_BYTES = 64000
 local LATENT_BPS = 50000
 
----@type table<string, LbCallbackEntry>
 local callbacks = {}
----@type table<number, LbPendingRequest>
 local pending = {}
 
----@return number
 local function newRequestId()
     local id = math.random(999999999)
     while pending[id] do id = math.random(999999999) end
     return id
 end
 
----@param source number
----@param requestId any
 ---@param results table packed return values
 local function reply(source, requestId, results)
     if #msgpack.pack(results) > LATENT_OVER_BYTES then
@@ -31,9 +27,6 @@ local function reply(source, requestId, results)
 end
 
 ---preventSpam / rateLimit gate. True when the call may run.
----@param entry LbCallbackEntry
----@param source number
----@return boolean
 local function admit(entry, source)
     local options = entry.options
     if options.preventSpam and entry.busy[source] then return false end
@@ -50,11 +43,7 @@ local function admit(entry, source)
     return true
 end
 
----@param name any
----@param handler any
----@param options any
 ---@param base boolean handler gets (source, phoneNumber, ...) and only runs for players with a phone number
----@return boolean
 local function register(name, handler, options, base)
     local exportName = base and "BaseCallback" or "RegisterCallback"
     if type(name) ~= "string" or name == "" or (type(handler) ~= "function" and type(handler) ~= "table") then
@@ -109,10 +98,6 @@ LbServer.export("BaseCallback", function(name, handler, options)
 end)
 
 ---Sends a request to a client; the answer (or the timeout) calls `resolve`.
----@param name string
----@param target number
----@param resolve fun(...)
----@param ... any
 local function request(name, target, resolve, ...)
     local requestId = newRequestId()
     pending[requestId] = { source = target, resolve = resolve }
@@ -171,3 +156,4 @@ AddEventHandler("playerDropped", function()
         entry.calls[src] = nil
     end
 end)
+-- built from server_callbacks.tlua by cfx-lua-ls

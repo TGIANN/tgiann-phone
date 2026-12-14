@@ -1,3 +1,4 @@
+---@tlua nostrict
 -- Settings of this lib in the phone admin panel (/phoneadmin; this lib runs the panel, tgiann-phone and
 -- tgiann-phone-apps add their tabs to it). Every section is config.<section> (adminPanel/live.lua): code reads
 -- config.camera, config.weather, config.socialAuth, config.reportModeration and config.admin as before.
@@ -11,14 +12,8 @@ PhoneLibPanel = { files = {}, tabs = {}, options = {} }
 local BOOL = { type = "bool" }
 local OFFSET = { type = "vec3", limit = 1 }
 
----@param min number
----@param max number
----@return table
 local function int(min, max) return { type = "number", min = min, max = max, integer = true } end
 
----@param min number
----@param max number
----@return table
 local function num(min, max) return { type = "number", min = min, max = max } end
 
 -- ------------------------------------------------------------------------------------------------ camera and weather
@@ -195,13 +190,7 @@ local TRIPOD_ON = { path = "camera.tripod.active", equals = true }
 local PROP_ON = { path = "camera.tripod.prop", notEquals = false, ["and"] = TRIPOD_ON }
 local XYZ = { { key = "x", label = "X" }, { key = "y", label = "Y" }, { key = "z", label = "Z" } }
 
----@param path string
----@param min number
----@param max number
----@param label string
----@param hint? string
 ---@param opts? table extra field keys (unit, step, decimals, advanced, showIf)
----@return table
 local function number(path, min, max, label, hint, opts)
     local field = { widget = "number", path = path, min = min, max = max, label = label, hint = hint }
     for k, v in pairs(opts or {}) do field[k] = v end
@@ -267,8 +256,6 @@ local BAN_ON = { path = "banAccount.enabled", equals = true }
 local BAN_DAYS = { path = "banAccount.permanent", equals = false, ["and"] = BAN_ON }
 
 ---Rule fields of auto moderation, under `base` ("reportModeration." or "" inside a per-app row).
----@param base string
----@return table[]
 local function ruleFields(base)
     local function at(cond)
         local out = { path = base .. cond.path, equals = cond.equals }
@@ -319,3 +306,4 @@ PhoneLibPanel.tabs[#PhoneLibPanel.tabs + 1] = {
         } },
     },
 }
+-- built from settings.tlua by cfx-lua-ls

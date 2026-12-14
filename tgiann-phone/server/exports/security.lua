@@ -1,5 +1,5 @@
+---@tlua nostrict
 ---Lock screen passcode of the phone behind a number.
----@param phoneNumber string|number
 ---@return string? pin
 local function getPhonePin(phoneNumber)
     local account = PhoneExports.accountOfNumber(phoneNumber)
@@ -9,7 +9,6 @@ PhoneExports.getPhonePin = getPhonePin
 Export("GetPhonePin", getPhonePin)
 
 ---Removes the passcode and every TGI Face of the phone behind a number.
----@param phoneNumber string|number
 ---@return boolean ok, string? error
 local function resetPhoneSecurity(phoneNumber)
     local account = PhoneExports.accountOfNumber(phoneNumber)
@@ -22,3 +21,4 @@ local function resetPhoneSecurity(phoneNumber)
 end
 PhoneExports.resetPhoneSecurity = resetPhoneSecurity
 Export("ResetPhoneSecurity", resetPhoneSecurity)
+-- built from security.tlua by cfx-lua-ls

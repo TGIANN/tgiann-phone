@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Post search, hashtag pages, trends and who-to-follow suggestions.
 SocialDiscovery = {}
 
@@ -5,15 +6,11 @@ local TAG_MAX = 40
 local TREND_LIMIT = 10
 local SUGGESTION_LIMIT = 10
 
----@param value string
----@return string
 local function escapeLike(value)
     return (value:gsub("[\\%%_]", "\\%0"))
 end
 
 ---Lowercase tag without the leading "#", nil when invalid.
----@param value any
----@return string?
 function SocialDiscovery.cleanTag(value)
     local tag = SocialApp.trim(value)
     if not tag then return nil end
@@ -23,9 +20,6 @@ function SocialDiscovery.cleanTag(value)
 end
 
 ---Posts, quotes and replies whose text contains the query, newest first.
----@param app string
----@param viewerId number?
----@param query string
 ---@param before any post id cursor
 ---@return SocialPost[] items
 ---@return boolean hasMore
@@ -40,9 +34,7 @@ function SocialDiscovery.searchPosts(app, viewerId, query, before)
 end
 
 ---Live posts carrying the tag.
----@param app string
 ---@param tag string clean tag
----@return number
 function SocialDiscovery.tagCount(app, tag)
     return MySQL.scalar.await([[
         SELECT COUNT(*) FROM tgiann_phone_social_hashtags h
@@ -52,8 +44,6 @@ function SocialDiscovery.tagCount(app, tag)
 end
 
 ---Posts carrying the tag, newest first.
----@param app string
----@param viewerId number?
 ---@param tag string clean tag
 ---@param before any post id cursor
 ---@return SocialPost[] items
@@ -72,9 +62,6 @@ function SocialDiscovery.hashtag(app, viewerId, tag, before)
 end
 
 ---Most used tags of the last days.
----@param app string
----@param days number
----@return SocialTrend[]
 function SocialDiscovery.trends(app, days)
     local since = SocialApp.now() - math.max(1, tonumber(days) or 7) * 86400000
     local rows = MySQL.query.await([[
@@ -89,9 +76,6 @@ function SocialDiscovery.trends(app, days)
 end
 
 ---Most followed profiles the viewer does not follow yet (blocked pairs left out).
----@param app string
----@param viewerId number?
----@return SocialProfileSummary[]
 function SocialDiscovery.suggestions(app, viewerId)
     local params = { app, viewerId or 0, app, viewerId or 0 }
     local sql = [[
@@ -107,3 +91,4 @@ function SocialDiscovery.suggestions(app, viewerId)
     for i, row in ipairs(rows) do list[i] = SocialProfiles.toSummary(row) end
     return list
 end
+-- built from discovery.tlua by cfx-lua-ls

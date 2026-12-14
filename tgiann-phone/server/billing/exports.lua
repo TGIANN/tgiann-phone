@@ -1,6 +1,6 @@
+---@tlua nostrict
 ---Billing exports for other scripts. Script calls skip the in-app permission checks: the caller decides.
 
----@param src number
 ---@return string? citizenid
 ---@return string? name
 local function playerOf(src)
@@ -9,8 +9,6 @@ local function playerOf(src)
     return tostring(xPlayer:getCid()), xPlayer:getCharacterName()
 end
 
----@param target { kind: "source"|"number"|"citizenid", value: string|number }
----@return { citizenid: string, name: string, number?: string }?
 local function receiverOf(target)
     if type(target) ~= "table" then return nil end
     if target.kind == "source" then
@@ -35,7 +33,6 @@ end
 ---Full invoice: explicit sender, line items, optional note. `vat = true` adds the VAT of the sender (admin panel rates).
 ---Payment terms (`dueDays`, `installments`, `requireSignature`, `photos`) follow the same limits as the app; a single `photoUrl` is still accepted.
 ---`commission` is the issuer's share in money (at most the item total), paid to the issuer as the invoice is paid; it needs an `issuer`.
----@param data { sender: BillingSender, issuer?: number|string, target: { kind: "source"|"number"|"citizenid", value: string|number }, items: BillingItemInput[], note?: string, requireAccept?: boolean, vat?: boolean, commission?: number, dueDays?: number, installments?: { count: number, days: number }, requireSignature?: boolean, photos?: string[], photoUrl?: string }
 ---@return BillingInvoice? invoice
 ---@return string? errorKey
 ---@return any[]? params
@@ -139,9 +136,7 @@ Export("HasUnpaidInvoices", function(citizenid)
 end)
 
 ---True when what the citizen still owes on unpaid invoices (penalties included, paid parts left out) is above `amount`.
----@param citizenid string
 ---@param amount any invalid or negative counts as 0
----@return boolean
 function BillingService.unpaidTotalOver(citizenid, amount)
     local limit = tonumber(amount) or 0
     if limit ~= limit or limit < 0 then limit = 0 end
@@ -158,8 +153,6 @@ Export("HasUnpaidInvoicesOver", function(citizenid, amount)
 end)
 
 ---Open invoices of a citizen (pending, unpaid, disputed), newest first. `label` is the first line item, `amount` what is still owed.
----@param citizenid string
----@return BillingOpenInvoice[]
 local function GetUnpaidInvoices(citizenid)
     if type(citizenid) ~= "string" then return {} end
     local rows = MySQL.query.await([[
@@ -191,7 +184,6 @@ Export("GetUnpaidInvoices", GetUnpaidInvoices)
 BillingService.unpaidInvoices = GetUnpaidInvoices
 
 ---@param id number|string invoice id or ref
----@return BillingInvoice?
 local function findInvoice(id)
     if type(id) == "string" and id:find("^INV%-") then return BillingStore.getByRef(id) end
     return BillingStore.get(tonumber(id) or 0)
@@ -239,3 +231,4 @@ end)
 Export("ChargeCityTax", function(citizenid, label, amount, dueDays)
     return BillingTaxes.charge(citizenid, label, amount, dueDays)
 end)
+-- built from exports.tlua by cfx-lua-ls

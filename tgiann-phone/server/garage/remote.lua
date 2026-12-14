@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Garage remote key: lock, unlock, lights + horn, engine for a vehicle near the player.
 local RATE_MS = 1500
 
@@ -6,20 +7,11 @@ local ACTION_SETTING = { lock = "lock", unlock = "lock", lights = "lights", engi
 ---@type table<number, number> source -> game timer of the last action
 local lastAction = {}
 
----@param source number
----@param session PhoneSession
----@param plate string
----@param entity number
----@return boolean
 local function canControl(source, session, plate, entity)
     if GarageData.find(session, plate) then return true end
     return GarageKeys.has(source, plate, entity)
 end
 
----@param source number
----@param plate string
----@param action string
----@return { ok: boolean, error?: string }
 local function runRemote(source, plate, action)
     local session = GarageUtil.session(source)
     local remote = config.garage.remote
@@ -63,3 +55,4 @@ end)
 AddEventHandler("playerDropped", function()
     lastAction[source] = nil
 end)
+-- built from remote.tlua by cfx-lua-ls

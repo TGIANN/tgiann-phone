@@ -1,8 +1,7 @@
+---@tlua nostrict
 ---Live refreshes that come from outside the app: ownable membership changes and admin logo reviews.
 
 ---Sends the Business tab data of one business to every loaded phone that manages it.
----@param senderType BillingSenderType
----@param senderId string
 ---@param notifyKey? string lang key sent as a notification to those managers, gets the business label
 function BillingService.pushBusiness(senderType, senderId, notifyKey)
     if senderType == "player" then return end
@@ -20,7 +19,6 @@ function BillingService.pushBusiness(senderType, senderId, notifyKey)
     end
 end
 
----@param payload { keyName?: string }
 local function onMembershipChanged(payload)
     if type(payload) ~= "table" or type(payload.keyName) ~= "string" then return end
     BillingService.pushBusinessSenders("ownable", payload.keyName)
@@ -31,3 +29,4 @@ CreateThread(function()
         exports["tgiann-lib"]:RegisterOwnableHook(event, onMembershipChanged)
     end
 end)
+-- built from hooks.tlua by cfx-lua-ls
