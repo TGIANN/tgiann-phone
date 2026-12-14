@@ -498,7 +498,7 @@ end
 exports("RegisterSocialAdminModule", function(name, def)
     assert(type(def) == "table", "RegisterSocialAdminModule: definition table required")
     local app = def.app or name
-    socials[app] = { def = def, resource = GetInvokingResource() or GetCurrentResourceName(), api = build(app, def) }
+    socials[app] = { def = def, resource = GetInvokingResource() or cache.resource, api = build(app, def) }
     -- the waiting reports go into the notice an admin gets after loading in
     PhoneLibAdmin.pendingExtra[app] = {
         label = function()

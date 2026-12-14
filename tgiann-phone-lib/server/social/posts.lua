@@ -59,7 +59,7 @@ local function authorOf(row)
             badge_government = row.author_badge_government,
             badge_business = row.author_badge_business,
             badge_pref = row.author_badge_pref,
-        } --[[@as SocialProfileRow]])
+        })
     end
     local profile = SocialProfiles.getById(row.app, row.profile_id)
     return profile and SocialProfiles.toSummary(profile) or { id = row.profile_id, handle = "", displayName = "", avatarUrl = nil, verified = false, premium = false, badges = {} }
