@@ -53,6 +53,6 @@ end)
 exports("GameLocation", function()
     local coords = GetEntityCoords(cache.ped)
     local streetHash = GetStreetNameAtCoord(coords.x, coords.y, coords.z)
-    return { street = GetStreetNameFromHashKey(streetHash), zone = GetLabelText(GetNameOfZone(coords.x, coords.y, coords.z)) }
+    return { street = GetStreetNameFromHashKey(streetHash), zone = GetFilenameForAudioConversation(GetNameOfZone(coords.x, coords.y, coords.z)) }
 end)
 -- built from world.tlua by cfx-lua-ls
