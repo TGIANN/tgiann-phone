@@ -1,4 +1,3 @@
----@tlua nostrict
 -- Client part of the social moderation tabs (adminPanel/social/schema.lua): every button asks the server, which checks
 -- the admin again. A shown password stays on that admin's account card only.
 
@@ -14,12 +13,12 @@ for _, spec in ipairs(PhoneSocialAdmin.specs) do
     for _, name in ipairs(BUTTONS) do names[#names + 1] = name end
     for _, name in ipairs(spec.actions or {}) do names[#names + 1] = name end
     for _, name in ipairs(names) do
-        AdminPanel.OnAction(spec.id .. "_" .. name, function(data)
+        AdminPanel.OnAction(spec.id .. "_" .. name, function(data: table): table?
             return ask(spec, name, data)
         end)
     end
 
-    AdminPanel.OnAction(spec.id .. "_accountShowPassword", function(data)
+    AdminPanel.OnAction(spec.id .. "_accountShowPassword", function(data: table): table?
         local result = ask(spec, "accountShowPassword", data)
         if not result or not result.ok then return result end
         if result.password then

@@ -1,4 +1,3 @@
----@tlua nostrict
 local MIN_FOV, MAX_FOV, DEFAULT_FOV = 25.0, 70.0, 55.0
 local MIN_PITCH, MAX_PITCH = -70.0, 70.0
 local LOOK_HEADING_PER_PX, LOOK_PITCH_PER_PX = 0.25, 0.3

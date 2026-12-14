@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Follow graph between social profiles; keeps the profile counters in sync.
 SocialFollows = {}
 

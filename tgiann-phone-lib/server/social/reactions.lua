@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Likes and bookmarks on posts; keeps the post counters in sync.
 SocialReactions = {}
 

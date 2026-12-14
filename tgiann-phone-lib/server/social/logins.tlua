@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Social sign-ins: which profile each phone account uses (one active per app) and the profiles it
 ---remembers for a quick switch. The owner (profiles.account_id) always keeps a row; any other account
 ---gets one by logging in with the profile password.

@@ -1,4 +1,3 @@
----@tlua nostrict
 -- Server part of the social moderation tabs (adminPanel/social/schema.lua): database rows through the lib's
 -- SocialAdmin* exports one page at a time, the buttons through <resource>:socialAdmin, the badge switches through
 -- OnApplied. Only the asking admin sees what the buttons answer.
@@ -15,7 +14,7 @@ local function say(key, ...)
     local own, en = config.langs[config.lang] or {}, config.langs.en or {}
     local value = rawget(own, key) or rawget(en, key) or key
     local args = { ... }
-    return (tostring(value):gsub("{(%d+)}", function(i) return tostring(args[tonumber(i) + 1] or "") end))
+    return (tostring(value):gsub("{(%d+)}", function(i) return tostring(args[(tonumber(i) or 0) + 1] or "") end))
 end
 
 ---@param ms any database time stamp in milliseconds

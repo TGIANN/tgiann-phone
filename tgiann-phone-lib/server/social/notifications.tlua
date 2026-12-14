@@ -1,4 +1,3 @@
----@tlua nostrict
 ---In-app social notifications (likes, replies, reposts, quotes, mentions, follows).
 SocialNotifications = {}
 

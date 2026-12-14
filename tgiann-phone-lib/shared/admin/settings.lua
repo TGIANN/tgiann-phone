@@ -1,4 +1,3 @@
----@tlua nostrict
 -- Settings of this lib in the phone admin panel (/phoneadmin; this lib runs the panel, tgiann-phone and
 -- tgiann-phone-apps add their tabs to it). Every section is config.<section> (adminPanel/live.lua): code reads
 -- config.camera, config.weather, config.socialAuth, config.reportModeration and config.admin as before.

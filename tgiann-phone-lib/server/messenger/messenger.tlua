@@ -1,4 +1,3 @@
----@tlua nostrict
 ---App-agnostic messaging core. Every chat app (sms, kiwitter, whatsup...) creates its own instance:
 ---conversations and messages share the same tables, separated by the `app` column. Addresses are
 ---app-specific identities (sms: raw phone number, a social app: "app:<profileId>").
@@ -410,7 +409,7 @@ function Messenger:getConversations(address: string, offset: number)
     end
     local rows = MySQL.query.await(CONVERSATION_SELECT .. " WHERE cm.address = ? AND cm.conversation_id IN (?)",
         { address, address, address, address, ids }) or {}
-    table.sort(rows, function(a, b) return position[a.conversation_id] < position[b.conversation_id] end)
+    table.sort(rows, function(a: table, b: table): boolean return position[a.conversation_id] < position[b.conversation_id] end)
 
     local conversations = {}
     local hideReads = not self:showsReads(address)

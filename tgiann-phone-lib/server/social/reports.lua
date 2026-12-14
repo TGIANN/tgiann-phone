@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Reports on posts, profiles and direct messages. Social apps address DMs as "<app>:<profileId>".
 SocialReports = {}
 
@@ -16,7 +15,9 @@ end
 
 local function validReason(app, reason)
     if type(reason) ~= "string" then return false end
-    local hooks = SocialApp.get(app).hooks
+    local def = SocialApp.get(app)
+    if not def then return false end
+    local hooks = def.hooks
     for _, value in ipairs(hooks.reportReasons and hooks.reportReasons() or {}) do
         if value == reason then return true end
     end

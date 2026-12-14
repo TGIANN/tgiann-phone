@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Post search, hashtag pages, trends and who-to-follow suggestions.
 SocialDiscovery = {}
 

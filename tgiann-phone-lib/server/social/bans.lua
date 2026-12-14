@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Account bans. A banned profile is locked out of the app and hidden from feeds, search and lists.
 SocialBans = {}
 

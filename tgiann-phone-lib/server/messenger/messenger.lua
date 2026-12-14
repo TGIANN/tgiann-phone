@@ -1,4 +1,3 @@
----@tlua nostrict
 ---App-agnostic messaging core. Every chat app (sms, kiwitter, whatsup...) creates its own instance:
 ---conversations and messages share the same tables, separated by the `app` column. Addresses are
 ---app-specific identities (sms: raw phone number, a social app: "app:<profileId>").

@@ -1,4 +1,3 @@
----@tlua nostrict
 Editable = {}
 
 -- Who can open the phone admin panel (/phoneadmin). Adjust it to your own admin system.

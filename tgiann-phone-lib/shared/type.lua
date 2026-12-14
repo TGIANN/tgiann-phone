@@ -1,4 +1,3 @@
----@tlua nostrict
 ---A message inside a conversation (Messenger core, app-agnostic).
 ---@class PhoneMessage
 ---@field id number
@@ -26,6 +25,8 @@
 
 ---@class PhoneMessageAttachment
 ---@field mode? "send"|"request" money cards
+---@field note? string money cards: the line written under the amount
+---@field color? string shared post: its story background (#rrggbb)
 ---@field amount? number money cards
 ---@field type "contact"|"note"|"voice"|"location"|"sticker"|"gif"|"post"|"listing"|"money"
 ---@field kind? "location"
@@ -551,4 +552,47 @@
 ---@field deletePost PhoneLibReportRule
 ---@field banAccount PhoneLibBanRule
 ---@field apps { app: string, deletePost: PhoneLibReportRule, banAccount: PhoneLibBanRule }[] an app's own rules instead of the general ones
+
+-- tgiann-lib admin panel hooks (its adminPanel files are loaded at run time, so their docs do not reach here)
+
+--- What a list tab asks `AdminPanel.OnQuery` for.
+
+
+
+
+
+
+--- One edit of a panel record, as `AdminPanel.Rule` and `AdminPanel.OnApplied` get it.
+
+
+
+
+
+
+
+
+--- A report was filed (`opened`) or reports were closed: the moderation panel badge follows.
+
+
+
+
+
+
+
+--- WebRTC signalling between two members of a video session: the sender's client names `to`, the server relays it
+--- to that member with `from`.
+
+
+
+
+
+
+
+
+
+
+--- the phone camera opened, closed or changed lens; `stick` = selfie-stick length step (0 = none)
+
+
+
 -- built from type.tlua by cfx-lua-ls

@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Social posts: create, read, feeds, soft delete. Hashtags and mentions are indexed on create.
 SocialPosts = {}
 

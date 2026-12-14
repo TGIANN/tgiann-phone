@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Report thresholds of config.reportModeration: deletes a post or bans an account once enough different people
 ---reported it. Apps with an admin module act through it (hooks fire as for an admin); others fall back to the core.
 SocialAutoModeration = {}

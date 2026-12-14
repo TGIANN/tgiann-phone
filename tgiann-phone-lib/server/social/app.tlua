@@ -1,4 +1,3 @@
----@tlua nostrict
 ---App-agnostic social core (profiles, follows, posts). Every social app (kiwitter, instaframe...) registers
 ---its hooks: all rows share the same tables, separated by the `app` column.
 ---@class SocialApp : OxClass

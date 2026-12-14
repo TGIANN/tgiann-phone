@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Admin helpers of the phone resources. The panel itself is the tgiann-lib admin lib (shared/admin/*.lua, /phoneadmin);
 ---this file keeps the admin check, the business pickers' helpers and the "waiting work" notice.
 
@@ -52,7 +51,7 @@ function PhoneLibAdmin.ownableBusinesses(): { keyName: string, label: string, re
         if type(name) == "table" then name = name[config.lang] or name.en or select(2, next(name)) end
         list[#list + 1] = { keyName = keyName, label = type(name) == "string" and name or keyName, resource = panel.ownerResource }
     end
-    table.sort(list, function(a, b) return a.keyName < b.keyName end)
+    table.sort(list, function(a: { keyName: string }, b: { keyName: string }): boolean return a.keyName < b.keyName end)
     return list
 end
 

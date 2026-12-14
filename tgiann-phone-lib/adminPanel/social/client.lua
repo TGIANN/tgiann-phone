@@ -1,4 +1,3 @@
----@tlua nostrict
 -- Client part of the social moderation tabs (adminPanel/social/schema.lua): every button asks the server, which checks
 -- the admin again. A shown password stays on that admin's account card only.
 

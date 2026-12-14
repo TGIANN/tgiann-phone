@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Video call sessions. A consumer opens one per call and keeps its members in sync (key = what its pages call a
 ---participant, a phone number for example). WebRTC signaling only travels between members of the same session
 ---and only members get relay credentials.

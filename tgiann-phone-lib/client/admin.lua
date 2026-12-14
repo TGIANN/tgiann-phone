@@ -1,4 +1,3 @@
----@tlua nostrict
 ---World tools of the phone admin panel's camera tab (shared/admin/settings.lua) and the "waiting work" notice trigger.
 
 local LEFT, RIGHT, UP, DOWN = 174, 175, 172, 173

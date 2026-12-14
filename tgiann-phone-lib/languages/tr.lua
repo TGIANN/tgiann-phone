@@ -341,3 +341,4 @@ config.langs.tr = {
     UI_ADMIN_LIB_APP_BAZAAR = "Bazaar",
     UI_ADMIN_LIB_APP_DOSTREAM = "DoStream",
 }
+-- built from tr.tlua by cfx-lua-ls

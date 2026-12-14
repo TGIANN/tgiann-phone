@@ -1,4 +1,3 @@
----@tlua nostrict
 MoneyUtility = {}
 
 local BANK = "tgiann-bank"

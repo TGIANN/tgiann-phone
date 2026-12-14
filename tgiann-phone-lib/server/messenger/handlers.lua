@@ -1,4 +1,3 @@
----@tlua nostrict
 ---NUI entries of a Messenger instance: the consumer's callbacks hand the player source and the raw NUI data,
 ---the instance resolves the caller's address through its hooks and answers in one result shape.
 

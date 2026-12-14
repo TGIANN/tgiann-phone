@@ -1,4 +1,3 @@
----@tlua nostrict
 ---E-mail side of the social app accounts, shared by every phone: sign up with an e-mail code, login by e-mail,
 ---password reset and e-mail change. Each app registers an adapter once; the adapter's `mail` carries the phone's
 ---own mail system (tgiann-phone Mail, LB, 17mov, codem, sd-phone, cylex_phone) and the mail texts.

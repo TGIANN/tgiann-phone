@@ -1,4 +1,3 @@
----@tlua nostrict
 ---E-mail side of the social app accounts, shared by every phone: sign up with an e-mail code, login by e-mail,
 ---password reset and e-mail change. Each app registers an adapter once; the adapter's `mail` carries the phone's
 ---own mail system (tgiann-phone Mail, LB, 17mov, codem, sd-phone, cylex_phone) and the mail texts.
@@ -102,14 +101,14 @@ local function startReset(app: string, adapter: SocialAuthAdapter, login: any): 
 end
 
 ---Mail addresses the player can pick on the sign up / e-mail change screens.
-function SocialAuthFlow.emailOptions(source, data)
+function SocialAuthFlow.emailOptions(source: number, data: any): table
     return withApp(source, data, function(_, adapter, ctx)
         if not adapter.mail.enabled() then return { ok = true, addresses = {} } end
         return { ok = true, addresses = adapter.mail.addressesOf(ctx, source) or {} }
     end)
 end
 
-function SocialAuthFlow.signupStart(source, data)
+function SocialAuthFlow.signupStart(source: number, data: any): table
     return withApp(source, data, function(app, adapter, ctx)
         if not adapter.mail.enabled() then return fail("UI_SOCIAL_MSG_MAIL_DISABLED") end
         local blocked = adapter.canSignup(ctx.accountId)
@@ -136,7 +135,7 @@ function SocialAuthFlow.signupStart(source, data)
     end)
 end
 
-function SocialAuthFlow.signupVerify(source, data)
+function SocialAuthFlow.signupVerify(source: number, data: any): table
     return withApp(source, data, function(app, adapter, ctx)
         local address = adapter.mail.normalize(data.email)
         if not address then return fail("UI_SOCIAL_MSG_EMAIL_INVALID") end
@@ -161,7 +160,7 @@ function SocialAuthFlow.signupVerify(source, data)
     end)
 end
 
-function SocialAuthFlow.codeResend(source, data)
+function SocialAuthFlow.codeResend(source: number, data: any): table
     return withApp(source, data, function(app, adapter, ctx)
         local purpose = data.purpose
         if not PURPOSES[purpose] then return fail("UI_SOCIAL_MSG_FAILED") end
@@ -186,13 +185,13 @@ function SocialAuthFlow.codeResend(source, data)
     end)
 end
 
-function SocialAuthFlow.resetStart(source, data)
+function SocialAuthFlow.resetStart(source: number, data: any): table
     return withApp(source, data, function(app, adapter)
         return startReset(app, adapter, data.login)
     end)
 end
 
-function SocialAuthFlow.resetFinish(source, data)
+function SocialAuthFlow.resetFinish(source: number, data: any): table
     return withApp(source, data, function(app, adapter)
         local password = SocialLogins.cleanPassword(data.password)
         if not password then return fail("UI_SOCIAL_MSG_PASSWORD_INVALID") end
@@ -208,7 +207,7 @@ function SocialAuthFlow.resetFinish(source, data)
     end)
 end
 
-function SocialAuthFlow.emailStart(source, data)
+function SocialAuthFlow.emailStart(source: number, data: any): table
     return withOwner(source, data, function(app, adapter, profile)
         if not adapter.mail.enabled() then return fail("UI_SOCIAL_MSG_MAIL_DISABLED") end
         local address, err = cleanAddress(adapter, data.email)
@@ -223,7 +222,7 @@ function SocialAuthFlow.emailStart(source, data)
     end)
 end
 
-function SocialAuthFlow.emailVerify(source, data)
+function SocialAuthFlow.emailVerify(source: number, data: any): table
     return withOwner(source, data, function(app, adapter, profile)
         local address = adapter.mail.normalize(data.email)
         if not address then return fail("UI_SOCIAL_MSG_EMAIL_INVALID") end
@@ -256,7 +255,7 @@ local function ownAddresses(adapter: SocialAuthAdapter, ctx: SocialAuthContext, 
 end
 
 ---Mail accounts of the phone for the chooser, with the profile each one already opens.
-function SocialAuthFlow.mailAccounts(source, data)
+function SocialAuthFlow.mailAccounts(source: number, data: any): table
     return withApp(source, data, function(app, adapter, ctx)
         local accounts = {}
         for _, address in ipairs(ownAddresses(adapter, ctx, source)) do
@@ -271,7 +270,7 @@ function SocialAuthFlow.mailAccounts(source, data)
 end
 
 ---Continues with one of the phone's mail accounts: signs into its profile, or creates one (handle + name) without a password.
-function SocialAuthFlow.mailContinue(source, data)
+function SocialAuthFlow.mailContinue(source: number, data: any): table
     return withApp(source, data, function(app, adapter, ctx)
         local address = adapter.mail.normalize(data.email)
         if not address then return fail("UI_SOCIAL_MSG_EMAIL_INVALID") end

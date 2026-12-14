@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Live broadcasts for every phone app: one streamer, many viewers. Each broadcast rides a video session of its own
 ---scope whose members are "host" and "v<source>". Peer to peer the streamer's page sends its picture to every
 ---viewer (the consumer's viewer cap protects its upload); with LiveKit in configs/configServer.lua the streamer

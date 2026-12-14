@@ -1,4 +1,3 @@
----@tlua nostrict
 ---ICE servers of video calls: STUN for everyone, TURN credentials generated here so relay secrets never reach a client.
 
 local relay = config.videoRelay

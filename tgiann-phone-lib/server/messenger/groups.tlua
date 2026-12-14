@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Group conversations of a Messenger instance: owner / admin / member roles, system lines for every change.
 
 local MAX_TITLE = 60

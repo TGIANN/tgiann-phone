@@ -1,4 +1,3 @@
----@tlua nostrict
 -- Settings files of the phone resources' admin panels that stand in for the old config tables (tgiann-phone,
 -- tgiann-phone-apps): every section of such a file is config.<section>, filled from the file's defaults when the file
 -- is declared (so code that runs before the data is read sees real values) and refilled in place on every edit. In

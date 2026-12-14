@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Game world facts the phone pages show: weather with a believable temperature, the clock and where the player is.
 
 local PEAK_HOUR = 15

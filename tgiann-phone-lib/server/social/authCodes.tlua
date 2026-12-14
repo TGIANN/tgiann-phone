@@ -1,4 +1,3 @@
----@tlua nostrict
 ---One-time 6 digit e-mail codes of the social apps (sign up, password reset, e-mail change). They stay on the
 ---server, the player only sees them inside the mail. A new code kills the older ones of the same purpose.
 SocialAuthCodes = {}

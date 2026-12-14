@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Social profiles; a phone account may own several per app.
 SocialProfiles = {}
 

@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Blocks between social profiles. A block cuts the follows both ways and declines pending DM requests.
 SocialBlocks = {}
 

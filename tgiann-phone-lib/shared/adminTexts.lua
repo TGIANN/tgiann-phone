@@ -15,3 +15,4 @@ exports("SocialAdminTexts", function()
     end
     return out
 end)
+-- built from adminTexts.tlua by cfx-lua-ls

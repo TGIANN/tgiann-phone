@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Video call sessions. A consumer opens one per call and keeps its members in sync (key = what its pages call a
 ---participant, a phone number for example). WebRTC signaling only travels between members of the same session
 ---and only members get relay credentials.
@@ -72,7 +71,7 @@ end)
 local SIGNAL_TYPES = { offer = true, answer = true, ice = true }
 
 ---WebRTC offer / answer / ICE candidate relayed to one member of the sender's session in `scope`.
-RegisterNetEvent("tgiann-phone-lib:videoSignal", function(data)
+RegisterNetEvent("tgiann-phone-lib:videoSignal", function(data: any)
     local src = source
     if type(data) ~= "table" or type(data.scope) ~= "string" or type(data.to) ~= "string" or not SIGNAL_TYPES[data.type] then return end
     local session, from = VideoSessions.find(src, data.scope)

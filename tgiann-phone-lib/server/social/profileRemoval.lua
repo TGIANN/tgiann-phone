@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Permanent removal of a social profile and everything that points at it.
 
 local POSTS = "tgiann_phone_social_posts"

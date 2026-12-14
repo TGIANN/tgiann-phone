@@ -1,4 +1,3 @@
----@tlua nostrict
 tgiLib.VersionCheck('tgiann-lib', '5.0.0')
 
 ---Service API of the lib. Consumers (tgiann-phone, tgiann-phone-apps) never load lib files: they fetch

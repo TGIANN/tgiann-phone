@@ -1,4 +1,3 @@
----@tlua nostrict
 -- Settings of this lib in the phone admin panel (/phoneadmin; this lib runs the panel, tgiann-phone and
 -- tgiann-phone-apps add their tabs to it). Every section is config.<section> (adminPanel/live.lua): code reads
 -- config.camera, config.weather, config.socialAuth, config.reportModeration and config.admin as before.
@@ -257,7 +256,7 @@ local BAN_DAYS = { path = "banAccount.permanent", equals = false, ["and"] = BAN_
 
 ---Rule fields of auto moderation, under `base` ("reportModeration." or "" inside a per-app row).
 local function ruleFields(base: string): table[]
-    local function at(cond)
+    local function at(cond: { path: string, equals: any, ["and"]?: { path: string, equals: any } }): table
         local out = { path = base .. cond.path, equals = cond.equals }
         if cond["and"] then out["and"] = { path = base .. cond["and"].path, equals = cond["and"].equals } end
         return out

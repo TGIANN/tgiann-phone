@@ -1,4 +1,3 @@
----@tlua nostrict
 -- Server part of the social moderation tabs (adminPanel/social/schema.lua): database rows through the lib's
 -- SocialAdmin* exports one page at a time, the buttons through <resource>:socialAdmin, the badge switches through
 -- OnApplied. Only the asking admin sees what the buttons answer.
@@ -15,7 +14,7 @@ local function say(key: string, ...: any): string
     local own, en = config.langs[config.lang] or {}, config.langs.en or {}
     local value = rawget(own, key) or rawget(en, key) or key
     local args = { ... }
-    return (tostring(value):gsub("{(%d+)}", function(i) return tostring(args[tonumber(i) + 1] or "") end))
+    return (tostring(value):gsub("{(%d+)}", function(i: string) return tostring(args[(tonumber(i) or 0) + 1] or "") end))
 end
 
 ---@param ms any database time stamp in milliseconds
@@ -176,7 +175,7 @@ for _, spec in ipairs(PhoneSocialAdmin.specs) do
         end)
     end
 
-    AdminPanel.OnQuery(accounts, function(_, query)
+    AdminPanel.OnQuery(accounts, function(_: number, query: AdminPanelQuery): table
         local search = query.search:match("^%s*(.-)%s*$")
         if #search < 2 then return { rows = {} } end
         local rows = {}
@@ -186,7 +185,7 @@ for _, spec in ipairs(PhoneSocialAdmin.specs) do
         return { rows = rows }
     end)
 
-    AdminPanel.OnFetch(accounts, function(_, key)
+    AdminPanel.OnFetch(accounts, function(_: number, key: string): table?
         local app, id = parseKey(key)
         if not app or not spec.appSet[app] then return nil end
         local account = phoneLib():SocialAdminAccount(app, id)
@@ -195,7 +194,7 @@ for _, spec in ipairs(PhoneSocialAdmin.specs) do
 
     -- only the badge switches are edited by hand; the rest are buttons
     local switches = { verified = true, government = spec.badges == true, business = spec.badges == true }
-    AdminPanel.Rule(accounts, function(_, key, patch)
+    AdminPanel.Rule(accounts, function(_: table?, key: string, patch: AdminPanelPatch): boolean, string?, string?
         local app = parseKey(key)
         if not app or not spec.appSet[app] or patch.action ~= "set" or not switches[patch.section] or type(patch.value) ~= "boolean" then
             return false, "ADMIN_ERR_INVALID", "only the badge switches can be changed"
@@ -203,7 +202,7 @@ for _, spec in ipairs(PhoneSocialAdmin.specs) do
         return true
     end)
 
-    AdminPanel.OnApplied(accounts, function(patch, src)
+    AdminPanel.OnApplied(accounts, function(patch: AdminPanelPatch, src: number)
         local app, id = parseKey(patch.key)
         if not app or not id then return end
         local result
@@ -238,21 +237,21 @@ end
 
 -- button -> lib action and its value
 local BUTTONS = {
-    reportDismiss = function(id) return "resolveReport", { id = id, action = "dismiss" } end,
-    reportRemovePost = function(id) return "resolveReport", { id = id, action = "removePost" } end,
-    reportBan = function(id, form)
+    reportDismiss = function(id: integer) return "resolveReport", { id = id, action = "dismiss" } end,
+    reportRemovePost = function(id: integer) return "resolveReport", { id = id, action = "removePost" } end,
+    reportBan = function(id: integer, form: table)
         local ok, days = daysOf(form)
         if not ok then return nil end
         return "resolveReport", { id = id, action = "banAccount", days = days, reason = reasonOf(form), purgePosts = form.purgePosts == true }
     end,
-    accountBan = function(id, form)
+    accountBan = function(id: integer, form: table)
         local ok, days = daysOf(form)
         if not ok then return nil end
         return "banAccount", { id = id, days = days, reason = reasonOf(form), purgePosts = form.purgePosts == true }
     end,
-    accountUnban = function(id) return "unbanAccount", { id = id } end,
-    accountSetPassword = function(id, form) return "setPassword", { id = id, password = type(form.password) == "string" and form.password or "" } end,
-    accountShowPassword = function(id) return "password", { id = id } end,
+    accountUnban = function(id: integer) return "unbanAccount", { id = id } end,
+    accountSetPassword = function(id: integer, form: table) return "setPassword", { id = id, password = type(form.password) == "string" and form.password or "" } end,
+    accountShowPassword = function(id: integer) return "password", { id = id } end,
 }
 
 local DONE = {
@@ -272,7 +271,7 @@ AddEventHandler("playerDropped", function()
     budget:forget(source)
 end)
 
-lib.callback.register(cache.resource .. ":socialAdmin", function(source, specId, name, key, form)
+lib.callback.register(cache.resource .. ":socialAdmin", function(source: integer, specId: any, name: any, key: any, form: any): table
     if not AdminPanel.IsAdmin(source) then return { ok = false, errKey = "ADMIN_ERR_NO_PERM" } end
     if not budget:take(source) then return { ok = false, errKey = "ADMIN_ERR_RATE_LIMIT" } end
     local spec = specById[specId]

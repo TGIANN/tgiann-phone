@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Account flows every social app shares: sign up with a password, log in to any profile with its
 ---password, switch between remembered profiles, sign out, forget, change the password, delete.
 ---`accountId` is whatever the consumer owns accounts by (phone account id, lib owner id of a character).

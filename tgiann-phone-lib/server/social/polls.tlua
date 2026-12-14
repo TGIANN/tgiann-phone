@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Polls attached to posts: the options live in posts.poll (JSON), one vote per profile in poll_votes.
 SocialPolls = {}
 

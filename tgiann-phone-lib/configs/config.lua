@@ -12,3 +12,4 @@ config.langs = {}
 config.admin = {
     command = "phoneadmin", -- Chat command that opens the panel. Who may open it: Editable.isAdmin (server/editable.lua)
 }
+-- built from config.tlua by cfx-lua-ls

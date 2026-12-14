@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Moderation of the social apps on the lib social core: report queue, accounts, verified badge, ban, password and
 ---post removal. An app registers with exports["tgiann-phone-lib"]:RegisterSocialAdminModule(app, def): label and lang
 ---(the admin login notice), enabled(), hooks, and actions = { name = fun(value, adminName): ok, errKey? } (its
@@ -140,7 +139,10 @@ local function build(app, def)
     end
 
     local function purgePosts(profileId)
-        if def.hooks and def.hooks.purgePosts then return def.hooks.purgePosts(profileId) end
+        if def.hooks and def.hooks.purgePosts then
+            def.hooks.purgePosts(profileId)
+            return
+        end
         for _, row in ipairs(SocialProfiles.purgePosts(app, profileId, PURGE_MAX)) do hook(def, "postRemoved", row) end
         hook(def, "profileChanged", profileId)
     end

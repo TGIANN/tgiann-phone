@@ -14,3 +14,4 @@ AdminPanel.Define({
     options = PhoneLibPanel.options,
     tabs = PhoneLibPanel.tabs,
 })
+-- built from define.tlua by cfx-lua-ls
