@@ -1,0 +1,29 @@
+RegisterNuiCallback("notesList", function(data, cb)
+    local page: NotesPayload = lib.callback.await("tgiann-phone:notesList", false, data)
+    cb(page)
+end)
+
+RegisterNuiCallback("noteSave", function(data, cb)
+    local note: PhoneNote? = lib.callback.await("tgiann-phone:noteSave", false, data)
+    cb(note)
+end)
+
+RegisterNuiCallback("noteDelete", function(data, cb)
+    local ok: boolean = lib.callback.await("tgiann-phone:noteDelete", false, data.ids)
+    cb(ok)
+end)
+
+RegisterNuiCallback("noteSetFolder", function(data, cb)
+    local ok: boolean = lib.callback.await("tgiann-phone:noteSetFolder", false, data)
+    cb(ok)
+end)
+
+RegisterNuiCallback("noteFolderCreate", function(data, cb)
+    local folder: NoteFolder? = lib.callback.await("tgiann-phone:noteFolderCreate", false, data.name)
+    cb(folder)
+end)
+
+RegisterNuiCallback("noteFolderDelete", function(data, cb)
+    local ok: boolean = lib.callback.await("tgiann-phone:noteFolderDelete", false, data.id)
+    cb(ok)
+end)

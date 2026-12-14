@@ -1,23 +1,30 @@
 RegisterNuiCallback("notesList", function(data, cb)
-    cb(lib.callback.await("tgiann-phone:notesList", false, data))
+    local page = lib.callback.await("tgiann-phone:notesList", false, data)
+    cb(page)
 end)
 
 RegisterNuiCallback("noteSave", function(data, cb)
-    cb(lib.callback.await("tgiann-phone:noteSave", false, data))
+    local note = lib.callback.await("tgiann-phone:noteSave", false, data)
+    cb(note)
 end)
 
 RegisterNuiCallback("noteDelete", function(data, cb)
-    cb(lib.callback.await("tgiann-phone:noteDelete", false, data.ids))
+    local ok = lib.callback.await("tgiann-phone:noteDelete", false, data.ids)
+    cb(ok)
 end)
 
 RegisterNuiCallback("noteSetFolder", function(data, cb)
-    cb(lib.callback.await("tgiann-phone:noteSetFolder", false, data))
+    local ok = lib.callback.await("tgiann-phone:noteSetFolder", false, data)
+    cb(ok)
 end)
 
 RegisterNuiCallback("noteFolderCreate", function(data, cb)
-    cb(lib.callback.await("tgiann-phone:noteFolderCreate", false, data.name))
+    local folder = lib.callback.await("tgiann-phone:noteFolderCreate", false, data.name)
+    cb(folder)
 end)
 
 RegisterNuiCallback("noteFolderDelete", function(data, cb)
-    cb(lib.callback.await("tgiann-phone:noteFolderDelete", false, data.id))
+    local ok = lib.callback.await("tgiann-phone:noteFolderDelete", false, data.id)
+    cb(ok)
 end)
+-- built from notes.tlua by cfx-lua-ls
