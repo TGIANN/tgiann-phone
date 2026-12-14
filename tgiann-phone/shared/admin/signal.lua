@@ -1,3 +1,4 @@
+---@tlua nostrict
 -- Cell signal in the phone admin panel: towers and dead zones (data/signalTowers.json, data/signalZones.json) reach
 -- every player as snapshot + deltas and client/signal.lua measures the bars from them. The map editor is a page of
 -- this resource's UI (ui ?adminEmbed=signal) inside the tab; it edits through the "signal" action
@@ -106,3 +107,4 @@ PhoneAdmin.tab(45, {
         } },
     },
 })
+-- built from signal.tlua by cfx-lua-ls

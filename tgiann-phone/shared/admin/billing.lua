@@ -1,3 +1,4 @@
+---@tlua nostrict
 -- Billing in the phone admin panel: who may send invoices, VAT, due dates and collection, disputes, city taxes,
 -- invoice limits and the paper / POS items (data/billing.json, server only), and the business logos waiting for an
 -- admin (database rows, billingLogos). server/admin/billing.lua turns the file into config.billing.
@@ -315,3 +316,4 @@ PhoneAdmin.tab(11, {
         } },
     },
 })
+-- built from billing.tlua by cfx-lua-ls

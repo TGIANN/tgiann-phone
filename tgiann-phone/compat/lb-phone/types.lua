@@ -55,3 +55,4 @@
 ---@field data table the script's CustomNumberData
 ---@field view PhoneCallView
 ---@field answered boolean
+-- built from types.tlua by cfx-lua-ls

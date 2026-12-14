@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Printed invoices: issuers hand out a paper item, whoever uses it may open the invoice on the phone for a while.
 BillingItems = {}
 

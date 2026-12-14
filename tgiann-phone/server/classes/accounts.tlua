@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Account repository: loads/creates PhoneAccount objects and keeps a cache so
 ---every system works with the same live instance per account.
 Accounts = {

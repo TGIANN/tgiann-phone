@@ -4347,3 +4347,4 @@ config.langs.en = {
     UI_ADMIN_PHONE_NUMBER_MIN_HINT = "The fewest digits a phone number can have. Dialing, messages, contacts and numbers given in the admin panel follow it. A number has at most 15 digits.",
     UI_ADMIN_LINES_ERR_ONE_MESSAGES = "One of these jobs is already on another line that takes messages. A job can be on one messages line only",
 }
+-- built from en.tlua by cfx-lua-ls

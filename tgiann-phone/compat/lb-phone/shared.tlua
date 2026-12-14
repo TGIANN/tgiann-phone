@@ -1,4 +1,3 @@
----@tlua nostrict
 -- lb-phone named API: every lb-phone export and event also exists on this phone (exports["tgiann-phone"]:Name,
 -- "tgiann-phone:<event>"). With config.compat.lbPhone on, the same calls answer as exports["lb-phone"] too and the
 -- lb-phone events and state bags fire as well.

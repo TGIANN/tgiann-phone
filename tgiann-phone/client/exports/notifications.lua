@@ -11,3 +11,4 @@ end
 PhoneExports.dismissNotification = dismissNotification
 
 Export("DismissNotification", dismissNotification)
+-- built from notifications.tlua by cfx-lua-ls

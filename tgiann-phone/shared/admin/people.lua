@@ -81,3 +81,4 @@ PhoneAdmin.tab(5, {
         } },
     },
 })
+-- built from people.tlua by cfx-lua-ls

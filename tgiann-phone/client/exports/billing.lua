@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Read-only billing data about the local player. Nothing here creates, pays or changes an invoice.
 
 local function hasUnpaidInvoices()

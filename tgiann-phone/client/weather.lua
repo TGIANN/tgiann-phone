@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Weather app: the game weather with the live wind, rain and snow.
 
 RegisterNuiCallback("weatherGet", function(_, cb)

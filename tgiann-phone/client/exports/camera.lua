@@ -1,4 +1,3 @@
----@tlua nostrict
 ---@return boolean open the phone camera is in use
 local function isPhoneCameraOpen()
     return PhoneCamera.active == true

@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Kiwitter's moderation in the phone admin panel (/phoneadmin, run by tgiann-phone-lib): the social moderation tabs of
 ---the lib, with this resource's texts.
 

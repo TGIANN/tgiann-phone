@@ -27,3 +27,4 @@ PhoneAdmin.tab(90, {
         } },
     },
 })
+-- built from compat.tlua by cfx-lua-ls

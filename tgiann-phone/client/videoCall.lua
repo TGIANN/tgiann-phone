@@ -31,3 +31,4 @@ RegisterNetEvent("tgiann-phone-lib:videoSignal", function(data)
     if type(data) ~= "table" or data.scope ~= SCOPE then return end
     UiUtility.sendNuiMessage("videoSignal", { from = data.from, type = data.type, payload = data.payload })
 end)
+-- built from videoCall.tlua by cfx-lua-ls

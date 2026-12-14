@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Social app accounts by e-mail (sign up code, password reset, e-mail change): NUI callbacks proxy to the server.
 
 local CALLBACKS = {
@@ -15,3 +16,4 @@ AddEventHandler("tgiann-phone:socialOpenReset", function(data)
     if type(data) ~= "table" or type(data.app) ~= "string" then return end
     UiUtility.sendNuiMessage("socialOpenReset", { app = data.app, login = data.login, code = data.code })
 end)
+-- built from socialAuth.tlua by cfx-lua-ls

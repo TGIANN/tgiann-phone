@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Client-side notification: TRANSIENT only (not saved to the account).
 ---For persistent notifications use the SERVER exports AddNotification /
 ---AddNotificationToNumber — they store to the database and survive restarts.

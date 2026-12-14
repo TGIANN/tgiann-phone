@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Where a player's phone identity (account id + number + device counter) lives.
 ---Item metadata mode (usePhoneItem + usePhoneAsMetadata): on the used phone item's
 ---metadata (phones are physical, tradable).

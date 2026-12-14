@@ -1,4 +1,3 @@
----@tlua nostrict
 local mutedPlayers = {}
 
 -- we can't use GetConvarInt because its not a integer, and theres no way to get a float... so use a hacky way it is!
@@ -192,6 +191,7 @@ local function updateVolumes(voiceTable, override)
 end
 
 --- resyncs the call/radio/etc volume to the new volume
+---@param volumeType any
 function resyncVolume(volumeType, newVolume)
 	if volumeType == "all" then
 		resyncVolume("radio", newVolume)
@@ -340,4 +340,3 @@ function handleRadioAndCallInit()
 		end
 	end
 end
--- built from main.tlua by cfx-lua-ls

@@ -1,4 +1,3 @@
----@tlua nostrict
 -- Phone in hand in the admin panel (data/animations.json, every player reads it): the phone prop, the GTA
 -- "cellphone@" animation sets, the poses of every phone state and when the phone leaves the hand. The section is
 -- config.animations (shared/admin/live.lua), read by client/animations.lua.

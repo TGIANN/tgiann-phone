@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Phone-side nickname and favourite of a character's vehicles.
 GarageMeta = {}
 

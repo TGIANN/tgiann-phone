@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Refunds: money of a paid invoice sent back to the receiver, in full or in parts.
 BillingRefunds = {}
 

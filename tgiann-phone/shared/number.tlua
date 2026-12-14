@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Formats a raw 10-digit phone number as "(123) 456-7890".
 ---Anything that is not 10 digits is returned unchanged.
 function FormatPhoneNumber(number: string|number): string

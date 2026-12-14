@@ -1,4 +1,3 @@
----@tlua nostrict
 PhoneExports = {}
 
 ---Opens the phone in the background (the usual open checks still apply).

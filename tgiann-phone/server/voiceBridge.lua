@@ -1,4 +1,3 @@
----@tlua nostrict
 ---TGIANN Voice support. While tgiann-voice runs it measures the cell signal for calls from this phone's towers, dead
 ---zones and signal settings (pushed here, again on every panel edit and whenever tgiann-voice starts), its jammers
 ---included; SignalStore reads the bars from it. The phone keeps its own call effect and routing.

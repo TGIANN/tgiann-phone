@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Adds a contact to the phone behind a number (updates it when the number is already saved).
 ---@return boolean ok, number|string contactIdOrError
 local function addContact(phoneNumber, data)

@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Business side of billing for jobs and ownable businesses: brand, price list, employee roles, VAT and stats.
 BillingBusiness = {}
 

@@ -132,3 +132,4 @@ PhoneAdmin.options.worldCities = {
     { value = "zagreb", label = "Zagreb, Croatia" },
     { value = "zurich", label = "Zürich, Switzerland" },
 }
+-- built from worldCities.tlua by cfx-lua-ls

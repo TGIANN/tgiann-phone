@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Lock screen passcode of the phone behind a number.
 ---@return string? pin
 local function getPhonePin(phoneNumber: string|number)

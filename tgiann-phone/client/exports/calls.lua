@@ -1,4 +1,3 @@
----@tlua nostrict
 ---@return boolean inCall a call is ringing, active or on voicemail on this phone
 local function isInCall()
     return Phone.callOngoing == true

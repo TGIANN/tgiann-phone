@@ -1,4 +1,3 @@
----@tlua nostrict
 ---@param appId string app id of this phone ("messages", "kiwitter", "gallery"...)
 local function openPhoneApp(appId)
     if type(appId) ~= "string" or appId == "" then return end

@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Shared helpers of the Garage (garage) server files.
 GarageUtil = {}
 

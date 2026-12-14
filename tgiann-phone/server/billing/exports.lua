@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Billing exports for other scripts. Script calls skip the in-app permission checks: the caller decides.
 
 ---@return string? citizenid

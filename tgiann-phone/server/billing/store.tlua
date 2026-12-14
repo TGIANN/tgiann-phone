@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Billing persistence: invoices, their line items, the event log and offline payouts.
 BillingStore = {}
 

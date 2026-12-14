@@ -1,4 +1,3 @@
----@tlua nostrict
 -- Phone settings in the admin panel (data/phone.json, every player reads it): each section is the config table of
 -- the same name (shared/admin/live.lua), so the code reads config.tDrop etc. as before.
 

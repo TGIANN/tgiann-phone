@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Sends a persistent notification to a player's active phone account.
 ---Stored in the database and pushed live when the phone is open.
 ---@return number? id nil when the player has no ready phone session/account

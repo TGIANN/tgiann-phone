@@ -1,4 +1,3 @@
----@tlua nostrict
 ---tgiann-realparking backend (config.garage.useTgiannRealparking): vehicles, valet take-out and sharing
 ---all go through realparking exports.
 GarageRealparking = {}

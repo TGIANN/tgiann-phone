@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Who may issue invoices and in whose name: the player himself, a job, or an ownable business.
 BillingAuth = {}
 

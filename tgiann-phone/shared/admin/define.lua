@@ -15,3 +15,4 @@ AdminPanel.Define({
     tabs = tabs,
 })
 
+-- built from define.tlua by cfx-lua-ls

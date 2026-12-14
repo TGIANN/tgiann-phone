@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Live refreshes that come from outside the app: ownable membership changes and admin logo reviews.
 
 ---Sends the Business tab data of one business to every loaded phone that manages it.

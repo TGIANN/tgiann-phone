@@ -1,4 +1,3 @@
----@tlua nostrict
 ---City taxes: every active tax bills each phone owner once per period, multiplied by what he owns.
 config.billing.city = config.billing.city or { label = "City Hall", officials = {}, taxes = {} }
 

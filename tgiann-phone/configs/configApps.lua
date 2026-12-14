@@ -48,3 +48,4 @@ config.customApps = {
 }
 
 -- Home screen widget weather unit is set in the admin panel (/phoneadmin > Phone camera > Weather)
+-- built from configApps.tlua by cfx-lua-ls

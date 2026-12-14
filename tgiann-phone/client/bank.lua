@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Bank app: NUI bridge to the server callbacks, live deltas and the nearest-ATM waypoint.
 
 local CALLBACKS = {
@@ -26,3 +27,4 @@ RegisterNuiCallback("bankMarkAtm", function(_, cb)
     local distance = #(GetEntityCoords(cache.ped) - coords)
     cb({ ok = true, distance = math.floor(distance) })
 end)
+-- built from bank.tlua by cfx-lua-ls

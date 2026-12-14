@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Item definitions of the active inventory, read once through tgiann-lib (client and server).
 local defs
 

@@ -1,4 +1,3 @@
----@tlua nostrict
 local MAX_BUTTONS = 8
 local MAX_INPUTS = 3
 

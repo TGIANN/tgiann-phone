@@ -3,3 +3,4 @@
 
 LbPhoneCompat.export("ToggleFlashlight", PhoneExports.setPhoneFlashlight)
 LbPhoneCompat.export("GetFlashlight", PhoneExports.isPhoneFlashlightOn)
+-- built from client_flashlight.tlua by cfx-lua-ls

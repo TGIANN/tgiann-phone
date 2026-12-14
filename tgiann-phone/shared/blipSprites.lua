@@ -964,3 +964,4 @@ PhoneBlipSprites = {
     ["radar_armored_caracara"] = { 964 },
     ["radar_witness"] = { 965 },
 }
+-- built from blipSprites.tlua by cfx-lua-ls

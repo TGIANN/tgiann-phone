@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Who hears whom in a call. Every state change rebuilds the send/hear sets of
 ---each phone and pushes them (client/voice.lua applies them on the Mumble
 ---natives). Speaker mode turns the players standing next to that phone into

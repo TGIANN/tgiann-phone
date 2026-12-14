@@ -1,4 +1,3 @@
----@tlua nostrict
 ---tgiann-phone Mail as the mailer of the shared social account flow (tgiann-phone-lib server/social/authFlow.lua):
 ---addresses, mailbox checks and the code / notice mails in this phone's language.
 SocialAccountMail = {}

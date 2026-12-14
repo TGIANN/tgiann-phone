@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Kiwitter DM presence: a profile is online while a loaded phone is signed into it and it is not banned. Changes go to the loaded phones of its DM partners.
 KiwitterPresence = {}
 

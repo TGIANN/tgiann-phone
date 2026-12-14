@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Garage and impound locations of the running garage script, normalised to { key, label, x, y, impound }.
 GarageLocations = {}
 

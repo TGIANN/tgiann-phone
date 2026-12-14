@@ -4,3 +4,4 @@
 function PhoneAdmin.live(file)
     PhoneAdminLive(PhoneAdmin.files, file)
 end
+-- built from live.tlua by cfx-lua-ls

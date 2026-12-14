@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Read-only billing data about the calling player for the client exports. The identity always comes from the source.
 ---Over the call limit a read answers from the player's last real result for the same arguments, or waits for the next window.
 

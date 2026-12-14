@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Persistent notification storage per phone account, plus live push to the
 ---account's open sessions.
 Notifications = {}

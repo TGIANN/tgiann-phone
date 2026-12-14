@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Overdue sweep: applies the overdue rule once to every unpaid invoice or installment part past its due date.
 BillingCollection = {}
 

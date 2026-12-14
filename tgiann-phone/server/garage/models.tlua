@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Vehicle model hash -> spawn name, label and brand from the framework's vehicle list.
 GarageModels = {}
 

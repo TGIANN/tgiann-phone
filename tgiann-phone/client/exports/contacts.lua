@@ -1,4 +1,3 @@
----@tlua nostrict
 local digits = PhoneExports.digits
 
 local function optString(value)

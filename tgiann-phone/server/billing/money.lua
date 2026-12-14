@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Invoice money: tgiann-bank accounts while the bank runs, framework money otherwise.
 BillingMoney = {}
 

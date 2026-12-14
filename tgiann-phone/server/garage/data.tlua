@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Garage data adapter: picks the backend at call time and returns normalised vehicles.
 ---Backends: tgiann-realparking when it is started, else ai-vehicles on ai-core, else the framework tables
 ---(qbx / qb / esx, jg columns).

@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Vehicles the player owns or has shared with them, as Garage shows them.
 local function getPhoneVehicles(source: number): PhoneVehicle[]
     local session = PhoneExports.sessionOf(source)

@@ -1,4 +1,3 @@
----@tlua nostrict
 Editable = {}
 
 -- Return false to block opening the phone (add your own checks: handcuffed, dead, item...)

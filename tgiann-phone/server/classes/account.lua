@@ -1,4 +1,3 @@
----@tlua nostrict
 ---A phone account: email + password identity that owns a phone number.
 ---`activeDevice` is a monotonic counter — every login from a new phone bumps it,
 ---which invalidates every phone item still carrying an older device value.

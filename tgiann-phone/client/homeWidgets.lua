@@ -23,3 +23,4 @@ function HomeWidgets.start()
         end
     end)
 end
+-- built from homeWidgets.tlua by cfx-lua-ls

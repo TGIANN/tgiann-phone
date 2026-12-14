@@ -1,4 +1,3 @@
----@tlua nostrict
 ---The phone's native Messages app: a Messenger instance addressed by phone
 ---numbers. Live messages reach every open phone answering to the number.
 

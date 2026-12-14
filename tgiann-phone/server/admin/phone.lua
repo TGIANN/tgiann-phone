@@ -1,3 +1,4 @@
+---@tlua nostrict
 -- Checks of the Phone tab (data/phone.json) and of the item names of every panel feature.
 
 -- one key per phone action: two binds on one key would both fire
@@ -24,3 +25,4 @@ AdminPanel.Rule("billing", function(record)
     if not UseableItemsFree(wanted) then return false, "UI_ADMIN_ERR_ITEM_TAKEN" end
     return true
 end)
+-- built from phone.tlua by cfx-lua-ls

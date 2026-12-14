@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Framework vehicle tables: qbx / qb player_vehicles, esx owned_vehicles (+ esx_garage columns),
 ---with jg-advancedgarages columns taking over when that garage runs.
 GarageFramework = {}

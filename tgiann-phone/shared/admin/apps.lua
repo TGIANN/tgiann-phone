@@ -47,3 +47,4 @@ PhoneAdmin.tab(2, {
         } },
     },
 })
+-- built from apps.tlua by cfx-lua-ls

@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Shared services from tgiann-phone-lib: the social core, the messaging core and money helpers run inside
 ---the lib, this phone reaches them through the same global names it always used.
 PhoneLib = exports["tgiann-phone-lib"]

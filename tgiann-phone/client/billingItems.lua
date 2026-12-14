@@ -1,3 +1,4 @@
+---@tlua nostrict
 ---Billing inventory items: the printed invoice viewer and the POS terminal.
 
 ---@type boolean
@@ -86,3 +87,4 @@ RegisterNuiCallback("posCharge", function(data, cb)
     })
     cb(result or { ok = false, error = "UI_BILLING_MSG_FAILED" })
 end)
+-- built from billingItems.tlua by cfx-lua-ls

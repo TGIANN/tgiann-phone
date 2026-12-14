@@ -1,4 +1,3 @@
----@tlua nostrict
 ---@class UiLoadData
 ---@field moneyLocale string tgiann-lib config.locale.moneyLocale
 ---@field moneyCurrency string tgiann-lib config.locale.moneyCurrency

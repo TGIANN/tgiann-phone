@@ -1,4 +1,3 @@
----@tlua nostrict
 -- Key binds whose keys come from the admin panel. FiveM cannot remove a key mapping, so a changed key turns the old
 -- bind off and registers a new one named after the key: its default key applies to every player, a player's own key
 -- from the GTA settings stays with the old bind. The shipped key (the panel's default) keeps the bind's old name, so

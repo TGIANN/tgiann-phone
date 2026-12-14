@@ -1,4 +1,3 @@
----@tlua nostrict
 PhoneApps = {}
 
 PhoneApps.CORE = { phone = true, settings = true, appmarket = true, mail = true }

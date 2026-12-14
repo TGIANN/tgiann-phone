@@ -1,4 +1,3 @@
----@tlua nostrict
 ---Signal jammers of TGIANN Phone and TGIANN Radio while tgiann-voice does not run (it brings its own jammers then).
 ---shared/jammer.lua, server/jammer.lua and client/jammer.lua are the same files in both scripts. Every jammer is one
 ---GlobalState key "tgiann-jammer:<resource>:<id>": the script that placed it draws its prop and serves its pickup,
