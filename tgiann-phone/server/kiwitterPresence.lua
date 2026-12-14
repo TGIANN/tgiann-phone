@@ -1,5 +1,4 @@
----Kiwitter DM presence: a profile is online while a loaded phone is signed into it and it is not banned. Changes go to the loaded phones of its DM partners.
-KiwitterPresence = {}
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/kiwitterPresence'] = __tlua_m; ---Kiwitter DM presence: a profile is online while a loaded phone is signed into it and it is not banned. Changes go to the loaded phones of its DM partners.
 
 local APP = "kiwitter"
 
@@ -41,7 +40,7 @@ local function isOnline(profileId)
 end
 
 ---Recomputes the profile's presence; only a change is pushed.
-function KiwitterPresence.refresh(profileId)
+local function refresh(profileId)
     local now = isOnline(profileId)
     if (online[profileId] == true) == now then return end
     online[profileId] = now or nil
@@ -51,28 +50,28 @@ function KiwitterPresence.refresh(profileId)
     for source, id in pairs(sourceProfile) do
         if wanted[id] and KiwitterService.loaded[source] then TriggerClientEvent("tgiann-phone:kiwitterDelta", source, delta) end
     end
-end
+end __tlua_m.refresh = refresh;
 
 ---Binds a loaded phone to the profile of its snapshot (nil when the account has none).
-function KiwitterPresence.track(source, profileId)
+local function track(source, profileId)
     local previous = sourceProfile[source]
     sourceProfile[source] = profileId
-    if previous and previous ~= profileId then KiwitterPresence.refresh(previous) end
-    if profileId then KiwitterPresence.refresh(profileId) end
-end
+    if previous and previous ~= profileId then refresh(previous) end
+    if profileId then refresh(profileId) end
+end __tlua_m.track = track;
 
 ---Online DM partners of the viewer.
-function KiwitterPresence.onlineFor(viewerId)
+local function onlineFor(viewerId)
     local list = {}
     for _, id in ipairs(partnersOf(viewerId)) do
         if online[id] then list[#list + 1] = id end
     end
     return list
-end
+end __tlua_m.onlineFor = onlineFor;
 
 AddEventHandler("playerDropped", function()
     local profileId = sourceProfile[source]
     sourceProfile[source] = nil
-    if profileId then KiwitterPresence.refresh(profileId) end
+    if profileId then refresh(profileId) end
 end)
 -- built from kiwitterPresence.tlua by cfx-lua-ls
