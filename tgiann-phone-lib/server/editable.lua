@@ -1,4 +1,4 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/editable'] = __tlua_m; local Editable = {} __tlua_m.Editable = Editable;
+Editable = {}
 
 -- Who can open the phone admin panel (/phoneadmin). Adjust it to your own admin system.
 local adminGroups = { admin = true, superadmin = true, god = true }

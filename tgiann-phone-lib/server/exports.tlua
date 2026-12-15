@@ -1,5 +1,4 @@
 import { PhoneLibAdmin } from './admin/main'
-import { Editable } from './editable'
 import { SocialAccounts } from './social/accounts'
 import { SocialApp } from './social/app'
 import { SocialAuthCodes } from './social/authCodes'

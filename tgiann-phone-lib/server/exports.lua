@@ -1,5 +1,4 @@
 local PhoneLibAdmin = __tlua['tgiann-phone-lib/server/admin/main'].PhoneLibAdmin;
-local Editable = __tlua['tgiann-phone-lib/server/editable'].Editable;
 local SocialAccounts = __tlua['tgiann-phone-lib/server/social/accounts'].SocialAccounts;
 local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
 local SocialAuthCodes = __tlua['tgiann-phone-lib/server/social/authCodes'].SocialAuthCodes;
