@@ -4,6 +4,7 @@ local LbPhoneCompat = __tlua['tgiann-phone/compat/lb-phone/shared'].LbPhoneCompa
 
 local LbPhoneClient = __tlua['tgiann-phone/compat/lb-phone/client'].LbPhoneClient;
 local CallExports = __tlua['tgiann-phone/client/exports/calls'].CallExports;
+local PhoneExports = __tlua['tgiann-phone/client/exports/phone'].PhoneExports;
 
 local export = LbPhoneClient.export
 

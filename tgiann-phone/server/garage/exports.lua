@@ -2,6 +2,7 @@
 local GarageServer = __tlua['tgiann-phone/server/garage/callbacks'].GarageServer;
 local GarageData = __tlua['tgiann-phone/server/garage/data'].GarageData;
 local GarageUtil = __tlua['tgiann-phone/server/garage/util'].GarageUtil;
+local PhoneExports = __tlua['tgiann-phone/server/exports/phone'].PhoneExports;
 
 local function getPhoneVehicles(source)
     local session = PhoneExports.sessionOf(source)

@@ -8,6 +8,7 @@ import { PhoneCamera } from '../../client/camera'
 import { UiUtility } from '../../client/utilty/ui'
 import { LbPhoneClient } from './client'
 import { CameraExports } from '../../client/exports/camera'
+import { PhoneExports } from '../../client/exports/phone'
 
 local export = LbPhoneClient.export
 

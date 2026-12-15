@@ -3,7 +3,7 @@ import { CustomApps } from './customApps'
 import { UiUtility } from './utilty/ui'
 import { PhoneApps } from '../shared/apps'
 
-AppMarket = {}
+export local AppMarket = {}
 
 ---Explicit install choices of the phone in use; ids missing here follow the default rule.
 local installs: table<string, boolean> = {}

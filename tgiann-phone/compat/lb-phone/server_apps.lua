@@ -8,6 +8,7 @@ local MailExports = __tlua['tgiann-phone/server/exports/mail'].MailExports;
 local MessageExports = __tlua['tgiann-phone/server/exports/messages'].MessageExports;
 local NotificationExports = __tlua['tgiann-phone/server/exports/notifications'].NotificationExports;
 local SecurityExports = __tlua['tgiann-phone/server/exports/security'].SecurityExports;
+local PhoneExports = __tlua['tgiann-phone/server/exports/phone'].PhoneExports;
 
 -- Text of the message SentMoney writes into the Messages app (%s = amount)
 local TEXTS = {

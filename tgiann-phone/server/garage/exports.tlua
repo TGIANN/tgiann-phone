@@ -2,6 +2,7 @@
 import { GarageServer } from './callbacks'
 import { GarageData } from './data'
 import { GarageUtil } from './util'
+import { PhoneExports } from '../exports/phone'
 
 local function getPhoneVehicles(source: number): PhoneVehicle[]
     local session = PhoneExports.sessionOf(source)

@@ -1,5 +1,6 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/exports/kiwitter'] = __tlua_m; ---Kiwitter profile by id or handle ("@name" or "name").
 local KiwitterService = __tlua['tgiann-phone/server/kiwitter'].KiwitterService;
+local PhoneExports = __tlua['tgiann-phone/server/exports/phone'].PhoneExports;
 
 ---@param profile number|string profile id or handle
 local function getKiwitterProfile(profile)

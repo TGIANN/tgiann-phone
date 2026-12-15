@@ -3,6 +3,7 @@ local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
 local MailService = __tlua['tgiann-phone/server/mail'].MailService;
 
 local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
+local PhoneExports = __tlua['tgiann-phone/server/exports/phone'].PhoneExports;
 
 ---@return boolean ok, number|string mailIdOrError
 local function sendMail(data)

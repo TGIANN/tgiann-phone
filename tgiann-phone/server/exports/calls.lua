@@ -1,6 +1,7 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/exports/calls'] = __tlua_m; local Calls = __tlua['tgiann-phone/server/classes/call'].Calls;
 
 local Voicemail = __tlua['tgiann-phone/server/voicemail'].Voicemail;
+local PhoneExports = __tlua['tgiann-phone/server/exports/phone'].PhoneExports;
 
 local function fixedLineOf(name)
     name = name:lower()

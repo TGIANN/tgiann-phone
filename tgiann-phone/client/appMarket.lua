@@ -1,9 +1,9 @@
-local CustomApps = __tlua['tgiann-phone/client/customApps'].CustomApps;
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/appMarket'] = __tlua_m; local CustomApps = __tlua['tgiann-phone/client/customApps'].CustomApps;
 
 local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
 
-AppMarket = {}
+local AppMarket = {} __tlua_m.AppMarket = AppMarket;
 
 ---Explicit install choices of the phone in use; ids missing here follow the default rule.
 local installs = {}

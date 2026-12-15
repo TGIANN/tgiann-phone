@@ -1,9 +1,9 @@
-local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/appMarket'] = __tlua_m; local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
 
 local Accounts = __tlua['tgiann-phone/server/classes/accounts'].Accounts;
 local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
 
-AppMarket = {}
+local AppMarket = {} __tlua_m.AppMarket = AppMarket;
 
 ---@type table<string, PhoneCustomAppCatalogEntry>
 local CustomAppCatalog = {}

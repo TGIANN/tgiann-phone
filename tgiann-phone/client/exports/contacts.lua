@@ -1,4 +1,5 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/exports/contacts'] = __tlua_m; local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
+local PhoneExports = __tlua['tgiann-phone/client/exports/phone'].PhoneExports;
 
 local digits = PhoneExports.digits
 

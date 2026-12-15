@@ -6,6 +6,7 @@ local LbPhoneCompat = __tlua['tgiann-phone/compat/lb-phone/shared'].LbPhoneCompa
 local BatteryStore = __tlua['tgiann-phone/server/battery'].BatteryStore;
 
 local LbServer = __tlua['tgiann-phone/compat/lb-phone/server'].LbServer;
+local PhoneExports = __tlua['tgiann-phone/server/exports/phone'].PhoneExports;
 
 -- Misc
 LbServer.export("GetCellTowers", LbPhoneCompat.cellTowers)

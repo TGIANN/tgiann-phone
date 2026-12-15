@@ -1,6 +1,7 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/exports/customApps'] = __tlua_m; local CustomApps = __tlua['tgiann-phone/client/customApps'].CustomApps;
 
 local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
+local AppMarket = __tlua['tgiann-phone/client/appMarket'].AppMarket;
 
 ---@param resource? string resource that owns the app (removed when it stops)
 ---@return boolean ok, string? err

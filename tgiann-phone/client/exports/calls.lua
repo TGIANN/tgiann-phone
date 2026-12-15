@@ -1,4 +1,6 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/exports/calls'] = __tlua_m; ---@return boolean inCall a call is ringing, active or on voicemail on this phone
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/exports/calls'] = __tlua_m; local PhoneExports = __tlua['tgiann-phone/client/exports/phone'].PhoneExports;
+
+---@return boolean inCall a call is ringing, active or on voicemail on this phone
 local function isInCall()
     return Phone.callOngoing == true
 end

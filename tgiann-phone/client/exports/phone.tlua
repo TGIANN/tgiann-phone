@@ -1,6 +1,6 @@
 import { UiUtility } from '../utilty/ui'
 
-PhoneExports = {}
+export local PhoneExports = {}
 
 ---Opens the phone in the background (the usual open checks still apply).
 local function openPhone()

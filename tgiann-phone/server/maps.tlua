@@ -4,6 +4,7 @@ import { ContactPhotos } from './contactPhotos'
 
 import { NumberUtility } from './utilty/number'
 import { PhoneApps } from '../shared/apps'
+import { PhoneExports } from './exports/phone'
 
 export local MapsServer = {}
 

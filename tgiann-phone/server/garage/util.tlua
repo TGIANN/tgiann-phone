@@ -2,6 +2,7 @@
 import { Sessions } from '../classes/session'
 
 import { PhoneApps } from '../../shared/apps'
+import { PhoneExports } from '../exports/phone'
 
 export local GarageUtil = {}
 

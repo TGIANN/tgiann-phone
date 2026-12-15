@@ -8,6 +8,7 @@ local PhoneCamera = __tlua['tgiann-phone/client/camera'].PhoneCamera;
 local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 local LbPhoneClient = __tlua['tgiann-phone/compat/lb-phone/client'].LbPhoneClient;
 local CameraExports = __tlua['tgiann-phone/client/exports/camera'].CameraExports;
+local PhoneExports = __tlua['tgiann-phone/client/exports/phone'].PhoneExports;
 
 local export = LbPhoneClient.export
 

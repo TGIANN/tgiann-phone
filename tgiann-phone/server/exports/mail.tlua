@@ -3,6 +3,7 @@ import { Sessions } from '../classes/session'
 import { MailService } from '../mail'
 
 import { PhoneApps } from '../../shared/apps'
+import { PhoneExports } from './phone'
 
 ---@return boolean ok, number|string mailIdOrError
 local function sendMail(data: PhoneMailInput)

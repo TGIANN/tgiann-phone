@@ -1,4 +1,6 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/exports/security'] = __tlua_m; ---Lock screen passcode of the phone behind a number.
+local PhoneExports = __tlua['tgiann-phone/server/exports/phone'].PhoneExports;
+
 ---@return string? pin
 local function getPhonePin(phoneNumber)
     local account = PhoneExports.accountOfNumber(phoneNumber)

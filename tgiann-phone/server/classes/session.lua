@@ -5,6 +5,7 @@ local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/classes/se
 
 local Accounts = __tlua['tgiann-phone/server/classes/accounts'].Accounts;
 local NumberUtility = __tlua['tgiann-phone/server/utilty/number'].NumberUtility;
+;
 
 ---@class PhoneSession : OxClass
 ---@field source number
@@ -392,7 +393,7 @@ function PhoneSession:buildUiPayload()
     payload.notifications = __tlua['tgiann-phone/server/classes/notifications'].Notifications.getForAccount(self.account.id)
     -- Names resolve everywhere from the first frame (calls, chats, notifications)
     payload.contacts = __tlua['tgiann-phone/server/contacts'].Contacts.listFor(self)
-    payload.appInstalls = AppMarket.getInstalls(self.account.id)
+    payload.appInstalls = __tlua['tgiann-phone/server/appMarket'].AppMarket.getInstalls(self.account.id)
     payload.lostMode = __tlua['tgiann-phone/server/mapsDevices'].MapsDevices.getLostMode(self:getDeviceId())
     return payload
 end

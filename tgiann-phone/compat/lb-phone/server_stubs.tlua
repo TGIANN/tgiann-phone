@@ -6,6 +6,7 @@ import { LbPhoneCompat } from './shared'
 import { BatteryStore } from '../../server/battery'
 
 import { LbServer } from './server'
+import { PhoneExports } from '../../server/exports/phone'
 
 -- Misc
 LbServer.export("GetCellTowers", LbPhoneCompat.cellTowers)

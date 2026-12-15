@@ -2,7 +2,7 @@ local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/compat/lb-phone/c
 -- Scripts written for lb-phone call exports["lb-phone"]:Name(...); fxmanifest `provide "lb-phone"`
 -- routes those calls to tgiann-phone and the handlers below answer them.
 -- Every export here only translates lb-phone arguments and results, the work is done by
--- tgiann-phone's own client exports (client/exports, PhoneExports table).
+-- tgiann-phone's own client exports (the modules in client/exports).
 -- This file: shared helpers, lb-phone events and state bags, phone/settings exports.
 -- Other files in this folder: flashlight, UI exports (notifications, apps, popups, contacts),
 -- calls and callbacks, and safe stubs for features tgiann-phone does not have.
@@ -11,6 +11,7 @@ local LbPhoneCompat = __tlua['tgiann-phone/compat/lb-phone/shared'].LbPhoneCompa
 local ClientState = __tlua['tgiann-phone/client/main'].ClientState;
 local CallExports = __tlua['tgiann-phone/client/exports/calls'].CallExports;
 local CameraExports = __tlua['tgiann-phone/client/exports/camera'].CameraExports;
+local PhoneExports = __tlua['tgiann-phone/client/exports/phone'].PhoneExports;
 
 -- LbPhoneCompat comes from shared.lua (app id map, digits); the client state lives on it too (see LbCompatClientState)
 local LbPhoneClient = {} __tlua_m.LbPhoneClient = LbPhoneClient;

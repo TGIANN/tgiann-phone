@@ -1,5 +1,7 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/exports/apps'] = __tlua_m; ---Install state of every app on the player's phone (built-ins, registered custom apps and explicit choices).
 local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
+local AppMarket = __tlua['tgiann-phone/server/appMarket'].AppMarket;
+local PhoneExports = __tlua['tgiann-phone/server/exports/phone'].PhoneExports;
 
 local function getPhoneAppInstalls(source)
     local session = PhoneExports.sessionOf(source)

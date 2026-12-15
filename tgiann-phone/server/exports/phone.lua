@@ -1,8 +1,8 @@
-local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/exports/phone'] = __tlua_m; local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
 
 local Accounts = __tlua['tgiann-phone/server/classes/accounts'].Accounts;
 
-PhoneExports = {}
+local PhoneExports = {} __tlua_m.PhoneExports = PhoneExports;
 
 function PhoneExports.digits(number)
     if type(number) == "number" then number = ("%d"):format(math.floor(number)) end

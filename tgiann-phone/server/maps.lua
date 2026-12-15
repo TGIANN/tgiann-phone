@@ -4,6 +4,7 @@ local ContactPhotos = __tlua['tgiann-phone/server/contactPhotos'].ContactPhotos;
 
 local NumberUtility = __tlua['tgiann-phone/server/utilty/number'].NumberUtility;
 local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
+;
 
 local MapsServer = {} __tlua_m.MapsServer = MapsServer;
 
@@ -33,7 +34,7 @@ end
 
 ---@return string? digits nil when not a usable phone number
 function MapsServer.number(value)
-    local digits = PhoneExports.digits(value)
+    local digits = __tlua['tgiann-phone/server/exports/phone'].PhoneExports.digits(value)
     if not digits or not NumberUtility.isNumber(digits) then return nil end
     return digits
 end

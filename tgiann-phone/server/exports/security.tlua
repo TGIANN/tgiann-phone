@@ -1,4 +1,6 @@
 ---Lock screen passcode of the phone behind a number.
+import { PhoneExports } from './phone'
+
 ---@return string? pin
 local function getPhonePin(phoneNumber: string|number)
     local account = PhoneExports.accountOfNumber(phoneNumber)

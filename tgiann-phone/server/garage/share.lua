@@ -3,6 +3,7 @@ local GarageRealparking = __tlua['tgiann-phone/server/garage/backends/realparkin
 local GarageServer = __tlua['tgiann-phone/server/garage/callbacks'].GarageServer;
 local GarageData = __tlua['tgiann-phone/server/garage/data'].GarageData;
 local GarageNotify = __tlua['tgiann-phone/server/garage/notifications'].GarageNotify;
+local PhoneExports = __tlua['tgiann-phone/server/exports/phone'].PhoneExports;
 
 local SHARE_ERRORS = {
     SHARE_DISABLED = "share_disabled",

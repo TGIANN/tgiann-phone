@@ -1,4 +1,6 @@
 ---Sends a Messages app text from one number to another (works while either side is offline).
+import { PhoneExports } from './phone'
+
 ---@return boolean ok, PhoneSmsResult|string resultOrError
 local function sendSms(fromNumber: string|number, toNumber: string|number, data: PhoneSmsData)
     local from, to = PhoneExports.digits(fromNumber), PhoneExports.digits(toNumber)

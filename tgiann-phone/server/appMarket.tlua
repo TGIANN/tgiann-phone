@@ -3,7 +3,7 @@ import { Sessions } from './classes/session'
 import { Accounts } from './classes/accounts'
 import { PhoneApps } from '../shared/apps'
 
-AppMarket = {}
+export local AppMarket = {}
 
 ---@type table<string, PhoneCustomAppCatalogEntry>
 local CustomAppCatalog = {}

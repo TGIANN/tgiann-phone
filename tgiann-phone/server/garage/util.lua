@@ -2,6 +2,7 @@ local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/garage/uti
 local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
 
 local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
+local PhoneExports = __tlua['tgiann-phone/server/exports/phone'].PhoneExports;
 
 local GarageUtil = {} __tlua_m.GarageUtil = GarageUtil;
 

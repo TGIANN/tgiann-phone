@@ -1,5 +1,6 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/exports/contacts'] = __tlua_m; ---Adds a contact to the phone behind a number (updates it when the number is already saved).
 local Contacts = __tlua['tgiann-phone/server/contacts'].Contacts;
+local PhoneExports = __tlua['tgiann-phone/server/exports/phone'].PhoneExports;
 
 ---@return boolean ok, number|string contactIdOrError
 local function addContact(phoneNumber, data)

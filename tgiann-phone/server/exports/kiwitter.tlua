@@ -1,5 +1,6 @@
 ---Kiwitter profile by id or handle ("@name" or "name").
 import { KiwitterService } from '../kiwitter'
+import { PhoneExports } from './phone'
 
 ---@param profile number|string profile id or handle
 local function getKiwitterProfile(profile): KiwitterProfileInfo?

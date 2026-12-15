@@ -4,6 +4,7 @@ import { LbPhoneCompat } from './shared'
 
 import { LbPhoneClient } from './client'
 import { CallExports } from '../../client/exports/calls'
+import { PhoneExports } from '../../client/exports/phone'
 
 local export = LbPhoneClient.export
 

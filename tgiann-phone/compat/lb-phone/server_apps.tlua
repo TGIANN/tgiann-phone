@@ -8,6 +8,7 @@ import { MailExports } from '../../server/exports/mail'
 import { MessageExports } from '../../server/exports/messages'
 import { NotificationExports } from '../../server/exports/notifications'
 import { SecurityExports } from '../../server/exports/security'
+import { PhoneExports } from '../../server/exports/phone'
 
 -- Text of the message SentMoney writes into the Messages app (%s = amount)
 local TEXTS = {

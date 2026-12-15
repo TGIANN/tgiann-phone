@@ -1,4 +1,5 @@
 import { UiUtility } from '../utilty/ui'
+import { PhoneExports } from './phone'
 
 local digits = PhoneExports.digits
 

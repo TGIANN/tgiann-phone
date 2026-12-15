@@ -3,6 +3,7 @@ local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/contactPho
 local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
 
 local NumberUtility = __tlua['tgiann-phone/server/utilty/number'].NumberUtility;
+;
 
 local PROFILE_TTL = 300
 local VIEWER_TTL = 60
@@ -218,6 +219,6 @@ end)
 ---@param number string|number
 ---@return string?
 Export("GetProfilePhoto", function(number)
-    return ContactPhotos.profileOf(PhoneExports.digits(number))
+    return ContactPhotos.profileOf(__tlua['tgiann-phone/server/exports/phone'].PhoneExports.digits(number))
 end)
 -- built from contactPhotos.tlua by cfx-lua-ls

@@ -3,6 +3,7 @@
 import { Sessions } from './classes/session'
 
 import { NumberUtility } from './utilty/number'
+import { PhoneExports } from './exports/phone'
 
 local PROFILE_TTL = 300
 local VIEWER_TTL = 60

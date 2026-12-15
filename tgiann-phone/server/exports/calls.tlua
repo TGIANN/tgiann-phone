@@ -1,6 +1,7 @@
 import { Calls } from '../classes/call'
 
 import { Voicemail } from '../voicemail'
+import { PhoneExports } from './phone'
 
 local function fixedLineOf(name: string): PhoneFixedLine?
     name = name:lower()

@@ -1,6 +1,6 @@
-local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/exports/phone'] = __tlua_m; local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 
-PhoneExports = {}
+local PhoneExports = {} __tlua_m.PhoneExports = PhoneExports;
 
 ---Opens the phone in the background (the usual open checks still apply).
 local function openPhone()

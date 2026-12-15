@@ -2,7 +2,7 @@ import { Sessions } from '../classes/session'
 
 import { Accounts } from '../classes/accounts'
 
-PhoneExports = {}
+export local PhoneExports = {}
 
 function PhoneExports.digits(number: any): string?
     if type(number) == "number" then number = ("%d"):format(math.floor(number)) end
