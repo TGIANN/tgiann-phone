@@ -33,7 +33,7 @@
 ---@field typing PhoneAnimPoseConfig
 ---@field call PhoneAnimPoseConfig
 ---@field speaker PhoneAnimPoseConfig
----@field selfie PhoneAnimPoseConfig
+---@field selfie PhoneAnimSelfieConfig
 ---@field photo PhoneAnimPoseConfig
 ---@field landscape PhoneAnimPoseConfig
 ---@field hideWhen PhoneAnimHideConfig
@@ -67,6 +67,10 @@
 ---@field exit? string|false back to nothing
 ---@field fromText? string|false from the reading pose
 ---@field toText? string|false back to the reading pose
+
+---The selfie pose plays from one fixed set (the panel requires its name).
+---@class PhoneAnimSelfieConfig : PhoneAnimPoseConfig
+---@field dict string
 
 ---@class PhoneAnimHideConfig
 ---@field swimming boolean

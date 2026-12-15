@@ -1,4 +1,5 @@
 tgiLibExports = exports["tgiann-lib"]
+---@type PhoneConfig
 config = tgiLibExports:getConfig()
 
 config.langs = {}
