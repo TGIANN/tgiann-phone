@@ -9,7 +9,6 @@ function BillingMoney.bankActive()
     return IsResourceStarted(BANK)
 end
 
----@param account table tgiann-bank client account data
 local function canPayFrom(account)
     if account.type == "player_main" then return true end
     if account.frozen then return false end
