@@ -1,4 +1,5 @@
-import { ClipText, SanitizeMapLocation } from './messenger/messenger'
+import { SanitizeMapLocation } from './messenger/messenger'
+import { CleanText, ClipText, TrimText } from './utilty/text'
 
 import { Messenger } from './messenger/messenger'
 import { SocialProfiles } from './social/profiles'
@@ -64,7 +65,7 @@ local function bindMessenger(instance: Messenger): PhoneLibMessengerApi
         setPrefs = function(address: string, conversationId: number, prefs: { pinned?: boolean, archived?: boolean, mutedUntil?: number, clear?: boolean }): boolean return instance:setPrefs(address, conversationId, prefs) end,
         setTtl = function(address: string, conversationId: number, ttl: number): boolean return instance:setTtl(address, conversationId, ttl) end,
         systemLine = function(conversationId: number, by: string, key: string, extra?: table) instance:systemLine(conversationId, by, key, extra) end,
-        createGroup = function(ownerAddress: string, data: { title: string, avatarUrl?: string, description?: string, members: string[] }): number?, string? return instance:createGroup(ownerAddress, data) end,
+        createGroup = function(ownerAddress: string, data: { title: string, avatarUrl?: string, description?: string, members?: string[] }): number?, string? return instance:createGroup(ownerAddress, data) end,
         updateGroup = function(address: string, conversationId: number, data: { title?: string, avatarUrl?: string, description?: string }): boolean return instance:updateGroup(address, conversationId, data) end,
         addMembers = function(address: string, conversationId: number, targets: string[]): boolean, string? return instance:addMembers(address, conversationId, targets) end,
         join = function(address: string, conversationId: number): boolean, string? return instance:join(address, conversationId) end,
@@ -153,6 +154,8 @@ interface PhoneLibSocialApi {
 ---@class PhoneLibUtilsApi
 local utilsApi = {
     clipText = ClipText,
+    trimText = TrimText,
+    cleanText = CleanText,
     sanitizeMapLocation = SanitizeMapLocation,
     searchCharacters = Editable.searchCharacters,
     getCharacterNames = Editable.getCharacterNames,

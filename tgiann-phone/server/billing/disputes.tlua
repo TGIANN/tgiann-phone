@@ -74,7 +74,7 @@ function BillingDisputes.dispute(session: PhoneSession, id: any, reason: any)
     BillingService.unlock(invoiceId)
     if not opened then return { ok = false, error = "UI_BILLING_MSG_NOT_DISPUTABLE" } end
     BillingStore.addEvent(invoiceId, "disputed", session.citizenid, nil, text)
-    BillingService.push(BillingStore.get(invoiceId) --[[@as BillingInvoice]])
+    BillingService.push(BillingStore.reload(invoiceId))
     BillingService.notify(invoice.issuerCitizenid, nil, t("BILLING_NOTIF_DISPUTED", invoice.receiverName, invoice.ref), invoice.id, "business")
     return { ok = true, message = "UI_BILLING_MSG_DISPUTED" }
 end
@@ -99,8 +99,7 @@ local function settle(session: PhoneSession, invoice: BillingInvoice, resolution
         BillingDisputes.reduceTotal(invoice, newTotal)
         if newTotal + invoice.penalty <= paid then
             if BillingStore.transition(invoice.id, "paid", { "disputed" }) then
-                local fresh = BillingStore.get(invoice.id)
-                if fresh then TriggerEvent("tgiann-phone:invoicePaid", fresh, invoice.receiverCitizenid) end
+                TriggerEvent("tgiann-phone:invoicePaid", BillingStore.reload(invoice.id), invoice.receiverCitizenid)
             end
         else
             BillingStore.transition(invoice.id, "unpaid", { "disputed" })
@@ -140,7 +139,7 @@ function BillingDisputes.resolveDispute(session: PhoneSession, id: any, resoluti
     BillingService.unlock(invoiceId)
     if not ok then return { ok = false, error = err } end
     BillingStore.addEvent(invoiceId, "resolved", session.citizenid, resolution == "reduced" and total or nil, resolution)
-    BillingService.push(BillingStore.get(invoiceId) --[[@as BillingInvoice]])
+    BillingService.push(BillingStore.reload(invoiceId))
     local message
     if resolution == "rejected" then
         message = t("BILLING_NOTIF_DISPUTE_REJECTED", invoice.ref)

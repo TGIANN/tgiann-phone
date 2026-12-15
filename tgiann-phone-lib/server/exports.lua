@@ -1,4 +1,5 @@
-local ClipText, SanitizeMapLocation = __tlua['tgiann-phone-lib/server/messenger/messenger'].ClipText, __tlua['tgiann-phone-lib/server/messenger/messenger'].SanitizeMapLocation;
+local SanitizeMapLocation = __tlua['tgiann-phone-lib/server/messenger/messenger'].SanitizeMapLocation;
+local CleanText, ClipText, TrimText = __tlua['tgiann-phone-lib/server/utilty/text'].CleanText, __tlua['tgiann-phone-lib/server/utilty/text'].ClipText, __tlua['tgiann-phone-lib/server/utilty/text'].TrimText;
 
 local Messenger = __tlua['tgiann-phone-lib/server/messenger/messenger'].Messenger;
 local SocialProfiles = __tlua['tgiann-phone-lib/server/social/profiles'].SocialProfiles;
@@ -153,6 +154,8 @@ local socialAppApi = {
 ---@class PhoneLibUtilsApi
 local utilsApi = {
     clipText = ClipText,
+    trimText = TrimText,
+    cleanText = CleanText,
     sanitizeMapLocation = SanitizeMapLocation,
     searchCharacters = Editable.searchCharacters,
     getCharacterNames = Editable.getCharacterNames,

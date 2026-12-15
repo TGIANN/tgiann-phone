@@ -1,5 +1,6 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/billing/pos'] = __tlua_m; ---POS terminal: business staff pick a nearby player to charge, the customer confirms on a phone banner.
 ---The invoice is created unpaid first, so a declined or ignored request still leaves it on the customer's phone.
+local CleanText, ClipText = __tlua['tgiann-phone/server/phoneLib'].CleanText, __tlua['tgiann-phone/server/phoneLib'].ClipText;
 local SetUseableItem = __tlua['tgiann-phone/server/utilty/useableItems'].SetUseableItem;
 local FormatMoney = __tlua['tgiann-phone/shared/main'].FormatMoney;
 
@@ -82,8 +83,8 @@ lib.callback.register("tgiann-phone:posCharge", function(source, data)
     if not amount or amount ~= math.floor(amount) or amount < 1 or amount > config.billing.maxAmount then return { ok = false, error = "UI_BILLING_MSG_INVALID" } end
     local sender = data.senderType ~= "player" and BillingAuth.resolve(session, data.senderType, data.senderId) or nil
     if not sender or not sender.role.create or sender.listOnly then return { ok = false, error = "UI_BILLING_MSG_NOT_ALLOWED" } end
-    local label = type(data.label) == "string" and data.label:gsub("^%s+", ""):gsub("%s+$", ""):sub(1, 40) or ""
-    if label == "" then label = sender.label:sub(1, 40) end
+    local label = CleanText(data.label, 40)
+    if label == "" then label = ClipText(sender.label, 40) end
     local target = tonumber(data.target)
     if not target then return { ok = false, error = "UI_BILLING_MSG_NO_TARGET" } end
     if target == source then return { ok = false, error = "UI_BILLING_MSG_SELF" } end

@@ -1,3 +1,4 @@
+import { TrimText } from './phoneLib'
 import { IsImageUrlAllowed } from './main'
 
 import { Notifications } from './classes/notifications'
@@ -43,8 +44,7 @@ local function isTrue(value: any): boolean
 end
 
 local function trim(value: any): string
-    if type(value) ~= "string" then return "" end
-    return (value:gsub("^%s+", ""):gsub("%s+$", ""))
+    return TrimText(value) or ""
 end
 
 local function charLength(text: string): integer

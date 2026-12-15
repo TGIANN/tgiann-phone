@@ -1,5 +1,5 @@
 ---Billing app NUI callbacks. The snapshot is sent once per session, deltas keep it fresh.
-local SearchCharacters = __tlua['tgiann-phone/server/phoneLib'].SearchCharacters;
+local CleanText, SearchCharacters = __tlua['tgiann-phone/server/phoneLib'].CleanText, __tlua['tgiann-phone/server/phoneLib'].SearchCharacters;
 
 local BillingService = __tlua['tgiann-phone/server/billing/service'].BillingService;
 local BillingStore = __tlua['tgiann-phone/server/billing/store'].BillingStore;
@@ -216,7 +216,7 @@ end)
 lib.callback.register("tgiann-phone:billingCitizens", function(source, data)
     return withSession(source, function(session)
         if not BillingAuth.isOfficial(session) then return { ok = false, error = "UI_BILLING_MSG_NOT_ALLOWED" } end
-        local query = type(data) == "table" and type(data.query) == "string" and data.query:gsub("[%%_\\]", ""):gsub("^%s+", ""):gsub("%s+$", ""):sub(1, 40) or ""
+        local query = type(data) == "table" and type(data.query) == "string" and CleanText((data.query:gsub("[%%_\\]", "")), 40) or ""
         if #query < 2 then return { ok = true, citizens = {} } end
         local rows, citizens = SearchCharacters(query), {}
         for i = 1, math.min(#rows, 25) do citizens[i] = { id = rows[i].id, name = rows[i].name } end

@@ -40,8 +40,7 @@ local function settle(invoice: BillingInvoice, partId?: number)
         if BillingStore.hasOpenParts(invoice.id) then return end
     end
     if BillingStore.transition(invoice.id, "paid", { "unpaid" }) then
-        local paid = BillingStore.get(invoice.id)
-        if paid then TriggerEvent("tgiann-phone:invoicePaid", paid, invoice.receiverCitizenid) end
+        TriggerEvent("tgiann-phone:invoicePaid", BillingStore.reload(invoice.id), invoice.receiverCitizenid)
     end
 end
 

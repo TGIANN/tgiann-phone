@@ -1,4 +1,5 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/mail'] = __tlua_m; local IsImageUrlAllowed = __tlua['tgiann-phone/server/main'].IsImageUrlAllowed;
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/mail'] = __tlua_m; local TrimText = __tlua['tgiann-phone/server/phoneLib'].TrimText;
+local IsImageUrlAllowed = __tlua['tgiann-phone/server/main'].IsImageUrlAllowed;
 
 local Notifications = __tlua['tgiann-phone/server/classes/notifications'].Notifications;
 local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
@@ -43,8 +44,7 @@ local function isTrue(value)
 end
 
 local function trim(value)
-    if type(value) ~= "string" then return "" end
-    return (value:gsub("^%s+", ""):gsub("%s+$", ""))
+    return TrimText(value) or ""
 end
 
 local function charLength(text)

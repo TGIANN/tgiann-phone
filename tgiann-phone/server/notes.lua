@@ -1,9 +1,11 @@
 local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
+local CleanText, ClipText = __tlua['tgiann-phone/server/phoneLib'].CleanText, __tlua['tgiann-phone/server/phoneLib'].ClipText;
 
 local MAX_NOTES = 300
 local MAX_TITLE = 80
 local MAX_BODY = 10000
 local MAX_FOLDER_NAME = 40
+local MAX_FOLDERS = 50
 local PAGE_SIZE = 40
 --- the most ids one delete or move takes
 local MAX_IDS = 64
@@ -25,13 +27,22 @@ local function toFolder(row)
     return { id = row.id, name = row.name, createdAt = row.created_at }
 end
 
+--- Page text cut to `max` characters, "" when missing; nil for invalid UTF-8, which the utf8mb4 column refuses.
+local function noteText(value, max)
+    if type(value) ~= "string" then return "" end
+    if not utf8.len(value) then return nil end
+    return ClipText(value, max)
+end
+
 --- What the page sent for `noteSave`, checked.
 local function parseNoteInput(raw)
     if type(raw) ~= "table" then return nil end
+    local title, body = noteText(raw.title, MAX_TITLE), noteText(raw.body, MAX_BODY)
+    if not title or not body then return nil end
     return {
         id = type(raw.id) == "number" and math.floor(raw.id) or nil,
-        title = type(raw.title) == "string" and raw.title:sub(1, MAX_TITLE) or "",
-        body = type(raw.body) == "string" and raw.body:sub(1, MAX_BODY) or "",
+        title = title,
+        body = body,
         folderId = type(raw.folderId) == "number" and math.floor(raw.folderId) or nil,
         favorite = raw.favorite == true,
         locked = raw.locked == true,
@@ -88,6 +99,10 @@ lib.callback.register("tgiann-phone:noteSave", function(source, raw)
 
     if input.title == "" and input.body == "" then return nil end
     local now = os.time() * 1000
+    -- a folder of another account is dropped, the note stays unfiled
+    if input.folderId and not MySQL.scalar.await("SELECT 1 FROM tgiann_phone_note_folders WHERE id = ? AND account_id = ?", { input.folderId, session.account.id }) then
+        input.folderId = nil
+    end
 
     if input.id then
         MySQL.update.await(
@@ -98,13 +113,12 @@ lib.callback.register("tgiann-phone:noteSave", function(source, raw)
         return row and toNote(row) or nil
     end
 
-    local count = MySQL.scalar.await("SELECT COUNT(*) FROM tgiann_phone_notes WHERE account_id = ?", { session.account.id })
-    if count >= MAX_NOTES then return nil end
-
+    -- capped in the statement: no count read between, insert id 0 = the account is full
     local id = MySQL.insert.await(
-        "INSERT INTO tgiann_phone_notes (account_id, folder_id, title, body, favorite, locked, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-        { session.account.id, input.folderId, input.title, input.body, input.favorite and 1 or 0, input.locked and 1 or 0, now, now }
+        "INSERT INTO tgiann_phone_notes (account_id, folder_id, title, body, favorite, locked, created_at, updated_at) SELECT ?, ?, ?, ?, ?, ?, ?, ? FROM DUAL WHERE (SELECT COUNT(*) FROM tgiann_phone_notes WHERE account_id = ?) < ?",
+        { session.account.id, input.folderId, input.title, input.body, input.favorite and 1 or 0, input.locked and 1 or 0, now, now, session.account.id, MAX_NOTES }
     )
+    if not id or id == 0 then return nil end
     return { id = id, title = input.title, body = input.body, folderId = input.folderId, favorite = input.favorite, locked = input.locked, createdAt = now, updatedAt = now }
 end)
 
@@ -133,8 +147,9 @@ lib.callback.register("tgiann-phone:noteSetFolder", function(source, raw)
 
     local placeholders = string.rep("?,", #ids):sub(1, -2)
     if type(raw.folderId) == "number" then
+        -- the join keeps a folder of another account out
         MySQL.update.await(
-            "UPDATE tgiann_phone_notes SET folder_id = ? WHERE account_id = ? AND id IN (" .. placeholders .. ")",
+            "UPDATE tgiann_phone_notes n JOIN tgiann_phone_note_folders f ON f.id = ? AND f.account_id = n.account_id SET n.folder_id = f.id WHERE n.account_id = ? AND n.id IN (" .. placeholders .. ")",
             { math.floor(raw.folderId), session.account.id, table.unpack(ids) }
         )
     else
@@ -149,14 +164,15 @@ end)
 lib.callback.register("tgiann-phone:noteFolderCreate", function(source, raw)
     local session = Sessions.getReady(source)
     if not session or type(raw) ~= "string" then return nil end
-    local name = raw:sub(1, MAX_FOLDER_NAME)
+    local name = CleanText((raw:gsub("%c", "")), MAX_FOLDER_NAME)
     if name == "" then return nil end
 
     local now = os.time() * 1000
     local id = MySQL.insert.await(
-        "INSERT INTO tgiann_phone_note_folders (account_id, name, created_at) VALUES (?, ?, ?)",
-        { session.account.id, name, now }
+        "INSERT INTO tgiann_phone_note_folders (account_id, name, created_at) SELECT ?, ?, ? FROM DUAL WHERE (SELECT COUNT(*) FROM tgiann_phone_note_folders WHERE account_id = ?) < ?",
+        { session.account.id, name, now, session.account.id, MAX_FOLDERS }
     )
+    if not id or id == 0 then return nil end
     return { id = id, name = name, createdAt = now }
 end)
 

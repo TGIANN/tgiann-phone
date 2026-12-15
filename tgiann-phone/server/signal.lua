@@ -2,6 +2,7 @@ local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/signal'] =
 ---config.signal.active turns it on. Towers and dead zones are admin lib records (shared/admin/signal.lua) that reach
 ---every player as snapshot + deltas; the map editor in the panel writes them through the callback below, which
 ---checks the admin, clamps every value and commits one record per edit.
+local CleanText = __tlua['tgiann-phone/server/phoneLib'].CleanText;
 local Calls = __tlua['tgiann-phone/server/classes/call'].Calls;
 
 local JammerServer = __tlua['tgiann-phone/server/jammer'].JammerServer;
@@ -96,16 +97,7 @@ end
 
 ---Trimmed, at most LABEL_MAX characters (not bytes: street names carry no accents, typed names may).
 local function cleanLabel(value)
-    if type(value) ~= "string" then return "" end
-    -- cut before any pattern: "%s+$" backtracks on long runs of spaces (16 KB froze the thread for seconds)
-    local text = value:sub(1, LABEL_MAX * 4)
-    local length, bad = utf8.len(text)
-    -- invalid bytes, or the cut split the last character: keep the valid start
-    if not length and bad then text = text:sub(1, bad - 1) end
-    text = text:gsub("^%s+", ""):gsub("%s+$", "")
-    local cut = (utf8.len(text) or 0) > LABEL_MAX and utf8.offset(text, LABEL_MAX + 1)
-    if cut then text = text:sub(1, cut - 1) end
-    return text
+    return CleanText(value, LABEL_MAX)
 end
 
 local function coord(value, limit)

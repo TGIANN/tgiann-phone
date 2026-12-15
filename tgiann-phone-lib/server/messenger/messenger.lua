@@ -1,4 +1,6 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/messenger/messenger'] = __tlua_m; ---App-agnostic messaging core. Every chat app (sms, kiwitter, whatsup...) creates its own instance:
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/messenger/messenger'] = __tlua_m; local CleanText, ClipText = __tlua['tgiann-phone-lib/server/utilty/text'].CleanText, __tlua['tgiann-phone-lib/server/utilty/text'].ClipText;
+
+---App-agnostic messaging core. Every chat app (sms, kiwitter, whatsup...) creates its own instance:
 ---conversations and messages share the same tables, separated by the `app` column. Addresses are
 ---app-specific identities (sms: raw phone number, a social app: "app:<profileId>").
 ---Direct chats are keyed by the two sorted addresses; groups get a generated key and member roles.
@@ -98,14 +100,6 @@ end
 local MAX_COORD = 20000
 local MAX_LOCATION_LABEL = 60
 
----Cuts a string to a number of characters without splitting a UTF-8 sequence.
-local function ClipText(text, max)
-    local length = utf8.len(text)
-    if not length then return text:sub(1, max) end
-    if length <= max then return text end
-    return text:sub(1, utf8.offset(text, max + 1) - 1)
-end __tlua_m.ClipText = ClipText;
-
 local function mapCoord(value)
     value = tonumber(value)
     if not value or value ~= value or math.abs(value) >= MAX_COORD then return nil end
@@ -117,7 +111,7 @@ local function SanitizeMapLocation(data)
     if type(data) ~= "table" then return nil end
     local x, y = mapCoord(data.x), mapCoord(data.y)
     if not x or not y then return nil end
-    local label = type(data.label) == "string" and ClipText(data.label:gsub("%c", ""):match("^%s*(.-)%s*$"), MAX_LOCATION_LABEL) or nil
+    local label = type(data.label) == "string" and CleanText((data.label:gsub("%c", "")), MAX_LOCATION_LABEL) or nil
     if label == "" then label = nil end
     return { x = x, y = y, label = label }
 end __tlua_m.SanitizeMapLocation = SanitizeMapLocation;

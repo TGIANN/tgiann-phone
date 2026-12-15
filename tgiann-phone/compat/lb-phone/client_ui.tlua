@@ -185,7 +185,7 @@ end
 ---lb-phone contact name: "firstname lastname", the number when both are empty.
 local function contactName(data: table): string
     local name = ("%s %s"):format(optString(data.firstname) or "", optString(data.lastname) or "")
-    name = name:match("^%s*(.-)%s*$")
+    name = tgiLib.trim(name)
     if name == "" then name = digits(data.number) end
     return name
 end

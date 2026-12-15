@@ -1,5 +1,5 @@
 ---City taxes: every active tax bills each phone owner once per period, multiplied by what he owns.
-import { GetCharacterNames } from '../phoneLib'
+import { CleanText, GetCharacterNames } from '../phoneLib'
 
 import { BillingService } from './service'
 import { BillingStore } from './store'
@@ -134,7 +134,7 @@ end
 ---@return string? errorKey
 function BillingTaxes.charge(citizenid: string, label: string, amount: number, dueDays?: number)
     if type(citizenid) ~= "string" or citizenid == "" then return nil, "UI_BILLING_MSG_NO_TARGET" end
-    local text = type(label) == "string" and label:gsub("^%s+", ""):gsub("%s+$", ""):sub(1, 40) or ""
+    local text = CleanText(label, 40)
     local price = math.floor(tonumber(amount) or 0)
     local due = math.floor(tonumber(dueDays) or 0)
     if text == "" or price < 1 or price > config.billing.maxAmount or due < 0 or due > 365 then return nil, "UI_BILLING_MSG_INVALID" end

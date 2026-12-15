@@ -27,6 +27,8 @@ export local MoneyUtility: MoneyUtility = PhoneLib:Money()
 
 local utils = PhoneLib:Utils()
 export local ClipText: PhoneLibUtilsApi["clipText"] = utils.clipText
+export local TrimText: PhoneLibUtilsApi["trimText"] = utils.trimText
+export local CleanText: PhoneLibUtilsApi["cleanText"] = utils.cleanText
 export local SanitizeMapLocation: PhoneLibUtilsApi["sanitizeMapLocation"] = utils.sanitizeMapLocation
 export local SearchCharacters: PhoneLibUtilsApi["searchCharacters"] = utils.searchCharacters
 export local GetCharacterNames: PhoneLibUtilsApi["getCharacterNames"] = utils.getCharacterNames

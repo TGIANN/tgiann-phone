@@ -1,5 +1,5 @@
 ---Maps (Maps): saved places, plus helpers shared by the sharing and device files.
-import { ClipText, SanitizeMapLocation } from './phoneLib'
+import { CleanText, SanitizeMapLocation } from './phoneLib'
 
 import { Sessions } from './classes/session'
 import { ContactPhotos } from './contactPhotos'
@@ -30,8 +30,7 @@ end
 ---@return string? text nil when not a string
 function MapsServer.cleanText(value: any, max: number)
     if type(value) ~= "string" then return nil end
-    local text = value:gsub("%c", " "):match("^%s*(.-)%s*$")
-    return (ClipText(text, max):match("^(.-)%s*$"))
+    return CleanText((value:gsub("%c", " ")), max)
 end
 
 ---@return string? digits nil when not a usable phone number

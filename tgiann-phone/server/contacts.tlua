@@ -1,5 +1,6 @@
 ---Contacts live in one of three stores: the inserted SIM (follow the number),
 ---the physical phone (item uid / character) or the phone account (email login).
+import { CleanText } from './phoneLib'
 import { IsImageUrlAllowed } from './main'
 import { DebugLog } from '../shared/main'
 
@@ -251,7 +252,7 @@ function Contacts.addToNumber(phoneNumber: string, data: PhoneContactInput)
         end
     end
 
-    local name = tostring(data.name or ""):gsub("^%s+", ""):gsub("%s+$", ""):sub(1, 80)
+    local name = CleanText(tostring(data.name or ""), 80)
     if name == "" then name = contactNumber end
     local avatarUrl = IsImageUrlAllowed(data.avatarUrl) or ""
     local email = optText(data.email, 80)

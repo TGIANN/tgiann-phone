@@ -1,5 +1,5 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/billing/business'] = __tlua_m; ---Business side of billing for jobs and ownable businesses: brand, price list, employee roles, VAT and stats.
-local GetJobList, OwnableRuleMatches = __tlua['tgiann-phone/server/phoneLib'].GetJobList, __tlua['tgiann-phone/server/phoneLib'].OwnableRuleMatches;
+local CleanText, GetJobList, OwnableRuleMatches = __tlua['tgiann-phone/server/phoneLib'].CleanText, __tlua['tgiann-phone/server/phoneLib'].GetJobList, __tlua['tgiann-phone/server/phoneLib'].OwnableRuleMatches;
 
 local BillingAdminLogosChanged = __tlua['tgiann-phone/server/admin/billing'].BillingAdminLogosChanged;
 local IsImageUrlAllowed = __tlua['tgiann-phone/server/main'].IsImageUrlAllowed;
@@ -250,7 +250,7 @@ function savers.prices(senderType, senderId, value)
     local list = {}
     for i = 1, #rows do
         local item = rows[i]
-        local label = type(item) == "table" and tostring(item.label or ""):gsub("^%s+", ""):gsub("%s+$", ""):sub(1, 40) or ""
+        local label = type(item) == "table" and CleanText(tostring(item.label or ""), 40) or ""
         local price = type(item) == "table" and math.floor(tonumber(item.price) or 0) or 0
         if label == "" or price < 1 or price > config.billing.maxAmount then return false, "UI_BILLING_MSG_INVALID" end
         list[i] = { label = label, price = price }

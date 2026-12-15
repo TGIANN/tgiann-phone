@@ -1,3 +1,4 @@
+import { TrimText } from './phoneLib'
 import { Notifications } from './classes/notifications'
 import { Sessions } from './classes/session'
 
@@ -88,8 +89,7 @@ local function sanitizeCoords(value: any): CalendarCoords?
 end
 
 local function trim(value: any): string
-    if type(value) ~= "string" then return "" end
-    return (value:gsub("^%s+", ""):gsub("%s+$", ""))
+    return TrimText(value) or ""
 end
 
 local function charCount(text: string): integer?

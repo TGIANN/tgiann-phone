@@ -1,5 +1,6 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/contacts'] = __tlua_m; ---Contacts live in one of three stores: the inserted SIM (follow the number),
 ---the physical phone (item uid / character) or the phone account (email login).
+local CleanText = __tlua['tgiann-phone/server/phoneLib'].CleanText;
 local IsImageUrlAllowed = __tlua['tgiann-phone/server/main'].IsImageUrlAllowed;
 local DebugLog = __tlua['tgiann-phone/shared/main'].DebugLog;
 
@@ -251,7 +252,7 @@ function Contacts.addToNumber(phoneNumber, data)
         end
     end
 
-    local name = tostring(data.name or ""):gsub("^%s+", ""):gsub("%s+$", ""):sub(1, 80)
+    local name = CleanText(tostring(data.name or ""), 80)
     if name == "" then name = contactNumber end
     local avatarUrl = IsImageUrlAllowed(data.avatarUrl) or ""
     local email = optText(data.email, 80)

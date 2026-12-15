@@ -1,5 +1,5 @@
 ---Group conversations of a Messenger instance: owner / admin / member roles, system lines for every change.
-import { ClipText } from './messenger'
+import { CleanText } from '../utilty/text'
 
 import { Messenger } from './messenger'
 
@@ -9,9 +9,9 @@ local DEFAULT_MAX_MEMBERS = 64
 
 local function cleanText(value: any, max: number): string?
     if type(value) ~= "string" then return nil end
-    value = value:gsub("%c", ""):match("^%s*(.-)%s*$")
-    if value == "" then return nil end
-    return ClipText(value, max)
+    local text = CleanText((value:gsub("%c", "")), max)
+    if text == "" then return nil end
+    return text
 end
 
 local function cleanUrl(value: any): string?
@@ -38,7 +38,7 @@ end
 ---Creates a group with the creator as owner.
 ---@return number? conversationId
 ---@return string? error
-function Messenger:createGroup(ownerAddress: string, data: { title: string, avatarUrl?: string, description?: string, members: string[] })
+function Messenger:createGroup(ownerAddress: string, data: { title: string, avatarUrl?: string, description?: string, members?: string[] })
     local title = cleanText(data.title, MAX_TITLE)
     if not title then return nil, "UI_CHAT_ERR_GROUP_TITLE" end
     local members: string[] = {}

@@ -47,7 +47,7 @@ end
 
 local function optText(value: any, max: number): string?
     if type(value) ~= "string" then return nil end
-    value = value:gsub("^%s+", ""):gsub("%s+$", "")
+    value = tgiLib.trim(value)
     if value == "" then return nil end
     return value:sub(1, max)
 end

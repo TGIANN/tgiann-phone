@@ -1,3 +1,4 @@
+local TrimText = __tlua['tgiann-phone/server/phoneLib'].TrimText;
 local Notifications = __tlua['tgiann-phone/server/classes/notifications'].Notifications;
 local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
 
@@ -88,8 +89,7 @@ local function sanitizeCoords(value)
 end
 
 local function trim(value)
-    if type(value) ~= "string" then return "" end
-    return (value:gsub("^%s+", ""):gsub("%s+$", ""))
+    return TrimText(value) or ""
 end
 
 local function charCount(text)

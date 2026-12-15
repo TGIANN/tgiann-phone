@@ -134,6 +134,14 @@ function BillingStore.get(id)
     return BillingStore.hydrate({ row })[1]
 end
 
+---The invoice again after this request wrote to it. Nothing deletes invoices, so a missing row is a broken
+---database and stops the request here.
+function BillingStore.reload(id)
+    local invoice = BillingStore.get(id)
+    if not invoice then error(("invoice %d is missing from tgiann_phone_invoices"):format(id)) end
+    return invoice
+end
+
 function BillingStore.getByRef(ref)
     local row = MySQL.single.await("SELECT * FROM tgiann_phone_invoices WHERE ref = ?", { ref })
     if not row then return nil end

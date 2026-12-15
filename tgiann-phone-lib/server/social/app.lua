@@ -1,6 +1,7 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social/app'] = __tlua_m; ---App-agnostic social core (profiles, follows, posts). Every social app (kiwitter, instaframe...) registers
 ---its hooks: all rows share the same tables, separated by the `app` column.
 ;
+local TrimText = __tlua['tgiann-phone-lib/server/utilty/text'].TrimText;
 
 ---@class SocialApp : OxClass
 ---@field app string
@@ -73,8 +74,7 @@ end
 
 ---Trimmed string, nil when not a string.
 function SocialApp.trim(value)
-    if type(value) ~= "string" then return nil end
-    return (value:gsub("^%s+", ""):gsub("%s+$", ""))
+    return TrimText(value)
 end
 
 ---Character count (utf8), nil for invalid utf8.

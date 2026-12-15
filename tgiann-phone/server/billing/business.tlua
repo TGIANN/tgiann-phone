@@ -1,5 +1,5 @@
 ---Business side of billing for jobs and ownable businesses: brand, price list, employee roles, VAT and stats.
-import { GetJobList, OwnableRuleMatches } from '../phoneLib'
+import { CleanText, GetJobList, OwnableRuleMatches } from '../phoneLib'
 
 import { BillingAdminLogosChanged } from '../admin/billing'
 import { IsImageUrlAllowed } from '../main'
@@ -250,7 +250,7 @@ function savers.prices(senderType: string, senderId: string, value: any)
     local list = {}
     for i = 1, #rows do
         local item = rows[i]
-        local label = type(item) == "table" and tostring(item.label or ""):gsub("^%s+", ""):gsub("%s+$", ""):sub(1, 40) or ""
+        local label = type(item) == "table" and CleanText(tostring(item.label or ""), 40) or ""
         local price = type(item) == "table" and math.floor(tonumber(item.price) or 0) or 0
         if label == "" or price < 1 or price > config.billing.maxAmount then return false, "UI_BILLING_MSG_INVALID" end
         list[i] = { label = label, price = price }

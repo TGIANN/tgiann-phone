@@ -1,5 +1,5 @@
 ---Group conversations of a Messenger instance: owner / admin / member roles, system lines for every change.
-local ClipText = __tlua['tgiann-phone-lib/server/messenger/messenger'].ClipText;
+local CleanText = __tlua['tgiann-phone-lib/server/utilty/text'].CleanText;
 
 local Messenger = __tlua['tgiann-phone-lib/server/messenger/messenger'].Messenger;
 
@@ -9,9 +9,9 @@ local DEFAULT_MAX_MEMBERS = 64
 
 local function cleanText(value, max)
     if type(value) ~= "string" then return nil end
-    value = value:gsub("%c", ""):match("^%s*(.-)%s*$")
-    if value == "" then return nil end
-    return ClipText(value, max)
+    local text = CleanText((value:gsub("%c", "")), max)
+    if text == "" then return nil end
+    return text
 end
 
 local function cleanUrl(value)

@@ -1,5 +1,5 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/garage/meta'] = __tlua_m; ---Phone-side nickname and favourite of a character's vehicles.
-local ClipText = __tlua['tgiann-phone/server/phoneLib'].ClipText;
+local CleanText = __tlua['tgiann-phone/server/phoneLib'].CleanText;
 
 local GarageUtil = __tlua['tgiann-phone/server/garage/util'].GarageUtil;
 
@@ -25,8 +25,7 @@ end
 ---@return string? nickname "" clears, nil when invalid
 function GarageMeta.cleanNickname(value)
     if type(value) ~= "string" then return nil end
-    local text = value:gsub("%c", " "):match("^%s*(.-)%s*$")
-    return ClipText(text, MAX_NICKNAME)
+    return CleanText((value:gsub("%c", " ")), MAX_NICKNAME)
 end
 
 ---@param nickname? string "" clears

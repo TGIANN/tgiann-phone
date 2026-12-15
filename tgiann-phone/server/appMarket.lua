@@ -1,4 +1,4 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/appMarket'] = __tlua_m; local MoneyUtility = __tlua['tgiann-phone/server/phoneLib'].MoneyUtility;
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/appMarket'] = __tlua_m; local MoneyUtility, TrimText = __tlua['tgiann-phone/server/phoneLib'].MoneyUtility, __tlua['tgiann-phone/server/phoneLib'].TrimText;
 
 local IsImageUrlAllowed = __tlua['tgiann-phone/server/main'].IsImageUrlAllowed;
 
@@ -62,7 +62,7 @@ end
 
 local function cleanLabel(value, max)
     if type(value) ~= "string" then return nil end
-    local text = value:gsub("%c", " "):gsub("%s+", " "):match("^%s*(.-)%s*$")
+    local text = TrimText((value:gsub("%c", " "):gsub("%s+", " "))) or ""
     if text == "" then return nil end
     return utf8Cut(text, max)
 end
@@ -266,7 +266,7 @@ end
 ---@return boolean? rejected
 local function cleanReview(value)
     if type(value) ~= "string" then return nil end
-    local text = value:gsub("%c", " "):gsub("%s+", " "):match("^%s*(.-)%s*$")
+    local text = TrimText((value:gsub("%c", " "):gsub("%s+", " "))) or ""
     if text == "" then return nil end
     if hasLink(text) then return nil, true end
     local max = math.min(TEXT_LIMIT, math.max(1, math.floor(tonumber(config.appMarket.reviewMaxLength) or 200)))

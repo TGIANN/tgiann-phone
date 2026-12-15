@@ -1,6 +1,6 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/billing/service'] = __tlua_m; ---Invoice lifecycle: create, accept, decline, pay, cancel. Every change is pushed to the phones
 ---involved as a delta and announced with a phone notification.
-local OwnableRuleMatches = __tlua['tgiann-phone/server/phoneLib'].OwnableRuleMatches;
+local CleanText, OwnableRuleMatches = __tlua['tgiann-phone/server/phoneLib'].CleanText, __tlua['tgiann-phone/server/phoneLib'].OwnableRuleMatches;
 
 local IsImageUrlAllowed = __tlua['tgiann-phone/server/main'].IsImageUrlAllowed;
 local AddPhoneNotificationToNumber = __tlua['tgiann-phone/server/notification'].AddPhoneNotificationToNumber;
@@ -218,7 +218,7 @@ local function cleanItems(raw)
     for i = 1, #list do
         local item = list[i]
         if type(item) ~= "table" then return nil, 0 end
-        local label = tostring(item.label or ""):gsub("^%s+", ""):gsub("%s+$", ""):sub(1, 40)
+        local label = CleanText(tostring(item.label or ""), 40)
         local price = math.floor(tonumber(item.price) or 0)
         local quantity = math.floor(tonumber(item.quantity) or 1)
         if label == "" or price < 1 or quantity < 1 or quantity > config.billing.maxQuantity then return nil, 0 end
@@ -413,7 +413,7 @@ function BillingService.insert(data)
         photos = data.photos,
     }, data.items, parts)
     BillingStore.addEvent(id, "created", data.issuerCitizenid, total)
-    local invoice = BillingStore.get(id) --[[@as BillingInvoice]]
+    local invoice = BillingStore.reload(id)
     BillingService.push(invoice)
     local key = data.pending and "BILLING_NOTIF_PENDING" or "BILLING_NOTIF_NEW"
     notify(invoice.receiverCitizenid, data.receiver.number, t(key, invoice.senderLabel, FormatMoney(invoice.total)), invoice.id, "invoice")
@@ -496,7 +496,7 @@ function BillingService.respond(session, id, accept, signature)
         if shift > 0 then BillingStore.shiftDue(invoice.id, shift) end
     end
     BillingStore.addEvent(invoice.id, accept and "accepted" or "declined", session.citizenid)
-    BillingService.push(BillingStore.get(invoice.id) --[[@as BillingInvoice]])
+    BillingService.push(BillingStore.reload(invoice.id))
     local key = accept and "BILLING_NOTIF_ACCEPTED" or "BILLING_NOTIF_DECLINED"
     notify(invoice.issuerCitizenid, nil, t(key, invoice.receiverName, invoice.ref), invoice.id, "business")
     return { ok = true, message = accept and "UI_BILLING_MSG_ACCEPTED" or "UI_BILLING_MSG_DECLINED" }
@@ -523,7 +523,7 @@ local function payInstallment(session, invoice, optionId)
         BillingStore.transition(invoice.id, "paid", { "unpaid" })
         BillingStore.addEvent(invoice.id, "paid", session.citizenid, invoice.paidAmount + amount, optionId)
     end
-    local fresh = BillingStore.get(invoice.id) --[[@as BillingInvoice]]
+    local fresh = BillingStore.reload(invoice.id)
     BillingService.push(fresh)
     notify(invoice.issuerCitizenid, nil, t("BILLING_NOTIF_INSTALLMENT_PAID", payerName, part.seq, invoice.ref), invoice.id, "business")
     if last then TriggerEvent("tgiann-phone:invoicePaid", fresh, session.citizenid) end
@@ -551,7 +551,7 @@ local function payLocked(session, invoiceId, optionId, signature)
     local payerName = tgiLib.getCharacterName(session.xPlayer)
     BillingMoney.credit(invoice, amount, payerName)
     BillingStore.addEvent(invoice.id, "paid", session.citizenid, amount, optionId)
-    local fresh = BillingStore.get(invoice.id) --[[@as BillingInvoice]]
+    local fresh = BillingStore.reload(invoice.id)
     BillingService.push(fresh)
     notify(invoice.issuerCitizenid, nil, t("BILLING_NOTIF_PAID", payerName, FormatMoney(amount), invoice.ref), invoice.id, "business")
     TriggerEvent("tgiann-phone:invoicePaid", fresh, session.citizenid)
@@ -611,7 +611,7 @@ local function settleParts(session, invoice, optionId)
     BillingMoney.credit(invoice, amount, payerName)
     BillingStore.transition(invoice.id, "paid", { "unpaid" })
     BillingStore.addEvent(invoice.id, "paid", session.citizenid, amount, optionId)
-    local fresh = BillingStore.get(invoice.id) --[[@as BillingInvoice]]
+    local fresh = BillingStore.reload(invoice.id)
     BillingService.push(fresh)
     notify(invoice.issuerCitizenid, nil, t("BILLING_NOTIF_PAID", payerName, FormatMoney(amount), invoice.ref), invoice.id, "business")
     TriggerEvent("tgiann-phone:invoicePaid", fresh, session.citizenid)
@@ -708,7 +708,7 @@ function BillingService.cancelInvoice(invoice, actor, actorName)
     BillingService.unlock(invoice.id)
     if not cancelled then return false end
     BillingStore.addEvent(invoice.id, "cancelled", actor)
-    local cancelledInvoice = BillingStore.get(invoice.id) --[[@as BillingInvoice]]
+    local cancelledInvoice = BillingStore.reload(invoice.id)
     BillingService.push(cancelledInvoice)
     notify(invoice.receiverCitizenid, nil, t("BILLING_NOTIF_CANCELLED", invoice.ref, invoice.senderLabel), invoice.id, "invoice")
     TriggerEvent("tgiann-phone:invoiceCancelled", cancelledInvoice)

@@ -40,7 +40,7 @@ end
 local function giveKeys(vehicle: number, netId: number)
     local system = GarageKeySystem.resolveKeySystem(Garage.config().keys)
     if not system then return end
-    local plate = GetVehicleNumberPlateText(vehicle):gsub("^%s+", ""):gsub("%s+$", "")
+    local plate = tgiLib.trim(GetVehicleNumberPlateText(vehicle))
     KEY_SYSTEMS[system](vehicle, plate, netId)
 end
 

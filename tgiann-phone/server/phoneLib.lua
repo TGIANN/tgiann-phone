@@ -27,6 +27,8 @@ local MoneyUtility = PhoneLib:Money() __tlua_m.MoneyUtility = MoneyUtility;
 
 local utils = PhoneLib:Utils()
 local ClipText = utils.clipText __tlua_m.ClipText = ClipText;
+local TrimText = utils.trimText __tlua_m.TrimText = TrimText;
+local CleanText = utils.cleanText __tlua_m.CleanText = CleanText;
 local SanitizeMapLocation = utils.sanitizeMapLocation __tlua_m.SanitizeMapLocation = SanitizeMapLocation;
 local SearchCharacters = utils.searchCharacters __tlua_m.SearchCharacters = SearchCharacters;
 local GetCharacterNames = utils.getCharacterNames __tlua_m.GetCharacterNames = GetCharacterNames;

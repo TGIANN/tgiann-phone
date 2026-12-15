@@ -1,6 +1,6 @@
 ---People tab of the phone admin panel: database rows asked for one page at a time (AdminPanel.OnQuery / OnFetch),
 ---the buttons run through tgiann-phone:admin:people. Only the asking admin sees answers.
-local GetCharacterNames, SearchCharacters = __tlua['tgiann-phone/server/phoneLib'].GetCharacterNames, __tlua['tgiann-phone/server/phoneLib'].SearchCharacters;
+local GetCharacterNames, SearchCharacters, TrimText = __tlua['tgiann-phone/server/phoneLib'].GetCharacterNames, __tlua['tgiann-phone/server/phoneLib'].SearchCharacters, __tlua['tgiann-phone/server/phoneLib'].TrimText;
 
 local Accounts = __tlua['tgiann-phone/server/classes/accounts'].Accounts;
 local NumberUtility = __tlua['tgiann-phone/server/utilty/number'].NumberUtility;
@@ -181,7 +181,7 @@ local function detail(citizenid)
 end
 
 AdminPanel.OnQuery("people", function(_, query)
-    local text = query.search:match("^%s*(.-)%s*$")
+    local text = TrimText(query.search) or ""
     if #text < 2 then return { rows = {} } end
     return { rows = search(text) }
 end)

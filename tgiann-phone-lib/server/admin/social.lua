@@ -13,6 +13,7 @@ local SocialPlans = __tlua['tgiann-phone-lib/server/social/plans'].SocialPlans;
 
 local PhoneLibAdmin = __tlua['tgiann-phone-lib/server/admin/main'].PhoneLibAdmin;
 local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
+local ClipText, TrimText = __tlua['tgiann-phone-lib/server/utilty/text'].ClipText, __tlua['tgiann-phone-lib/server/utilty/text'].TrimText;
 local SocialLogins = __tlua['tgiann-phone-lib/server/social/logins'].SocialLogins;
 local SocialPosts = __tlua['tgiann-phone-lib/server/social/posts'].SocialPosts;
 local SocialReports = __tlua['tgiann-phone-lib/server/social/reports'].SocialReports;
@@ -561,7 +562,8 @@ end)
 ---@return PhoneSocialAdminAccount[]
 exports("SocialAdminAccounts", function(apps, search)
     apps = knownApps(apps)
-    local text = type(search) == "string" and search:match("^%s*@?(.-)%s*$"):sub(1, 80) or ""
+    local trimmed = TrimText(search)
+    local text = trimmed and ClipText(TrimText((trimmed:gsub("^@", ""))) or "", 80) or ""
     if #apps == 0 or text == "" then return {} end
     local like = "%" .. escapeLike(text) .. "%"
     local rows = MySQL.query.await(

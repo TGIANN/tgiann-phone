@@ -171,7 +171,7 @@ for _, spec in ipairs(PhoneSocialAdmin.specs) do
     end
 
     AdminPanel.OnQuery(accounts, function(_, query)
-        local search = query.search:match("^%s*(.-)%s*$")
+        local search = tgiLib.trim(query.search)
         if #search < 2 then return { rows = {} } end
         local rows = {}
         for i, a in ipairs(exports[LIB]:SocialAdminAccounts(appsOf(spec, query.filter), search) or {}) do
@@ -226,7 +226,7 @@ local function daysOf(form)
 end
 
 local function reasonOf(form)
-    local reason = type(form.reason) == "string" and form.reason:match("^%s*(.-)%s*$") or ""
+    local reason = type(form.reason) == "string" and tgiLib.trim(form.reason) or ""
     return reason ~= "" and reason or nil
 end
 

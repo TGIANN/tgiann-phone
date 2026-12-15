@@ -2,6 +2,7 @@
 ---Every answer is cached in memory and in the database (survives restarts) and shared by all players: the same search
 ---or trending page is fetched from GIPHY once. Outgoing requests are counted per hour; past config.giphy.requestsPerHour
 ---players get the saved (even expired) answer, or a "busy" message when there is none, so one server never burns the key.
+local TrimText = __tlua['tgiann-phone/server/phoneLib'].TrimText;
 local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
 
 local PAGE = 24
@@ -110,7 +111,7 @@ lib.callback.register("tgiann-phone:giphySearch", function(source, data)
     if key == "" then return { ok = false, error = "UI_GIF_DISABLED" } end
     local kind = KINDS[data.kind] and data.kind or "gifs"
     -- One spelling per search: case and extra spaces do not make a new GIPHY request
-    local query = type(data.query) == "string" and data.query:sub(1, 50):lower():gsub("%s+", " "):match("^%s*(.-)%s*$") or ""
+    local query = type(data.query) == "string" and TrimText((data.query:sub(1, 50):lower():gsub("%s+", " "))) or ""
     if #query < MIN_QUERY then query = "" end
     local offset = math.floor(math.max(0, math.min(tonumber(data.offset) or 0, MAX_OFFSET)) / PAGE) * PAGE
     local rating, lang = config.giphy.rating or "pg-13", config.giphy.lang or "en"

@@ -13,6 +13,7 @@ import { SocialPlans } from '../social/plans'
 
 import { PhoneLibAdmin } from './main'
 import { SocialApp } from '../social/app'
+import { ClipText, TrimText } from '../utilty/text'
 import { SocialLogins } from '../social/logins'
 import { SocialPosts } from '../social/posts'
 import { SocialReports } from '../social/reports'
@@ -561,7 +562,8 @@ end)
 ---@return PhoneSocialAdminAccount[]
 exports("SocialAdminAccounts", function(apps, search)
     apps = knownApps(apps)
-    local text = type(search) == "string" and search:match("^%s*@?(.-)%s*$"):sub(1, 80) or ""
+    local trimmed = TrimText(search)
+    local text = trimmed and ClipText(TrimText((trimmed:gsub("^@", ""))) or "", 80) or ""
     if #apps == 0 or text == "" then return {} end
     local like = "%" .. escapeLike(text) .. "%"
     local rows = MySQL.query.await(

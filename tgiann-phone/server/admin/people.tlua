@@ -1,6 +1,6 @@
 ---People tab of the phone admin panel: database rows asked for one page at a time (AdminPanel.OnQuery / OnFetch),
 ---the buttons run through tgiann-phone:admin:people. Only the asking admin sees answers.
-import { GetCharacterNames, SearchCharacters } from '../phoneLib'
+import { GetCharacterNames, SearchCharacters, TrimText } from '../phoneLib'
 
 import { Accounts } from '../classes/accounts'
 import { NumberUtility } from '../utilty/number'
@@ -181,7 +181,7 @@ local function detail(citizenid: string)
 end
 
 AdminPanel.OnQuery("people", function(_: number, query: AdminPanelQuery)
-    local text = query.search:match("^%s*(.-)%s*$")
+    local text = TrimText(query.search) or ""
     if #text < 2 then return { rows = {} } end
     return { rows = search(text) }
 end)

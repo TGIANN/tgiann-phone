@@ -1,4 +1,5 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/billing/refunds'] = __tlua_m; ---Refunds: money of a paid invoice sent back to the receiver, in full or in parts.
+local TrimText = __tlua['tgiann-phone/server/phoneLib'].TrimText;
 local FormatMoney = __tlua['tgiann-phone/shared/main'].FormatMoney;
 
 local BillingService = __tlua['tgiann-phone/server/billing/service'].BillingService;
@@ -54,9 +55,8 @@ function BillingRefunds.apply(invoice, amount, actor, reason)
 end
 
 function BillingRefunds.cleanText(value, max)
-    if type(value) ~= "string" then return nil end
-    local text = value:gsub("^%s+", ""):gsub("%s+$", "")
-    if text == "" then return nil end
+    local text = TrimText(value)
+    if not text or text == "" then return nil end
     local length = utf8.len(text)
     if not length or length > max then return nil end
     return text
@@ -82,7 +82,7 @@ function BillingRefunds.run(invoiceId, amount, actor, reason)
     local ok, err = BillingRefunds.apply(invoice, amount, actor, reason)
     BillingService.unlock(invoiceId)
     if not ok then return false, err end
-    local fresh = BillingStore.get(invoiceId) --[[@as BillingInvoice]]
+    local fresh = BillingStore.reload(invoiceId)
     BillingService.push(fresh)
     BillingService.notify(invoice.receiverCitizenid, nil, t("BILLING_NOTIF_REFUNDED", invoice.ref, FormatMoney(amount), invoice.senderLabel), invoice.id, "invoice")
     TriggerEvent("tgiann-phone:invoiceRefunded", fresh, amount)

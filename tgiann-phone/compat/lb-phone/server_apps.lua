@@ -1,5 +1,6 @@
 -- lb-phone compatibility (server): phone & user, notifications, contacts, wallet, security, mail and messages.
 -- Every export here only translates lb-phone arguments and return values to tgiann-phone's own exports.
+local TrimText = __tlua['tgiann-phone/server/phoneLib'].TrimText;
 local IsImageUrlAllowed = __tlua['tgiann-phone/server/main'].IsImageUrlAllowed;
 local AddPhoneNotificationToNumber = __tlua['tgiann-phone/server/notification'].AddPhoneNotificationToNumber;
 local TDropSend = __tlua['tgiann-phone/server/tdrop'].TDropSend;
@@ -70,7 +71,7 @@ local function airShareRequest(shareType, shareData)
     elseif shareType == "contact" then
         local number = digits(shareData.number)
         if not number then return nil end
-        local name = ("%s %s"):format(shareData.firstname or "", shareData.lastname or ""):match("^%s*(.-)%s*$")
+        local name = TrimText(("%s %s"):format(shareData.firstname or "", shareData.lastname or "")) or ""
         return { kind = "number", number = number, name = name ~= "" and name or number }
     elseif shareType == "location" then
         local location = shareData.location

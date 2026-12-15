@@ -1,5 +1,5 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/billing/taxes'] = __tlua_m; ---City taxes: every active tax bills each phone owner once per period, multiplied by what he owns.
-local GetCharacterNames = __tlua['tgiann-phone/server/phoneLib'].GetCharacterNames;
+local CleanText, GetCharacterNames = __tlua['tgiann-phone/server/phoneLib'].CleanText, __tlua['tgiann-phone/server/phoneLib'].GetCharacterNames;
 
 local BillingService = __tlua['tgiann-phone/server/billing/service'].BillingService;
 local BillingStore = __tlua['tgiann-phone/server/billing/store'].BillingStore;
@@ -134,7 +134,7 @@ end
 ---@return string? errorKey
 function BillingTaxes.charge(citizenid, label, amount, dueDays)
     if type(citizenid) ~= "string" or citizenid == "" then return nil, "UI_BILLING_MSG_NO_TARGET" end
-    local text = type(label) == "string" and label:gsub("^%s+", ""):gsub("%s+$", ""):sub(1, 40) or ""
+    local text = CleanText(label, 40)
     local price = math.floor(tonumber(amount) or 0)
     local due = math.floor(tonumber(dueDays) or 0)
     if text == "" or price < 1 or price > config.billing.maxAmount or due < 0 or due > 365 then return nil, "UI_BILLING_MSG_INVALID" end
