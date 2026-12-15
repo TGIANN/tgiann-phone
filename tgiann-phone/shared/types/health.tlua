@@ -26,3 +26,54 @@
 ---@field goals PhoneHealthGoals
 ---@field keepDays number
 ---@field leaderboardSize number
+
+---A day of the Health app as the UI reads it (hours only for today).
+interface PhoneHealthDay {
+    day: string
+    steps: integer
+    walk: integer
+    cycle: integer
+    swim: integer
+    climb: integer
+    kcal: integer
+    exercise: integer
+    standHours: integer
+    hrMin: integer
+    hrMax: integer
+    hrAvg: integer
+    hrRest: integer
+    hours?: integer[]
+}
+
+interface PhoneHealthProfile {
+    goals: PhoneHealthGoals
+    hidden: boolean
+}
+
+interface PhoneHealthData {
+    today: PhoneHealthDay
+    history: PhoneHealthDay[]
+    goals: PhoneHealthGoals
+    hidden: boolean
+    hour: integer
+    awards: table<string, { count: number, first: number, last: number }>
+    pending?: PhoneHealthMinute
+}
+
+---What the client counted since its last upload (added to the server's data on the client).
+interface PhoneHealthMinute {
+    steps: number
+    walk: number
+    cycle: number
+    swim: number
+    climb: number
+    kcal: number
+    exercise: number
+    stand: number
+    hrMin: number
+    hrMax: number
+    hrSum: number
+    hrCount: number
+    restSum: number
+    restCount: number
+}

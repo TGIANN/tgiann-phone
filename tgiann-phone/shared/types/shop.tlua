@@ -50,3 +50,9 @@
 ---@field simReplacePrice number
 ---@field phones PhoneShopPhone[]
 ---@field sims PhoneShopSim[]
+
+interface PhoneShopResult extends PhoneOkResult {
+    bought?: integer
+    numbers?: string[]
+    data?: PhoneShopData
+}

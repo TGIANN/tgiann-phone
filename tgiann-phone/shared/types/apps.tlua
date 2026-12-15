@@ -144,3 +144,18 @@ type PhoneAppSource = "builtin"|"custom"|"config"
 ---@field muted? boolean
 ---@field speaker? boolean
 ---@field minimized? boolean the app shows its call minimized (the pulse carries it while the app is in front)
+
+---The App Market's first load.
+interface PhoneAppMarketBoot {
+    stats: table<string, PhoneAppMarketStats>
+    installed: table<string, boolean>
+    purchased: string[]
+    myReviews: table<string, { stars: integer, text: string }>
+    config?: { reviewsEnabled: boolean, reviewMaxLength: number }
+}
+
+---An install or uninstall answer, with the account's installs after it.
+interface PhoneAppInstallResult extends PhoneOkResult {
+    installedState: table<string, boolean>
+    charged?: number
+}

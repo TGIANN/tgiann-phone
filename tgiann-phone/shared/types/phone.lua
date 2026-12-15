@@ -84,4 +84,10 @@
 ---@field charge number percent per minute while charging
 ---@field lowWarning number[]
 ---@field powerbank { active: boolean, item: string, minutes: number, consume: boolean }
+
+---A callback answer: ok, or the lang key of what went wrong.
+
+
+
+
 -- built from phone.tlua by cfx-lua-ls

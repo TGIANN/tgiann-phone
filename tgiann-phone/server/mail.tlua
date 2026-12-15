@@ -733,7 +733,7 @@ lib.callback.register("tgiann-phone:mailMarkRead", function(source, data: any)
     return { ok = true }
 end)
 
-lib.callback.register("tgiann-phone:mailAction", function(source, data: any)
+lib.callback.register("tgiann-phone:mailAction", function(source, data: any): MailActionData?
     local session = readySession(source)
     if not session or type(data) ~= "table" then return nil end
     local address = resolveOwned(session, data.address)

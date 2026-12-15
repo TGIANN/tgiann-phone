@@ -1102,7 +1102,7 @@ lib.callback.register("tgiann-phone:kiwitterSetNotifySettings", function(source,
     end)
 end)
 
-lib.callback.register("tgiann-phone:kiwitterCreatePost", function(source, data: any)
+lib.callback.register("tgiann-phone:kiwitterCreatePost", function(source, data: any): table
     return withProfile(source, function(_, profile)
         if type(data) ~= "table" then return { ok = false, error = "UI_SOCIAL_MSG_FAILED" } end
         local post, err = createPostAs(source, profile, data)

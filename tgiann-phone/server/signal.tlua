@@ -285,7 +285,7 @@ local OPS: table<string, fun(payload: table, source: number): table> = {
 local budget = AdminPanelWriteBudget:new(30, 10)
 AddEventHandler("playerDropped", function() budget:forget(source) end)
 
-lib.callback.register("tgiann-phone:admin:signal", function(source, op: any, payload: any)
+lib.callback.register("tgiann-phone:admin:signal", function(source, op: any, payload: any): PhoneAdminSignalResult
     if not AdminPanel.IsAdmin(source) then return { ok = false, msgKey = "UI_ADMIN_SIGNAL_ERR_NO_PERM" } end
     local handler = type(op) == "string" and OPS[op]
     if not handler then return { ok = false } end

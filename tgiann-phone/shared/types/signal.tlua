@@ -28,3 +28,11 @@
 ---@class PhoneSignalConfig
 ---@field active boolean
 ---@field checkInterval number
+
+---An admin signal tool answer: msgKey is the lang key of the toast.
+interface PhoneAdminSignalResult {
+    ok: boolean
+    msgKey?: string
+    key?: string
+    same?: boolean
+}

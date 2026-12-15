@@ -3,7 +3,7 @@ import { VideoSessions } from './sessions'
 
 local relay = config.videoRelay
 
-local function stunServers(): table[]
+local function stunServers(): PhoneLibIceServer[]
     local list = {}
     for _, url in ipairs(relay.stun or {}) do
         list[#list + 1] = { urls = { url } }
@@ -12,7 +12,7 @@ local function stunServers(): table[]
 end
 
 ---Cloudflare Realtime TURN: short-lived credentials generated from the TURN key.
-local function cloudflareServers(): table[]?
+local function cloudflareServers(): PhoneLibIceServer[]?
     local cf = relay.cloudflare
     if not cf or cf.turnKeyId == "" or cf.apiToken == "" then
         print("^1[tgiann-phone-lib video]^7 videoRelay.type is cloudflare but configs/configServer.lua has no turnKeyId / apiToken")
@@ -40,7 +40,7 @@ local function cloudflareServers(): table[]?
 end
 
 ---coturn with use-auth-secret: username "<expiry>:<player>", credential = base64(HMAC-SHA1(secret, username)).
-local function coturnServers(source: number): table[]?
+local function coturnServers(source: number): PhoneLibIceServer[]?
     local secret = relay.coturn and relay.coturn.secret or ""
     local urls = relay.coturn and relay.coturn.urls
     if secret == "" or type(urls) ~= "table" or #urls == 0 then
@@ -54,7 +54,7 @@ local function coturnServers(source: number): table[]?
 end
 
 ---Only players inside a video session get servers (no free TURN credentials for anyone else).
-lib.callback.register("tgiann-phone-lib:videoIceServers", function(source)
+lib.callback.register("tgiann-phone-lib:videoIceServers", function(source): PhoneLibIceResult
     if not VideoSessions.find(source) then return { ok = false } end
     local servers = stunServers()
     local extra

@@ -535,7 +535,20 @@ type PhoneLibVideoRelayType = "none"|"cloudflare"|"coturn"|"custom"
 ---@field credentialTtl number
 ---@field cloudflare { turnKeyId: string, apiToken: string }
 ---@field coturn { secret: string, urls: string[] }
----@field custom { iceServers: table[] }
+---@field custom { iceServers: PhoneLibIceServer[] }
+
+---An RTCPeerConnection ICE server.
+interface PhoneLibIceServer {
+    urls: string|string[]
+    username?: string
+    credential?: string
+}
+
+---The ICE servers a player in a video session may use.
+interface PhoneLibIceResult {
+    ok: boolean
+    iceServers?: PhoneLibIceServer[]
+}
 
 ---@class PhoneLibReportRule
 ---@field enabled boolean

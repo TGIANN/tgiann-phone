@@ -73,7 +73,7 @@ lib.callback.register("tgiann-phone:posNearby", function(source)
     return BillingService.nearby(source, config.billing.pos.range)
 end)
 
-lib.callback.register("tgiann-phone:posCharge", function(source, data: any)
+lib.callback.register("tgiann-phone:posCharge", function(source, data: any): BillingPosChargeResult
     if not PhoneApps.isEnabled("billing") or not config.billing.pos.active or type(data) ~= "table" then return { ok = false, error = "UI_BILLING_UNAVAILABLE" } end
     local session = Sessions.getOrCreate(source)
     if not session then return { ok = false, error = "UI_BILLING_UNAVAILABLE" } end

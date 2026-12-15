@@ -26,4 +26,55 @@
 ---@field goals PhoneHealthGoals
 ---@field keepDays number
 ---@field leaderboardSize number
+
+---A day of the Health app as the UI reads it (hours only for today).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+---What the client counted since its last upload (added to the server's data on the client).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 -- built from health.tlua by cfx-lua-ls

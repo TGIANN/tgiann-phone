@@ -90,7 +90,7 @@ function Garage.findSpawnPoint(minDist: number, maxDist: number): { x: number, y
 end
 
 ---GTA vehicle class of a model (the server has no model data on every framework).
-lib.callback.register("tgiann-phone:garageModelClass", function(hash: any)
+lib.callback.register("tgiann-phone:garageModelClass", function(hash: any): integer|false
     hash = tonumber(hash)
     if not hash or not IsModelInCdimage(hash) or not IsModelAVehicle(hash) then return false end
     return GetVehicleClassFromName(hash)

@@ -309,4 +309,10 @@
 ---@field citizenid string character the results belong to
 ---@field keys string[] oldest first
 ---@field values table<string, table> packed return values per callback and argument
+
+
+
+
+
+
 -- built from billing.tlua by cfx-lua-ls

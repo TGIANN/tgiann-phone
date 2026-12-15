@@ -47,7 +47,12 @@ local function saveToPhoneGallery(url)
             break
         end
     end
-    local saved = lib.callback.await(isVideo and "tgiann-phone:saveVideo" or "tgiann-phone:savePhoto", false, { url = url })
+    local saved
+    if isVideo then
+        saved = lib.callback.await("tgiann-phone:saveVideo", false, { url = url })
+    else
+        saved = lib.callback.await("tgiann-phone:savePhoto", false, { url = url })
+    end
     return saved ~= nil
 end
 

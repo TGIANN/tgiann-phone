@@ -15,3 +15,22 @@ type PhoneContactStore = "sim"|"phone"|"account"
 ---@field ringtoneId? string
 ---@field texttoneId? string
 ---@field notes? string
+
+interface PhoneContactsResult {
+    ok: boolean
+    contacts?: PhoneContact[]
+}
+
+interface PhoneContactSaveResult extends PhoneOkResult {
+    contact?: PhoneContact
+    merged?: boolean
+    removedId?: number
+}
+
+---An admin People tool answer: errKey / msgKey are lang keys.
+interface PhoneAdminPeopleResult {
+    ok: boolean
+    errKey?: string
+    msgKey?: string
+    password?: string
+}

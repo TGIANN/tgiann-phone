@@ -144,4 +144,19 @@
 ---@field muted? boolean
 ---@field speaker? boolean
 ---@field minimized? boolean the app shows its call minimized (the pulse carries it while the app is in front)
+
+---The App Market's first load.
+
+
+
+
+
+
+
+
+---An install or uninstall answer, with the account's installs after it.
+
+
+
+
 -- built from apps.tlua by cfx-lua-ls

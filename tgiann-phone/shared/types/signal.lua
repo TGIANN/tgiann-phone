@@ -28,4 +28,12 @@
 ---@class PhoneSignalConfig
 ---@field active boolean
 ---@field checkInterval number
+
+---An admin signal tool answer: msgKey is the lang key of the toast.
+
+
+
+
+
+
 -- built from signal.tlua by cfx-lua-ls

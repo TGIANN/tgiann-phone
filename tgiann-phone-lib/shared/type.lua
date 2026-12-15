@@ -535,7 +535,20 @@
 ---@field credentialTtl number
 ---@field cloudflare { turnKeyId: string, apiToken: string }
 ---@field coturn { secret: string, urls: string[] }
----@field custom { iceServers: table[] }
+---@field custom { iceServers: PhoneLibIceServer[] }
+
+---An RTCPeerConnection ICE server.
+
+
+
+
+
+
+---The ICE servers a player in a video session may use.
+
+
+
+
 
 ---@class PhoneLibReportRule
 ---@field enabled boolean

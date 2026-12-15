@@ -14,7 +14,7 @@ local MET = { rest = 0, vehicle = 0.3, walk = 2.5, run = 7.0, sprint = 10.0, swi
 local CYCLE_MET_PER_MS = 0.55
 local CYCLE_MET_MAX = 11
 
-local acc
+local acc: PhoneHealthMinute
 local lastPos
 local nextFlush = 0
 

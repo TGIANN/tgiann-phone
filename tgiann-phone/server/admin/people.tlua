@@ -270,7 +270,7 @@ local ACTIONS = {
     end,
 }
 
-lib.callback.register("tgiann-phone:admin:people", function(source, name: any, data: any)
+lib.callback.register("tgiann-phone:admin:people", function(source, name: any, data: any): PhoneAdminPeopleResult
     if not AdminPanel.IsAdmin(source) then return { ok = false, errKey = "ADMIN_ERR_NO_PERM" } end
     local action = ACTIONS[name]
     if not action or type(data) ~= "table" then return { ok = false, errKey = "ADMIN_ERR_INVALID" } end

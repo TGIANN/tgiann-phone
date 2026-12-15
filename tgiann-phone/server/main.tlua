@@ -390,7 +390,7 @@ end
 
 ---@param source number
 ---@param silent any true = pocket peek, no "no phone" notification
-lib.callback.register("tgiann-phone:requestOpen", function(source, silent)
+lib.callback.register("tgiann-phone:requestOpen", function(source, silent): PhoneStatePayload?
     local session = Sessions.getOrCreate(source)
     if not session then return nil end
 

@@ -117,7 +117,7 @@ Export("GetContacts", function(source)
     return list
 end)
 
-lib.callback.register("tgiann-phone:contactsList", function(source)
+lib.callback.register("tgiann-phone:contactsList", function(source): PhoneContactsResult
     local session = getReadySession(source)
     if not session then return { ok = false } end
     return { ok = true, contacts = Contacts.listFor(session) }
@@ -136,7 +136,7 @@ local function getOwnedContact(session: PhoneSession, id: number)
     return nil
 end
 
-lib.callback.register("tgiann-phone:contactSave", function(source, data: any)
+lib.callback.register("tgiann-phone:contactSave", function(source, data: any): PhoneContactSaveResult
     DebugLog("[contactSave] source:", source, "id:", type(data) == "table" and data.id or "?", "store:", type(data) == "table" and data.store or "?")
     local session = getReadySession(source)
     if not session or type(data) ~= "table" then
@@ -214,7 +214,7 @@ lib.callback.register("tgiann-phone:contactSave", function(source, data: any)
     return { ok = true, contact = contact, merged = existing ~= nil, removedId = removedId }
 end)
 
-lib.callback.register("tgiann-phone:contactDelete", function(source, data: any)
+lib.callback.register("tgiann-phone:contactDelete", function(source, data: any): PhoneOkResult
     local session = getReadySession(source)
     if not session or type(data) ~= "table" then return { ok = false } end
 

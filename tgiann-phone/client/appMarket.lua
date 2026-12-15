@@ -32,8 +32,12 @@ end
 
 ---@return boolean ok, string? errKey
 function AppMarket.setInstalled(id, installed)
-    local name = installed and "tgiann-phone:appMarketInstall" or "tgiann-phone:appMarketUninstall"
-    local result = lib.callback.await(name, false, { id = id })
+    local result
+    if installed then
+        result = lib.callback.await("tgiann-phone:appMarketInstall", false, { id = id })
+    else
+        result = lib.callback.await("tgiann-phone:appMarketUninstall", false, { id = id })
+    end
     if type(result) ~= "table" then return false, "UI_DEVICE_ACTION_FAILED" end
     if not result.ok then return false, result.error end
     applyInstallResult(result)

@@ -8,7 +8,7 @@ local SCOPE = "tgiann-phone"
 
 RegisterNuiCallback("videoIceServers", function(_, cb)
     if not config.videoCalls.active then return cb({ ok = false, error = "UI_CALL_ERR_VIDEO_OFF" }) end
-    local res = lib.callback.await("tgiann-phone-lib:videoIceServers", false)
+    local res: PhoneLibIceResult? = lib.callback.await("tgiann-phone-lib:videoIceServers", false)
     if type(res) ~= "table" or not res.ok then return cb({ ok = false, error = "UI_CALL_ERR_NOT_ACTIVE" }) end
     cb(res)
 end)

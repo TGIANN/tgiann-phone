@@ -69,7 +69,7 @@ local function buildShopData(xPlayer: table, citizenid: string): PhoneShopData
     }
 end
 
-lib.callback.register("tgiann-phone:shopData", function(source)
+lib.callback.register("tgiann-phone:shopData", function(source): PhoneShopData|PhoneOkResult
     local xPlayer, citizenid = getPlayer(source)
     if not xPlayer or not isAtStore(source) then return { ok = false } end
     return buildShopData(xPlayer, citizenid --[[@as string]])
@@ -123,7 +123,7 @@ end
 
 ---Cart checkout: every unit is sold one by one so a full inventory stops the
 ---purchase where it stands and only the delivered units get charged.
-lib.callback.register("tgiann-phone:shopBuy", function(source, data: any)
+lib.callback.register("tgiann-phone:shopBuy", function(source, data: any): PhoneShopResult
     local xPlayer, citizenid = getPlayer(source)
     if not xPlayer or not isAtStore(source) or type(data) ~= "table" then return { ok = false, error = "SHOP_FAILED" } end
     local moneyType = moneyTypeOf(data.moneyType)
@@ -161,7 +161,7 @@ lib.callback.register("tgiann-phone:shopBuy", function(source, data: any)
     return { ok = true, bought = bought, numbers = numbers, data = buildShopData(xPlayer, citizenid --[[@as string]]) }
 end)
 
-lib.callback.register("tgiann-phone:shopReplace", function(source, data: any)
+lib.callback.register("tgiann-phone:shopReplace", function(source, data: any): PhoneShopResult
     local xPlayer, citizenid = getPlayer(source)
     if not xPlayer or not isAtStore(source) or not config.simCard.active then return { ok = false, error = "SHOP_FAILED" } end
     if type(data) ~= "table" or type(data.number) ~= "string" then return { ok = false, error = "SHOP_FAILED" } end

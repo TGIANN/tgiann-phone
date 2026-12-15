@@ -385,7 +385,7 @@ lib.callback.register("tgiann-phone:appMarketRegister", function(source, data: a
     return marketOf(entry)
 end)
 
-lib.callback.register("tgiann-phone:appMarketBoot", function(source)
+lib.callback.register("tgiann-phone:appMarketBoot", function(source): PhoneAppMarketBoot
     local session = Sessions.getReady(source)
     if not session then return { stats = {}, installed = {}, purchased = {}, myReviews = {} } end
     local accountId = session.account.id
@@ -408,7 +408,7 @@ lib.callback.register("tgiann-phone:appMarketBoot", function(source)
     }
 end)
 
-lib.callback.register("tgiann-phone:appMarketInstall", function(source, data: any)
+lib.callback.register("tgiann-phone:appMarketInstall", function(source, data: any): PhoneAppInstallResult
     local session = Sessions.getReady(source)
     if not session then return { ok = false, error = ERR_UNAVAILABLE, installedState = {} } end
     local accountId = session.account.id
@@ -442,7 +442,7 @@ lib.callback.register("tgiann-phone:appMarketInstall", function(source, data: an
     return { ok = ok, error = err, installedState = installs or AppMarket.getInstalls(accountId), charged = charged }
 end)
 
-lib.callback.register("tgiann-phone:appMarketUninstall", function(source, data: any)
+lib.callback.register("tgiann-phone:appMarketUninstall", function(source, data: any): PhoneAppInstallResult
     local session = Sessions.getReady(source)
     if not session then return { ok = false, error = ERR_UNAVAILABLE, installedState = {} } end
     local accountId = session.account.id

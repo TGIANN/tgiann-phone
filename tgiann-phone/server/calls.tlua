@@ -17,7 +17,7 @@ local function getCallSession(source: number)
     return session, number
 end
 
-lib.callback.register("tgiann-phone:callStart", function(source, data: any)
+lib.callback.register("tgiann-phone:callStart", function(source, data: any): PhoneOkResult
     if type(data) ~= "table" or type(data.number) ~= "string" then return { ok = false, error = "UI_CALL_ERR_INVALID" } end
     local err = Calls.start(source, data.number, data.video == true)
     if err then return { ok = false, error = err } end

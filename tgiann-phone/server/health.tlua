@@ -139,7 +139,7 @@ RegisterNetEvent("tgiann-phone:healthFlush", function(data: any)
     TriggerEvent("tgiann-phone:hook:healthUpdated", src, accountId, row)
 end)
 
-local function loadProfile(accountId: number): table
+local function loadProfile(accountId: number): PhoneHealthProfile
     local row = MySQL.single.await("SELECT * FROM `tgiann_phone_health_profile` WHERE `account_id` = ?", { accountId })
     local goals = row and type(row.goals) == "string" and json.decode(row.goals) or {}
     local defaults = config.health.goals
@@ -156,7 +156,7 @@ end
 PhoneHealth.loadProfile = loadProfile
 
 ---Day rows as the UI reads them (hours only for today).
-local function dayOut(row: table, withHours?: boolean): table
+local function dayOut(row: table, withHours?: boolean): PhoneHealthDay
     return {
         day = row.day, steps = math.floor(row.steps), walk = math.floor(row.walk_m), cycle = math.floor(row.cycle_m), swim = math.floor(row.swim_m),
         climb = math.floor(row.climb_m), kcal = math.floor(row.kcal), exercise = math.floor(row.exercise_s / 60), standHours = row.stand_hours,
@@ -166,7 +166,7 @@ local function dayOut(row: table, withHours?: boolean): table
     }
 end
 
-lib.callback.register("tgiann-phone:healthGet", function(source, data: any)
+lib.callback.register("tgiann-phone:healthGet", function(source, data: any): PhoneHealthData|false
     local session = Sessions.getReady(source)
     if not session or not PhoneApps.isEnabled("health") then return false end
     local accountId = session.account.id

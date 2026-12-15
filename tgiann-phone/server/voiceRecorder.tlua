@@ -104,7 +104,7 @@ local function captureBusy(source: number)
 end
 
 ---data.memo false: a chat voice message, which is never kept as a memo, so the memo limit does not apply.
-lib.callback.register("tgiann-phone:voiceRecordStart", function(source, data: any)
+lib.callback.register("tgiann-phone:voiceRecordStart", function(source, data: any): PhoneVoiceRecordStart
     local session = Sessions.getReady(source)
     if not session then return { ok = false, error = "UI_VR_ERR_OFF" } end
     if not libReady() then return { ok = false, error = "UI_VR_ERR_OFF" } end
@@ -268,7 +268,7 @@ end)
 
 ---Playback of a recording kept on this server: the lib streams it to the phone
 ---over the game connection (the NUI can not fetch the game port over http).
-lib.callback.register("tgiann-phone:voiceFetch", function(source, url: any)
+lib.callback.register("tgiann-phone:voiceFetch", function(source, url: any): boolean
     local session = Sessions.getReady(source)
     if not session or type(url) ~= "string" then return false end
     if not IsResourceStarted("tgiann-voice-lib") then return false end

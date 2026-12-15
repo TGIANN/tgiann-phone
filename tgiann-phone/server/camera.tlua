@@ -86,7 +86,7 @@ local function saveGalleryImage(source: number, base64: string, filename?: strin
 end
 Export("SaveGalleryImage", saveGalleryImage)
 
-lib.callback.register("tgiann-phone:savePhoto", function(source, data: any)
+lib.callback.register("tgiann-phone:savePhoto", function(source, data: any): PhoneGalleryItem?
     local session = Sessions.getReady(source)
     if not session or type(data) ~= "table" then return nil end
     local url = data.url
@@ -101,7 +101,7 @@ lib.callback.register("tgiann-phone:savePhoto", function(source, data: any)
     return { id = id, url = url, type = "image", orientation = orientation, createdAt = now }
 end)
 
-lib.callback.register("tgiann-phone:saveVideo", function(source, data: any)
+lib.callback.register("tgiann-phone:saveVideo", function(source, data: any): PhoneGalleryItem?
     local session = Sessions.getReady(source)
     if not session or type(data) ~= "table" then return nil end
     local url = data.url

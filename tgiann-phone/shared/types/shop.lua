@@ -50,4 +50,10 @@
 ---@field simReplacePrice number
 ---@field phones PhoneShopPhone[]
 ---@field sims PhoneShopSim[]
+
+
+
+
+
+
 -- built from shop.tlua by cfx-lua-ls

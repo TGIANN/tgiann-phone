@@ -78,7 +78,7 @@ local function refresh(owner: number, share: { viewers: table<number, true> })
     tellOwner(owner)
 end
 
-lib.callback.register("tgiann-phone:screenShare", function(source, on: any)
+lib.callback.register("tgiann-phone:screenShare", function(source, on: any): PhoneOkResult
     if not config.showPhoneNearby.active or not Sessions.getReady(source) then
         DebugLog(("[screenShare] server: %d refused (active %s, phone ready %s)"):format(source, tostring(config.showPhoneNearby.active), tostring(Sessions.getReady(source) ~= nil)))
         return { ok = false }
