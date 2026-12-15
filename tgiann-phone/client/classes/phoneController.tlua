@@ -297,7 +297,7 @@ function PhoneController:setDead(dead: boolean)
     TriggerEvent("tgiann-phone:deadChanged", dead)
 end
 
-Phone = PhoneController:new()
+export local Phone = PhoneController:new()
 
 -- a weapon drawn while the phone is open (hotbar keys still reach the game): it goes back, or the phone closes
 lib.onCache("weapon", function(weapon)

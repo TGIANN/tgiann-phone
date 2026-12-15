@@ -1,6 +1,8 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/admin/kiwitter'] = __tlua_m; ---Kiwitter in the phone admin panel (shared/admin/kiwitter.lua): app limits, the Premium and verified badge sale and
 ---what every badge unlocks from data/kiwitter.json, Premium grants and badges on accounts. Reports and account
 ---moderation come from tgiann-phone-lib (adminPanel/social).
+local SocialPosts, SocialProfiles = __tlua['tgiann-phone/server/phoneLib'].SocialPosts, __tlua['tgiann-phone/server/phoneLib'].SocialProfiles;
+
 local AdminTexts, RegisterPhoneSocialAdminModule = __tlua['tgiann-phone/server/adminPanel/main'].AdminTexts, __tlua['tgiann-phone/server/adminPanel/main'].RegisterPhoneSocialAdminModule;
 
 local PhoneAdmin = __tlua['tgiann-phone/shared/admin/main'].PhoneAdmin;

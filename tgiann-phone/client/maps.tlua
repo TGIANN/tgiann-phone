@@ -1,4 +1,6 @@
 ---Maps: position/route stream, waypoint, area lookups, postals, pins and Find hooks.
+import { Phone } from './classes/phoneController'
+
 import { ClientState } from './main'
 
 import { UiUtility } from './utilty/ui'

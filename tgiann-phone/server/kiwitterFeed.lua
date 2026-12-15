@@ -1,5 +1,7 @@
 ---Kiwitter showcase feed: public posts mirrored to a Discord channel through a webhook, kept in sync on edit and delete.
 ---One request at a time, Discord rate limits respected.
+local SocialApp, SocialBans = __tlua['tgiann-phone/server/phoneLib'].SocialApp, __tlua['tgiann-phone/server/phoneLib'].SocialBans;
+
 ;
 local IsImageUrlAllowed = __tlua['tgiann-phone/server/main'].IsImageUrlAllowed;
 

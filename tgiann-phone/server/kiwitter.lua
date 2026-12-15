@@ -1,4 +1,6 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/kiwitter'] = __tlua_m; ---Kiwitter social app on the social core. The snapshot is sent once per session, deltas keep it fresh.
+local PhoneLib, SocialApp, SocialAuthFlow, SocialBans, SocialBlocks, SocialDiscovery, SocialFollows, SocialLogins, SocialNotifications, SocialPlans, SocialPolls, SocialPosts, SocialProfiles, SocialReactions, SocialReports = __tlua['tgiann-phone/server/phoneLib'].PhoneLib, __tlua['tgiann-phone/server/phoneLib'].SocialApp, __tlua['tgiann-phone/server/phoneLib'].SocialAuthFlow, __tlua['tgiann-phone/server/phoneLib'].SocialBans, __tlua['tgiann-phone/server/phoneLib'].SocialBlocks, __tlua['tgiann-phone/server/phoneLib'].SocialDiscovery, __tlua['tgiann-phone/server/phoneLib'].SocialFollows, __tlua['tgiann-phone/server/phoneLib'].SocialLogins, __tlua['tgiann-phone/server/phoneLib'].SocialNotifications, __tlua['tgiann-phone/server/phoneLib'].SocialPlans, __tlua['tgiann-phone/server/phoneLib'].SocialPolls, __tlua['tgiann-phone/server/phoneLib'].SocialPosts, __tlua['tgiann-phone/server/phoneLib'].SocialProfiles, __tlua['tgiann-phone/server/phoneLib'].SocialReactions, __tlua['tgiann-phone/server/phoneLib'].SocialReports;
+
 ;
 local IsImageUrlAllowed = __tlua['tgiann-phone/server/main'].IsImageUrlAllowed;
 local CreatePhoneMessenger = __tlua['tgiann-phone/server/phoneLib'].CreatePhoneMessenger;
@@ -1415,7 +1417,7 @@ local function setDmStatus(ownerId, otherId, conversationId, status)
     )
 end
 
-KiwitterMessenger = CreatePhoneMessenger(APP, {
+local kiwitterMessenger = CreatePhoneMessenger(APP, {
     resolveAddress = function(source)
         if not PhoneApps.isEnabled("kiwitter") then return nil end
         local profileId = profileOfSource(source)
@@ -1494,8 +1496,8 @@ lib.callback.register("tgiann-phone:kiwitterDmRequest", function(source, data)
         local status = DM_ACTIONS[field(data, "action")]
         if not conversationId or not status then return { ok = false, error = "UI_SOCIAL_MSG_FAILED" } end
         local address = addressOf(profile.id)
-        if not KiwitterMessenger.isMember(address, conversationId) then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
-        local otherId = profileIdOf(KiwitterMessenger.getOtherMember(address, conversationId))
+        if not kiwitterMessenger.isMember(address, conversationId) then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
+        local otherId = profileIdOf(kiwitterMessenger.getOtherMember(address, conversationId))
         if not otherId then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
         setDmStatus(profile.id, otherId, conversationId, status)
         return { ok = true }

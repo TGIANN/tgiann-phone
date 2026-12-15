@@ -1,5 +1,6 @@
 ---Kiwitter's moderation in the phone admin panel (/phoneadmin, run by tgiann-phone-lib): the social moderation tabs of
 ---the lib, with this resource's texts.
+import { PhoneLib } from '../phoneLib'
 
 ---Module texts of every language: the lang keys starting with one of the prefixes.
 export function AdminTexts(...: string): table<string, table<string, string>>

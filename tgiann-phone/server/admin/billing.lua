@@ -1,5 +1,7 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/admin/billing'] = __tlua_m; ---Billing settings of the phone admin panel (data/billing.json) turned into config.billing, which the billing code reads
 ---at every use. Built from the shipped defaults at load, so code running before the data file is read sees real values.
+local OwnableBusinesses, PhoneLib = __tlua['tgiann-phone/server/phoneLib'].OwnableBusinesses, __tlua['tgiann-phone/server/phoneLib'].PhoneLib;
+
 local FormatMoney = __tlua['tgiann-phone/shared/main'].FormatMoney;
 
 ;

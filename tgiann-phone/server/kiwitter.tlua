@@ -1,4 +1,6 @@
 ---Kiwitter social app on the social core. The snapshot is sent once per session, deltas keep it fresh.
+import { PhoneLib, SocialApp, SocialAuthFlow, SocialBans, SocialBlocks, SocialDiscovery, SocialFollows, SocialLogins, SocialNotifications, SocialPlans, SocialPolls, SocialPosts, SocialProfiles, SocialReactions, SocialReports } from './phoneLib'
+
 import { GetKiwitterBadgeFeatures, GetKiwitterLimits, GetKiwitterPlanSettings, GetKiwitterSettings } from './admin/kiwitter'
 import { IsImageUrlAllowed } from './main'
 import { CreatePhoneMessenger } from './phoneLib'
@@ -1415,7 +1417,7 @@ local function setDmStatus(ownerId: number, otherId: number, conversationId: num
     )
 end
 
-KiwitterMessenger = CreatePhoneMessenger(APP, {
+local kiwitterMessenger = CreatePhoneMessenger(APP, {
     resolveAddress = function(source)
         if not PhoneApps.isEnabled("kiwitter") then return nil end
         local profileId = profileOfSource(source)
@@ -1494,8 +1496,8 @@ lib.callback.register("tgiann-phone:kiwitterDmRequest", function(source, data: a
         local status = DM_ACTIONS[field(data, "action")]
         if not conversationId or not status then return { ok = false, error = "UI_SOCIAL_MSG_FAILED" } end
         local address = addressOf(profile.id)
-        if not KiwitterMessenger.isMember(address, conversationId) then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
-        local otherId = profileIdOf(KiwitterMessenger.getOtherMember(address, conversationId))
+        if not kiwitterMessenger.isMember(address, conversationId) then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
+        local otherId = profileIdOf(kiwitterMessenger.getOtherMember(address, conversationId))
         if not otherId then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
         setDmStatus(profile.id, otherId, conversationId, status)
         return { ok = true }

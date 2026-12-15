@@ -135,8 +135,8 @@ function CitizenDeviceStore:unlink(session: PhoneSession): boolean
     return true
 end
 
----@type DeviceStore
-ActiveDeviceStore = nil
+---The store the config picks, set by the thread below once the config is read.
+export local ActiveDeviceStore: DeviceStore
 
 CreateThread(function()
     if config.usePhoneAsMetadata and not config.usePhoneItem then

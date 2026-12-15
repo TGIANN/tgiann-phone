@@ -1,6 +1,6 @@
 import { PhoneAnimations } from './animations'
 
-import { UiUtility } from './utilty/ui'
+import { PhoneLib, UiUtility } from './utilty/ui'
 
 local ANCHOR_CHECK_MS = 200
 

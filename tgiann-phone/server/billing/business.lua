@@ -1,4 +1,6 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/billing/business'] = __tlua_m; ---Business side of billing for jobs and ownable businesses: brand, price list, employee roles, VAT and stats.
+local GetJobList, OwnableRuleMatches = __tlua['tgiann-phone/server/phoneLib'].GetJobList, __tlua['tgiann-phone/server/phoneLib'].OwnableRuleMatches;
+
 local BillingAdminLogosChanged = __tlua['tgiann-phone/server/admin/billing'].BillingAdminLogosChanged;
 local IsImageUrlAllowed = __tlua['tgiann-phone/server/main'].IsImageUrlAllowed;
 local GetItemImage = __tlua['tgiann-phone/shared/items'].GetItemImage;

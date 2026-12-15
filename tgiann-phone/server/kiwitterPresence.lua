@@ -1,4 +1,6 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/kiwitterPresence'] = __tlua_m; ---Kiwitter DM presence: a profile is online while a loaded phone is signed into it and it is not banned. Changes go to the loaded phones of its DM partners.
+local SocialBans, SocialLogins = __tlua['tgiann-phone/server/phoneLib'].SocialBans, __tlua['tgiann-phone/server/phoneLib'].SocialLogins;
+
 local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
 ;
 

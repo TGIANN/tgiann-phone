@@ -1,6 +1,6 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/camera'] = __tlua_m; ;
 
-local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
+local PhoneLib, UiUtility = __tlua['tgiann-phone/client/utilty/ui'].PhoneLib, __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 
 local ANCHOR_CHECK_MS = 200
 

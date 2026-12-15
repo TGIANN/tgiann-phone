@@ -1,4 +1,6 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/utilty/number'] = __tlua_m; local DebugLog = __tlua['tgiann-phone/shared/main'].DebugLog;
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/utilty/number'] = __tlua_m; ;
+
+local DebugLog = __tlua['tgiann-phone/shared/main'].DebugLog;
 
 ;
 
@@ -166,7 +168,7 @@ local function claimNumber(old, wanted)
         if not wanted:match("^%d+$") or not NumberUtility.isNumber(wanted) then return nil, "UI_ADMIN_PEOPLE_ERR_NUMBER_FORMAT" end
         if wanted == old then return nil, "UI_ADMIN_PEOPLE_ERR_NUMBER_SAME" end
         -- a job line, an account or any chat already answers to it
-        if __tlua['tgiann-phone/server/classes/call'].Calls.fixedLine(wanted) or SmsMessenger.hasAddress(wanted)
+        if __tlua['tgiann-phone/server/classes/call'].Calls.fixedLine(wanted) or __tlua['tgiann-phone/server/sms'].SmsMessenger.hasAddress(wanted)
             or MySQL.scalar.await("SELECT 1 FROM tgiann_phone_accounts WHERE phone_number = ? OR sim_number = ? LIMIT 1", { wanted, wanted }) then
             return nil, "UI_ADMIN_PEOPLE_ERR_NUMBER_TAKEN"
         end
@@ -179,7 +181,7 @@ local function claimNumber(old, wanted)
     for _ = 1, RANDOM_TRIES do
         local candidate = NumberUtility.generate()
         if not candidate then break end
-        if not SmsMessenger.hasAddress(candidate) then return candidate end
+        if not __tlua['tgiann-phone/server/sms'].SmsMessenger.hasAddress(candidate) then return candidate end
         -- someone once texted it: the next one is tried
         NumberUtility.release(candidate)
     end
@@ -195,7 +197,7 @@ local function pushRename(old, new, accountId)
         UNION SELECT number FROM tgiann_phone_blocked WHERE blocked = ?
         UNION SELECT number FROM tgiann_phone_voicemails WHERE from_number = ?]], { new, new, new }) or {}
     for _, row in ipairs(rows) do numbers[row.number] = true end
-    for _, address in ipairs(SmsMessenger.peersOf(new)) do numbers[address] = true end
+    for _, address in ipairs(__tlua['tgiann-phone/server/sms'].SmsMessenger.peersOf(new)) do numbers[address] = true end
     local owners = {}
     rows = MySQL.query.await("SELECT DISTINCT owner_type, owner_key FROM tgiann_phone_contacts WHERE number = ?", { new }) or {}
     for _, row in ipairs(rows) do owners[row.owner_type .. ":" .. row.owner_key] = true end
@@ -255,7 +257,7 @@ local function moveAccountNumber(account, wanted)
         { query = "UPDATE tgiann_phone_contacts SET number = ? WHERE number = ?", values = { new, old } },
         { query = "UPDATE tgiann_phone_device_lost SET number = ? WHERE number = ?", values = { new, old } },
     }
-    for _, q in ipairs(SmsMessenger.renameQueries(old, new)) do queries[#queries + 1] = q end
+    for _, q in ipairs(__tlua['tgiann-phone/server/sms'].SmsMessenger.renameQueries(old, new)) do queries[#queries + 1] = q end
     -- other resources add the queries that move their rows: everything moves in one transaction or nothing does
     -- (a handler adds synchronously; a key that collides, e.g. a WhatsUp profile at the new number, rolls it all back)
     local collecting = true

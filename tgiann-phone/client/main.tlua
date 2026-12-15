@@ -1,3 +1,5 @@
+import { Phone } from './classes/phoneController'
+
 import { OnPhoneKeybinds, SetPhoneKeybind, ShippedPhoneKey } from './utilty/keybinds'
 import { DebugLog } from '../shared/main'
 

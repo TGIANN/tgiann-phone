@@ -1,4 +1,6 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/billing/auth'] = __tlua_m; ---Who may issue invoices and in whose name: the player himself, a job, or an ownable business.
+local OwnableRuleMatches = __tlua['tgiann-phone/server/phoneLib'].OwnableRuleMatches;
+
 ;
 ;
 

@@ -1,4 +1,4 @@
----Where a player's phone identity (account id + number + device counter) lives.
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/classes/deviceStore'] = __tlua_m; ---Where a player's phone identity (account id + number + device counter) lives.
 ---Item metadata mode (usePhoneItem + usePhoneAsMetadata): on the used phone item's
 ---metadata (phones are physical, tradable).
 ---Citizen mode (everything else): per character in tgiann_phone_citizen_devices —
@@ -135,8 +135,8 @@ function CitizenDeviceStore:unlink(session)
     return true
 end
 
----@type DeviceStore
-ActiveDeviceStore = nil
+---The store the config picks, set by the thread below once the config is read.
+local ActiveDeviceStore __tlua_m.ActiveDeviceStore = ActiveDeviceStore;
 
 CreateThread(function()
     if config.usePhoneAsMetadata and not config.usePhoneItem then
@@ -146,6 +146,6 @@ CreateThread(function()
     if itemMetadataMode and config.framework == "esx" and config.defaultInventory then
         print("^1[tgiann-phone] config.usePhoneAsMetadata = true needs an inventory with slots and item metadata, the default ESX inventory has neither. Phones will not open. Set config.usePhoneAsMetadata = false or use a metadata inventory.^7")
     end
-    ActiveDeviceStore = itemMetadataMode and ItemDeviceStore:new() or CitizenDeviceStore:new()
+    ActiveDeviceStore = itemMetadataMode and ItemDeviceStore:new() or CitizenDeviceStore:new() __tlua_m.ActiveDeviceStore = ActiveDeviceStore;
 end)
 -- built from deviceStore.tlua by cfx-lua-ls

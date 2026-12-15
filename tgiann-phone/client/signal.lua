@@ -2,6 +2,8 @@
 ---minus the interior penalty or the highest dead zone penalty the player stands in. config.signal.active turns it on;
 ---towers and zones are admin lib records (shared/admin/signal.lua) kept up to date by the lib (snapshot + deltas).
 ---No signal drops the call in progress. The panel's map editor (ui ?adminEmbed=signal) runs the "signal" action here.
+local Phone = __tlua['tgiann-phone/client/classes/phoneController'].Phone;
+
 local JammerClient = __tlua['tgiann-phone/client/jammer'].JammerClient;
 local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 

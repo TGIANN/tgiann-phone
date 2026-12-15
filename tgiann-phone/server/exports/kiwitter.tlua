@@ -1,4 +1,6 @@
 ---Kiwitter profile by id or handle ("@name" or "name").
+import { SocialApp, SocialPosts, SocialProfiles } from '../phoneLib'
+
 import { KiwitterService } from '../kiwitter'
 import { PhoneExports } from './phone'
 

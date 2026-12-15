@@ -1,4 +1,4 @@
----Client-side phone lifecycle: open/close, the pocket peek and the server-resolved phone state.
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/classes/phoneController'] = __tlua_m; ---Client-side phone lifecycle: open/close, the pocket peek and the server-resolved phone state.
 ;
 ;
 ;
@@ -297,7 +297,7 @@ function PhoneController:setDead(dead)
     TriggerEvent("tgiann-phone:deadChanged", dead)
 end
 
-Phone = PhoneController:new()
+local Phone = PhoneController:new() __tlua_m.Phone = Phone;
 
 -- a weapon drawn while the phone is open (hotbar keys still reach the game): it goes back, or the phone closes
 lib.onCache("weapon", function(weapon)

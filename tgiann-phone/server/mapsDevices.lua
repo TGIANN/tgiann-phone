@@ -1,5 +1,7 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/mapsDevices'] = __tlua_m; ---Find > Devices: phones bound to an account, their last seen position, Play Sound and Lost Mode.
 ---A device is the physical phone (item uid) in item metadata mode, the character otherwise (PhoneSession:getDeviceId).
+local ClipText = __tlua['tgiann-phone/server/phoneLib'].ClipText;
+
 local GetItemDef = __tlua['tgiann-phone/shared/items'].GetItemDef;
 
 local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;

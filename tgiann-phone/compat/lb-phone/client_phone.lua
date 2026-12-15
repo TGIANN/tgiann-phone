@@ -1,11 +1,13 @@
 -- lb-phone exports that drive the phone itself: partial visibility, home indicator, service bars, the camera,
 -- components (gallery, camera, emoji, color, contact pickers) and the hand animations.
+local Phone = __tlua['tgiann-phone/client/classes/phoneController'].Phone;
+
 local LbPhoneCompat = __tlua['tgiann-phone/compat/lb-phone/shared'].LbPhoneCompat;
 
 local PhoneAnimations = __tlua['tgiann-phone/client/animations'].PhoneAnimations;
 local PhoneCamera = __tlua['tgiann-phone/client/camera'].PhoneCamera;
 
-local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
+local PhoneLib, UiUtility = __tlua['tgiann-phone/client/utilty/ui'].PhoneLib, __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 local LbPhoneClient = __tlua['tgiann-phone/compat/lb-phone/client'].LbPhoneClient;
 local CameraExports = __tlua['tgiann-phone/client/exports/camera'].CameraExports;
 local PhoneExports = __tlua['tgiann-phone/client/exports/phone'].PhoneExports;

@@ -45,7 +45,7 @@ end
 local lineTextAt: table<number, number> = {}
 AddEventHandler("playerDropped", function() lineTextAt[source] = nil end)
 
-SmsMessenger = CreatePhoneMessenger("sms", {
+export local SmsMessenger = CreatePhoneMessenger("sms", {
     resolveAddress = numberOf,
     resolveTarget = function(fromNumber, target)
         local number = target:gsub("%D", "")

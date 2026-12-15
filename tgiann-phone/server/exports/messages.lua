@@ -1,4 +1,7 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/exports/messages'] = __tlua_m; ---Sends a Messages app text from one number to another (works while either side is offline).
+local SanitizeMapLocation = __tlua['tgiann-phone/server/phoneLib'].SanitizeMapLocation;
+local SmsMessenger = __tlua['tgiann-phone/server/sms'].SmsMessenger;
+
 local PhoneExports = __tlua['tgiann-phone/server/exports/phone'].PhoneExports;
 
 ---@return boolean ok, PhoneSmsResult|string resultOrError

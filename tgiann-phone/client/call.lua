@@ -1,5 +1,7 @@
 ---Call bridge: server state pushes into the NUI and NUI actions to the server.
 ---Audio (who hears whom) is handled in client/voice.lua.
+local Phone = __tlua['tgiann-phone/client/classes/phoneController'].Phone;
+
 ;
 -- Calls that run on this client only (lb-phone custom numbers): StartLocalCall takes a dialed number
 -- (true = handled), LocalCallAction answers the call screen.

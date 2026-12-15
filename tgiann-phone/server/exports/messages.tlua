@@ -1,4 +1,7 @@
 ---Sends a Messages app text from one number to another (works while either side is offline).
+import { SanitizeMapLocation } from '../phoneLib'
+import { SmsMessenger } from '../sms'
+
 import { PhoneExports } from './phone'
 
 ---@return boolean ok, PhoneSmsResult|string resultOrError

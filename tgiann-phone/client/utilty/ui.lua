@@ -2,7 +2,7 @@ local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/utilty/ui'
 ;
 ;
 
-PhoneLib = exports["tgiann-phone-lib"]
+local PhoneLib = exports["tgiann-phone-lib"] __tlua_m.PhoneLib = PhoneLib;
 
 local UiUtility = {} __tlua_m.UiUtility = UiUtility;
 

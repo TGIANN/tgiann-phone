@@ -1,6 +1,8 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/appCall'] = __tlua_m; ---Calls of other resources' phone apps (tgiann-phone-apps WhatsUp...): the TGI Pulse shows them like the phone's own
 ---calls and putting the phone away keeps them in the peek. The owning resource sets the state with the SetAppCall
 ---export and does the work when the pulse fires the local event tgiann-phone:appCallAction(app, id, action, on).
+local Phone = __tlua['tgiann-phone/client/classes/phoneController'].Phone;
+
 local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 
 local appCall = nil

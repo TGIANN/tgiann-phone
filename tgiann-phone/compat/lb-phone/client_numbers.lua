@@ -1,6 +1,8 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/compat/lb-phone/client_numbers'] = __tlua_m; -- lb-phone custom numbers: a script answers calls to a number on this client (taxi lines, hotlines...).
 -- The call runs on this phone only with the normal call screen; the script accepts, renames or ends it,
 -- the server's ForwardCall turns it into a real call (compat/lb-phone/server_calls.lua).
+local Phone = __tlua['tgiann-phone/client/classes/phoneController'].Phone;
+
 local LbPhoneCompat = __tlua['tgiann-phone/compat/lb-phone/shared'].LbPhoneCompat;
 
 local LbPhoneClient = __tlua['tgiann-phone/compat/lb-phone/client'].LbPhoneClient;

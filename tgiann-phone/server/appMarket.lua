@@ -1,4 +1,6 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/appMarket'] = __tlua_m; local IsImageUrlAllowed = __tlua['tgiann-phone/server/main'].IsImageUrlAllowed;
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/appMarket'] = __tlua_m; local MoneyUtility = __tlua['tgiann-phone/server/phoneLib'].MoneyUtility;
+
+local IsImageUrlAllowed = __tlua['tgiann-phone/server/main'].IsImageUrlAllowed;
 
 local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
 

@@ -1,5 +1,7 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/classes/session'] = __tlua_m; ---A player's live phone session: which account/device their open phone runs on.
 ;
+
+;
 ;
 ;
 
@@ -220,7 +222,7 @@ end
 
 ---Resolves the session status from the device store.
 function PhoneSession:resolve()
-    local deviceData = ActiveDeviceStore:get(self)
+    local deviceData = __tlua['tgiann-phone/server/classes/deviceStore'].ActiveDeviceStore:get(self)
     self.simNumber = deviceData and deviceData.sim or nil
     self.simGen = deviceData and deviceData.simGen or nil
     self.phoneUid = deviceData and deviceData.uid or nil
@@ -245,7 +247,7 @@ function PhoneSession:resolve()
         if itemMetadataMode() and not deviceData.uid then
             deviceData.uid = newPhoneUid()
             self.phoneUid = deviceData.uid
-            ActiveDeviceStore:set(self, deviceData)
+            __tlua['tgiann-phone/server/classes/deviceStore'].ActiveDeviceStore:set(self, deviceData)
         end
     end
     TriggerEvent("tgiann-phone:hook:sessionChanged", self.source)
@@ -258,7 +260,7 @@ end
 function PhoneSession:attachAccount(account)
     if not self:checkItem() then return false end
     account:ensureNumber()
-    local existing = ActiveDeviceStore:get(self)
+    local existing = __tlua['tgiann-phone/server/classes/deviceStore'].ActiveDeviceStore:get(self)
     local deviceData = account:toDeviceData()
     deviceData.sim = existing and existing.sim or nil
     deviceData.simGen = existing and existing.simGen or nil
@@ -266,7 +268,7 @@ function PhoneSession:attachAccount(account)
     if itemMetadataMode() and not deviceData.uid then
         deviceData.uid = newPhoneUid()
     end
-    if not ActiveDeviceStore:set(self, deviceData) then return false end
+    if not __tlua['tgiann-phone/server/classes/deviceStore'].ActiveDeviceStore:set(self, deviceData) then return false end
     self.account = account
     self.simNumber = deviceData.sim
     self.simGen = deviceData.simGen
@@ -281,7 +283,7 @@ end
 ---Removes the account from this phone (the account itself stays); the phone goes back to setup.
 ---@return boolean erased
 function PhoneSession:eraseAccount()
-    if not ActiveDeviceStore:unlink(self) then return false end
+    if not __tlua['tgiann-phone/server/classes/deviceStore'].ActiveDeviceStore:unlink(self) then return false end
     self.account = nil
     self.activeChat = nil
     self.simDisabled = false
@@ -347,7 +349,7 @@ end
 ---@return boolean written false when the phone item is gone
 function PhoneSession:setSim(simNumber, simGen)
     local generation = simNumber and (simGen or 1) or nil
-    if not ActiveDeviceStore:updateSim(self, simNumber, generation) then return false end
+    if not __tlua['tgiann-phone/server/classes/deviceStore'].ActiveDeviceStore:updateSim(self, simNumber, generation) then return false end
     self.simNumber = simNumber
     self.simGen = generation
     if self.status == "ready" then

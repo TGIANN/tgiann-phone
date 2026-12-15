@@ -1,11 +1,13 @@
 -- lb-phone exports that drive the phone itself: partial visibility, home indicator, service bars, the camera,
 -- components (gallery, camera, emoji, color, contact pickers) and the hand animations.
+import { Phone } from '../../client/classes/phoneController'
+
 import { LbPhoneCompat } from './shared'
 
 import { PhoneAnimations } from '../../client/animations'
 import { PhoneCamera } from '../../client/camera'
 
-import { UiUtility } from '../../client/utilty/ui'
+import { PhoneLib, UiUtility } from '../../client/utilty/ui'
 import { LbPhoneClient } from './client'
 import { CameraExports } from '../../client/exports/camera'
 import { PhoneExports } from '../../client/exports/phone'

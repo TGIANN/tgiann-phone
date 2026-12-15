@@ -1,4 +1,6 @@
 ---Maps (Maps): saved places, plus helpers shared by the sharing and device files.
+import { ClipText, SanitizeMapLocation } from './phoneLib'
+
 import { Sessions } from './classes/session'
 import { ContactPhotos } from './contactPhotos'
 

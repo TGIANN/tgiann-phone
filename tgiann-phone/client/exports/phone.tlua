@@ -1,3 +1,5 @@
+import { Phone } from '../classes/phoneController'
+
 import { UiUtility } from '../utilty/ui'
 
 export local PhoneExports = {}

@@ -1,5 +1,7 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/billing/service'] = __tlua_m; ---Invoice lifecycle: create, accept, decline, pay, cancel. Every change is pushed to the phones
 ---involved as a delta and announced with a phone notification.
+local OwnableRuleMatches = __tlua['tgiann-phone/server/phoneLib'].OwnableRuleMatches;
+
 local IsImageUrlAllowed = __tlua['tgiann-phone/server/main'].IsImageUrlAllowed;
 local AddPhoneNotificationToNumber = __tlua['tgiann-phone/server/notification'].AddPhoneNotificationToNumber;
 local FormatMoney = __tlua['tgiann-phone/shared/main'].FormatMoney;

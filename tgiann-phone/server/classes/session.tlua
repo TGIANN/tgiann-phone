@@ -1,4 +1,6 @@
 ---A player's live phone session: which account/device their open phone runs on.
+import { ActiveDeviceStore } from './deviceStore'
+
 import { Notifications } from './notifications'
 import { Contacts } from '../contacts'
 import { MapsDevices } from '../mapsDevices'

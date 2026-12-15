@@ -1,34 +1,34 @@
 ---Shared services from tgiann-phone-lib: the social core, the messaging core and money helpers run inside
 ---the lib, this phone reaches them through the same global names it always used.
-PhoneLib = exports["tgiann-phone-lib"]
+export local PhoneLib = exports["tgiann-phone-lib"]
 
 local social = PhoneLib:Social()
-SocialApp = social.app
-SocialProfiles = social.profiles
-SocialFollows = social.follows
-SocialPosts = social.posts
-SocialReactions = social.reactions
-SocialPolls = social.polls
-SocialNotifications = social.notifications
-SocialBlocks = social.blocks
-SocialReports = social.reports
-SocialDiscovery = social.discovery
-SocialPlans = social.plans
-SocialBans = social.bans
-SocialLogins = social.logins
-SocialAuthCodes = social.authCodes
-SocialAuthFlow = PhoneLib:AuthFlow()
+export local SocialApp = social.app
+export local SocialProfiles = social.profiles
+export local SocialFollows = social.follows
+export local SocialPosts = social.posts
+export local SocialReactions = social.reactions
+export local SocialPolls = social.polls
+export local SocialNotifications = social.notifications
+export local SocialBlocks = social.blocks
+export local SocialReports = social.reports
+export local SocialDiscovery = social.discovery
+export local SocialPlans = social.plans
+export local SocialBans = social.bans
+export local SocialLogins = social.logins
+export local SocialAuthCodes = social.authCodes
+export local SocialAuthFlow = PhoneLib:AuthFlow()
 
-MoneyUtility = PhoneLib:Money()
+export local MoneyUtility = PhoneLib:Money()
 
 local utils = PhoneLib:Utils()
-ClipText = utils.clipText
-SanitizeMapLocation = utils.sanitizeMapLocation
-SearchCharacters = utils.searchCharacters
-GetCharacterNames = utils.getCharacterNames
-GetJobList = utils.getJobList
-OwnableBusinesses = utils.ownableBusinesses
-OwnableRuleMatches = utils.ownableRuleMatches
+export local ClipText = utils.clipText
+export local SanitizeMapLocation = utils.sanitizeMapLocation
+export local SearchCharacters = utils.searchCharacters
+export local GetCharacterNames = utils.getCharacterNames
+export local GetJobList = utils.getJobList
+export local OwnableBusinesses = utils.ownableBusinesses
+export local OwnableRuleMatches = utils.ownableRuleMatches
 
 ---Client events every Messenger of this phone pushes to (client/chat.lua forwards them to the NUI).
 export local PHONE_CHAT_EVENTS = {

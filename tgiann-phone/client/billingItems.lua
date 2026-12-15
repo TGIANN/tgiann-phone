@@ -1,4 +1,6 @@
 ---Billing inventory items: the printed invoice viewer and the POS terminal.
+local Phone = __tlua['tgiann-phone/client/classes/phoneController'].Phone;
+
 local ClientState = __tlua['tgiann-phone/client/main'].ClientState;
 
 local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;

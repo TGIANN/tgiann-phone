@@ -1,4 +1,6 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/customApps'] = __tlua_m; local ClientState = __tlua['tgiann-phone/client/main'].ClientState;
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/customApps'] = __tlua_m; local Phone = __tlua['tgiann-phone/client/classes/phoneController'].Phone;
+
+local ClientState = __tlua['tgiann-phone/client/main'].ClientState;
 
 local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;

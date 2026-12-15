@@ -1,6 +1,8 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/notification'] = __tlua_m; ---Client-side notification: TRANSIENT only (not saved to the account).
 ---For persistent notifications use the SERVER exports AddNotification /
 ---AddNotificationToNumber — they store to the database and survive restarts.
+local Phone = __tlua['tgiann-phone/client/classes/phoneController'].Phone;
+
 local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 
 local function AddPhoneNotification(data)

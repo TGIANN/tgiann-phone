@@ -45,7 +45,7 @@ end __tlua_m.NotificationTextOf = NotificationTextOf;
 local lineTextAt = {}
 AddEventHandler("playerDropped", function() lineTextAt[source] = nil end)
 
-SmsMessenger = CreatePhoneMessenger("sms", {
+local SmsMessenger = CreatePhoneMessenger("sms", {
     resolveAddress = numberOf,
     resolveTarget = function(fromNumber, target)
         local number = target:gsub("%D", "")
@@ -93,7 +93,7 @@ SmsMessenger = CreatePhoneMessenger("sms", {
             clickData = { app = "sms", conversationId = message.conversationId, address = message.sender },
         })
     end,
-})
+}) __tlua_m.SmsMessenger = SmsMessenger;
 
 lib.addCommand("phonefillsms", {
     help = "Fills your phone with test conversations (scroll testing)",

@@ -1,4 +1,6 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/exports/kiwitter'] = __tlua_m; ---Kiwitter profile by id or handle ("@name" or "name").
+local SocialApp, SocialPosts, SocialProfiles = __tlua['tgiann-phone/server/phoneLib'].SocialApp, __tlua['tgiann-phone/server/phoneLib'].SocialPosts, __tlua['tgiann-phone/server/phoneLib'].SocialProfiles;
+
 local KiwitterService = __tlua['tgiann-phone/server/kiwitter'].KiwitterService;
 local PhoneExports = __tlua['tgiann-phone/server/exports/phone'].PhoneExports;
 

@@ -1,4 +1,6 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/shop'] = __tlua_m; ---Phone store: clerk peds with a press-E prompt, the store panel lives in the phone NUI.
+local Phone = __tlua['tgiann-phone/client/classes/phoneController'].Phone;
+
 local FormatPhoneNumber = __tlua['tgiann-phone/shared/number'].FormatPhoneNumber;
 
 local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;

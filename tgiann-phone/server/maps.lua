@@ -1,4 +1,6 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/maps'] = __tlua_m; ---Maps (Maps): saved places, plus helpers shared by the sharing and device files.
+local ClipText, SanitizeMapLocation = __tlua['tgiann-phone/server/phoneLib'].ClipText, __tlua['tgiann-phone/server/phoneLib'].SanitizeMapLocation;
+
 local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
 local ContactPhotos = __tlua['tgiann-phone/server/contactPhotos'].ContactPhotos;
 

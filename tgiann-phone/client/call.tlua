@@ -1,5 +1,7 @@
 ---Call bridge: server state pushes into the NUI and NUI actions to the server.
 ---Audio (who hears whom) is handled in client/voice.lua.
+import { Phone } from './classes/phoneController'
+
 import { AppCallKey } from './appCall'
 -- Calls that run on this client only (lb-phone custom numbers): StartLocalCall takes a dialed number
 -- (true = handled), LocalCallAction answers the call screen.

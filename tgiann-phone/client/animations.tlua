@@ -1,5 +1,7 @@
 ---Phone in hand: a networked prop on the right hand and upper-body clips that follow the phone's use.
 ---Driven by the local tgiann-phone:hook:* events; a light watcher keeps the pose while something is wanted.
+import { Phone } from './classes/phoneController'
+
 import { PhoneCamera } from './camera'
 
 local cfg = config.animations

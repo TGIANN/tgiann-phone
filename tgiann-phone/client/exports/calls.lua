@@ -1,4 +1,6 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/exports/calls'] = __tlua_m; local SetAppCall = __tlua['tgiann-phone/client/appCall'].SetAppCall;
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/exports/calls'] = __tlua_m; local Phone = __tlua['tgiann-phone/client/classes/phoneController'].Phone;
+
+local SetAppCall = __tlua['tgiann-phone/client/appCall'].SetAppCall;
 ;
 
 local PhoneExports = __tlua['tgiann-phone/client/exports/phone'].PhoneExports;

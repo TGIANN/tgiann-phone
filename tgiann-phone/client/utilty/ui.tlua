@@ -2,7 +2,7 @@
 import { PhoneCamera } from '../camera'
 import { ClientState } from '../main'
 
-PhoneLib = exports["tgiann-phone-lib"]
+export local PhoneLib = exports["tgiann-phone-lib"]
 
 export local UiUtility = {}
 

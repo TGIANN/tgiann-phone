@@ -1,6 +1,7 @@
 ---Video calls: WebRTC runs in the phones, tgiann-phone-lib relays the signaling and hands out the ICE servers.
 ---Every active call keeps a lib video session with its joined phones (number -> source).
 local Calls = __tlua['tgiann-phone/server/classes/call'].Calls;
+local PhoneLib = __tlua['tgiann-phone/server/phoneLib'].PhoneLib;
 
 ---@type table<number, number> call id -> lib video session id
 local sessions = {}

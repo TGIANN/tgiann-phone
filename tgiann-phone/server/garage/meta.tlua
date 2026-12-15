@@ -1,4 +1,6 @@
 ---Phone-side nickname and favourite of a character's vehicles.
+import { ClipText } from '../phoneLib'
+
 import { GarageUtil } from './util'
 
 export local GarageMeta = {}

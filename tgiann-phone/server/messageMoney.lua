@@ -1,5 +1,7 @@
 ---Money cards in Messages: send money that lands at once, or ask for money that the other side pays with one tap.
 ---Cards are written by the server only (trusted attachments); their state lives in the card itself.
+local SmsMessenger = __tlua['tgiann-phone/server/sms'].SmsMessenger;
+
 local AddPhoneNotificationToNumber = __tlua['tgiann-phone/server/notification'].AddPhoneNotificationToNumber;
 local FormatPhoneNumber = __tlua['tgiann-phone/shared/number'].FormatPhoneNumber;
 

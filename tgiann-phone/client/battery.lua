@@ -1,5 +1,7 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/battery'] = __tlua_m; ---Battery of the phone in use: drains by the minute (pocket / open / call), charges from an export or a powerbank,
 ---turns the phone off at 0%. The server keeps the level per physical phone (server/battery.lua).
+local Phone = __tlua['tgiann-phone/client/classes/phoneController'].Phone;
+
 local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 
 local TICK_MS = 60000

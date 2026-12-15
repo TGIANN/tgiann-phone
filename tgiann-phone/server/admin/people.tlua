@@ -1,5 +1,7 @@
 ---People tab of the phone admin panel: database rows asked for one page at a time (AdminPanel.OnQuery / OnFetch),
 ---the buttons run through tgiann-phone:admin:people. Only the asking admin sees answers.
+import { GetCharacterNames, SearchCharacters } from '../phoneLib'
+
 import { Accounts } from '../classes/accounts'
 import { NumberUtility } from '../utilty/number'
 

@@ -1,5 +1,6 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/adminPanel/main'] = __tlua_m; ---Kiwitter's moderation in the phone admin panel (/phoneadmin, run by tgiann-phone-lib): the social moderation tabs of
 ---the lib, with this resource's texts.
+local PhoneLib = __tlua['tgiann-phone/server/phoneLib'].PhoneLib;
 
 ---Module texts of every language: the lang keys starting with one of the prefixes.
 local function AdminTexts(...)

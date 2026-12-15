@@ -1,4 +1,6 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/billing/taxes'] = __tlua_m; ---City taxes: every active tax bills each phone owner once per period, multiplied by what he owns.
+local GetCharacterNames = __tlua['tgiann-phone/server/phoneLib'].GetCharacterNames;
+
 local BillingService = __tlua['tgiann-phone/server/billing/service'].BillingService;
 local BillingStore = __tlua['tgiann-phone/server/billing/store'].BillingStore;
 

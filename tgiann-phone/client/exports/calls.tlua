@@ -1,3 +1,5 @@
+import { Phone } from '../classes/phoneController'
+
 import { SetAppCall } from '../appCall'
 import { StartLocalCall } from '../../compat/lb-phone/client_numbers'
 

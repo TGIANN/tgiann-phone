@@ -1,4 +1,6 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/homeWidgets'] = __tlua_m; ---Home screen widget feed: game weather and clock pushed to the UI while the phone is open.
+local Phone = __tlua['tgiann-phone/client/classes/phoneController'].Phone;
+
 local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 
 local HomeWidgets = {} __tlua_m.HomeWidgets = HomeWidgets;
