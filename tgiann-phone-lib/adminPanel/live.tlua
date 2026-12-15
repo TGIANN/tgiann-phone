@@ -106,8 +106,9 @@ end
 ---@param files table<string, PhoneAdminFileSchema> the resource's admin files (PhoneAdmin.files, AppsAdmin.files)
 ---@param file string a settings file of `files` whose sections are config tables
 function PhoneAdminLive(files, file)
-    local defaults: table<string, any> = files[file].defaults or {}
-    local sections: table<string, PhoneAdminSpec> = files[file].sections or {}
+    local schema = files[file]
+    local defaults = assert(schema.defaults, ("admin file %s has no defaults"):format(file))
+    local sections = assert(schema.sections, ("admin file %s has no sections"):format(file))
     for section, value in pairs(defaults) do put(section, value, sections[section]) end
     AdminPanel.OnApply(file, function(_: string, record: PhoneAdminJson?)
         if not record then return end
