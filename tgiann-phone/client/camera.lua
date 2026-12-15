@@ -9,7 +9,7 @@ local ANCHOR_CHECK_MS = 200
 local PhoneCamera = {
     active = false,
     streaming = false, -- a video call or live stream feeds from the camera (setStreaming)
-    ---@type table<string, true> who streams: "call" (phone video call) or the resource that asked (SetVideoCamera)
+    ---who streams: "call" (phone video call) or the resource that asked (SetVideoCamera).
     streamers = {},
     front = true,
     -- Set down on a tripod: the phone leaves the hand while the lens stays in the world

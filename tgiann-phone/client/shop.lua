@@ -7,7 +7,6 @@ local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 
 local Shop = {
     isOpen = false,
-    ---@type TgiPed?
     clerk = nil,
 } __tlua_m.Shop = Shop;
 

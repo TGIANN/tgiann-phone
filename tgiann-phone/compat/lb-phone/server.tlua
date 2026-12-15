@@ -14,8 +14,8 @@ end)
 
 export local LbServer = {}
 
----@type table<string, boolean> every export name registered on "lb-phone"
-LbServer.registered = {}
+---every export name registered on "lb-phone".
+LbServer.registered = {} as table<string, boolean>
 
 -- Names this phone already exports with its own arguments: only exports["lb-phone"] gets the lb-phone version
 local OWN_EXPORTS = {

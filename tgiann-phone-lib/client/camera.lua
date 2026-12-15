@@ -31,7 +31,6 @@ local cam = {
     -- Back cam turn on top of the ped heading while seated: turning the ped would turn the vehicle
     yaw = 0.0,
     -- The phone prop in the hand (its lens), false = the hand bone fallback
-    ---@type number|false
     anchor = false,
     -- Plays the selfie pose itself (phones without their own phone animations)
     selfieAnim = false,

@@ -62,8 +62,7 @@ PhoneAdmin.files.shopLocations = {
     },
 }
 
----@type table<string, PhoneShopLocation>
-config.shopLocations = {}
+config.shopLocations = {} as table<string, PhoneShopLocation>
 AdminPanel.OnApply("shopLocations", function(key: string, record?: table)
     config.shopLocations[key] = record
 end)

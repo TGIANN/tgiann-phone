@@ -10,7 +10,6 @@ PhoneApps.BUILTIN = {
     "health",
 }
 
----@type table<string, PhoneAppMeta>
 PhoneApps.META = {
     phone = { category = "communication", size = 18420, developer = "TGIANN", addedAt = 1756684800000 },
     messages = { category = "communication", size = 24310, developer = "TGIANN", addedAt = 1756684800000 },
@@ -32,7 +31,7 @@ PhoneApps.META = {
     clock = { category = "utilities", size = 11240, developer = "TGIANN", addedAt = 1790899200000 },
     weather = { category = "utilities", size = 6420, developer = "TGIANN", addedAt = 1791331200000 },
     health = { category = "health", size = 22840, developer = "TGIANN", addedAt = 1792540800000 },
-}
+} as table<string, PhoneAppMeta>
 
 local function listed(list: string[]?, id: string): boolean
     if type(list) ~= "table" then return false end

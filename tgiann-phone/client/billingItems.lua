@@ -5,8 +5,6 @@ local ClientState = __tlua['tgiann-phone/client/main'].ClientState;
 
 local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 
----@type boolean
-
 RegisterNetEvent("tgiann-phone:openInvoice")
 AddEventHandler("tgiann-phone:openInvoice", function(id)
     if not Phone.isOpen then

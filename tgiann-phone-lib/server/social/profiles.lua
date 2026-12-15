@@ -24,7 +24,6 @@ function SocialProfiles.premiumSql(app, alias)
 end
 
 ---Badge -> SQL condition (1/0) that the profile behind a profiles alias holds it.
----@type table<SocialBadge, fun(app: string, alias: string): string, any[]>
 local BADGE_SQL = {
     government = function(_, alias) return alias .. ".badge_government = 1", {} end,
     business = function(_, alias) return alias .. ".badge_business = 1", {} end,

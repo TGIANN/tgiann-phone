@@ -36,10 +36,9 @@ PhoneCall = Class("PhoneCall")
 
 ---Registry of live calls.
 export local Calls = {
-    ---@type table<number, PhoneCall>
-    byId = {},
-    ---@type table<string, number> number → call id (a number sits in one call at a time)
-    byNumber = {},
+    byId = {} as table<number, PhoneCall>,
+    ---number → call id (a number sits in one call at a time).
+    byNumber = {} as table<string, number>,
     nextId = 0,
 }
 
@@ -88,8 +87,7 @@ local function otherOf(call: PhoneCall, number: string): string
 end
 
 ---Players who turned fixed line (company) calls off for themselves
----@type table<number, true>
-Calls.lineCallsOff = {}
+Calls.lineCallsOff = {} as table<number, true>
 
 ---Ready phones of players holding one of the jobs (fixed lines), skipping phones already in a call
 ---and the caller's own phone (an officer dialing the police line).

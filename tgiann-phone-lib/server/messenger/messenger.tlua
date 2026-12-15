@@ -11,8 +11,7 @@ import { CleanText, ClipText } from '../utilty/text'
 ---@field owner string resource that created the instance
 export local Messenger = Class("Messenger")
 
----@type table<string, Messenger>
-Messenger.instances = {}
+Messenger.instances = {} as table<string, Messenger>
 
 local PAGE_SIZE = 20
 local CONVERSATION_PAGE_SIZE = 25

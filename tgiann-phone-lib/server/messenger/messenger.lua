@@ -11,7 +11,6 @@ local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/messen
 ---@field owner string resource that created the instance
 local Messenger = Class("Messenger") __tlua_m.Messenger = Messenger;
 
----@type table<string, Messenger>
 Messenger.instances = {}
 
 local PAGE_SIZE = 20

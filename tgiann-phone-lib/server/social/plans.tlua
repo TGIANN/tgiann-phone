@@ -17,8 +17,7 @@ local busy: table<string, boolean> = {}
 ---"app:plan" -> epoch ms of the previous loop pass.
 local lastPass: table<string, number> = {}
 
----@type SocialPlan[]
-SocialPlans.list = { "premium", "verified" }
+SocialPlans.list = { "premium", "verified" } as SocialPlan[]
 
 local PLANS = { premium = true, verified = true }
 

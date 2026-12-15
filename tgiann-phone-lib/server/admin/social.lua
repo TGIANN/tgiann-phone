@@ -247,7 +247,6 @@ local function build(app, def)
         return list
     end
 
-    ---@type table<string, fun(value: table, source: number): boolean, string?, PhoneSocialAdminResult?>
     local actions = {
         resolveReport = function(value, source)
             local status = REPORT_ACTIONS[value.action]

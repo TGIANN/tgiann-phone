@@ -36,7 +36,6 @@
 
 
 
----@type { specs: PhoneSocialAdminSpec[] }
 PhoneSocialAdmin = { specs = {} }
 
 -- The texts of these tabs live in tgiann-phone-lib; keys the script does not have join its languages.

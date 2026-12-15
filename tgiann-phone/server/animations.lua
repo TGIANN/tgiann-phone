@@ -5,7 +5,7 @@ local function modelKey(model)
     return hash % 0x100000000
 end
 
----@type table<number, boolean> every phone model a hand prop was made of since the start (kept after a panel edit,
+---every phone model a hand prop was made of since the start (kept after a panel edit,
 ---so props made before it are still cleaned up)
 local propModels = {}
 

@@ -6,7 +6,6 @@ local LbPhoneCompat = {} __tlua_m.LbPhoneCompat = LbPhoneCompat;
 LbPhoneCompat.active = config.compat ~= nil and config.compat.lbPhone == true
 
 -- lb-phone app ids (lowercased) -> this phone's app ids. Apps missing here keep their lowercased lb-phone id.
----@type table<string, string>
 LbPhoneCompat.appIds = {
     phone = "phone",
     messages = "messages",

@@ -3,8 +3,7 @@
 import { NumberUtility } from '../utilty/number'
 
 export local Accounts = {
-    ---@type table<number, PhoneAccount>
-    byId = {},
+    byId = {} as table<number, PhoneAccount>,
 }
 
 local function fromRow(row: table?): PhoneAccount?

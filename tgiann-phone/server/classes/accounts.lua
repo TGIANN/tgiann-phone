@@ -3,7 +3,6 @@ local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/classes/ac
 local NumberUtility = __tlua['tgiann-phone/server/utilty/number'].NumberUtility;
 
 local Accounts = {
-    ---@type table<number, PhoneAccount>
     byId = {},
 } __tlua_m.Accounts = Accounts;
 

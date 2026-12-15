@@ -14,7 +14,7 @@ end)
 
 local LbServer = {} __tlua_m.LbServer = LbServer;
 
----@type table<string, boolean> every export name registered on "lb-phone"
+---every export name registered on "lb-phone".
 LbServer.registered = {}
 
 -- Names this phone already exports with its own arguments: only exports["lb-phone"] gets the lb-phone version

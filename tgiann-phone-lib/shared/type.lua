@@ -219,7 +219,8 @@
 
 
 
----@alias SocialPlanMode "once"|"timed"|"subscription" once = bought for good, timed = one period without renewal, subscription = renews every period
+---once = bought for good, timed = one period without renewal, subscription = renews every period.
+
 
 
 
@@ -749,19 +750,29 @@
 
 
 
----@class PhoneSocialAdminModule
----@field app? string social app id, the module name by default
----@field label string lang key of the shown name, or plain text
----@field description? string
----@field icon? string Font Awesome icon name
----@field order? number
----@field lang? table<string, table<string, string>> texts per language code
----@field enabled? fun(): boolean false hides the pending count
----@field hooks? PhoneSocialAdminHooks
----@field snapshot? fun(): table the app's own config sections (limits, premium, verified, badges), merged with the report count and stats
----@field applyPatch? fun(patch: { module: string, section: string, value: any }, source: number, by: string): boolean, string?, (string|table)? sections the lib does not handle (by = the admin's character name); an answer { profileId = id } is sent back as that fresh account
----@field request? fun(name: string, data: table, source: number): table reads other than "password"
----@field actions? table<string, fun(value: table, by: string): boolean, string?, table?> the app's own account buttons in the phone admin panel (by = the admin's character name); an answer { profileId = id } refreshes that account
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

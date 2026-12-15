@@ -10,7 +10,7 @@ local cfg = config.battery
 local PhoneBattery = {
     level = 100.0,
     charging = false,
-    ---@type number? game time a timed charge (powerbank) ends
+    ---game time a timed charge (powerbank) ends.
     chargeUntil = nil,
     known = false,
 } __tlua_m.PhoneBattery = PhoneBattery;

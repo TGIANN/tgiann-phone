@@ -6,7 +6,6 @@ export local LbPhoneCompat = {}
 LbPhoneCompat.active = config.compat ~= nil and config.compat.lbPhone == true
 
 -- lb-phone app ids (lowercased) -> this phone's app ids. Apps missing here keep their lowercased lb-phone id.
----@type table<string, string>
 LbPhoneCompat.appIds = {
     phone = "phone",
     messages = "messages",
@@ -23,7 +22,7 @@ LbPhoneCompat.appIds = {
     voicememo = "voice",
     contacts = "contacts",
     calendar = "calendar",
-}
+} as table<string, string>
 
 -- This phone's app ids -> the lb-phone app id scripts expect back.
 LbPhoneCompat.lbAppIds = {

@@ -4,7 +4,6 @@ local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/admin/
 local PhoneLibAdmin = {} __tlua_m.PhoneLibAdmin = PhoneLibAdmin;
 
 ---Waiting work of the panel (the social apps' open reports, tgiann-phone logo requests): name -> { label(), count() }
----@type table<string, { label: fun(): string, count: fun(): number, resource: string|nil }>
 PhoneLibAdmin.pendingExtra = {}
 
 function PhoneLibAdmin.isAdmin(src)

@@ -5,8 +5,6 @@ import { ClientState } from './main'
 
 import { UiUtility } from './utilty/ui'
 
----@type boolean
-
 RegisterNetEvent("tgiann-phone:openInvoice")
 AddEventHandler("tgiann-phone:openInvoice", function(id)
     if not Phone.isOpen then

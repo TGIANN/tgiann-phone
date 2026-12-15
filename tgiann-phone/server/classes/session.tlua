@@ -403,8 +403,7 @@ end
 
 ---Session registry keyed by player source.
 export local Sessions = {
-    ---@type table<number, PhoneSession>
-    bySource = {},
+    bySource = {} as table<number, PhoneSession>,
 }
 
 ---A session only lives as long as the character it was made for (relog / character switch drops it).

@@ -247,8 +247,7 @@ local function build(app: string, def: PhoneSocialAdminModule): PhoneSocialAdmin
         return list
     end
 
-    ---@type table<string, fun(value: table, source: number): boolean, string?, PhoneSocialAdminResult?>
-    local actions = {
+    local actions: table<string, (fun(value: table, source: number): boolean, string?, PhoneSocialAdminResult?)> = {
         resolveReport = function(value, source)
             local status = REPORT_ACTIONS[value.action]
             local id = SocialPosts.cursor(value.id)

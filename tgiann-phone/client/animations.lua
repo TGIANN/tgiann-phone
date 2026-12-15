@@ -46,9 +46,7 @@ local input = {
     tripod = false,
     -- Selfie stick length of the front lens (tgiann-phone-lib CameraStick), 0 = none
     stick = 0,
-    ---@type PhoneCallView?
     call = nil,
-    ---@type string?
     itemName = nil,
     vehicle = cache.vehicle,
     landscape = false,
@@ -56,21 +54,16 @@ local input = {
 }
 
 local current = {
-    ---@type PhoneAnimState
     state = "none",
     posture = "none",
-    ---@type string?
     dict = nil,
-    ---@type string?
     clip = nil,
     token = 0,
     busyUntil = 0,
 }
 
 local prop = {
-    ---@type number?
     entity = nil,
-    ---@type string?
     model = nil,
     token = 0,
     reported = false,
@@ -94,11 +87,9 @@ local STICK_SLIDE_STEPS = 10
 
 ---The selfie stick in the hand: the handle on the hand bone, the parts and the phone attached to the handle.
 local stick = {
-    ---@type number?
     handle = nil,
-    ---@type number[]
     parts = {},
-    ---@type number[]? where the parts are now
+    ---where the parts are now.
     at = nil,
     -- length the parts slide to
     level = 0,

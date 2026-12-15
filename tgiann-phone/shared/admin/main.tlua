@@ -1,11 +1,17 @@
 -- Phone admin panel (/phoneadmin, tgiann-lib admin lib). Each topic file adds its data files and tabs here, then
 -- shared/admin/define.lua hands them to AdminPanel.Define. tgiann-phone-apps and tgiann-phone-lib show their tabs in
 -- the same panel (their schema has host = "tgiann-phone").
----@class PhoneAdminSchemaParts
----@field files table<string, table>
----@field tabs { order: number, tab: table }[]
----@field options table<string, { value: any, label: string }[]> option lists of checklist fields (source "options:<key>")
-export local PhoneAdmin = { files = {}, tabs = {}, options = {} }
+interface PhoneAdminSchemaParts {
+    files: table<string, table>
+    tabs: { order: number, tab: table }[]
+    ---option lists of checklist fields (source "options:<key>")
+    options: table<string, { value: any, label: string }[]>
+    ---what happens to an invoice when its due time passes
+    OVERDUE_OPTIONS: { value: string, label: string }[]
+    tab: fun(order: number, tab: table)
+    ring: fun(path: string, label: string, hint: string?, min: number, max: number, showIf: table?): table
+}
+export local PhoneAdmin = { files = {}, tabs = {}, options = {} } as PhoneAdminSchemaParts
 
 ---`order`: place in the sidebar, smaller first.
 function PhoneAdmin.tab(order: number, tab: table)

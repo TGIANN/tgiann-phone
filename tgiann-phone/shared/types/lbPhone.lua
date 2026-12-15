@@ -28,9 +28,10 @@
 
 
 
----@class LbPendingRequest
----@field source number
----@field resolve fun(...)
+
+
+
+
 
 
 

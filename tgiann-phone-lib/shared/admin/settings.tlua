@@ -2,11 +2,12 @@
 -- tgiann-phone-apps add their tabs to it). Every section is config.<section> (adminPanel/live.lua): code reads
 -- config.camera, config.weather, config.socialAuth, config.reportModeration and config.admin as before.
 
----@class PhoneLibAdminSchemaParts
----@field files table<string, PhoneAdminFileSchema>
----@field tabs table[]
----@field options table<string, { value: any, label?: string, text?: string }[]>
-export local PhoneLibPanel = { files = {}, tabs = {}, options = {} }
+interface PhoneLibAdminSchemaParts {
+    files: table<string, PhoneAdminFileSchema>
+    tabs: table[]
+    options: table<string, { value: any, label?: string, text?: string }[]>
+}
+export local PhoneLibPanel: PhoneLibAdminSchemaParts = { files = {}, tabs = {}, options = {} }
 
 local BOOL = { type = "bool" }
 local OFFSET = { type = "vec3", limit = 1 }

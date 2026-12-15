@@ -9,8 +9,7 @@ import { TrimText } from '../utilty/text'
 ---@field owner string resource that registered the app
 export local SocialApp = Class("SocialApp")
 
----@type table<string, SocialApp>
-SocialApp.instances = {}
+SocialApp.instances = {} as table<string, SocialApp>
 
 ---`app`: unique app id, becomes the `app` column.
 function SocialApp:constructor(app: string, hooks: SocialHooks, owner: string)

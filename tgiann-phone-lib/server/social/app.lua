@@ -9,7 +9,6 @@ local TrimText = __tlua['tgiann-phone-lib/server/utilty/text'].TrimText;
 ---@field owner string resource that registered the app
 local SocialApp = Class("SocialApp") __tlua_m.SocialApp = SocialApp;
 
----@type table<string, SocialApp>
 SocialApp.instances = {}
 
 ---`app`: unique app id, becomes the `app` column.

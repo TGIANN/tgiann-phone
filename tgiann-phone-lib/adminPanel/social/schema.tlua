@@ -36,8 +36,7 @@ interface PhoneSocialAdminSpec {
     appSet?: table<string, PhoneSocialAdminApp>
 }
 
----@type { specs: PhoneSocialAdminSpec[] }
-PhoneSocialAdmin = { specs = {} }
+PhoneSocialAdmin = { specs = {} as PhoneSocialAdminSpec[] }
 
 -- The texts of these tabs live in tgiann-phone-lib; keys the script does not have join its languages.
 -- rawget: a language table writes "[KEY] Missing translation" for a key it lacks

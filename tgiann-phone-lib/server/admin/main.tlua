@@ -4,8 +4,7 @@
 export local PhoneLibAdmin = {}
 
 ---Waiting work of the panel (the social apps' open reports, tgiann-phone logo requests): name -> { label(), count() }
----@type table<string, { label: fun(): string, count: fun(): number, resource: string|nil }>
-PhoneLibAdmin.pendingExtra = {}
+PhoneLibAdmin.pendingExtra = {} as table<string, { label: (fun(): string), count: (fun(): number), resource: string? }>
 
 function PhoneLibAdmin.isAdmin(src: number): boolean
     return Editable.isAdmin(src)

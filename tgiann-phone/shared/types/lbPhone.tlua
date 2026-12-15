@@ -28,9 +28,10 @@ interface LbCallbackEntry {
     eventData?: table
 }
 
----@class LbPendingRequest
----@field source number
----@field resolve fun(...)
+interface LbPendingRequest {
+    source: number
+    resolve: fun(...)
+}
 
 interface LbNotificationButton {
     title: string

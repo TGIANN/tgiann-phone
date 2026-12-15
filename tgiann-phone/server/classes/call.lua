@@ -36,9 +36,8 @@ PhoneCall = Class("PhoneCall")
 
 ---Registry of live calls.
 local Calls = {
-    ---@type table<number, PhoneCall>
     byId = {},
-    ---@type table<string, number> number → call id (a number sits in one call at a time)
+    ---number → call id (a number sits in one call at a time).
     byNumber = {},
     nextId = 0,
 } __tlua_m.Calls = Calls;
@@ -88,7 +87,6 @@ local function otherOf(call, number)
 end
 
 ---Players who turned fixed line (company) calls off for themselves
----@type table<number, true>
 Calls.lineCallsOff = {}
 
 ---Ready phones of players holding one of the jobs (fixed lines), skipping phones already in a call

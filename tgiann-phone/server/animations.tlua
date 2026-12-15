@@ -5,9 +5,9 @@ local function modelKey(model: string|number): number
     return hash % 0x100000000
 end
 
----@type table<number, boolean> every phone model a hand prop was made of since the start (kept after a panel edit,
+---every phone model a hand prop was made of since the start (kept after a panel edit,
 ---so props made before it are still cleaned up)
-local propModels = {}
+local propModels: table<number, boolean> = {}
 
 -- the selfie stick parts the phone hangs on (client/animations.lua)
 local STICK_MODELS = { "tgiann_selfie_stick", "tgiann_selfie_stick_t2", "tgiann_selfie_stick_t3", "tgiann_selfie_stick_t4" }

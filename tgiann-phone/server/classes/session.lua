@@ -403,7 +403,6 @@ end
 
 ---Session registry keyed by player source.
 local Sessions = {
-    ---@type table<number, PhoneSession>
     bySource = {},
 } __tlua_m.Sessions = Sessions;
 

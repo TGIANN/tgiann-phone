@@ -17,7 +17,6 @@ local busy = {}
 ---"app:plan" -> epoch ms of the previous loop pass.
 local lastPass = {}
 
----@type SocialPlan[]
 SocialPlans.list = { "premium", "verified" }
 
 local PLANS = { premium = true, verified = true }
