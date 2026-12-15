@@ -21,8 +21,7 @@ local function anyRuleMatches(rules: table<string, boolean>, keyName: string, ow
     return false
 end
 
----@param data table tgiann-lib control panel data
-local function ownableLabel(data): string
+local function ownableLabel(data: TgiLibControlPanel): string
     local name = data.tgiannShopData and data.tgiannShopData.name
     if type(name) == "table" then name = name[config.lang] or name.en or select(2, next(name)) end
     return (type(name) == "string" and name or data.keyName):sub(1, 64)

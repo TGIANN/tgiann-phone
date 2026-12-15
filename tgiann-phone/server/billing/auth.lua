@@ -21,7 +21,6 @@ local function anyRuleMatches(rules, keyName, ownerResource)
     return false
 end
 
----@param data table tgiann-lib control panel data
 local function ownableLabel(data)
     local name = data.tgiannShopData and data.tgiannShopData.name
     if type(name) == "table" then name = name[config.lang] or name.en or select(2, next(name)) end
