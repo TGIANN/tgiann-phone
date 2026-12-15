@@ -2,8 +2,8 @@
 import { Contacts } from '../contacts'
 import { PhoneExports } from './phone'
 
----@return boolean ok, number|string contactIdOrError
-local function addContact(phoneNumber: string|number, data: PhoneContactInput)
+---Returns `ok`, `contactIdOrError`.
+local function addContact(phoneNumber: string|number, data: PhoneContactInput): boolean, number|string
     local number = PhoneExports.digits(phoneNumber)
     if not number or type(data) ~= "table" then return false, "UI_CT_SAVE_FAILED" end
     local contactNumber = PhoneExports.digits(data.number)

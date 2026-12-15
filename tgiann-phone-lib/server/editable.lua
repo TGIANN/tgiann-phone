@@ -15,7 +15,7 @@ end
 
 -- Character search (admin panel citizen pickers, billing officials). Change the queries if your
 -- framework stores characters in another table. Return at most 25 rows
----@param query string text typed by the admin
+---`query`: text typed by the admin.
 function Editable.searchCharacters(query)
     local rows = {}
     for i, character in ipairs(tgiLib.SearchCharacters(query, 25)) do rows[i] = { id = character.citizenId, name = character.name } end
@@ -23,7 +23,7 @@ function Editable.searchCharacters(query)
 end
 
 -- Names shown next to the citizen ids already saved in the admin panel (trusted citizens, officials)
----@return table<string, string> id -> name
+---Returns `id` (-> name).
 function Editable.getCharacterNames(ids)
     return tgiLib.GetCharacterNames(ids)
 end

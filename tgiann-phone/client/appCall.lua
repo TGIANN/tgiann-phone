@@ -40,7 +40,7 @@ local function SetAppCall(call)
 end __tlua_m.SetAppCall = SetAppCall;
 
 ---Answer / decline keys of the phone for an app call (the phone's own call comes first).
----@return boolean handled
+---Returns `handled`.
 local function AppCallKey(key)
     if not appCall then return false end
     local ringing = appCall.status == "ringing" and appCall.direction == "incoming"
@@ -75,7 +75,6 @@ AddEventHandler("tgiann-phone:hook:phoneState", function(payload)
     end
 end)
 
----@param data? { name: string, genome: string, stage: string, form?: string, accessories?: string[], moods?: string[], walking?: boolean, steps?: number }
 Export("SetPulsePetto", function(data)
     if type(data) ~= "table" or type(data.genome) ~= "string" then
         pulsePetto = false

@@ -32,7 +32,7 @@ AppExports.isPhoneAppInstalled = isPhoneAppInstalled
 Export("IsPhoneAppInstalled", isPhoneAppInstalled)
 
 ---Installs or removes an app on the player's phone for free (core and non-removable apps can not be removed).
----@return boolean ok, string? error
+---Returns `ok`, `error`.
 local function setPhoneAppInstalled(source, appId, installed)
     local id = AppMarket.validId(appId)
     if not id then return false, "UI_APPMARKET_ERR_UNAVAILABLE" end

@@ -52,8 +52,8 @@ end)
 
 -- Call state bags
 
----@type table<number, number> source -> call id its call state bags belong to
-local bagCall = {}
+---source -> call id its call state bags belong to.
+local bagCall: table<number, number> = {}
 
 local function clearCallBags(source: number)
     bagCall[source] = nil

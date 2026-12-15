@@ -11,9 +11,9 @@ local MAX_KEYS = 50
 
 local ContactPhotos = {} __tlua_m.ContactPhotos = ContactPhotos;
 
----@type table<string, { url: string|false, expires: number }> "n:<number>" / "m:<email>" -> shared photo
+---}> "n:<number>" / "m:<email>" -> shared photo.
 local profiles = {}
----@type table<number, table<string, { url: string|false, expires: number }>> source -> number -> custom contact photo
+---}>> source -> number -> custom contact photo.
 local viewers = {}
 
 local function placeholders(count)
@@ -26,7 +26,7 @@ local function decodeSettings(value)
 end
 
 ---The picture an account shows to other phones.
----@return string|false url false when sharing is off or no picture is set
+---Returns `url` (false when sharing is off or no picture is set).
 function ContactPhotos.sharedUrlOf(settings)
     if settings.photoSharing == "off" then return false end
     local url = settings.avatarUrl
@@ -55,7 +55,7 @@ local function loadNumbers(numbers)
     end
 end
 
----@param emails string[] lowercase
+---`emails`: lowercase.
 local function loadEmails(emails)
     if #emails == 0 then return end
     local rows = MySQL.query.await(
@@ -216,8 +216,6 @@ AddEventHandler("playerDropped", function()
 end)
 
 ---Profile photo a phone number shares with other phones (Settings > profile picture), nil when none or sharing is off.
----@param number string|number
----@return string?
 Export("GetProfilePhoto", function(number)
     return ContactPhotos.profileOf(__tlua['tgiann-phone/server/exports/phone'].PhoneExports.digits(number))
 end)

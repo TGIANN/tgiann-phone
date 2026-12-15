@@ -16,7 +16,7 @@ local AddPhoneNotification = __tlua['tgiann-phone/client/notification'].AddPhone
 
 local export = LbPhoneClient.export
 
----@return string digits only, "" when empty
+---Returns `digits` (only, "" when empty).
 local function digits(value)
     return LbPhoneCompat.digits(value) or ""
 end
@@ -128,7 +128,6 @@ local function menuButtons(buttons)
     return list
 end
 
----@param data LbCompatPopUp|false
 export("SetPopUp", function(data)
     if type(data) ~= "table" then
         MenuExports.closePhonePopUp()

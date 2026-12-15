@@ -6,7 +6,7 @@ local function hasUnpaidInvoices()
     return lib.callback.await("tgiann-phone:billingReadHasUnpaidInvoices", false) == true
 end
 
----@param amount number compared with what the player still owes on unpaid invoices, invalid or negative counts as 0
+---`amount`: compared with what the player still owes on unpaid invoices, invalid or negative counts as 0.
 local function hasUnpaidInvoicesOver(amount)
     if not PhoneApps.isEnabled("billing") then return false end
     local limit = tonumber(amount) or 0
@@ -20,8 +20,7 @@ local function getUnpaidInvoices()
     return type(list) == "table" and list or {}
 end
 
----@return BillingInvoice[] invoices open ones first, then the rest newest first
----@return boolean hasMore
+---Returns `invoices` (open ones first, then the rest newest first), `hasMore`.
 local function getReceivedInvoices(options)
     if not PhoneApps.isEnabled("billing") then return {}, false end
     local offset = type(options) == "table" and tonumber(options.offset) or 0
@@ -29,8 +28,8 @@ local function getReceivedInvoices(options)
     return type(list) == "table" and list or {}, hasMore == true
 end
 
----@param id number|string invoice id or ref ("INV-...")
----@return BillingInvoice? invoice nil when it does not exist or the player may not see it
+---`id`: invoice id or ref ("INV-...").
+---Returns `invoice` (nil when it does not exist or the player may not see it).
 local function getInvoice(id)
     if not PhoneApps.isEnabled("billing") then return nil end
     if type(id) ~= "number" and type(id) ~= "string" then return nil end

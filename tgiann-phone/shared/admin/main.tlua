@@ -7,8 +7,8 @@
 ---@field options table<string, { value: any, label: string }[]> option lists of checklist fields (source "options:<key>")
 export local PhoneAdmin = { files = {}, tabs = {}, options = {} }
 
----@param order number place in the sidebar, smaller first
-function PhoneAdmin.tab(order, tab: table)
+---`order`: place in the sidebar, smaller first.
+function PhoneAdmin.tab(order: number, tab: table)
     PhoneAdmin.tabs[#PhoneAdmin.tabs + 1] = { order = order, tab = tab }
 end
 

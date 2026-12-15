@@ -27,7 +27,6 @@ local function maxMembers(self: Messenger): number
 end
 
 ---System line in a group ("X added Y"): the UI renders it from the key and the addresses.
----@param self Messenger
 function Messenger:systemLine(conversationId: number, by: string, key: string, extra?: table)
     local payload = extra or {}
     payload.key = key
@@ -36,9 +35,8 @@ function Messenger:systemLine(conversationId: number, by: string, key: string, e
 end
 
 ---Creates a group with the creator as owner.
----@return number? conversationId
----@return string? error
-function Messenger:createGroup(ownerAddress: string, data: { title: string, avatarUrl?: string, description?: string, members?: string[] })
+---Returns `conversationId`, `error`.
+function Messenger:createGroup(ownerAddress: string, data: { title: string, avatarUrl?: string, description?: string, members?: string[] }): number?, string?
     local title = cleanText(data.title, MAX_TITLE)
     if not title then return nil, "UI_CHAT_ERR_GROUP_TITLE" end
     local members: string[] = {}
@@ -103,9 +101,8 @@ function Messenger:updateGroup(address: string, conversationId: number, data: { 
 end
 
 ---Adds people to a group (owner and admins).
----@return boolean
----@return string? error
-function Messenger:addMembers(address: string, conversationId: number, targets: string[])
+---Returns `error`.
+function Messenger:addMembers(address: string, conversationId: number, targets: string[]): boolean, string?
     if not isGroupAdmin(self, address, conversationId) then return false, "UI_CHAT_ERR_NOT_ADMIN" end
     local count = #self:membersOf(conversationId)
     local added = {}
@@ -129,9 +126,8 @@ function Messenger:addMembers(address: string, conversationId: number, targets: 
 end
 
 ---Someone joins a group on their own (the consumer checked the right to: a community, a password...).
----@return boolean
----@return string? error
-function Messenger:join(address: string, conversationId: number)
+---Returns `error`.
+function Messenger:join(address: string, conversationId: number): boolean, string?
     local conversation = Messenger.conversationRow(conversationId)
     if not conversation or conversation.app ~= self.app or conversation.kind ~= "group" then return false, "UI_CHAT_ERR_FAILED" end
     if self:isMember(address, conversationId) then return true end
@@ -157,8 +153,8 @@ local function promoteNextOwner(conversationId: number)
 end
 
 ---Removes a member (owner and admins; admins cannot remove the owner or other admins), or the caller leaves.
----@param target string? nil = leave
-function Messenger:removeMember(address: string, conversationId: number, target): boolean
+---`target`: nil = leave.
+function Messenger:removeMember(address: string, conversationId: number, target: string?): boolean
     local conversation = Messenger.conversationRow(conversationId)
     if not conversation or conversation.app ~= self.app or conversation.kind ~= "group" then return false end
     local role = self:roleOf(address, conversationId)

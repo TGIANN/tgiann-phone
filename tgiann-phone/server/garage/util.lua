@@ -16,7 +16,7 @@ function GarageUtil.session(source)
     return Sessions.getReady(source)
 end
 
----@return string? plate trimmed upper case, nil when empty
+---Returns `plate` (trimmed upper case, nil when empty).
 function GarageUtil.plate(plate)
     if type(plate) ~= "string" and type(plate) ~= "number" then return nil end
     local value = tgiLib.trim(tostring(plate)):upper()
@@ -39,7 +39,7 @@ function GarageUtil.health(value, fallback)
     return math.floor(GarageUtil.clamp(number / 10, 0, 100) + 0.5)
 end
 
----@return number? signed 32 bit model hash
+---Returns `signed` (32 bit model hash).
 function GarageUtil.hash(hash)
     local number = tonumber(hash)
     if not number then return nil end
@@ -63,8 +63,8 @@ function GarageUtil.liveVehicles()
     return map
 end
 
----@param plate string normalised plate
----@return number? entity
+---`plate`: normalised plate.
+---Returns `entity`.
 function GarageUtil.findLive(plate)
     local list = GetAllVehicles()
     for i = 1, #list do
@@ -102,7 +102,7 @@ function GarageUtil.decode(value)
     return type(decoded) == "table" and decoded or nil
 end
 
----@param coords any vector or table with x/y
+---`coords`: vector or table with x/y.
 function GarageUtil.point(coords)
     if coords == nil then return nil end
     local x, y = tonumber(coords.x), tonumber(coords.y)

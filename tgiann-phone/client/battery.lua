@@ -19,7 +19,7 @@ local function send()
     UiUtility.sendNuiMessageAsync("battery", { active = cfg.active, level = math.floor(PhoneBattery.level + 0.5), charging = PhoneBattery.charging })
 end
 
----@return boolean dead the battery is on and empty
+---Returns `dead` (the battery is on and empty).
 function PhoneBattery.isDead()
     return cfg.active and PhoneBattery.known and PhoneBattery.level <= 0
 end
@@ -35,8 +35,8 @@ local function died()
     TriggerEvent("tgiann-phone:phoneDied")
 end
 
----@param level number percent
----@param report? boolean also tell the server
+---`level`: percent.
+---`report`: also tell the server.
 function PhoneBattery.set(level, report)
     local before = PhoneBattery.level
     local wasDead = PhoneBattery.isDead()
@@ -59,7 +59,7 @@ function PhoneBattery.set(level, report)
     end
 end
 
----@param minutes? number stops by itself after this long
+---`minutes`: stops by itself after this long.
 function PhoneBattery.setCharging(charging, minutes)
     charging = charging == true
     PhoneBattery.chargeUntil = charging and minutes and GetGameTimer() + minutes * 60000 or nil

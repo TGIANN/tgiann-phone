@@ -11,7 +11,7 @@ function PhoneVoice.running()
     return GetResourceState(VOICE) == "started"
 end
 
----@return number bars 0-4
+---Returns `bars` (0-4).
 function PhoneVoice.bars(source)
     local ok, bars = pcall(function() return exports[VOICE]:getPlayerSignal(source, "phone") end)
     return ok and tonumber(bars) or 4

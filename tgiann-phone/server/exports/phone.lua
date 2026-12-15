@@ -35,7 +35,7 @@ function PhoneExports.numberOfSource(source)
     return session and session:getNumber() or nil
 end
 
----@return string|false number, string|false name
+---Returns `number`, `name`.
 function PhoneExports.currentPhone(source)
     local session = Sessions.bySource[source]
     if not session or session.status ~= "ready" or not session.account then return false, false end
@@ -83,8 +83,8 @@ end
 
 ---Phone number of a player (online source) or a character (identifier, works offline).
 ---A number is always a player source and a string always an identifier, so a numeric citizenid never hits a source.
----@param target number|string player source or character identifier
----@return string? phoneNumber
+---`target`: player source or character identifier.
+---Returns `phoneNumber`.
 local function getPhoneNumber(target)
     if type(target) == "number" then
         return PhoneExports.isOnline(target) and PhoneExports.numberOfSource(target) or nil
@@ -96,8 +96,8 @@ PhoneExports.getPhoneNumber = getPhoneNumber
 Export("GetPhoneNumber", getPhoneNumber)
 
 ---Phone number of a character by identifier, online or offline; takes sequential numeric citizenids too.
----@param identifier string|number character identifier
----@return string? phoneNumber
+---`identifier`: character identifier.
+---Returns `phoneNumber`.
 local function getPhoneNumberByIdentifier(identifier)
     if type(identifier) == "number" then
         local integer = math.tointeger(identifier)
@@ -110,7 +110,7 @@ end
 Export("GetPhoneNumberByIdentifier", getPhoneNumberByIdentifier)
 
 ---First online player whose phone answers to the number.
----@return number? source
+---Returns `source`.
 local function getSourceByNumber(phoneNumber)
     local number = PhoneExports.digits(phoneNumber)
     if not number then return nil end
@@ -131,7 +131,7 @@ PhoneExports.hasPhone = hasPhone
 Export("HasPhone", hasPhone)
 
 ---Settings of the phone account behind a number (pin and face ids left out).
----@return PhoneSettings? settings
+---Returns `settings`.
 local function getPhoneSettings(phoneNumber)
     local account = PhoneExports.accountOfNumber(phoneNumber)
     if not account then return nil end
@@ -153,7 +153,7 @@ PhoneExports.isFlightModeOn = isFlightModeOn
 Export("IsFlightModeOn", isFlightModeOn)
 
 ---Signs the account out of every online phone answering to the number (the account itself stays).
----@return boolean ok, number[]|string resetSourcesOrError
+---Returns `ok`, `resetSourcesOrError`.
 local function factoryResetPhone(phoneNumber)
     local number = PhoneExports.digits(phoneNumber)
     if not number then return false, "UI_DEVICE_ACTION_FAILED" end
@@ -213,7 +213,7 @@ PhoneExports.getActivePhoneItem = getActivePhoneItem
 Export("GetActivePhoneItem", getActivePhoneItem)
 
 ---What a phone item holds, read from its metadata (item mode): formatted number, account email and profile name.
----@param metadata table phone item metadata
+---`metadata`: phone item metadata.
 local function getPhoneItemInfo(metadata)
     if type(metadata) ~= "table" then return nil end
     local account = metadata.id and Accounts.getById(metadata.id) or nil

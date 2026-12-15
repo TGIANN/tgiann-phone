@@ -21,19 +21,19 @@ function MapsServer.session(source)
     return Sessions.getReady(source)
 end
 
----@return number epoch ms
+---Returns `epoch` (ms).
 function MapsServer.now()
     return os.time() * 1000
 end
 
 ---Single-line text: control characters removed, trimmed, cut to max characters.
----@return string? text nil when not a string
+---Returns `text` (nil when not a string).
 function MapsServer.cleanText(value, max)
     if type(value) ~= "string" then return nil end
     return CleanText((value:gsub("%c", " ")), max)
 end
 
----@return string? digits nil when not a usable phone number
+---Returns `digits` (nil when not a usable phone number).
 function MapsServer.number(value)
     local digits = __tlua['tgiann-phone/server/exports/phone'].PhoneExports.digits(value)
     if not digits or not NumberUtility.isNumber(digits) then return nil end
@@ -41,7 +41,7 @@ function MapsServer.number(value)
 end
 
 ---Name and picture an account shows to others (the viewer's contacts win in the UI).
----@return string? name, string? avatarUrl
+---Returns `name`, `avatarUrl`.
 function MapsServer.profileOf(account)
     if not account then return nil, nil end
     local settings = account.settings or {}
@@ -49,7 +49,7 @@ function MapsServer.profileOf(account)
     return name, ContactPhotos.sharedUrlOf(settings) or nil
 end
 
----@return string? icon lucide icon name, "" clears
+---Returns `icon` (lucide icon name, "" clears).
 local function sanitizeIcon(value)
     if type(value) ~= "string" then return nil end
     if value == "" then return "" end
@@ -57,7 +57,7 @@ local function sanitizeIcon(value)
     return value
 end
 
----@return table savedPlace
+---Returns `savedPlace`.
 local function toSavedPlace(row)
     return {
         id = row.id,
@@ -70,7 +70,7 @@ local function toSavedPlace(row)
     }
 end
 
----@return table? row
+---Returns `row`.
 local function getRow(accountId, id)
     return MySQL.single.await(
         "SELECT id, name, x, y, icon, note, created_at FROM tgiann_phone_map_places WHERE id = ? AND account_id = ?",

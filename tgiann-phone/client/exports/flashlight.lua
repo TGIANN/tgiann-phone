@@ -3,11 +3,11 @@ local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/exports/fl
 local HAND_BONE = 57005
 local DRAW_RANGE = 60.0
 
----@type table<number, true> server ids with the flashlight on
+---server ids with the flashlight on.
 local lit = {}
 local drawInterval = nil
 local flashlightOn = false
----@type boolean what the server was last asked to show other players
+---what the server was last asked to show other players.
 local published = false
 
 local function drawLights()
@@ -54,7 +54,7 @@ local function publish(on)
     TriggerServerEvent("tgiann-phone:server:setFlashlight", on)
 end
 
----@param on boolean true lights the phone flashlight (nearby players see it too)
+---`on`: true lights the phone flashlight (nearby players see it too).
 local function setPhoneFlashlight(on)
     flashlightOn = on == true
     publish(flashlightOn)
@@ -62,7 +62,7 @@ local function setPhoneFlashlight(on)
     UiUtility.sendNuiMessage("flashlight", flashlightOn)
 end
 
----@return boolean on the phone flashlight is on
+---Returns `on` (the phone flashlight is on).
 local function isPhoneFlashlightOn()
     return flashlightOn
 end

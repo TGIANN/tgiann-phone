@@ -39,21 +39,21 @@ local PLAN_NOTIFS = { renewed = "RENEWED", failed = "FAILED", expired = "EXPIRED
 local LOGIN_FAILS_MAX = 5
 local LOGIN_COOLDOWN = 60000
 
----@type table<number, boolean> sources that loaded the kiwitter snapshot
+---sources that loaded the kiwitter snapshot.
 local loaded = {}
 KiwitterService.loaded = loaded
 
----@type table<number, number> source -> GetGameTimer of the last kiwitterViewed call
+---source -> GetGameTimer of the last kiwitterViewed call.
 local lastViewed = {}
----@type table<number, number> profile id -> GetGameTimer of the last repost toggle
+---profile id -> GetGameTimer of the last repost toggle.
 local lastRepost = {}
----@type table<number, boolean> post ids waiting for a views counts delta
+---post ids waiting for a views counts delta.
 local viewPending = {}
----@type table<number, number> post id -> GetGameTimer of the last views counts delta
+---post id -> GetGameTimer of the last views counts delta.
 local viewSent = {}
 local viewFlushQueued = false
 local trendsCache = nil
----@type table<number, { count: number, blockedUntil: number? }> source -> wrong password attempts
+---}> source -> wrong password attempts.
 local loginFails = {}
 
 local function send(source, delta)
@@ -137,7 +137,7 @@ end
 
 ---New top-level post to the online phones signed into another profile: followers always, everyone else when their
 ---phone asked for every post. Live only: one query, one packed event, nothing stored per receiver.
----@param skip table<number, true> profiles already notified about this post (quoted author, mentions)
+---`skip`: profiles already notified about this post (quoted author, mentions).
 local function notifyNewPost(author, post, skip)
     local accounts, sources, accountIds = {}, {}, {}
     for source, session in pairs(Sessions.bySource) do
@@ -354,7 +354,7 @@ local function ownProfile(row, accountId)
 end
 
 ---Profile as one viewer sees it; a viewer blocked by the profile only gets the summary.
----@param accountId? number viewer phone account, shows the owner the full e-mail
+---`accountId`: viewer phone account, shows the owner the full e-mail.
 local function profileFor(row, viewerId, accountId)
     if viewerId == row.id then
         local profile = ownProfile(row, accountId)
@@ -467,7 +467,7 @@ function KiwitterService.pushRemoved(id)
 end
 
 ---Removed post side effects: removal, author counters and the counters of the post it pointed at.
----@param row SocialPostRow the deleted row
+---`row`: the deleted row.
 function KiwitterService.postRemoved(row)
     KiwitterService.pushRemoved(row.id)
     KiwitterService.pushProfile(row.profile_id)
@@ -478,7 +478,7 @@ end
 
 ---Moderator purge of a banned profile's live posts (newest PURGE_MAX): removals, the author's counters
 ---and the counters of the posts they replied to / quoted / reposted.
----@return number[] ids the removed post ids
+---Returns `ids` (the removed post ids).
 function KiwitterService.purgePosts(profileId)
     local rows = SocialProfiles.purgePosts(APP, profileId, PURGE_MAX)
     local ids, purged = {}, {}
@@ -677,7 +677,7 @@ local function loginFailed(source, errorKey)
     return { ok = false, error = "UI_KIWITTER_ERR_TOO_MANY_ATTEMPTS" }
 end
 
----@param ref any profile id or handle (with or without @)
+---`ref`: profile id or handle (with or without @).
 local function profileByRef(ref)
     if type(ref) == "number" then return SocialProfiles.getById(APP, ref) end
     if type(ref) == "string" then return SocialProfiles.getByHandle(APP, (ref:gsub("^@", ""))) end
@@ -686,9 +686,8 @@ end
 
 ---Sets or clears (nil / "") a profile password. Every phone but the owner's is signed out of the
 ---profile and forgets it. Server API for other resources (lb-phone compat).
----@param ref number|string profile id or handle
----@return boolean ok
----@return string? error lang key
+---`ref`: profile id or handle.
+---Returns `ok`, `error` (lang key).
 function KiwitterService.setPassword(ref, password)
     local row = profileByRef(ref)
     if not row then return false, "UI_SOCIAL_MSG_NOT_FOUND" end
@@ -713,7 +712,7 @@ function KiwitterService.getHandleByNumber(phoneNumber)
     return row and row.handle or nil
 end
 
----@param ref any profile id or handle (with or without @)
+---`ref`: profile id or handle (with or without @).
 function KiwitterService.getProfile(ref)
     return profileByRef(ref)
 end
@@ -723,11 +722,10 @@ local MAX_GRANT_DAYS = 3650
 
 ---Grants a plan (premium, verified) for good or for extra days, or takes it back with any purchase. Server API for
 ---other resources and the admin panel; never charged.
----@param ref number|string profile id or handle
----@param days? number extra days for mode "days", added on top of a running period
----@param by? string who granted it, for the plan log (defaults to the calling resource)
----@return boolean ok
----@return string? error lang key
+---`ref`: profile id or handle.
+---`days`: extra days for mode "days", added on top of a running period.
+---`by`: who granted it, for the plan log (defaults to the calling resource).
+---Returns `ok`, `error` (lang key).
 function KiwitterService.setPlan(ref, plan, mode, days, by)
     local row = profileByRef(ref)
     if not row then return false, "UI_SOCIAL_MSG_NOT_FOUND" end
@@ -750,15 +748,14 @@ function KiwitterService.setPlan(ref, plan, mode, days, by)
 end
 
 ---Sets or clears the verified badge for good. Server API for other resources.
----@param ref number|string profile id or handle
----@return boolean ok
----@return string? error lang key
+---`ref`: profile id or handle.
+---Returns `ok`, `error` (lang key).
 function KiwitterService.setVerified(ref, verified)
     return KiwitterService.setPlan(ref, "verified", verified and "permanent" or "revoke")
 end
 
 ---Plan state of a profile, nil when the profile or plan is unknown.
----@param ref number|string profile id or handle
+---`ref`: profile id or handle.
 function KiwitterService.getPlan(ref, plan)
     local row = profileByRef(ref)
     if not row or not SocialPlans.isPlan(plan) then return nil end
@@ -766,9 +763,8 @@ function KiwitterService.getPlan(ref, plan)
 end
 
 ---Turns the government / business badges on or off; a nil field keeps its value.
----@param ref number|string profile id or handle
----@return boolean ok
----@return string? error lang key
+---`ref`: profile id or handle.
+---Returns `ok`, `error` (lang key).
 function KiwitterService.setBadges(ref, patch)
     local row = profileByRef(ref)
     if not row then return false, "UI_SOCIAL_MSG_NOT_FOUND" end
@@ -884,9 +880,8 @@ local function removeProfile(profile)
 end
 
 ---Deletes a profile like the in-app "Delete account". Server API for other resources (lb-phone compat).
----@param ref number|string profile id or handle
----@return boolean ok
----@return string? error lang key
+---`ref`: profile id or handle.
+---Returns `ok`, `error` (lang key).
 function KiwitterService.deleteProfile(ref)
     local row = profileByRef(ref)
     if not row then return false, "UI_SOCIAL_MSG_NOT_FOUND" end
@@ -1026,10 +1021,9 @@ lib.callback.register("tgiann-phone:kiwitterReplies", function(source, data)
 end)
 
 ---Posts as the profile: hook, validation and limits, pushes and notifications.
----@param source number posting phone, 0 for server calls
----@param data table { body?, media?, kind?, parentId?, quoteId?, poll? }
----@return SocialPost? post
----@return string? error lang key
+---`source`: posting phone, 0 for server calls.
+---`data`: { body?, media?, kind?, parentId?, quoteId?, poll? }.
+---Returns `post`, `error` (lang key).
 local function createPostAs(source, profile, data)
     local kind = CREATE_KINDS[data.kind] and data.kind or "post"
     TriggerEvent("tgiann-phone:hook:socialPostCheck", APP, source, profile.handle, data.body, data.media)
@@ -1072,9 +1066,8 @@ local function createPostAs(source, profile, data)
 end
 
 ---Posts as a profile with the same rules as the app. Server API for other resources (lb-phone compat).
----@param ref number|string profile id or handle
----@return boolean ok
----@return number|string postIdOrError post id, or an error lang key
+---`ref`: profile id or handle.
+---Returns `ok`, `postIdOrError` (post id, or an error lang key).
 function KiwitterService.createPost(ref, data)
     if not PhoneApps.isEnabled("kiwitter") or type(data) ~= "table" then return false, "UI_SOCIAL_MSG_FAILED" end
     local profile = profileByRef(ref)
@@ -1308,7 +1301,6 @@ lib.callback.register("tgiann-phone:kiwitterExplore", function(source)
     end)
 end)
 
----@param list fun(app: string, id: number, viewerId: number?, offset: any): SocialFollowItem[], boolean
 local function followList(source, data, list)
     return withSession(source, function(_, _, viewer)
         local id = idOf(data)
@@ -1403,8 +1395,8 @@ local function addressOf(id)
     return "kiwitter:" .. id
 end
 
----@param ownerId number receiver of the request
----@param otherId number sender
+---`ownerId`: receiver of the request.
+---`otherId`: sender.
 local function dmStatus(ownerId, otherId)
     return MySQL.scalar.await(
         "SELECT status FROM tgiann_phone_social_dm_requests WHERE app = ? AND owner_id = ? AND other_id = ?",
@@ -1554,7 +1546,6 @@ lib.callback.register("tgiann-phone:kiwitterPlanBuy", function(source, data)
     end)
 end)
 
----@param action fun(app: string, plan: SocialPlan, row: SocialProfileRow): boolean, string?
 local function toggleRenewal(source, data, action, message)
     return withOwner(source, function(_, profile)
         local plan = planOf(data)

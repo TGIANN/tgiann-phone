@@ -4,20 +4,20 @@ import { MenuExports } from './exports/menus'
 
 local companyCalls = true
 
----@return number? messageId
-local function sendCompanyMessage(company: string, message?: string, anonymous?: boolean)
+---Returns `messageId`.
+local function sendCompanyMessage(company: string, message?: string, anonymous?: boolean): number?
     return lib.callback.await("tgiann-phone:companyMessage", false, company, message, nil, anonymous == true)
 end
 
----@param coords? vector3 the player's position when left out
----@return number? messageId
-local function sendCompanyCoords(company: string, coords, anonymous?: boolean)
+---`coords`: the player's position when left out.
+---Returns `messageId`.
+local function sendCompanyCoords(company: string, coords?: vector3, anonymous?: boolean): number?
     local point = coords or GetEntityCoords(cache.ped)
     return lib.callback.await("tgiann-phone:companyMessage", false, company, nil, { x = point.x, y = point.y }, anonymous == true)
 end
 
----@return boolean enabled
-local function setCompanyCalls(enabled: boolean)
+---Returns `enabled`.
+local function setCompanyCalls(enabled: boolean): boolean
     companyCalls = enabled == true
     TriggerServerEvent("tgiann-phone:companyCalls", companyCalls)
     return companyCalls

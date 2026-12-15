@@ -17,7 +17,7 @@ local function newRequestId()
     return id
 end
 
----@param results table packed return values
+---`results`: packed return values.
 local function reply(source, requestId, results)
     if #msgpack.pack(results) > LATENT_OVER_BYTES then
         TriggerLatentClientEvent("lb-phone:cb:response", source, LATENT_BPS, requestId, table.unpack(results, 1, results.n))
@@ -43,7 +43,7 @@ local function admit(entry, source)
     return true
 end
 
----@param base boolean handler gets (source, phoneNumber, ...) and only runs for players with a phone number
+---`base`: handler gets (source, phoneNumber, ...) and only runs for players with a phone number.
 local function register(name, handler, options, base)
     local exportName = base and "BaseCallback" or "RegisterCallback"
     if type(name) ~= "string" or name == "" or (type(handler) ~= "function" and type(handler) ~= "table") then

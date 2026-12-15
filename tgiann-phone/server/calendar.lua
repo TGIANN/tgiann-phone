@@ -186,14 +186,14 @@ local function notifyEventOwner(account, record, messageKey)
     })
 end
 
----@param now number epoch ms
----@param start number epoch ms
+---`now`: epoch ms.
+---`start`: epoch ms.
 local function reminderState(now, start, reminder)
     if reminder == nil or start < now then return 1 end
     return 0
 end
 
----@return table|string payload or an error key
+---Returns `payload` (or an error key).
 local function sanitizeSave(data)
     local title = trim(data.title)
     local titleLength = charCount(title)
@@ -493,8 +493,6 @@ lib.callback.register("tgiann-phone:calendarStats", function(source, data)
     return stats
 end)
 
----@param action "created"|"approved"|"deleted"
----@param record TgiannEventRecord
 AddEventHandler("tgiann-event:server:eventChanged", function(action, record)
     if not PhoneApps.isEnabled("calendar") or not config.calendar.useTgiannEvent then return end
     if type(record) ~= "table" or not isFiniteNumber(record.id) then return end

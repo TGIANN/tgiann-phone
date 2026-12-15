@@ -46,7 +46,7 @@ local Calls = {
 local function now() return os.time() * 1000 end
 
 ---Open, ready phones answering to a number.
----@return number[] sources
+---Returns `sources`.
 function Calls.sourcesOf(number)
     local sources = {}
     for source, session in pairs(Sessions.bySource) do
@@ -66,8 +66,8 @@ end
 
 ---How a line's members see a caller: `alias` replaces the number when the line hides it, `label` is the name shown
 ---(phone profile name when the line shows names). nil = the caller shows as is.
----@param caller string the number that brought the line into the call
----@param hidden? boolean script call placed with a hidden number
+---`caller`: the number that brought the line into the call.
+---`hidden`: script call placed with a hidden number.
 function Calls.lineMask(line, caller, callId, hidden)
     local alias = (hidden or not line.revealNumber) and ("line-%d"):format(callId) or nil
     local name = line.revealName and not hidden
@@ -93,7 +93,7 @@ Calls.lineCallsOff = {}
 
 ---Ready phones of players holding one of the jobs (fixed lines), skipping phones already in a call
 ---and the caller's own phone (an officer dialing the police line).
----@return number[] sources
+---Returns `sources`.
 function Calls.fixedLineSources(line, exceptNumber)
     local sources = {}
     for _, source in ipairs(tgiLib.GetJobPlayers(line.jobs, line.onDuty == true)) do
@@ -127,7 +127,7 @@ function Calls.bySource(source)
     return nil
 end
 
----@param owner string caller's number
+---`owner`: caller's number.
 function PhoneCall:constructor(owner, ownerSource)
     Calls.nextId += 1
     self.id = Calls.nextId
@@ -142,7 +142,7 @@ function PhoneCall:constructor(owner, ownerSource)
     self.participants[owner].joinedAt = self.startedAt
 end
 
----@param sources number[] phones that ring for this participant (several for fixed lines)
+---`sources`: phones that ring for this participant (several for fixed lines).
 function PhoneCall:addParticipant(number, sources, state)
     if self.participants[number] then
         for i, n in ipairs(self.order) do
@@ -205,8 +205,8 @@ function PhoneCall:lineAlias(number)
 end
 
 ---Title and number a job line member's notification, log row or memo shows for another party.
----@param lineNumber string the line seat's number
----@return string title, string number
+---`lineNumber`: the line seat's number.
+---Returns `title`, `number`.
 function PhoneCall:lineShows(lineNumber, number)
     local mask = self.lineMask
     local label = mask and number == mask.number and mask.label or nil
@@ -318,7 +318,7 @@ function PhoneCall:toView(source)
 end
 
 ---Pushes the state to every phone in the call.
----@param extraSources? number[] phones that just left and need the final state too
+---`extraSources`: phones that just left and need the final state too.
 function PhoneCall:push(extraSources)
     local seen = {}
     local function send(source)
@@ -332,7 +332,7 @@ function PhoneCall:push(extraSources)
 end
 
 ---Rings a number (or a fixed line); the ring timeout marks it missed.
----@param invitedBy? string number that added this seat to a live call
+---`invitedBy`: number that added this seat to a live call.
 function PhoneCall:ring(number, sources, line, invitedBy)
     self:addParticipant(number, sources, "ringing")
     local seat = self.participants[number]
@@ -492,8 +492,8 @@ function PhoneCall:hangup(source)
 end
 
 ---Rings another number into an active call; it joins once that phone answers.
----@param source number inviter
----@return string? error lang key
+---`source`: inviter.
+---Returns `error` (lang key).
 function PhoneCall:invite(source, number)
     local inviter = self:participantOf(source)
     if not inviter or inviter.state ~= "joined" then return "UI_CALL_ERR_NOT_IN_CALL" end
@@ -570,7 +570,7 @@ function PhoneCall:notifyMissed(p)
 end
 
 ---Ends the call for everyone, writes the logs.
----@param leaver? number source that hung up last (gets the final state too)
+---`leaver`: source that hung up last (gets the final state too).
 function PhoneCall:finish(reason, leaver)
     if self.status == "ended" then return end
     self.status = "ended"
@@ -671,7 +671,7 @@ function PhoneCall:notifySummary()
 end
 
 ---Where a dialed number leads: the ringing phones, or why it can not be reached.
----@return string? errorKey, number[]? sources, PhoneFixedLine? line
+---Returns `errorKey`, `sources`, `line`.
 function Calls.resolveTarget(fromNumber, target)
     if target == fromNumber then return "UI_CALL_ERR_SELF" end
     if Calls.byNumber[target] then return "UI_CALL_ERR_BUSY" end
@@ -700,8 +700,8 @@ function Calls.resolveTarget(fromNumber, target)
 end
 
 ---Starts a call from a phone.
----@param video? boolean placed as a video call
----@return string? errorKey, PhoneCall? call
+---`video`: placed as a video call.
+---Returns `errorKey`, `call`.
 function Calls.start(source, target, video)
     local session = Sessions.getReady(source)
     if not session then return "UI_CALL_ERR_NO_PHONE" end
@@ -753,8 +753,8 @@ function Calls.start(source, target, video)
 end
 
 ---Starts a script call from a player under any caller number (skips the caller's own phone checks).
----@param target string digits
----@return string? errorKey, PhoneCall? call
+---`target`: digits.
+---Returns `errorKey`, `call`.
 function Calls.startAs(source, callerNumber, target, hideNumber)
     if Calls.byNumber[callerNumber] then return "UI_CALL_ERR_BUSY" end
     local err, sources, line = Calls.resolveTarget(callerNumber, target)

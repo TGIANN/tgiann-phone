@@ -12,7 +12,7 @@ local function send(from, to, subject, message, actions)
     return ok == true
 end
 
----@param name string brand shown as the sender and inside the texts
+---`name`: brand shown as the sender and inside the texts.
 function SocialAccountMail.mailer(app, name)
     return {
         enabled = function()

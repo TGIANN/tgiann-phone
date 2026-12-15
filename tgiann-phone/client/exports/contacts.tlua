@@ -13,8 +13,8 @@ local function contactList(): PhoneContact[]
     return type(result) == "table" and result.ok and result.contacts or {}
 end
 
----@return PhoneContact? contact nil when no contact has this number
-local function getContact(number: string|number)
+---Returns `contact` (nil when no contact has this number).
+local function getContact(number: string|number): PhoneContact?
     local wanted = digits(number)
     if wanted == "" then return nil end
     for _, contact in ipairs(contactList()) do
@@ -23,9 +23,8 @@ local function getContact(number: string|number)
     return nil
 end
 
----@return boolean ok
----@return string? errKey
-local function saveContact(payload: table)
+---Returns `ok`, `errKey`.
+local function saveContact(payload: table): boolean, string?
     local result = lib.callback.await("tgiann-phone:contactSave", false, payload)
     if type(result) ~= "table" or not result.ok then
         return false, type(result) == "table" and result.error or "UI_CT_SAVE_FAILED"
@@ -34,10 +33,9 @@ local function saveContact(payload: table)
     return true
 end
 
----@param data { name?: string, number: string|number, email?: string, notes?: string } saved to the account's contacts, name falls back to the number
----@return boolean ok
----@return string? errKey
-local function addContact(data)
+---`data`: saved to the account's contacts, name falls back to the number.
+---Returns `ok`, `errKey`.
+local function addContact(data: { name?: string, number: string|number, email?: string, notes?: string }): boolean, string?
     if type(data) ~= "table" or digits(data.number) == "" then return false, "UI_CT_SAVE_FAILED" end
     local number = digits(data.number)
     return saveContact({
@@ -49,11 +47,10 @@ local function addContact(data)
     })
 end
 
----@param number string|number number of the contact to change
----@param data { name?: string, number?: string|number, email?: string, notes?: string } fields left out keep their value
----@return boolean ok
----@return string? errKey
-local function updateContact(number, data)
+---`number`: number of the contact to change.
+---`data`: fields left out keep their value.
+---Returns `ok`, `errKey`.
+local function updateContact(number: string|number, data: { name?: string, number?: string|number, email?: string, notes?: string }): boolean, string?
     if type(data) ~= "table" then return false, "UI_CT_SAVE_FAILED" end
     local contact = getContact(number)
     if not contact then return false, "UI_CT_SAVE_FAILED" end
@@ -68,8 +65,8 @@ local function updateContact(number, data)
     return saveContact(payload)
 end
 
----@return boolean ok
-local function removeContact(number: string|number)
+---Returns `ok`.
+local function removeContact(number: string|number): boolean
     local contact = getContact(number)
     if not contact then return false end
     local result = lib.callback.await("tgiann-phone:contactDelete", false, { id = contact.id })

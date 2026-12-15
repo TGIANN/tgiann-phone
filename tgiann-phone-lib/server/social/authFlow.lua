@@ -47,8 +47,7 @@ function SocialAuthFlow.findByLogin(app, login)
     return SocialProfiles.getByHandle(app, (text:gsub("^@", "")))
 end
 
----@return string? address
----@return string? error
+---Returns `address`, `error`.
 local function cleanAddress(adapter, value)
     local address = adapter.mail.normalize(value)
     if not address then return nil, "UI_SOCIAL_MSG_EMAIL_INVALID" end
@@ -61,8 +60,7 @@ local function minutes(app)
 end
 
 ---Issues a code and mails it; a failed mail gives the cooldown back.
----@return boolean sent
----@return number wait seconds before the next code
+---Returns `sent`, `wait` (seconds before the next code).
 local function sendCode(app, adapter, purpose, address, profileId, payload, vars)
     local code, wait, id = SocialAuthCodes.issue(app, purpose, address, profileId, payload)
     if not code or not id then return false, wait end

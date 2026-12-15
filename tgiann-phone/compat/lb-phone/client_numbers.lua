@@ -51,8 +51,8 @@ local function entryOf(number)
 end
 
 ---A dialed number: a custom number starts its call on this client.
----@param data table { number, video? }
----@return boolean handled
+---`data`: { number, video? }.
+---Returns `handled`.
 local function StartLocalCall(data)
     local number = LbPhoneCompat.digits(data.number) or (type(data.number) == "string" and data.number) or nil
     local entry = number and entryOf(number)

@@ -4,7 +4,7 @@ local SmsMessenger = __tlua['tgiann-phone/server/sms'].SmsMessenger;
 
 local PhoneExports = __tlua['tgiann-phone/server/exports/phone'].PhoneExports;
 
----@return boolean ok, PhoneSmsResult|string resultOrError
+---Returns `ok`, `resultOrError`.
 local function sendSms(fromNumber, toNumber, data)
     local from, to = PhoneExports.digits(fromNumber), PhoneExports.digits(toNumber)
     if not from or not to or from == to or type(data) ~= "table" then return false, "UI_MSG_SEND_FAILED" end
@@ -23,7 +23,7 @@ MessageExports.sendSms = sendSms
 Export("SendSms", sendSms)
 
 ---Sends a location card (opens in Maps) as a Messages app text (works while either side is offline).
----@return boolean ok, PhoneSmsResult|string resultOrError
+---Returns `ok`, `resultOrError`.
 local function sendLocationMessage(fromNumber, toNumber, x, y, label)
     local from, to = PhoneExports.digits(fromNumber), PhoneExports.digits(toNumber)
     if not from or not to or from == to then return false, "UI_MSG_SEND_FAILED" end

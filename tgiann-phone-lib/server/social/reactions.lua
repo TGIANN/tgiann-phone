@@ -15,9 +15,7 @@ function SocialReactions.has(app, profileId, postId, kind)
 end
 
 ---Idempotent set.
----@return boolean? on nil when the post does not exist
----@return number count counter after the change
----@return boolean changed
+---Returns `on` (nil when the post does not exist), `count` (counter after the change), `changed`.
 function SocialReactions.set(app, profileId, postId, kind, on)
     local column = COLUMNS[kind]
     local row = column and SocialPosts.getRow(app, postId)
@@ -40,9 +38,7 @@ function SocialReactions.set(app, profileId, postId, kind, on)
     return on, counts and counts[kind == "like" and "likes" or "bookmarks"] or 0, changed
 end
 
----@return boolean? on
----@return number count
----@return boolean changed
+---Returns `on`, `count`, `changed`.
 function SocialReactions.toggle(app, profileId, postId, kind)
     return SocialReactions.set(app, profileId, postId, kind, not SocialReactions.has(app, profileId, postId, kind))
 end

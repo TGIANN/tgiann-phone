@@ -27,7 +27,6 @@ local function maxMembers(self)
 end
 
 ---System line in a group ("X added Y"): the UI renders it from the key and the addresses.
----@param self Messenger
 function Messenger:systemLine(conversationId, by, key, extra)
     local payload = extra or {}
     payload.key = key
@@ -36,8 +35,7 @@ function Messenger:systemLine(conversationId, by, key, extra)
 end
 
 ---Creates a group with the creator as owner.
----@return number? conversationId
----@return string? error
+---Returns `conversationId`, `error`.
 function Messenger:createGroup(ownerAddress, data)
     local title = cleanText(data.title, MAX_TITLE)
     if not title then return nil, "UI_CHAT_ERR_GROUP_TITLE" end
@@ -103,8 +101,7 @@ function Messenger:updateGroup(address, conversationId, data)
 end
 
 ---Adds people to a group (owner and admins).
----@return boolean
----@return string? error
+---Returns `error`.
 function Messenger:addMembers(address, conversationId, targets)
     if not isGroupAdmin(self, address, conversationId) then return false, "UI_CHAT_ERR_NOT_ADMIN" end
     local count = #self:membersOf(conversationId)
@@ -129,8 +126,7 @@ function Messenger:addMembers(address, conversationId, targets)
 end
 
 ---Someone joins a group on their own (the consumer checked the right to: a community, a password...).
----@return boolean
----@return string? error
+---Returns `error`.
 function Messenger:join(address, conversationId)
     local conversation = Messenger.conversationRow(conversationId)
     if not conversation or conversation.app ~= self.app or conversation.kind ~= "group" then return false, "UI_CHAT_ERR_FAILED" end
@@ -157,7 +153,7 @@ local function promoteNextOwner(conversationId)
 end
 
 ---Removes a member (owner and admins; admins cannot remove the owner or other admins), or the caller leaves.
----@param target string? nil = leave
+---`target`: nil = leave.
 function Messenger:removeMember(address, conversationId, target)
     local conversation = Messenger.conversationRow(conversationId)
     if not conversation or conversation.app ~= self.app or conversation.kind ~= "group" then return false end

@@ -54,7 +54,7 @@ function Notifications.addLive(sources, data)
 end
 
 ---Stores a notification for an account and pushes it to its open sessions; a muted type is dropped.
----@return number? id
+---Returns `id`.
 function Notifications.add(account, data)
     if Notifications.isMuted(account, data) then return nil end
     local id = MySQL.insert.await(

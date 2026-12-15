@@ -37,7 +37,7 @@ RegisterNuiCallback("clockRinging", function(data, cb)
 end)
 
 ---Answer / decline keys snooze or stop a ringing alarm (repeat or stop a finished timer).
----@return boolean handled
+---Returns `handled`.
 function ClockRing.key(action)
     if not ClockRing.active then return false end
     UiUtility.sendNuiMessage("clockKey", { action = action })

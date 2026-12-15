@@ -11,13 +11,13 @@ export local Shop = {
     clerk = nil,
 }
 
----@param key string store record key
-local function clerkName(key): string
+---`key`: store record key.
+local function clerkName(key: string): string
     return "tgiann_phone_shop_" .. key
 end
 
----@param fromUi boolean the NUI already closed itself (ESC)
-local function closeShop(fromUi)
+---`fromUi`: the NUI already closed itself (ESC).
+local function closeShop(fromUi: boolean)
     if not Shop.isOpen then return end
     Shop.isOpen = false
     SetNuiFocus(false, false)
@@ -29,8 +29,8 @@ local function closeShop(fromUi)
     end
 end
 
----@param key string store record key
-local function openShop(key)
+---`key`: store record key.
+local function openShop(key: string)
     if Shop.isOpen then return end
     if Phone.isOpen or Phone.peeking then Phone:close() end
 
@@ -94,8 +94,8 @@ end)
 
 -- What the stores put into the world on this client (clerk, prompt, blip), rebuilt on every panel edit of the store
 -- settings or the store list (a few stores, so all of them).
----@type table<string, integer|false> store key -> its blip (false = none)
-local built = {}
+---store key -> its blip (false = none).
+local built: table<string, integer|false> = {}
 
 local function destroyStores()
     for key, blip in pairs(built) do

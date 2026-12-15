@@ -3,7 +3,7 @@
 local SWITCH_ONS = 6
 local WINDOW_MS = 2000
 
----@type table<number, { count: number, ends: number }> source -> switch-ons in the current window
+---}> source -> switch-ons in the current window.
 local windows = {}
 
 local function allowOn(src)

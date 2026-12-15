@@ -15,7 +15,7 @@ local function uiText(key, ...)
 end
 
 ---One pass over the players per request instead of one per looked-up character
----@return table<string, number> citizenid -> source of every online character
+---Returns `citizenid` (-> source of every online character).
 local function onlineSources()
     local map = {}
     for _, src in ipairs(GetPlayers()) do
@@ -40,7 +40,7 @@ local function person(list, citizenid, name)
     return entry
 end
 
----@return table[] rows { key, record } for the panel list
+---Returns `rows` ({ key, record } for the panel list).
 local function search(query)
     local found = {}
     local like = "%" .. query .. "%"
@@ -100,7 +100,7 @@ local function search(query)
 end
 
 ---App accounts of several phone accounts in one query, as the lines the panel shows ("kiwitter @sam, Banned")
----@return table<number, string[]> account id -> its app accounts
+---Returns `account` (id -> its app accounts).
 local function appsOf(accountIds)
     local byAccount = {}
     for _, row in ipairs(MySQL.query.await(
@@ -120,7 +120,7 @@ local function appsOf(accountIds)
     return byAccount
 end
 
----@return table|nil record
+---Returns `record`.
 local function detail(citizenid)
     local names = GetCharacterNames({ citizenid }) or {}
     local numbers, numberList = {}, {}

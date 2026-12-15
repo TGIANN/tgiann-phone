@@ -41,7 +41,6 @@ local function temperatureAt(weather, hour, minute, unit)
     return math.floor(celsius + 0.5)
 end
 
----@return { weather: string, temperature: number, unit: "C"|"F", hour: number, minute: number }
 exports("GameWeather", function()
     local weather = currentWeather()
     local hour, minute = GetClockHours(), GetClockMinutes()
@@ -49,7 +48,6 @@ exports("GameWeather", function()
     return { weather = weather, temperature = temperatureAt(weather, hour, minute, unit), unit = unit, hour = hour, minute = minute }
 end)
 
----@return { street: string, zone: string }
 exports("GameLocation", function()
     local coords = GetEntityCoords(cache.ped)
     local streetHash = GetStreetNameAtCoord(coords.x, coords.y, coords.z)

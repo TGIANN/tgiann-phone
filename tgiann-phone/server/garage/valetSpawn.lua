@@ -18,9 +18,9 @@ local SPAWN_WAIT = 5000
 local SPAWN_TOLERANCE = 40.0
 local BUSY_STALE_MS = 60000
 
----@type table<string, number> citizenid -> game timer the lock expires
+---citizenid -> game timer the lock expires.
 local busyCitizens = {}
----@type table<string, number> plate -> game timer the lock expires
+---plate -> game timer the lock expires.
 local busyPlates = {}
 
 local function isBusy(map, key)
@@ -48,7 +48,7 @@ local function requestSpawnPoint(source)
     return { x = x, y = y, z = z, h = h }
 end
 
----@return number? entity
+---Returns `entity`.
 local function spawnVehicle(source, entry, point)
     local hash = entry.vehicle.hash
     local class = entry.modelClass

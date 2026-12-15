@@ -2,7 +2,7 @@ local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/exports/no
 local Notifications = __tlua['tgiann-phone/server/classes/notifications'].Notifications;
 local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
 
----@return boolean ok
+---Returns `ok`.
 local function addNotificationToEveryone(data, save)
     if type(data) ~= "table" or type(data.app) ~= "string" then return false end
     if save then

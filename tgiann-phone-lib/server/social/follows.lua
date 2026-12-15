@@ -12,7 +12,7 @@ local SocialFollows = {} __tlua_m.SocialFollows = SocialFollows;
 local PAGE_SIZE = 25
 local COOLDOWN = 1000
 
----@type table<string, number> "app:profileId" -> GetGameTimer of the last follow change
+---"app:profileId" -> GetGameTimer of the last follow change.
 local lastChange = {}
 
 local function coolingDown(app, followerId)
@@ -41,9 +41,7 @@ function SocialFollows.isFollowing(app, followerId, followeeId)
     ) ~= nil
 end
 
----@return boolean ok
----@return string? error
----@return boolean? added false when the follow already existed
+---Returns `ok`, `error`, `added` (false when the follow already existed).
 function SocialFollows.follow(app, followerId, followeeId)
     if followerId == followeeId then return false, "UI_SOCIAL_MSG_FAILED" end
     if not SocialProfiles.getById(app, followeeId) then return false, "UI_SOCIAL_MSG_NOT_FOUND" end
@@ -67,18 +65,16 @@ function SocialFollows.remove(app, followerId, followeeId)
     if affected and affected > 0 then bumpCounters(app, followerId, followeeId, -1) end
 end
 
----@return boolean ok
----@return string? error
+---Returns `ok`, `error`.
 function SocialFollows.unfollow(app, followerId, followeeId)
     if coolingDown(app, followerId) then return false, "UI_SOCIAL_MSG_COOLDOWN" end
     SocialFollows.remove(app, followerId, followeeId)
     return true
 end
 
----@param joinColumn string follows column holding the listed profile
----@param whereColumn string follows column holding the profile whose list it is
----@return SocialFollowItem[] items
----@return boolean hasMore
+---`joinColumn`: follows column holding the listed profile.
+---`whereColumn`: follows column holding the profile whose list it is.
+---Returns `items`, `hasMore`.
 local function page(app, joinColumn, whereColumn, id, viewerId, offset)
     local params = { app, viewerId or 0, app, app, id }
     local sql = ([[
@@ -104,14 +100,12 @@ local function page(app, joinColumn, whereColumn, id, viewerId, offset)
     return items, hasMore
 end
 
----@return SocialFollowItem[] items
----@return boolean hasMore
+---Returns `items`, `hasMore`.
 function SocialFollows.followers(app, id, viewerId, offset)
     return page(app, "follower_id", "followee_id", id, viewerId, offset)
 end
 
----@return SocialFollowItem[] items
----@return boolean hasMore
+---Returns `items`, `hasMore`.
 function SocialFollows.following(app, id, viewerId, offset)
     return page(app, "followee_id", "follower_id", id, viewerId, offset)
 end

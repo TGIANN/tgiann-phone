@@ -4,8 +4,8 @@ import { SocialApp, SocialPosts, SocialProfiles } from '../phoneLib'
 import { KiwitterService } from '../kiwitter'
 import { PhoneExports } from './phone'
 
----@param profile number|string profile id or handle
-local function getKiwitterProfile(profile): KiwitterProfileInfo?
+---`profile`: profile id or handle.
+local function getKiwitterProfile(profile: number|string): KiwitterProfileInfo?
     local row = KiwitterService.getProfile(profile)
     if not row then return nil end
     local summary = SocialProfiles.toSummary(row)
@@ -26,9 +26,9 @@ KiwitterExports.getKiwitterProfile = getKiwitterProfile
 Export("GetKiwitterProfile", getKiwitterProfile)
 
 ---Posts (or replies, with parentId) as a Kiwitter profile with the same rules as the app.
----@param profile number|string profile id or handle
----@return boolean ok, number|string postIdOrError
-local function createKiwitterPost(profile, data: { body?: string, media?: string[], parentId?: number, quoteId?: number })
+---`profile`: profile id or handle.
+---Returns `ok`, `postIdOrError`.
+local function createKiwitterPost(profile: number|string, data: { body?: string, media?: string[], parentId?: number, quoteId?: number }): boolean, number|string
     if type(data) ~= "table" then return false, "UI_SOCIAL_MSG_FAILED" end
     local parentId = tonumber(data.parentId)
     local quoteId = tonumber(data.quoteId)
@@ -57,26 +57,26 @@ KiwitterExports.getKiwitterPost = getKiwitterPost
 Export("GetKiwitterPost", getKiwitterPost)
 
 ---Deletes a Kiwitter profile like the in-app "Delete account".
----@param profile number|string profile id or handle
----@return boolean ok, string? error
-local function deleteKiwitterProfile(profile)
+---`profile`: profile id or handle.
+---Returns `ok`, `error`.
+local function deleteKiwitterProfile(profile: number|string): boolean, string?
     return KiwitterService.deleteProfile(profile)
 end
 KiwitterExports.deleteKiwitterProfile = deleteKiwitterProfile
 Export("DeleteKiwitterProfile", deleteKiwitterProfile)
 
 ---Sets or clears the verified badge of a Kiwitter profile.
----@param profile number|string profile id or handle
----@return boolean ok, string? error
-local function setKiwitterVerified(profile, verified: boolean)
+---`profile`: profile id or handle.
+---Returns `ok`, `error`.
+local function setKiwitterVerified(profile: number|string, verified: boolean): boolean, string?
     return KiwitterService.setVerified(profile, verified == true)
 end
 KiwitterExports.setKiwitterVerified = setKiwitterVerified
 Export("SetKiwitterVerified", setKiwitterVerified)
 
 ---Whether a Kiwitter profile has the verified badge.
----@param profile number|string profile id or handle
-local function isKiwitterVerified(profile): boolean
+---`profile`: profile id or handle.
+local function isKiwitterVerified(profile: number|string): boolean
     local row = KiwitterService.getProfile(profile)
     return row ~= nil and SocialApp.bool(row.verified)
 end
@@ -84,26 +84,26 @@ KiwitterExports.isKiwitterVerified = isKiwitterVerified
 Export("IsKiwitterVerified", isKiwitterVerified)
 
 ---Grants a Kiwitter plan for good or for extra days, or takes it back (a bought plan included). Never charged.
----@param profile number|string profile id or handle
----@param days? number extra days for mode "days" (1-3650), added on top of a running period
----@return boolean ok, string? error
-local function setKiwitterPlan(profile, plan: "premium"|"verified", mode: "permanent"|"days"|"revoke", days)
+---`profile`: profile id or handle.
+---`days`: extra days for mode "days" (1-3650), added on top of a running period.
+---Returns `ok`, `error`.
+local function setKiwitterPlan(profile: number|string, plan: "premium"|"verified", mode: "permanent"|"days"|"revoke", days?: number): boolean, string?
     return KiwitterService.setPlan(profile, plan, mode, days)
 end
 KiwitterExports.setKiwitterPlan = setKiwitterPlan
 Export("SetKiwitterPlan", setKiwitterPlan)
 
 ---State of a Kiwitter plan: held, granted by an admin, bought for good, renewing, end date, grace. nil = unknown profile or plan.
----@param profile number|string profile id or handle
-local function getKiwitterPlan(profile, plan: "premium"|"verified"): SocialPlanStatus?
+---`profile`: profile id or handle.
+local function getKiwitterPlan(profile: number|string, plan: "premium"|"verified"): SocialPlanStatus?
     return KiwitterService.getPlan(profile, plan)
 end
 KiwitterExports.getKiwitterPlan = getKiwitterPlan
 Export("GetKiwitterPlan", getKiwitterPlan)
 
 ---Whether a Kiwitter profile holds a plan right now (grace days included).
----@param profile number|string profile id or handle
-local function hasKiwitterPlan(profile, plan: "premium"|"verified"): boolean
+---`profile`: profile id or handle.
+local function hasKiwitterPlan(profile: number|string, plan: "premium"|"verified"): boolean
     local status = KiwitterService.getPlan(profile, plan)
     return status ~= nil and status.on
 end
@@ -111,26 +111,26 @@ KiwitterExports.hasKiwitterPlan = hasKiwitterPlan
 Export("HasKiwitterPlan", hasKiwitterPlan)
 
 ---Grants Kiwitter Premium for good or for extra days, or takes it back. Same as SetKiwitterPlan(profile, "premium", ...).
----@param profile number|string profile id or handle
----@return boolean ok, string? error
-local function setKiwitterPremium(profile, mode: "permanent"|"days"|"revoke", days?: number)
+---`profile`: profile id or handle.
+---Returns `ok`, `error`.
+local function setKiwitterPremium(profile: number|string, mode: "permanent"|"days"|"revoke", days?: number): boolean, string?
     return KiwitterService.setPlan(profile, "premium", mode, days)
 end
 KiwitterExports.setKiwitterPremium = setKiwitterPremium
 Export("SetKiwitterPremium", setKiwitterPremium)
 
 ---Whether a Kiwitter profile has Premium right now.
----@param profile number|string profile id or handle
-local function isKiwitterPremium(profile): boolean
+---`profile`: profile id or handle.
+local function isKiwitterPremium(profile: number|string): boolean
     return hasKiwitterPlan(profile, "premium")
 end
 KiwitterExports.isKiwitterPremium = isKiwitterPremium
 Export("IsKiwitterPremium", isKiwitterPremium)
 
 ---Turns one badge on or off: "government" and "business" are plain badges, "verified" and "premium" grant or revoke that plan for good.
----@param profile number|string profile id or handle
----@return boolean ok, string? error
-local function setKiwitterBadge(profile, badge: "government"|"business"|"verified"|"premium", on: boolean)
+---`profile`: profile id or handle.
+---Returns `ok`, `error`.
+local function setKiwitterBadge(profile: number|string, badge: "government"|"business"|"verified"|"premium", on: boolean): boolean, string?
     on = on == true
     if badge == "government" or badge == "business" then return KiwitterService.setBadges(profile, { [badge] = on }) end
     if badge == "verified" or badge == "premium" then return KiwitterService.setPlan(profile, badge, on and "permanent" or "revoke") end
@@ -140,8 +140,8 @@ KiwitterExports.setKiwitterBadge = setKiwitterBadge
 Export("SetKiwitterBadge", setKiwitterBadge)
 
 ---Badges a Kiwitter profile holds (government > business > verified > premium) and the one shown next to its name.
----@param profile number|string profile id or handle
-local function getKiwitterBadges(profile): { badges: SocialBadge[], badge?: SocialBadge }?
+---`profile`: profile id or handle.
+local function getKiwitterBadges(profile: number|string): { badges: SocialBadge[], badge?: SocialBadge }?
     local row = KiwitterService.getProfile(profile)
     if not row then return nil end
     local summary = SocialProfiles.toSummary(row)
@@ -151,8 +151,8 @@ KiwitterExports.getKiwitterBadges = getKiwitterBadges
 Export("GetKiwitterBadges", getKiwitterBadges)
 
 ---Whether a Kiwitter profile holds one badge.
----@param profile number|string profile id or handle
-local function hasKiwitterBadge(profile, badge: "government"|"business"|"verified"|"premium"): boolean
+---`profile`: profile id or handle.
+local function hasKiwitterBadge(profile: number|string, badge: "government"|"business"|"verified"|"premium"): boolean
     local info = getKiwitterBadges(profile)
     if not info then return false end
     for _, held in ipairs(info.badges) do
@@ -165,8 +165,8 @@ Export("HasKiwitterBadge", hasKiwitterBadge)
 
 ---What the profile's badges unlock right now: edit window (minutes), post length and images per post (nil = the
 ---normal limit), highlighted replies.
----@param profile number|string profile id or handle
-local function getKiwitterPerks(profile): SocialPerks?
+---`profile`: profile id or handle.
+local function getKiwitterPerks(profile: number|string): SocialPerks?
     local row = KiwitterService.getProfile(profile)
     if not row then return nil end
     return SocialProfiles.perksOf(row)
@@ -175,8 +175,8 @@ KiwitterExports.getKiwitterPerks = getKiwitterPerks
 Export("GetKiwitterPerks", getKiwitterPerks)
 
 ---Handle of the Kiwitter profile the phone behind a number is signed into.
----@return string? handle
-local function getKiwitterHandle(phoneNumber: string|number)
+---Returns `handle`.
+local function getKiwitterHandle(phoneNumber: string|number): string?
     local number = PhoneExports.digits(phoneNumber)
     if not number then return nil end
     return KiwitterService.getHandleByNumber(number)
@@ -185,9 +185,9 @@ KiwitterExports.getKiwitterHandle = getKiwitterHandle
 Export("GetKiwitterHandle", getKiwitterHandle)
 
 ---Sets or clears (nil or "") a Kiwitter profile password; every other phone is signed out of it.
----@param profile number|string profile id or handle
----@return boolean ok, string? error
-local function setKiwitterPassword(profile, password?: string)
+---`profile`: profile id or handle.
+---Returns `ok`, `error`.
+local function setKiwitterPassword(profile: number|string, password?: string): boolean, string?
     return KiwitterService.setPassword(profile, password)
 end
 KiwitterExports.setKiwitterPassword = setKiwitterPassword

@@ -11,10 +11,10 @@ local MAX_KEYS = 50
 
 export local ContactPhotos = {}
 
----@type table<string, { url: string|false, expires: number }> "n:<number>" / "m:<email>" -> shared photo
-local profiles = {}
----@type table<number, table<string, { url: string|false, expires: number }>> source -> number -> custom contact photo
-local viewers = {}
+---}> "n:<number>" / "m:<email>" -> shared photo.
+local profiles: table<string, { url: string|false, expires: number }> = {}
+---}>> source -> number -> custom contact photo.
+local viewers: table<number, table<string, { url: string|false, expires: number }>> = {}
 
 local function placeholders(count: number): string
     return string.rep("?,", count):sub(1, -2)
@@ -26,8 +26,8 @@ local function decodeSettings(value: any): table
 end
 
 ---The picture an account shows to other phones.
----@return string|false url false when sharing is off or no picture is set
-function ContactPhotos.sharedUrlOf(settings: PhoneSettings)
+---Returns `url` (false when sharing is off or no picture is set).
+function ContactPhotos.sharedUrlOf(settings: PhoneSettings): string|false
     if settings.photoSharing == "off" then return false end
     local url = settings.avatarUrl
     return type(url) == "string" and url ~= "" and url or false
@@ -55,8 +55,8 @@ local function loadNumbers(numbers: string[])
     end
 end
 
----@param emails string[] lowercase
-local function loadEmails(emails)
+---`emails`: lowercase.
+local function loadEmails(emails: string[])
     if #emails == 0 then return end
     local rows = MySQL.query.await(
         ("SELECT email, settings FROM tgiann_phone_accounts WHERE email IN (%s)"):format(placeholders(#emails)),
@@ -216,8 +216,6 @@ AddEventHandler("playerDropped", function()
 end)
 
 ---Profile photo a phone number shares with other phones (Settings > profile picture), nil when none or sharing is off.
----@param number string|number
----@return string?
-Export("GetProfilePhoto", function(number)
+Export("GetProfilePhoto", function(number: string|number): string?
     return ContactPhotos.profileOf(PhoneExports.digits(number))
 end)

@@ -4,9 +4,9 @@ local MoneyUtility = {} __tlua_m.MoneyUtility = MoneyUtility;
 local BANK = "tgiann-bank"
 
 ---Takes the whole amount from the citizen's bank (tgiann-bank main account when it runs, else the framework bank) or nothing.
----@param reason string bank history text
----@param note? string bank history note
----@param channel? string bank history channel
+---`reason`: bank history text.
+---`note`: bank history note.
+---`channel`: bank history channel.
 function MoneyUtility.chargeBank(citizenid, amount, reason, note, channel)
     if amount <= 0 then return true end
     if IsResourceStarted(BANK) then
@@ -24,9 +24,9 @@ function MoneyUtility.chargeBank(citizenid, amount, reason, note, channel)
 end
 
 ---Pays into the citizen's bank (tgiann-bank main account when it runs, else the framework bank of an online player).
----@param reason string bank history text
----@param note? string bank history note
----@param channel? string bank history channel
+---`reason`: bank history text.
+---`note`: bank history note.
+---`channel`: bank history channel.
 function MoneyUtility.payBank(citizenid, amount, reason, note, channel)
     if amount <= 0 then return true end
     if IsResourceStarted(BANK) then
@@ -43,7 +43,7 @@ function MoneyUtility.payBank(citizenid, amount, reason, note, channel)
 end
 
 ---Takes the whole amount from an online citizen's cash or framework money account, or nothing.
----@param account string "cash" or the framework account name
+---`account`: "cash" or the framework account name.
 function MoneyUtility.chargeAccount(citizenid, account, amount)
     if amount <= 0 then return true end
     if account == "" then return false end

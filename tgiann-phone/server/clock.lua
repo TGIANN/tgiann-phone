@@ -206,8 +206,6 @@ lib.callback.register("tgiann-phone:clockGet", function(source)
     return loadState(session.account.id)
 end)
 
----@param source number
----@param data { section: string, value: any }
 lib.callback.register("tgiann-phone:clockSave", function(source, data)
     local session = Sessions.getReady(source)
     if not session or type(data) ~= "table" or not COLUMNS[data.section] or not PhoneApps.isEnabled("clock") then return false end

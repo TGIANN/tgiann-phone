@@ -8,7 +8,7 @@ local NumberUtility = __tlua['tgiann-phone/server/utilty/number'].NumberUtility;
 
 local RECENTS_PAGE = 30
 
----@return PhoneSession? session, string? number
+---Returns `session`, `number`.
 local function getCallSession(source)
     local session = Sessions.getReady(source)
     if not session then return nil end
@@ -43,8 +43,8 @@ end)
 local CallActions = {} __tlua_m.CallActions = CallActions;
 
 ---The player's phone leaves its call: hang-up button, or the server finding it without signal (server/signal.lua)
----@param joinedOnly? boolean leave a phone that is still ringing alone
----@return boolean left
+---`joinedOnly`: leave a phone that is still ringing alone.
+---Returns `left`.
 function CallActions.leave(source, joinedOnly)
     local call = Calls.bySource(source)
     if not call then return false end

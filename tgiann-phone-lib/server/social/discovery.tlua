@@ -28,10 +28,9 @@ function SocialDiscovery.cleanTag(value: any): string?
 end
 
 ---Posts, quotes and replies whose text contains the query, newest first.
----@param before any post id cursor
----@return SocialPost[] items
----@return boolean hasMore
-function SocialDiscovery.searchPosts(app: string, viewerId: number?, query: string, before)
+---`before`: post id cursor.
+---Returns `items`, `hasMore`.
+function SocialDiscovery.searchPosts(app: string, viewerId: number?, query: string, before: any): SocialPost[], boolean
     local params = { app, "%" .. escapeLike(query) .. "%" }
     local sql = SocialPosts.SELECT .. " WHERE p.app = ? AND p.deleted = 0 AND p.kind IN ('post', 'quote', 'reply') AND p.body LIKE ?"
     sql = SocialBlocks.apply(sql, params, app, viewerId)
@@ -42,8 +41,8 @@ function SocialDiscovery.searchPosts(app: string, viewerId: number?, query: stri
 end
 
 ---Live posts carrying the tag.
----@param tag string clean tag
-function SocialDiscovery.tagCount(app: string, tag): number
+---`tag`: clean tag.
+function SocialDiscovery.tagCount(app: string, tag: string): number
     return MySQL.scalar.await([[
         SELECT COUNT(*) FROM tgiann_phone_social_hashtags h
         JOIN tgiann_phone_social_posts p ON p.app = h.app AND p.id = h.post_id AND p.deleted = 0
@@ -52,11 +51,10 @@ function SocialDiscovery.tagCount(app: string, tag): number
 end
 
 ---Posts carrying the tag, newest first.
----@param tag string clean tag
----@param before any post id cursor
----@return SocialPost[] items
----@return boolean hasMore
-function SocialDiscovery.hashtag(app: string, viewerId: number?, tag, before)
+---`tag`: clean tag.
+---`before`: post id cursor.
+---Returns `items`, `hasMore`.
+function SocialDiscovery.hashtag(app: string, viewerId: number?, tag: string, before: any): SocialPost[], boolean
     local params = { app, tag }
     local sql = SocialPosts.SELECT .. [[
         JOIN tgiann_phone_social_hashtags h ON h.app = p.app AND h.post_id = p.id

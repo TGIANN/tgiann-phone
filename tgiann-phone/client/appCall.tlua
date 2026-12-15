@@ -40,8 +40,8 @@ export function SetAppCall(call: PhoneAppCall?)
 end
 
 ---Answer / decline keys of the phone for an app call (the phone's own call comes first).
----@return boolean handled
-export function AppCallKey(key: "accept"|"decline")
+---Returns `handled`.
+export function AppCallKey(key: "accept"|"decline"): boolean
     if not appCall then return false end
     local ringing = appCall.status == "ringing" and appCall.direction == "incoming"
     local action
@@ -75,8 +75,7 @@ AddEventHandler("tgiann-phone:hook:phoneState", function(payload)
     end
 end)
 
----@param data? { name: string, genome: string, stage: string, form?: string, accessories?: string[], moods?: string[], walking?: boolean, steps?: number }
-Export("SetPulsePetto", function(data)
+Export("SetPulsePetto", function(data?: { name: string, genome: string, stage: string, form?: string, accessories?: string[], moods?: string[], walking?: boolean, steps?: number })
     if type(data) ~= "table" or type(data.genome) ~= "string" then
         pulsePetto = false
     else

@@ -8,10 +8,10 @@ export local KiwitterPresence = {}
 
 local APP = "kiwitter"
 
----@type table<number, number> source -> profile id of the snapshot it loaded
-local sourceProfile = {}
----@type table<number, true> online profile ids
-local online = {}
+---source -> profile id of the snapshot it loaded.
+local sourceProfile: table<number, number> = {}
+---online profile ids.
+local online: table<number, true> = {}
 
 local function accountOf(source: number): number?
     local session = Sessions.getReady(source)

@@ -29,7 +29,7 @@ local function toBirdyPost(post)
     }
 end
 
----@param username any "@name" or "name"
+---`username`: "@name" or "name".
 local function handleOf(username)
     return type(username) == "string" and username or nil
 end

@@ -5,14 +5,13 @@ local SetAppCall = __tlua['tgiann-phone/client/appCall'].SetAppCall;
 
 local PhoneExports = __tlua['tgiann-phone/client/exports/phone'].PhoneExports;
 
----@return boolean inCall a call is ringing, active or on voicemail on this phone
+---Returns `inCall` (a call is ringing, active or on voicemail on this phone).
 local function isInCall()
     return Phone.callOngoing == true
 end
 
----@param number string|number number to call; the phone opens first
----@return boolean ok
----@return string? errKey
+---`number`: number to call; the phone opens first.
+---Returns `ok`, `errKey`.
 local function startCall(number, options)
     local target = PhoneExports.digits(number)
     if target == "" then return false, "UI_CALL_ERR_INVALID" end
@@ -35,7 +34,6 @@ Export("StartCall", startCall)
 
 ---A call of another resource's phone app shown in the TGI Pulse (nil ends it). Pulse controls arrive as the
 ---local event tgiann-phone:appCallAction(app, id, action, on), action = accept|decline|end|mute|speaker|open.
----@param call PhoneAppCall?
 Export("SetAppCall", function(call)
     SetAppCall(call)
 end)

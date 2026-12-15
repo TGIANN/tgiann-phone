@@ -30,7 +30,7 @@ local function applyInstallResult(result)
     end
 end
 
----@return boolean ok, string? errKey
+---Returns `ok`, `errKey`.
 function AppMarket.setInstalled(id, installed)
     local result
     if installed then

@@ -11,15 +11,15 @@ local METRICS: table<string, string> = { steps = "steps", kcal = "kcal", walk = 
 
 local cache: table<string, { at: number, rows: table[] }> = {}
 
----@return string where, any[] params
-local function rangeWhere(range: string)
+---Returns `where`, `params`.
+local function rangeWhere(range: string): string, any[]
     if range == "day" then return "d.`day` = ?", { os.date("%Y-%m-%d") } end
     if range == "week" then return "d.`day` >= ?", { os.date("%Y-%m-%d", os.time() - 6 * 86400) } end
     return "1 = 1", {}
 end
 
----@return string name, string? avatar
-local function profileOf(settings: any, fallback: string)
+---Returns `name`, `avatar`.
+local function profileOf(settings: any, fallback: string): string, string?
     local s = type(settings) == "string" and json.decode(settings) or {}
     if type(s) ~= "table" then s = {} end
     local name = type(s.profileName) == "string" and s.profileName ~= "" and s.profileName or fallback

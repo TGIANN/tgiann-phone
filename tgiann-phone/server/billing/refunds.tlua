@@ -44,9 +44,8 @@ function BillingRefunds.refundable(invoice: BillingInvoice): number
 end
 
 ---Moves the money and records the refund. Call it under the invoice lock.
----@return boolean ok
----@return string? errorKey
-function BillingRefunds.apply(invoice: BillingInvoice, amount: number, actor: { citizenid?: string, name: string }, reason?: string)
+---Returns `ok`, `errorKey`.
+function BillingRefunds.apply(invoice: BillingInvoice, amount: number, actor: { citizenid?: string, name: string }, reason?: string): boolean, string?
     local ok, err = BillingMoney.refund(invoice, amount)
     if not ok then return false, err end
     BillingRefunds.addRefund(invoice.id, amount, actor, reason)
@@ -63,10 +62,8 @@ function BillingRefunds.cleanText(value: any, max: number): string?
 end
 
 ---Refunds a paid invoice; `amount` nil sends back everything left.
----@return boolean ok
----@return string? errorKey
----@return number? amount
-function BillingRefunds.run(invoiceId: number, amount?: number, actor: { citizenid?: string, name: string }, reason?: string)
+---Returns `ok`, `errorKey`, `amount`.
+function BillingRefunds.run(invoiceId: number, amount?: number, actor: { citizenid?: string, name: string }, reason?: string): boolean, string?, number?
     if not BillingService.lock(invoiceId) then return false, "UI_BILLING_MSG_FAILED" end
     local invoice = BillingStore.get(invoiceId)
     if not invoice then
@@ -89,8 +86,8 @@ function BillingRefunds.run(invoiceId: number, amount?: number, actor: { citizen
     return true, nil, amount
 end
 
----@return table result
-function BillingRefunds.refund(session: PhoneSession, id: any, amount: any, reason: any)
+---Returns `result`.
+function BillingRefunds.refund(session: PhoneSession, id: any, amount: any, reason: any): table
     local settings = config.billing.refunds
     if not settings or not settings.active then return { ok = false, error = "UI_BILLING_UNAVAILABLE" } end
     local invoice = BillingStore.get(tonumber(id) or 0)

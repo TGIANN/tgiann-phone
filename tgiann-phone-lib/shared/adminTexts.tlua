@@ -1,7 +1,7 @@
 ---Texts of the social moderation tabs (UI_ADMIN_SOCIAL_*) in every language, for the phone resources that show those
 ---tabs in their own admin panel (adminPanel/social/schema.lua merges them into the script's languages).
----@return table<string, table<string, string>> code -> key -> text
-exports("SocialAdminTexts", function()
+---Returns `code` (-> key -> text).
+exports("SocialAdminTexts", function(): table<string, table<string, string>>
     local out = {}
     for code, texts in pairs(config.langs) do
         local picked = {}

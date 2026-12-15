@@ -52,8 +52,8 @@ local function listPhoneItems(xPlayer: table): PhoneItemRef[]
     return list
 end
 
----@return table? item first phone item found by name
-local function findPhoneByName(xPlayer: table)
+---Returns `item` (first phone item found by name).
+local function findPhoneByName(xPlayer: table): table?
     for _, itemName in ipairs(config.phoneItemNames) do
         local item: table? = tgiLib.getItemByName(xPlayer, itemName)
         if item and (item.amount or item.count or 0) > 0 then
@@ -195,8 +195,8 @@ end
 
 ---Makes sure the session runs on a phone item the player still carries, picking the
 ---first one found when the last used phone is gone.
----@return boolean ok, string? errorKey notify key when the phone can not open
-function PhoneSession:ensureItem()
+---Returns `ok`, `errorKey` (notify key when the phone can not open).
+function PhoneSession:ensureItem(): boolean, string?
     if not config.usePhoneItem then return true end
     if not itemMetadataMode() then
         local item = findPhoneByName(self.xPlayer)
@@ -257,8 +257,8 @@ end
 
 ---Binds an account to this session's phone (writes the device store).
 ---A SIM physically inside this phone stays in it across logins, so does the phone uid.
----@return boolean attached false when the phone item is gone
-function PhoneSession:attachAccount(account: PhoneAccount)
+---Returns `attached` (false when the phone item is gone).
+function PhoneSession:attachAccount(account: PhoneAccount): boolean
     if not self:checkItem() then return false end
     account:ensureNumber()
     local existing = ActiveDeviceStore:get(self)
@@ -282,8 +282,8 @@ function PhoneSession:attachAccount(account: PhoneAccount)
 end
 
 ---Removes the account from this phone (the account itself stays); the phone goes back to setup.
----@return boolean erased
-function PhoneSession:eraseAccount()
+---Returns `erased`.
+function PhoneSession:eraseAccount(): boolean
     if not ActiveDeviceStore:unlink(self) then return false end
     self.account = nil
     self.activeChat = nil
@@ -294,8 +294,8 @@ function PhoneSession:eraseAccount()
 end
 
 ---The number this phone currently answers to.
----@return string? number nil in SIM mode while no SIM (or a disabled SIM) is inserted
-function PhoneSession:getNumber()
+---Returns `number` (nil in SIM mode while no SIM (or a disabled SIM) is inserted).
+function PhoneSession:getNumber(): string?
     if config.simCard.active then
         if self.simDisabled then return nil end
         return self.simNumber
@@ -304,8 +304,8 @@ function PhoneSession:getNumber()
 end
 
 ---Resolves where a contact store physically lives for this session.
----@return string? ownerType, string? ownerKey nil when the store is not available
-function PhoneSession:getContactOwner(store: PhoneContactStore)
+---Returns `ownerType`, `ownerKey` (nil when the store is not available).
+function PhoneSession:getContactOwner(store: PhoneContactStore): string?, string?
     if store == "sim" then
         if not config.simCard.active or not self.simNumber or self.simDisabled then return nil end
         return "sim", self.simNumber
@@ -347,8 +347,8 @@ end
 
 ---Inserts/removes a SIM card in this phone (device store + account mirror).
 ---A locked phone never touches the account mirror: that belongs to the account's active phone.
----@return boolean written false when the phone item is gone
-function PhoneSession:setSim(simNumber: string|nil, simGen: number|nil)
+---Returns `written` (false when the phone item is gone).
+function PhoneSession:setSim(simNumber: string|nil, simGen: number|nil): boolean
     local generation = simNumber and (simGen or 1) or nil
     if not ActiveDeviceStore:updateSim(self, simNumber, generation) then return false end
     self.simNumber = simNumber
@@ -372,14 +372,14 @@ function PhoneSession:hasSim(): boolean
     return config.simCard.active and self.simNumber ~= nil
 end
 
----@return { number: string, disabled: boolean }? sim card block for the NUI
-function PhoneSession:getSimPayload()
+---Returns `sim` (card block for the NUI).
+function PhoneSession:getSimPayload(): { number: string, disabled: boolean }?
     if not config.simCard.active or not self.simNumber then return nil end
     return { number = self.simNumber, disabled = self.simDisabled }
 end
 
----@return table payload for the NUI "phoneState" event
-function PhoneSession:buildUiPayload()
+---Returns `payload` (for the NUI "phoneState" event).
+function PhoneSession:buildUiPayload(): table
     if self.status == "setup" or not self.account then
         return { status = "setup", itemName = self.itemName }
     end
@@ -432,8 +432,8 @@ function Sessions.getReady(source: number): PhoneSession?
     return session
 end
 
----@return PhoneSession? session nil when the player can not be resolved
-function Sessions.getOrCreate(source: number)
+---Returns `session` (nil when the player can not be resolved).
+function Sessions.getOrCreate(source: number): PhoneSession?
     local session = currentSession(source, false)
     if session then return session end
 
@@ -462,8 +462,8 @@ end
 
 ---A SIM was replaced at the store: every phone still running an older copy of
 ---that number loses service on the spot (the card stays in, shown as disabled).
----@param generation number the generation that stays valid
-function Sessions.disableSimCopies(number: string, generation)
+---`generation`: the generation that stays valid.
+function Sessions.disableSimCopies(number: string, generation: number)
     for source, session in pairs(Sessions.bySource) do
         if session.status == "ready" and session.simNumber == number and (session.simGen or 1) ~= generation and not session.simDisabled then
             session.simDisabled = true

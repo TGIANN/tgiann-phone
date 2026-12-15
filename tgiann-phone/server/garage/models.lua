@@ -3,11 +3,14 @@ local GarageUtil = __tlua['tgiann-phone/server/garage/util'].GarageUtil;
 
 local GarageModels = {} __tlua_m.GarageModels = GarageModels;
 
----@class GarageModelInfo
----@field model string spawn name
----@field label? string
----@field brand? string
----@field type? string CreateVehicleServerSetter type when the framework knows it
+
+
+
+
+
+
+
+
 
 
 
@@ -71,9 +74,9 @@ local function ensure()
     return built
 end
 
----@param hash any model hash from props or a hash column
----@param nameHint? string spawn name column when the framework stores it
----@return number? hash, string model, string? label, string? brand
+---`hash`: model hash from props or a hash column.
+---`nameHint`: spawn name column when the framework stores it.
+---Returns `hash`, `model`, `label`, `brand`.
 function GarageModels.resolve(hash, nameHint)
     local idx = ensure()
     local info
@@ -88,7 +91,7 @@ function GarageModels.resolve(hash, nameHint)
     return signed, model, nil, nil
 end
 
----@return string vehicleType
+---Returns `vehicleType`.
 function GarageModels.spawnType(hash)
     local info = ensure().byHash[GarageUtil.hash(hash) or 0]
     return info and info.type or "automobile"

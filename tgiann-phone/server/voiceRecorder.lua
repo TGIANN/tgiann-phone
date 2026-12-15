@@ -16,7 +16,7 @@ local recording = {}
 local VoiceMemos = {} __tlua_m.VoiceMemos = VoiceMemos;
 
 ---Files a stored recording in the account's Voice Recorder app (nil when the list is full).
----@param duration number? ms
+---`duration`: ms.
 function VoiceMemos.insert(accountId, name, url, duration)
     local count = MySQL.scalar.await("SELECT COUNT(*) FROM tgiann_phone_voice_memos WHERE account_id = ?", { accountId })
     if count >= config.voiceRecorder.maxRecordings then return nil end
@@ -95,7 +95,7 @@ lib.callback.register("tgiann-phone:voiceList", function(source, data)
     return { memos = memos, folders = folders, hasMore = hasMore }
 end)
 
----@return string? errorKey
+---Returns `errorKey`.
 local function captureBusy(source)
     if recording[source] then return "UI_VR_ERR_BUSY" end
     local call = Calls.bySource(source)

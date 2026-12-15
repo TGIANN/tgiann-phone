@@ -145,7 +145,7 @@ local clipLength = {}
 -- dict -> game time before which a failed dict is not requested again
 local failedDicts = {}
 
----@param timeout? number ms, ox_lib's default (30 s) when nil
+---`timeout`: ms, ox_lib's default (30 s) when nil.
 local function loadDict(dict, timeout)
     if loadedDicts[dict] then return true end
     if (failedDicts[dict] or 0) > GetGameTimer() then return false end
@@ -167,7 +167,7 @@ local function releaseDicts()
     loadedDicts = {}
 end
 
----@return number ms 0 when the clip is missing
+---Returns `ms` (0 when the clip is missing).
 local function clipMs(dict, clip)
     if not clip then return 0 end
     local key = dict .. "/" .. clip
@@ -233,7 +233,7 @@ local function selfiePoseClip(state)
 end
 
 ---Looped clip of a state: its clip in the closest set that has it, else the reading pose of the same set.
----@return string? dict, string? clip
+---Returns `dict`, `clip`.
 local function baseOf(state)
     local own = selfiePoseClip(state)
     if own then return POSE_DICT, own end
@@ -261,10 +261,9 @@ local function clipOf(clip)
     return type(clip) == "string" and clip ~= "" and clip or false
 end
 
----@param from string posture
----@param to string posture
----@return string? posture whose set holds the clip
----@return string|false|nil clip
+---`from`: posture.
+---`to`: posture.
+---Returns `posture` (whose set holds the clip), `clip`.
 local function transitionOf(from, to)
     if from == to then return nil, nil end
     if from == "none" then return to, clipOf(pose(to).enter) end
@@ -340,7 +339,7 @@ local function isBusyMoving(ped)
         or IsPedGettingIntoAVehicle(ped) or GetIsTaskActive(ped, 2)
 end
 
----@param netIds number[]|false the phone first, then the stick parts it hangs on
+---`netIds`: the phone first, then the stick parts it hangs on.
 local function reportProp(netIds)
     if not netIds and not prop.reported then return end
     prop.reported = netIds ~= false
@@ -467,7 +466,7 @@ local function slideStick()
     end)
 end
 
----@return number entity 0 when it could not be made
+---Returns `entity` (0 when it could not be made).
 local function makeProp(hash)
     local coords = GetEntityCoords(cache.ped)
     local entity = CreateObject(hash, coords.x, coords.y, coords.z, true, true, false)
@@ -683,10 +682,8 @@ function PhoneAnimations.resetPoses()
     PhoneCamera.refreshButtons()
 end
 
----@return boolean available the assets resource has the poses, the phone in hand plays animations and no other script
+---Returns `available` (the assets resource has the poses, the phone in hand plays animations and no other script), `poses`, `current`.
 ---set the selfie pose
----@return string[] poses
----@return string|false current
 function PhoneAnimations.selfiePoses()
     return cfg.active == true and not overrides.selfie and DoesAnimDictExist(POSE_DICT), SELFIE_POSES, selfiePose
 end

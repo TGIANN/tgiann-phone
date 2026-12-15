@@ -38,28 +38,28 @@ interface SignalZone { type: string, x: number, y: number, z: number, radius?: n
 local settings: { interiorPenalty: number, towers: SignalTower[], zones: SignalZone[] } = { interiorPenalty = 1, towers = {}, zones = {} }
 
 ---Ring radius where the bars drop below `bars`
----@param bars number 1-4
-local function ringRadius(tower: { full: number, max: number }, bars): number
+---`bars`: 1-4.
+local function ringRadius(tower: { full: number, max: number }, bars: number): number
     return tower.full + (tower.max - tower.full) * (4 - bars) / 3
 end
 
----@return number bars 0-4
-local function towerBars(distance: number, tower: { full: number, max: number })
+---Returns `bars` (0-4).
+local function towerBars(distance: number, tower: { full: number, max: number }): number
     if distance <= tower.full then return 4 end
     if distance >= tower.max then return 0 end
     return 3 - math.floor((distance - tower.full) / (tower.max - tower.full) * 3)
 end
 
----@return vector3? origin of the interior the player is in
-local function interiorOrigin()
+---Returns `origin` (of the interior the player is in).
+local function interiorOrigin(): vector3?
     local interior = GetInteriorFromEntity(cache.ped)
     if interior == 0 then return nil end
     local origin = GetInteriorLocationAndNamehash(interior)
     return origin
 end
 
----@return number bars 0-4
-local function measure()
+---Returns `bars` (0-4).
+local function measure(): number
     local coords = GetEntityCoords(cache.ped)
     local best = 0
     for _, tower in ipairs(settings.towers) do
@@ -131,9 +131,9 @@ local function nameBlip(blip: number, label: string)
     EndTextCommandSetBlipName(blip)
 end
 
----@param x number left edge
----@param y number cell centre
-local function addCoverageRun(x, y, width: number, bars: number)
+---`x`: left edge.
+---`y`: cell centre.
+local function addCoverageRun(x: number, y: number, width: number, bars: number)
     local blip = AddBlipForArea(x + width / 2, y, 0.0, width, COVERAGE_CELL)
     SetBlipColour(blip, BAR_COLORS[bars].blip)
     SetBlipAlpha(blip, 110)
@@ -143,10 +143,8 @@ local function addCoverageRun(x, y, width: number, bars: number)
 end
 
 ---Best tower bars of every pause map square; each tower only walks the squares inside its range
----@return table<number, number> best bars by square index
----@return number cols
----@return number rows
-local function coverageGrid()
+---Returns `best` (bars by square index), `cols`, `rows`.
+local function coverageGrid(): table<number, number>, number, number
     local area = COVERAGE_AREA
     local cols = math.ceil((area.maxX - area.minX) / COVERAGE_CELL)
     local rows = math.ceil((area.maxY - area.minY) / COVERAGE_CELL)
@@ -407,8 +405,8 @@ local function editorTexts(): table<string, string>
 end
 
 ---The point a write puts its place at, read in this game (ground height, interior, street name)
----@return table payload
-local function writePayload(values: table)
+---Returns `payload`.
+local function writePayload(values: table): table
     local payload = {
         key = values.key, kind = values.kind, type = values.type, label = values.label,
         fullRange = values.fullRange, maxRange = values.maxRange, radius = values.radius, penalty = values.penalty,

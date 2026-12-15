@@ -35,8 +35,8 @@ function PhoneExports.numberOfSource(source: any): string?
     return session and session:getNumber() or nil
 end
 
----@return string|false number, string|false name
-function PhoneExports.currentPhone(source: number)
+---Returns `number`, `name`.
+function PhoneExports.currentPhone(source: number): string|false, string|false
     local session = Sessions.bySource[source]
     if not session or session.status ~= "ready" or not session.account then return false, false end
     return session:getNumber() or false, session:getDisplayName() or false
@@ -83,9 +83,9 @@ end
 
 ---Phone number of a player (online source) or a character (identifier, works offline).
 ---A number is always a player source and a string always an identifier, so a numeric citizenid never hits a source.
----@param target number|string player source or character identifier
----@return string? phoneNumber
-local function getPhoneNumber(target)
+---`target`: player source or character identifier.
+---Returns `phoneNumber`.
+local function getPhoneNumber(target: number|string): string?
     if type(target) == "number" then
         return PhoneExports.isOnline(target) and PhoneExports.numberOfSource(target) or nil
     end
@@ -96,9 +96,9 @@ PhoneExports.getPhoneNumber = getPhoneNumber
 Export("GetPhoneNumber", getPhoneNumber)
 
 ---Phone number of a character by identifier, online or offline; takes sequential numeric citizenids too.
----@param identifier string|number character identifier
----@return string? phoneNumber
-local function getPhoneNumberByIdentifier(identifier)
+---`identifier`: character identifier.
+---Returns `phoneNumber`.
+local function getPhoneNumberByIdentifier(identifier: string|number): string?
     if type(identifier) == "number" then
         local integer = math.tointeger(identifier)
         if not integer then return nil end
@@ -110,8 +110,8 @@ end
 Export("GetPhoneNumberByIdentifier", getPhoneNumberByIdentifier)
 
 ---First online player whose phone answers to the number.
----@return number? source
-local function getSourceByNumber(phoneNumber: string|number)
+---Returns `source`.
+local function getSourceByNumber(phoneNumber: string|number): number?
     local number = PhoneExports.digits(phoneNumber)
     if not number then return nil end
     return PhoneExports.sourcesOfNumber(number)[1]
@@ -131,8 +131,8 @@ PhoneExports.hasPhone = hasPhone
 Export("HasPhone", hasPhone)
 
 ---Settings of the phone account behind a number (pin and face ids left out).
----@return PhoneSettings? settings
-local function getPhoneSettings(phoneNumber: string|number)
+---Returns `settings`.
+local function getPhoneSettings(phoneNumber: string|number): PhoneSettings?
     local account = PhoneExports.accountOfNumber(phoneNumber)
     if not account then return nil end
     local settings = {}
@@ -153,8 +153,8 @@ PhoneExports.isFlightModeOn = isFlightModeOn
 Export("IsFlightModeOn", isFlightModeOn)
 
 ---Signs the account out of every online phone answering to the number (the account itself stays).
----@return boolean ok, number[]|string resetSourcesOrError
-local function factoryResetPhone(phoneNumber: string|number)
+---Returns `ok`, `resetSourcesOrError`.
+local function factoryResetPhone(phoneNumber: string|number): boolean, number[]|string
     local number = PhoneExports.digits(phoneNumber)
     if not number then return false, "UI_DEVICE_ACTION_FAILED" end
     local reset = {}
@@ -213,8 +213,8 @@ PhoneExports.getActivePhoneItem = getActivePhoneItem
 Export("GetActivePhoneItem", getActivePhoneItem)
 
 ---What a phone item holds, read from its metadata (item mode): formatted number, account email and profile name.
----@param metadata table phone item metadata
-local function getPhoneItemInfo(metadata): { number?: string, email?: string, name?: string, hasSim: boolean, setUp: boolean }?
+---`metadata`: phone item metadata.
+local function getPhoneItemInfo(metadata: table): { number?: string, email?: string, name?: string, hasSim: boolean, setUp: boolean }?
     if type(metadata) ~= "table" then return nil end
     local account = metadata.id and Accounts.getById(metadata.id) or nil
     local number = config.simCard.active and metadata.sim or (account and account.phoneNumber) or metadata.number

@@ -12,8 +12,8 @@ export local SocialApp = Class("SocialApp")
 ---@type table<string, SocialApp>
 SocialApp.instances = {}
 
----@param app string unique app id, becomes the `app` column
-function SocialApp:constructor(app, hooks: SocialHooks, owner: string)
+---`app`: unique app id, becomes the `app` column.
+function SocialApp:constructor(app: string, hooks: SocialHooks, owner: string)
     self.app = app
     self.hooks = hooks
     self.owner = owner
@@ -35,9 +35,9 @@ function SocialApp.limitsOf(app: string): SocialLimits
 end
 
 ---Hands a social notification to the app (in its own thread, the caller does not wait). Self actions and blocked pairs are skipped.
----@param receiverId number receiver profile id
----@param post? { id: number } the post the notification points at
-function SocialApp:notify(receiverId, kind: SocialNotificationKind, actor: SocialProfileRow, post)
+---`receiverId`: receiver profile id.
+---`post`: the post the notification points at.
+function SocialApp:notify(receiverId: number, kind: SocialNotificationKind, actor: SocialProfileRow, post?: { id: number })
     if not self.hooks.notify or not receiverId or receiverId == actor.id then return end
     CreateThread(function()
         if SocialBlocks.eitherBlocked(self.app, receiverId, actor.id) then return end
@@ -52,8 +52,8 @@ function SocialApp.notifyProfile(app: string, receiverId: number, kind: SocialNo
 end
 
 ---Image link check of the app (`imageAllowed` hook): http(s) or a tgiann-phone TGI Avatar code by default.
----@return string? url "" clears, nil means refused
-function SocialApp.imageAllowed(app: string, url: any)
+---Returns `url` ("" clears, nil means refused).
+function SocialApp.imageAllowed(app: string, url: any): string?
     local instance = SocialApp.instances[app]
     if instance and instance.hooks.imageAllowed then return instance.hooks.imageAllowed(url) end
     if type(url) ~= "string" then return nil end
@@ -63,8 +63,8 @@ function SocialApp.imageAllowed(app: string, url: any)
     return url:match("^https?://") and url or nil
 end
 
----@return number epoch ms
-function SocialApp.now()
+---Returns `epoch` (ms).
+function SocialApp.now(): number
     return os.time() * 1000
 end
 

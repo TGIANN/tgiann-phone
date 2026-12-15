@@ -43,7 +43,7 @@ function Accounts.getByNumber(phoneNumber)
     return fromRow(row)
 end
 
----@return PhoneAccount? account, string? errorLangKey
+---Returns `account`, `errorLangKey`.
 function Accounts.register(email, password)
     email = email:lower()
     if Accounts.getByEmail(email) then
@@ -87,7 +87,7 @@ function Accounts.register(email, password)
     return account
 end
 
----@return PhoneAccount? account, string? errorLangKey
+---Returns `account`, `errorLangKey`.
 function Accounts.authenticate(email, password)
     local account = Accounts.getByEmail(email)
     if not account or not account:verifyPassword(password) then

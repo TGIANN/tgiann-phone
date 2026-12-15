@@ -57,9 +57,7 @@ end
 
 ---ai-core: one transfer with both ledger rows to an online receiver, straight into a stored character's bank otherwise
 ---(no payout waits for the phone). The open bank apps follow ai-core's money changes.
----@return boolean ok
----@return string? errorKey
----@return { citizenid: string, name: string, number: string }? target
+---Returns `ok`, `errorKey`, `target`.
 local function sendAiCore(session, target, amount)
     local senderName = session:getDisplayName()
     local reason = t("MONEY_LEDGER_TRANSFER", senderName, target.name):sub(1, 64)
@@ -85,9 +83,7 @@ local function sendAiCore(session, target, amount)
 end
 
 ---Sends `amount` from the session's bank money to the holder of `number`. Returns a lang key on failure.
----@return boolean ok
----@return string? errorKey
----@return { citizenid: string, name: string, number: string }? target
+---Returns `ok`, `errorKey`, `target`.
 function PhoneMoney.send(session, number, amount, note)
     amount = math.floor(tonumber(amount) or 0)
     if amount < 1 or amount > config.money.maxTransfer then return false, "UI_MONEY_BAD_AMOUNT" end

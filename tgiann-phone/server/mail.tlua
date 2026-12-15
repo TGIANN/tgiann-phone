@@ -78,8 +78,8 @@ local function fail(errorKey: string): { ok: boolean, error: string }
     return { ok = false, error = errorKey }
 end
 
----@return string? address, string? localPart
-local function normalizeAddress(value: any)
+---Returns `address`, `localPart`.
+local function normalizeAddress(value: any): string?, string?
     if type(value) ~= "string" then return nil end
     local address = trim(value):lower()
     if not address:find("@", 1, true) then address = address .. "@" .. DOMAIN end
@@ -290,8 +290,8 @@ local function toMail(row: table): Mail
     }
 end
 
----@return string[]? urls, string? errorKey
-local function sanitizeAttachments(list: any, strict: boolean)
+---Returns `urls`, `errorKey`.
+local function sanitizeAttachments(list: any, strict: boolean): string[]?, string?
     local urls = {}
     if list == nil then return urls end
     if type(list) ~= "table" then
@@ -345,8 +345,8 @@ local function mailboxDisplayName(address: string, localPart: string): string
     return localPart
 end
 
----@return string sender, string senderName, boolean isMailbox
-local function resolveScriptSender(from: any)
+---Returns `sender`, `senderName`, `isMailbox`.
+local function resolveScriptSender(from: any): string, string, boolean
     local address, localPart
     if type(from) == "string" and from:find("@", 1, true) then
         address, localPart = normalizeAddress(from)
@@ -386,8 +386,8 @@ local function purgeOrphans(mailIds: number[])
     )
 end
 
----@return boolean ok, number|string idOrError, MailSummary? copy
-local function deliver(data: MailSendData, player?: { source: number, address: string, accountId: number })
+---Returns `ok`, `idOrError`, `copy`.
+local function deliver(data: MailSendData, player?: { source: number, address: string, accountId: number }): boolean, number|string, MailSummary?
     local strict = player ~= nil
     local to = normalizeAddress(data.to)
     if not to or not addressExists(to) then return false, "UI_MAIL_ERR_NO_RECIPIENT" end
@@ -495,17 +495,17 @@ local function deliver(data: MailSendData, player?: { source: number, address: s
     return true, id, sentCopy or inboxCopy
 end
 
----@return boolean ok, number|string idOrError
-function MailService.send(data: MailSendData)
+---Returns `ok`, `idOrError`.
+function MailService.send(data: MailSendData): boolean, number|string
     if not PhoneApps.isEnabled("mail") then return false, "UI_MAIL_ERR_DISABLED" end
     if type(data) ~= "table" then return false, "UI_MAIL_ERR_FAILED" end
     local ok, result = deliver(data, nil)
     return ok, result
 end
 
----@param address any full address or local part
----@return boolean ok, string? reason UI_MAIL_ERR_* lang key
-function MailService.createAccount(address, password: any)
+---`address`: full address or local part.
+---Returns `ok`, `reason` (UI_MAIL_ERR_* lang key).
+function MailService.createAccount(address: any, password: any): boolean, string?
     local normalized = normalizeNewAddress(address)
     if not normalized then return false, "UI_MAIL_ERR_INVALID_ADDRESS" end
     if not isValidPassword(password) then return false, "UI_MAIL_ERR_INVALID_PASSWORD" end
@@ -529,8 +529,8 @@ function MailService.normalizeAddress(value: any): string?
     return (normalizeAddress(value))
 end
 
----@param address string normalized address
-function MailService.addressExists(address): boolean
+---`address`: normalized address.
+function MailService.addressExists(address: string): boolean
     return addressExists(address)
 end
 

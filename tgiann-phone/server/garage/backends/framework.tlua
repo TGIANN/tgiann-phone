@@ -9,8 +9,8 @@ export local GarageFramework = {}
 
 local JG = "jg-advancedgarages"
 
----@return string tableName, string ownerColumn, string propsColumn
-local function tableOf()
+---Returns `tableName`, `ownerColumn`, `propsColumn`.
+local function tableOf(): string, string, string
     if config.qbx or config.framework == "qb" then return "player_vehicles", "citizenid", "mods" end
     return "owned_vehicles", "owner", "vehicle"
 end

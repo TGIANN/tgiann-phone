@@ -38,19 +38,19 @@ end
 local settings = { interiorPenalty = 1, towers = {}, zones = {} }
 
 ---Ring radius where the bars drop below `bars`
----@param bars number 1-4
+---`bars`: 1-4.
 local function ringRadius(tower, bars)
     return tower.full + (tower.max - tower.full) * (4 - bars) / 3
 end
 
----@return number bars 0-4
+---Returns `bars` (0-4).
 local function towerBars(distance, tower)
     if distance <= tower.full then return 4 end
     if distance >= tower.max then return 0 end
     return 3 - math.floor((distance - tower.full) / (tower.max - tower.full) * 3)
 end
 
----@return vector3? origin of the interior the player is in
+---Returns `origin` (of the interior the player is in).
 local function interiorOrigin()
     local interior = GetInteriorFromEntity(cache.ped)
     if interior == 0 then return nil end
@@ -58,7 +58,7 @@ local function interiorOrigin()
     return origin
 end
 
----@return number bars 0-4
+---Returns `bars` (0-4).
 local function measure()
     local coords = GetEntityCoords(cache.ped)
     local best = 0
@@ -131,8 +131,8 @@ local function nameBlip(blip, label)
     EndTextCommandSetBlipName(blip)
 end
 
----@param x number left edge
----@param y number cell centre
+---`x`: left edge.
+---`y`: cell centre.
 local function addCoverageRun(x, y, width, bars)
     local blip = AddBlipForArea(x + width / 2, y, 0.0, width, COVERAGE_CELL)
     SetBlipColour(blip, BAR_COLORS[bars].blip)
@@ -143,9 +143,7 @@ local function addCoverageRun(x, y, width, bars)
 end
 
 ---Best tower bars of every pause map square; each tower only walks the squares inside its range
----@return table<number, number> best bars by square index
----@return number cols
----@return number rows
+---Returns `best` (bars by square index), `cols`, `rows`.
 local function coverageGrid()
     local area = COVERAGE_AREA
     local cols = math.ceil((area.maxX - area.minX) / COVERAGE_CELL)
@@ -407,7 +405,7 @@ local function editorTexts()
 end
 
 ---The point a write puts its place at, read in this game (ground height, interior, street name)
----@return table payload
+---Returns `payload`.
 local function writePayload(values)
     local payload = {
         key = values.key, kind = values.kind, type = values.type, label = values.label,

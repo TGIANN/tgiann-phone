@@ -13,7 +13,7 @@ local function contactList()
     return type(result) == "table" and result.ok and result.contacts or {}
 end
 
----@return PhoneContact? contact nil when no contact has this number
+---Returns `contact` (nil when no contact has this number).
 local function getContact(number)
     local wanted = digits(number)
     if wanted == "" then return nil end
@@ -23,8 +23,7 @@ local function getContact(number)
     return nil
 end
 
----@return boolean ok
----@return string? errKey
+---Returns `ok`, `errKey`.
 local function saveContact(payload)
     local result = lib.callback.await("tgiann-phone:contactSave", false, payload)
     if type(result) ~= "table" or not result.ok then
@@ -34,9 +33,8 @@ local function saveContact(payload)
     return true
 end
 
----@param data { name?: string, number: string|number, email?: string, notes?: string } saved to the account's contacts, name falls back to the number
----@return boolean ok
----@return string? errKey
+---`data`: saved to the account's contacts, name falls back to the number.
+---Returns `ok`, `errKey`.
 local function addContact(data)
     if type(data) ~= "table" or digits(data.number) == "" then return false, "UI_CT_SAVE_FAILED" end
     local number = digits(data.number)
@@ -49,10 +47,9 @@ local function addContact(data)
     })
 end
 
----@param number string|number number of the contact to change
----@param data { name?: string, number?: string|number, email?: string, notes?: string } fields left out keep their value
----@return boolean ok
----@return string? errKey
+---`number`: number of the contact to change.
+---`data`: fields left out keep their value.
+---Returns `ok`, `errKey`.
 local function updateContact(number, data)
     if type(data) ~= "table" then return false, "UI_CT_SAVE_FAILED" end
     local contact = getContact(number)
@@ -68,7 +65,7 @@ local function updateContact(number, data)
     return saveContact(payload)
 end
 
----@return boolean ok
+---Returns `ok`.
 local function removeContact(number)
     local contact = getContact(number)
     if not contact then return false end

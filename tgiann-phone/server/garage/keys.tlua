@@ -3,20 +3,20 @@ export local GarageKeys = {}
 
 local QBX_GRANT_TTL = 30000
 
----@return string? resource name of the key script in use (tgiann-lib's choice under the phone's garage setting)
-function GarageKeys.system()
+---Returns `resource` (name of the key script in use (tgiann-lib's choice under the phone's garage setting)).
+function GarageKeys.system(): string?
     return tgiLib.VehicleKeySystem(config.garage.keys)
 end
 
----@param plate string normalised plate
-function GarageKeys.has(source: number, plate, entity?: number): boolean
+---`plate`: normalised plate.
+function GarageKeys.has(source: number, plate: string, entity?: number): boolean
     return tgiLib.HasVehicleKey(source, plate, entity, config.garage.keys)
 end
 
 ---Gives a player keys of a vehicle (share without realparking).
----@param plate string normalised plate
----@param entity? number needed by qbx_vehiclekeys
-function GarageKeys.give(source: number, plate, entity): boolean
+---`plate`: normalised plate.
+---`entity`: needed by qbx_vehiclekeys.
+function GarageKeys.give(source: number, plate: string, entity?: number): boolean
     return tgiLib.GiveVehicleKeyTo(source, plate, entity, "temporary", config.garage.keys)
 end
 

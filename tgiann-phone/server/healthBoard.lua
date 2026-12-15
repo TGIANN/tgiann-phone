@@ -11,14 +11,14 @@ local METRICS = { steps = "steps", kcal = "kcal", walk = "walk_m" }
 
 local cache = {}
 
----@return string where, any[] params
+---Returns `where`, `params`.
 local function rangeWhere(range)
     if range == "day" then return "d.`day` = ?", { os.date("%Y-%m-%d") } end
     if range == "week" then return "d.`day` >= ?", { os.date("%Y-%m-%d", os.time() - 6 * 86400) } end
     return "1 = 1", {}
 end
 
----@return string name, string? avatar
+---Returns `name`, `avatar`.
 local function profileOf(settings, fallback)
     local s = type(settings) == "string" and json.decode(settings) or {}
     if type(s) ~= "table" then s = {} end

@@ -30,8 +30,8 @@ end
 
 ---Turns the call into a voicemail session for its owner: the greeting plays
 ---on their phone, the recording starts when the UI reports the tone.
----@param target string number the message is for
-function Voicemail.start(call: PhoneCall, target)
+---`target`: number the message is for.
+function Voicemail.start(call: PhoneCall, target: string)
     call.status = "voicemail"
     call.voicemail = { ["for"] = target, recording = false }
     CallVoice.releaseAll(call)
@@ -59,8 +59,8 @@ function Voicemail.record(call: PhoneCall, source: number): boolean
     return true
 end
 
----@param duration number ms
-local function save(toNumber: string, fromNumber: string, url: string, duration)
+---`duration`: ms.
+local function save(toNumber: string, fromNumber: string, url: string, duration: number)
     local id = MySQL.insert.await(
         "INSERT INTO tgiann_phone_voicemails (number, from_number, url, duration, created_at, listened) VALUES (?, ?, ?, ?, ?, 0)",
         { toNumber, fromNumber, url:sub(1, MAX_URL), duration, os.time() * 1000 }
@@ -106,8 +106,8 @@ local function toVoicemail(row: table): PhoneVoicemail
     }
 end
 
----@return string? number
-local function numberOf(source: number)
+---Returns `number`.
+local function numberOf(source: number): string?
     local session = Sessions.getReady(source)
     if not session then return nil end
     return session:getNumber()

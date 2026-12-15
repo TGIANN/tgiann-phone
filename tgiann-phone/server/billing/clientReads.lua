@@ -65,7 +65,7 @@ local function forget(cache, key)
     end
 end
 
----@param result table packed return values
+---`result`: packed return values.
 local function remember(cache, key, result)
     forget(cache, key)
     cache.values[key] = result
@@ -88,8 +88,8 @@ function BillingReads.dropReadCache(invoice)
     end
 end
 
----@param fallback fun(): ... what the caller gets when billing is off or the player is unknown
----@param normalize fun(...: any): any the one argument the handler gets, also the cache key
+---`fallback`: what the caller gets when billing is off or the player is unknown.
+---`normalize`: the one argument the handler gets, also the cache key.
 local function register(name, fallback, normalize, handler)
     lib.callback.register(name, function(source, ...)
         if not PhoneApps.isEnabled("billing") then return fallback() end

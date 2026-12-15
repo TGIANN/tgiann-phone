@@ -18,10 +18,10 @@ local SPAWN_WAIT = 5000
 local SPAWN_TOLERANCE = 40.0
 local BUSY_STALE_MS = 60000
 
----@type table<string, number> citizenid -> game timer the lock expires
-local busyCitizens = {}
----@type table<string, number> plate -> game timer the lock expires
-local busyPlates = {}
+---citizenid -> game timer the lock expires.
+local busyCitizens: table<string, number> = {}
+---plate -> game timer the lock expires.
+local busyPlates: table<string, number> = {}
 
 local function isBusy(map: table<string, number>, key: string): boolean
     local expires = map[key]
@@ -48,8 +48,8 @@ local function requestSpawnPoint(source: number): { x: number, y: number, z: num
     return { x = x, y = y, z = z, h = h }
 end
 
----@return number? entity
-local function spawnVehicle(source: number, entry: GarageEntry, point: { x: number, y: number, z: number, h: number })
+---Returns `entity`.
+local function spawnVehicle(source: number, entry: GarageEntry, point: { x: number, y: number, z: number, h: number }): number?
     local hash = entry.vehicle.hash
     local class = entry.modelClass
     local spawnType = (class == 8 or class == 13) and "bike" or GarageModels.spawnType(hash)

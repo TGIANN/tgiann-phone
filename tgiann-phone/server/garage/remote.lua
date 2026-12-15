@@ -8,7 +8,7 @@ local RATE_MS = 1500
 
 local ACTION_SETTING = { lock = "lock", unlock = "lock", lights = "lights", engine = "engine" }
 
----@type table<number, number> source -> game timer of the last action
+---source -> game timer of the last action.
 local lastAction = {}
 
 local function canControl(source, session, plate, entity)

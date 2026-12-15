@@ -25,8 +25,8 @@ local ATTEMPT_COOLDOWN_SECONDS = 60
 local EMAIL_DOMAIN_PATTERN = config.emailDomain:lower():gsub("%p", "%%%0")
 
 ---Local part of a lowercased email on the configured domain, nil when the shape is wrong.
----@return string? email, string? localPart
-local function splitEmail(email: any)
+---Returns `email`, `localPart`.
+local function splitEmail(email: any): string?, string?
     if type(email) ~= "string" or #email > 80 then return nil end
     email = email:lower()
     local localPart = email:match("^([%w%._%-]+)@" .. EMAIL_DOMAIN_PATTERN .. "$")
@@ -35,8 +35,8 @@ local function splitEmail(email: any)
 end
 
 ---New accounts: same rules as the setup wizard (3 to 30 of a-z 0-9 . _ -, no leading/trailing or double dot).
----@return string? email lowercased
-local function normalizeNewEmail(email: any)
+---Returns `email` (lowercased).
+local function normalizeNewEmail(email: any): string?
     local normalized, localPart = splitEmail(email)
     if not normalized or not localPart then return nil end
     if #localPart < MIN_EMAIL_LOCAL or #localPart > MAX_EMAIL_LOCAL then return nil end
@@ -45,8 +45,8 @@ local function normalizeNewEmail(email: any)
 end
 
 ---Logins only need the basic shape so accounts made under older rules still sign in.
----@return string? email lowercased
-local function normalizeLoginEmail(email: any)
+---Returns `email` (lowercased).
+local function normalizeLoginEmail(email: any): string?
     return (splitEmail(email))
 end
 
@@ -133,8 +133,8 @@ end
 
 ---Image URL check shared by avatars and billing pictures: http(s) only (or a TGI Avatar code), and pasted links are
 ---held against config.avatarUrlBlacklist. Links produced by the phone's own upload skip the blacklist.
----@return string? url "" clears, nil means refused
-export function IsImageUrlAllowed(url: any)
+---Returns `url` ("" clears, nil means refused).
+export function IsImageUrlAllowed(url: any): string?
     if type(url) ~= "string" then return nil end
     if url == "" then return "" end
     url = url:sub(1, 255)
@@ -221,8 +221,8 @@ local function sanitizeCategoryList(list: any): string[]?
     return sanitized
 end
 
----@param fallback string action when the slot is missing or broken
-local function sanitizeActionSlot(value: any, fallback): table
+---`fallback`: action when the slot is missing or broken.
+local function sanitizeActionSlot(value: any, fallback: string): table
     if type(value) ~= "table" then value = {} end
     return {
         action = VALID_ACTION[value.action] and value.action or fallback,
@@ -396,9 +396,8 @@ local function sanitizeSettings(data: table<string, any>): table
     }
 end
 
----@param source number
----@param silent any true = pocket peek, no "no phone" notification
-lib.callback.register("tgiann-phone:requestOpen", function(source, silent): PhoneStatePayload?
+---`silent`: true = pocket peek, no "no phone" notification.
+lib.callback.register("tgiann-phone:requestOpen", function(source: number, silent: any): PhoneStatePayload?
     local session = Sessions.getOrCreate(source)
     if not session then return nil end
 
@@ -439,9 +438,7 @@ local function setupAccount(session: PhoneSession, source: number, login: boolea
     return { ok = true, state = session:buildUiPayload() }
 end
 
----@param source number
----@param data PhoneSetupAccountRequest
-lib.callback.register("tgiann-phone:setupAccount", function(source, data)
+lib.callback.register("tgiann-phone:setupAccount", function(source: number, data: PhoneSetupAccountRequest)
     local session = Sessions.get(source)
     if not session or session.status ~= "setup" or type(data) ~= "table" then
         return { ok = false, error = "UI_SETUP_ACCOUNT_FAILED" }
@@ -459,8 +456,8 @@ lib.callback.register("tgiann-phone:setupAccount", function(source, data)
 end)
 
 ---Password check of the locked phone's own account (Sign In Again / Erase Phone).
----@return PhoneSession? session, PhoneActionResult? failure
-local function verifyLockedDevice(source: number, data: any)
+---Returns `session`, `failure`.
+local function verifyLockedDevice(source: number, data: any): PhoneSession?, PhoneActionResult?
     local session = Sessions.get(source)
     if not session or session.status ~= "locked" or not session.account or type(data) ~= "table" then
         return nil, { ok = false, error = "UI_DEVICE_ACTION_FAILED" }
@@ -475,9 +472,7 @@ local function verifyLockedDevice(source: number, data: any)
     return session
 end
 
----@param source number
----@param data PhoneDevicePasswordRequest
-lib.callback.register("tgiann-phone:deviceSignIn", function(source, data)
+lib.callback.register("tgiann-phone:deviceSignIn", function(source: number, data: PhoneDevicePasswordRequest)
     local session, failure = verifyLockedDevice(source, data)
     if not session then return failure end
 
@@ -495,9 +490,7 @@ lib.callback.register("tgiann-phone:deviceSignIn", function(source, data)
     return result
 end)
 
----@param source number
----@param data PhoneDevicePasswordRequest
-lib.callback.register("tgiann-phone:deviceErase", function(source, data)
+lib.callback.register("tgiann-phone:deviceErase", function(source: number, data: PhoneDevicePasswordRequest)
     local session, failure = verifyLockedDevice(source, data)
     if not session then return failure end
 
@@ -646,9 +639,7 @@ lib.callback.register("tgiann-phone:tgiFaceRemove", function(source, data: any)
 end)
 
 ---Only for an account still in its first setup (a login to a set up account never runs it).
----@param source number
----@param data PhoneSetupCompleteRequest
-lib.callback.register("tgiann-phone:setupComplete", function(source, data)
+lib.callback.register("tgiann-phone:setupComplete", function(source: number, data: PhoneSetupCompleteRequest)
     local session = Sessions.getReady(source)
     if not session or type(data) ~= "table" or session.account:isSetupDone() then return { ok = false } end
 

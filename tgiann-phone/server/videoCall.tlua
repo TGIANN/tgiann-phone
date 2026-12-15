@@ -3,11 +3,11 @@
 import { Calls } from './classes/call'
 import { PhoneLib } from './phoneLib'
 
----@type table<number, number> call id -> lib video session id
-local sessions = {}
+---call id -> lib video session id.
+local sessions: table<number, number> = {}
 
----@return PhoneCall? call
-local function joinedIn(source: number)
+---Returns `call`.
+local function joinedIn(source: number): PhoneCall?
     local call = Calls.bySource(source)
     if not call or call.status ~= "active" then return nil end
     local p = call:participantOf(source)

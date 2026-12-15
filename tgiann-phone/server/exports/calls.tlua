@@ -54,8 +54,8 @@ local function toCallInfo(call: PhoneCall): PhoneCallInfo
 end
 
 ---Starts a call from a player to a number or a fixed line, optionally under another caller number.
----@return boolean ok, number|string callIdOrError
-local function startCall(playerId: number|string, target: string|number, options?: PhoneStartCallOptions)
+---Returns `ok`, `callIdOrError`.
+local function startCall(playerId: number|string, target: string|number, options?: PhoneStartCallOptions): boolean, number|string
     options = type(options) == "table" and options or {}
     local source = tonumber(playerId)
     if not source or not PhoneExports.isOnline(source) then return false, "UI_CALL_ERR_NO_PHONE" end
@@ -96,8 +96,8 @@ CallExports.getCall = getCall
 Export("GetCall", getCall)
 
 ---Whether the player is in a call (ringing included).
----@return boolean inCall, number? callId
-local function isInCall(source: number)
+---Returns `inCall`, `callId`.
+local function isInCall(source: number): boolean, number?
     local call = Calls.bySource(tonumber(source) or 0)
     if not call then return false end
     return true, call.id
@@ -106,8 +106,8 @@ CallExports.isInCall = isInCall
 Export("IsInCall", isInCall)
 
 ---Ends the player's call like the red button: declines, cancels or hangs up.
----@return boolean ok
-local function endCall(playerId: number|string)
+---Returns `ok`.
+local function endCall(playerId: number|string): boolean
     local source = tonumber(playerId)
     local call = source and Calls.bySource(source)
     if not call then return false end

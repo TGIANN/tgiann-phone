@@ -7,7 +7,7 @@ local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/shared/admin/main
 ---@field options table<string, { value: any, label: string }[]> option lists of checklist fields (source "options:<key>")
 local PhoneAdmin = { files = {}, tabs = {}, options = {} } __tlua_m.PhoneAdmin = PhoneAdmin;
 
----@param order number place in the sidebar, smaller first
+---`order`: place in the sidebar, smaller first.
 function PhoneAdmin.tab(order, tab)
     PhoneAdmin.tabs[#PhoneAdmin.tabs + 1] = { order = order, tab = tab }
 end

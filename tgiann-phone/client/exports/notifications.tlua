@@ -1,8 +1,8 @@
 import { RemovePhoneNotification } from '../notification'
 
----@param id number|string notification id; saved notifications (positive ids) are deleted from the account too
----@return boolean removed
-local function dismissNotification(id)
+---`id`: notification id; saved notifications (positive ids) are deleted from the account too.
+---Returns `removed`.
+local function dismissNotification(id: number|string): boolean
     local notificationId = tonumber(id)
     if not notificationId then return false end
     if notificationId > 0 then lib.callback.await("tgiann-phone:dismissNotifications", false, { notificationId }) end

@@ -17,9 +17,8 @@ function SocialProfiles.isPremium(row)
 end
 
 ---SQL condition (1/0) matching isPremium for a profiles alias.
----@param alias string profiles table alias
----@return string sql
----@return any[] params
+---`alias`: profiles table alias.
+---Returns `sql`, `params`.
 function SocialProfiles.premiumSql(app, alias)
     return __tlua['tgiann-phone-lib/server/social/plans'].SocialPlans.holdsSql(app, "premium", alias)
 end
@@ -56,9 +55,8 @@ function SocialProfiles.perksOf(row)
 end
 
 ---SQL condition (1/0): the author behind a profiles alias holds a badge whose replies are highlighted.
----@param alias string profiles table alias
----@return string sql
----@return any[] params
+---`alias`: profiles table alias.
+---Returns `sql`, `params`.
 function SocialProfiles.highlightSql(app, alias)
     local conditions, params = {}, {}
     for badge, toSql in pairs(BADGE_SQL) do
@@ -169,8 +167,7 @@ local function cleanImage(app, value)
 end
 
 ---Checks the fields of a new profile, the handle must be free.
----@return { handle: string, name: string, avatar: string? }? fields
----@return string? error
+---Returns `fields`, `error`.
 function SocialProfiles.validateNew(app, data)
     if type(data) ~= "table" then return nil, "UI_SOCIAL_MSG_FAILED" end
     local handle = SocialProfiles.cleanHandle(app, data.handle)
@@ -183,9 +180,8 @@ function SocialProfiles.validateNew(app, data)
     return { handle = handle, name = name, avatar = avatar ~= "" and avatar or nil }
 end
 
----@param data { handle: string, displayName: string, avatarUrl?: string, password?: string, email?: string } password and email already validated
----@return SocialProfileRow? row
----@return string? error
+---`data`: password and email already validated.
+---Returns `row`, `error`.
 function SocialProfiles.create(app, accountId, data)
     local fields, err = SocialProfiles.validateNew(app, data)
     if not fields then return nil, err end
@@ -198,14 +194,14 @@ function SocialProfiles.create(app, accountId, data)
     return SocialProfiles.getById(app, id)
 end
 
----@param email any normalized address
+---`email`: normalized address.
 function SocialProfiles.getByEmail(app, email)
     if type(email) ~= "string" or email == "" then return nil end
     return MySQL.single.await("SELECT * FROM tgiann_phone_social_profiles WHERE app = ? AND email = ? LIMIT 1", { app, email:lower() })
 end
 
 ---Sets the profile e-mail unless another profile of the app already uses it.
----@param email string normalized address
+---`email`: normalized address.
 function SocialProfiles.setEmail(app, id, email)
     local changed = MySQL.update.await(
         "UPDATE tgiann_phone_social_profiles SET email = ? WHERE app = ? AND id = ? AND NOT EXISTS (SELECT 1 FROM (SELECT id FROM tgiann_phone_social_profiles WHERE app = ? AND email = ? AND id <> ?) taken)",
@@ -214,8 +210,7 @@ function SocialProfiles.setEmail(app, id, email)
     return (tonumber(changed) or 0) > 0 or (SocialProfiles.getById(app, id) or {}).email == email
 end
 
----@return SocialProfileRow? row
----@return string? error
+---Returns `row`, `error`.
 function SocialProfiles.update(app, id, patch)
     if type(patch) ~= "table" then return nil, "UI_SOCIAL_MSG_FAILED" end
     local sets, values = {}, {}
@@ -309,8 +304,7 @@ function SocialProfiles.summariesOf(app, ids)
     return map
 end
 
----@return SocialProfileRow? row
----@return string? error
+---Returns `row`, `error`.
 function SocialProfiles.setBadgePref(app, row, badge)
     if badge ~= nil and type(badge) ~= "string" then return nil, "UI_SOCIAL_MSG_FAILED" end
     if badge and SocialProfiles.primaryBadge(SocialProfiles.badgesOf(row), badge) ~= badge then return nil, "UI_SOCIAL_MSG_FAILED" end
@@ -320,14 +314,12 @@ end
 
 ---Removal lives in server/social/profileRemoval.lua; the profile API other resources get (exports.lua `profiles`)
 ---keeps it under these names.
----@return boolean ok
----@return number[] counterparts profiles whose follow counters changed
----@return number[] affected posts whose counters changed (capped)
+---Returns `ok`, `counterparts` (profiles whose follow counters changed), `affected` (posts whose counters changed (capped)).
 function SocialProfiles.remove(app, id)
     return __tlua['tgiann-phone-lib/server/social/profileRemoval'].SocialProfileRemoval.remove(app, id)
 end
 
----@return { id: number, kind: SocialPostKind, parent_id: number?, quote_id: number? }[] rows the deleted rows
+---Returns `rows` (the deleted rows).
 function SocialProfiles.purgePosts(app, id, max)
     return __tlua['tgiann-phone-lib/server/social/profileRemoval'].SocialProfileRemoval.purgePosts(app, id, max)
 end

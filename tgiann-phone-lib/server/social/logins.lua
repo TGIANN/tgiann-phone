@@ -11,9 +11,9 @@ local PROFILES = "tgiann_phone_social_profiles"
 local PASSWORD_MIN, PASSWORD_MAX = 4, 40
 local LIST_MAX = 10
 
----@type table<string, table<number, number|false>> app -> account id -> active profile id (false = signed out)
+---app -> account id -> active profile id (false = signed out).
 local activeCache = {}
----@type table<string, table<number, true>> app -> profile ids whose owner row is known to exist
+---app -> profile ids whose owner row is known to exist.
 local seeded = {}
 
 local function cacheOf(app)
@@ -104,8 +104,8 @@ function SocialLogins.forget(app, accountId, profileId)
     if cache[accountId] == profileId then cache[accountId] = false end
 end
 
----@param where string extra condition
----@return number[] accounts that were signed into the profile
+---`where`: extra condition.
+---Returns `accounts` (that were signed into the profile).
 local function drop(app, profileId, where, values)
     local params = { app, profileId }
     for _, value in ipairs(values) do params[#params + 1] = value end
@@ -120,14 +120,14 @@ local function drop(app, profileId, where, values)
 end
 
 ---Every account but the owner loses the profile (password change / reset).
----@return number[] accounts that were signed into it
+---Returns `accounts` (that were signed into it).
 function SocialLogins.dropOthers(app, profileId, ownerAccountId)
     seedProfile(app, profileId)
     return drop(app, profileId, " AND account_id <> ?", { ownerAccountId })
 end
 
 ---Every login of a removed profile.
----@return number[] accounts that were signed into it
+---Returns `accounts` (that were signed into it).
 function SocialLogins.dropProfile(app, profileId)
     seededOf(app)[profileId] = nil
     return drop(app, profileId, "", {})
@@ -154,7 +154,7 @@ function SocialLogins.passwordMatches(row, password)
     return SocialLogins.hasPassword(row) and type(password) == "string" and row.password == password
 end
 
----@param password string? nil clears it
+---`password`: nil clears it.
 function SocialLogins.setPassword(app, profileId, password)
     if password then
         MySQL.update.await(("UPDATE %s SET password = ? WHERE app = ? AND id = ?"):format(PROFILES), { password, app, profileId })

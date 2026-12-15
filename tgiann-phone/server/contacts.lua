@@ -46,7 +46,7 @@ local function optText(value, maxLen)
 end
 
 ---Whitelists the contact fields coming from the NUI.
----@return table? fields nil when the required fields are invalid
+---Returns `fields` (nil when the required fields are invalid).
 local function sanitizeContact(data)
     local name = optText(data.name, 80)
     local number = type(data.number) == "string" and data.number:gsub("%D", "") or ""
@@ -67,7 +67,7 @@ end
 
 local Contacts = {} __tlua_m.Contacts = Contacts;
 
----@param store PhoneContactStore the store the row is shown under
+---`store`: the store the row is shown under.
 function Contacts.byId(id, store)
     local row = MySQL.single.await("SELECT * FROM tgiann_phone_contacts WHERE id = ?", { id })
     return row and toContact(row, { [row.owner_type .. ":" .. row.owner_key] = store }) or nil
@@ -106,8 +106,6 @@ function Contacts.listFor(session)
 end
 
 ---Contacts of the phone a player has open (bank friend picker etc.), nil without a ready phone.
----@param source number
----@return { name: string, number: string }[]?
 Export("GetContacts", function(source)
     local session = getReadySession(source)
     if not session then return nil end
@@ -125,7 +123,7 @@ lib.callback.register("tgiann-phone:contactsList", function(source)
 end)
 
 ---Finds a contact row the session is allowed to touch.
----@return table? row
+---Returns `row`.
 local function getOwnedContact(session, id)
     local row = MySQL.single.await("SELECT * FROM tgiann_phone_contacts WHERE id = ?", { id })
     if not row then return nil end
@@ -230,7 +228,7 @@ end)
 
 ---Adds (or updates by number) a contact on the phone behind a number: the default store of the phone
 ---running it, else its SIM in SIM mode, else its account.
----@return number? id
+---Returns `id`.
 function Contacts.addToNumber(phoneNumber, data)
     local contactNumber = tostring(data.number or ""):gsub("%D", "")
     if not NumberUtility.isNumber(contactNumber) then return nil end

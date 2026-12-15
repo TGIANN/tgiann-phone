@@ -189,7 +189,7 @@ local TRIPOD_ON = { path = "camera.tripod.active", equals = true }
 local PROP_ON = { path = "camera.tripod.prop", notEquals = false, ["and"] = TRIPOD_ON }
 local XYZ = { { key = "x", label = "X" }, { key = "y", label = "Y" }, { key = "z", label = "Z" } }
 
----@param opts? table<string, any> extra field keys (unit, step, decimals, advanced, showIf)
+---`opts`: extra field keys (unit, step, decimals, advanced, showIf).
 local function number(path, min, max, label, hint, opts)
     local field = { widget = "number", path = path, min = min, max = max, label = label, hint = hint }
     for k, v in pairs(opts or {}) do field[k] = v end

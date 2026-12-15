@@ -6,47 +6,55 @@
 
 ---The world tools of tgiann-lib's admin lib the phone resources call. The lib defines them through a local alias
 ---(`local Tools = AdminPanel.Tools`), which no checker follows into another file: their types as the lib documents them.
----@class AdminPanelLib
----@field Tools AdminPanelToolsApi
+interface AdminPanelLib {
+    Tools: AdminPanelToolsApi
+}
 
----@class AdminPanelToolsApi
----@field Lang fun(): table<string, string>
----@field Round fun(n: number, decimals: integer): number
----@field PickBone fun(ped: number, current: integer?): integer?
----@field EditRings fun(origin: vector3, heading: number, rings: table[], values: table<string, number>, opts?: table): table<string, number>?
----@field EditAttachment fun(entity: number, parent: number, boneIndex: integer, offset: vector3, rotation: vector3, opts?: table): { pos: vector3, rot: vector3 }?
+interface AdminPanelToolsApi {
+    Lang: fun():table<string, string>
+    Round: fun(n: number, decimals: integer):number
+    PickBone: fun(ped: number, current: integer?):integer?
+    EditRings: fun(origin: vector3, heading: number, rings: table[], values: table<string, number>, opts?: table):table<string, number>?
+    EditAttachment: fun(entity: number, parent: number, boneIndex: integer, offset: vector3, rotation: vector3, opts?: table):{ pos: vector3, rot: vector3 }?
+}
 
 ---A field spec of an admin panel schema (the part this resource reads).
----@class PhoneAdminSpec
----@field type string
----@field min? number
----@field max? number
----@field integer? boolean
----@field fields? table<string, PhoneAdminSpec>
+interface PhoneAdminSpec {
+    type: string
+    min?: number
+    max?: number
+    integer?: boolean
+    fields?: table<string, PhoneAdminSpec>
+}
 
 ---A file of an admin panel schema (the part this resource reads).
----@class PhoneAdminFileSchema
----@field kind string
----@field defaults? table<string, any>
----@field sections? table<string, PhoneAdminSpec>
+interface PhoneAdminFileSchema {
+    kind: string
+    defaults?: table<string, any>
+    sections?: table<string, PhoneAdminSpec>
+}
 
 ---What a world tool of the admin panel gets (AdminPanel.OnWorldEdit), as the panel page sends it.
----@class PhoneAdminWorldEdit
----@field file string
----@field key string
----@field path string the edited field, dot separated
----@field tool string
----@field value? any the value being edited
----@field last? any
+interface PhoneAdminWorldEdit {
+    file: string
+    key: string
+    ---the edited field, dot separated
+    path: string
+    tool: string
+    ---the value being edited
+    value?: any
+    last?: any
+}
 
 ---What a button of the admin panel gets (AdminPanel.OnAction), as the panel page sends it: the open record's key,
 ---and the button's values (the list row it sits in, its form).
----@class PhoneAdminActionData
----@field action string
----@field file string
----@field key? string
----@field keys? string[]
----@field values? any
+interface PhoneAdminActionData {
+    action: string
+    file: string
+    key?: string
+    keys?: string[]
+    values?: any
+}
 
 ---A settings value as JSON gives it: any keys, any values.
 type PhoneAdminJson = table<any, any>
@@ -103,9 +111,9 @@ local function put(section: string, value: any, spec?: PhoneAdminSpec)
 end
 
 ---Makes a settings file of a phone resource's panel stand in for its config tables: every section is config.<section>.
----@param files table<string, PhoneAdminFileSchema> the resource's admin files (PhoneAdmin.files, AppsAdmin.files)
----@param file string a settings file of `files` whose sections are config tables
-function PhoneAdminLive(files, file)
+---`files`: the resource's admin files (PhoneAdmin.files, AppsAdmin.files).
+---`file`: a settings file of `files` whose sections are config tables.
+function PhoneAdminLive(files: table<string, PhoneAdminFileSchema>, file: string)
     local schema = files[file]
     local defaults = assert(schema.defaults, ("admin file %s has no defaults"):format(file))
     local sections = assert(schema.sections, ("admin file %s has no sections"):format(file))

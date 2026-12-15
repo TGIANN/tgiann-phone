@@ -18,7 +18,7 @@ OnPlayerLoaded(function()
 end)
 
 ---The data spec of a camera setting (min / max come from the panel schema, so the tool and the field agree).
----@param path string[] keys under the camera section
+---`path`: keys under the camera section.
 local function specOf(path)
     local sections = PhoneLibPanel.files.settings.sections
     local spec = sections and sections.camera
@@ -27,16 +27,19 @@ local function specOf(path)
     return { min = spec.min, max = spec.max }
 end
 
----@class PhoneLibTuneValue
----@field key string
----@field label string already translated
----@field min number
----@field max number
----@field speed number change per second while the key is held
----@field decimals integer
----@field unit string
 
----@param mouse boolean the mouse turns the view
+
+
+
+
+
+
+
+
+
+
+
+---`mouse`: the mouse turns the view.
 local function rows(list, v, selected, mouse)
     local lang = AdminPanel.Tools.Lang()
     local out = { { icon = { "arrowLeftKey", "arrowRightKey" }, label = t("UI_ADMIN_LIB_TOOL_PICK") } }
@@ -53,7 +56,7 @@ end
 
 ---Left / right picks a value, up / down changes it (shift / ctrl faster / slower); onChange shows the draft at once.
 ---Returns the values, nil when cancelled.
----@param opts { frame?: fun(), mouse?: boolean } frame runs every frame (a preview drawn by the tool); mouse = the mouse turns the view
+---`opts`: frame runs every frame (a preview drawn by the tool); mouse = the mouse turns the view.
 local function tune(list, values, onChange, opts)
     local v, raw = {}, {}
     for _, item in ipairs(list) do
@@ -122,7 +125,7 @@ local LENS_VALUES = {
 }
 
 ---The real phone camera of this lib on the admin, with the draft lens values: the mouse turns the view.
----@param data PhoneAdminWorldEdit data.value = the lens section
+---`data`: data.value = the lens section.
 local function editLens(lensName, data)
     local value = data.value
     if type(value) ~= "table" then return nil end

@@ -10,8 +10,8 @@ import { PhoneMoney } from './payments'
 
 import { NumberUtility } from './utilty/number'
 
----@type table<number, true> requests being answered right now (double taps)
-local answering = {}
+---requests being answered right now (double taps).
+local answering: table<number, true> = {}
 
 local function sessionOf(source: number): PhoneSession?, string?
     local session = Sessions.getReady(source)

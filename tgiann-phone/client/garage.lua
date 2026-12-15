@@ -44,8 +44,8 @@ end
 
 ---Curb spot of a road node, like GTA Online's delivered vehicles: on the traffic side of the road, pulled in from the
 ---curb by half a car width, facing the traffic direction. nil when the road has no usable side.
----@param pos vector3 road node
----@param heading number traffic direction of the node
+---`pos`: road node.
+---`heading`: traffic direction of the node.
 local function curbside(pos, heading)
     local found, side = GetRoadBoundaryUsingHeading(pos.x, pos.y, pos.z, heading)
     if not found or not side or #(side - pos) < 0.5 then

@@ -19,13 +19,13 @@ local NumberUtility = __tlua['tgiann-phone/server/utilty/number'].NumberUtility;
 ---@field dockApps string[]|nil nil = client default dock
 PhoneAccount = Class("PhoneAccount")
 
----@param value any raw column value (JSON string or already-decoded table)
+---`value`: raw column value (JSON string or already-decoded table).
 local function decodeColumn(value)
     if type(value) == "string" then return json.decode(value) or {} end
     return type(value) == "table" and value or {}
 end
 
----@param row table raw tgiann_phone_accounts row
+---`row`: raw tgiann_phone_accounts row.
 function PhoneAccount:constructor(row)
     self.id = row.id
     self.email = row.email
@@ -46,7 +46,7 @@ function PhoneAccount:verifyPassword(password)
 end
 
 ---Bumps the device counter (a login from a new phone) and persists it.
----@return number newDevice
+---Returns `newDevice`.
 function PhoneAccount:bumpDevice()
     self.activeDevice += 1
     MySQL.update.await("UPDATE tgiann_phone_accounts SET active_device = ? WHERE id = ?", {
@@ -55,14 +55,14 @@ function PhoneAccount:bumpDevice()
     return self.activeDevice
 end
 
----@param device number device value carried by a phone item
+---`device`: device value carried by a phone item.
 function PhoneAccount:isDeviceValid(device)
     return device == self.activeDevice
 end
 
 ---Mirrors the SIM number inserted in the account's active phone so the account
 ---can be found by number (offline delivery) while the SIM system is active.
----@param number string|nil nil = no SIM inserted
+---`number`: nil = no SIM inserted.
 function PhoneAccount:setSimNumber(number)
     if self.simNumber == number then return end
     self.simNumber = number
@@ -72,7 +72,7 @@ function PhoneAccount:setSimNumber(number)
 end
 
 ---The number this account currently answers to.
----@return string? number nil in SIM mode while no SIM is inserted
+---Returns `number` (nil in SIM mode while no SIM is inserted).
 function PhoneAccount:getNumber()
     if config.simCard.active then return self.simNumber end
     return self.phoneNumber

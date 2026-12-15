@@ -16,7 +16,7 @@ function Editable.onDeviceSignedIn(session, account)
 end
 
 -- Called after a locked phone is erased (the account link is removed, the account itself stays untouched)
----@param account PhoneAccount the account that was removed from the phone
+---`account`: the account that was removed from the phone.
 ---@diagnostic disable-next-line: unused-local
 function Editable.onDeviceErased(session, account)
 end
@@ -72,18 +72,18 @@ function Editable.onCallEnded(call)
 end
 
 -- Called after an TDrop was accepted and the contact saved to the receiver
----@param fromSession PhoneSession sender
----@param toSession PhoneSession receiver
----@param number string shared number
----@param name string shared display name
+---`fromSession`: sender.
+---`toSession`: receiver.
+---`number`: shared number.
+---`name`: shared display name.
 ---@diagnostic disable-next-line: unused-local
 function Editable.onTDropShared(fromSession, toSession, number, name)
 end
 
 -- Called after an TDrop note was accepted and copied to the receiver's notebook
----@param fromSession PhoneSession sender
----@param toSession PhoneSession receiver
----@param title string note title
+---`fromSession`: sender.
+---`toSession`: receiver.
+---`title`: note title.
 ---@diagnostic disable-next-line: unused-local
 function Editable.onTDropNoteShared(fromSession, toSession, title)
 end

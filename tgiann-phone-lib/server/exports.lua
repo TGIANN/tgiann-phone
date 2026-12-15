@@ -90,10 +90,7 @@ local function bindMessenger(instance)
 end
 
 ---Creates (or replaces after a consumer restart) a messaging app.
----@param app string
----@param hooks MessengerHooks
----@param events MessengerEvents
----@return PhoneLibMessengerApi api
+---Returns `api`.
 exports("CreateMessenger", function(app, hooks, events)
     assert(type(app) == "string" and app ~= "", "CreateMessenger: app id required")
     assert(type(events) == "table" and events.message and events.updated and events.read, "CreateMessenger: message/updated/read event names required")
@@ -102,16 +99,12 @@ exports("CreateMessenger", function(app, hooks, events)
 end)
 
 ---Bound API of an existing messaging app (another resource reading or sending into it).
----@param app string
----@return PhoneLibMessengerApi?
 exports("GetMessenger", function(app)
     local instance = Messenger.get(app)
     return instance and bindMessenger(instance) or nil
 end)
 
 ---Registers a social app's hooks (limits, notify, plans, report reasons...).
----@param app string
----@param hooks SocialHooks
 exports("RegisterSocialApp", function(app, hooks)
     assert(type(app) == "string" and app ~= "", "RegisterSocialApp: app id required")
     SocialApp:new(app, hooks or {}, GetInvokingResource() or cache.resource)

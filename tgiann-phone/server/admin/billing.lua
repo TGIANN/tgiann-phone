@@ -12,7 +12,7 @@ local PhoneAdmin = __tlua['tgiann-phone/shared/admin/main'].PhoneAdmin;
 ;
 ;
 
----@return table<string, table> rows by that field
+---Returns `rows` (by that field).
 local function byKey(list, field)
     local map = {}
     for _, row in ipairs(list or {}) do
@@ -22,7 +22,7 @@ local function byKey(list, field)
 end
 
 ---config.billing from a settings record
----@param s table<string, any> the settings record
+---`s`: the settings record.
 local function build(s)
     local limits, tax, c = s.limits, s.tax, s.collection
     local trustedCitizens = {}
@@ -112,7 +112,7 @@ local function moneyText(money)
     return FormatMoney and FormatMoney(money) or tostring(money)
 end
 
----@return table<string, table> notice lines of the Treasury card
+---Returns `notice` (lines of the Treasury card).
 local function treasuryNotices()
     local totals = __tlua['tgiann-phone/server/billing/store'].BillingStore.ledgerTotals()
     return {
@@ -160,7 +160,6 @@ AdminPanel.Lookup("billingLogoImages", function()
 end)
 
 -- Waiting work counts on the sidebar buttons (tab id -> count); other tabs add theirs in PhoneAdminBadges
----@type table<string, fun(): number>
 local PhoneAdminBadges = {
     billingLogos = function()
         local count = logoLookups(AdminPanel.All("billingLogos"))
@@ -211,7 +210,7 @@ AdminPanel.Rule("billingLogos", function()
     return false, "ADMIN_ERR_INVALID", "logo requests are answered with the approve / reject buttons"
 end)
 
----@return table result
+---Returns `result`.
 local function reviewLogo(src, key, approve)
     if not AdminPanel.IsAdmin(src) then return { ok = false, errKey = "ADMIN_ERR_NO_PERM" } end
     if type(key) ~= "string" then return { ok = false, errKey = "ADMIN_ERR_INVALID" } end

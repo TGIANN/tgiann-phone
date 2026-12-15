@@ -38,7 +38,7 @@ local LIFETIME = {
 local MOVE_STREAKS = { [7] = "move_streak_7", [30] = "move_streak_30", [100] = "move_streak_100" }
 
 local dayState = {}
----@type table<number, number> last lifetime check per account
+---last lifetime check per account.
 local lifetimeAt = {}
 
 local function bitCount(mask)
@@ -76,7 +76,7 @@ local function grant(account, awards, id)
     })
 end
 
----@param value any oxmysql DATE (string, or ms timestamp with dateStrings off)
+---`value`: oxmysql DATE (string, or ms timestamp with dateStrings off).
 local function dayString(value)
     if type(value) == "number" then return os.date("%Y-%m-%d", math.floor(value / 1000)) end
     return tostring(value):sub(1, 10)
@@ -96,7 +96,7 @@ local function streakOf(accountId, test)
     return streak
 end
 
----@param row table today's health row
+---`row`: today's health row.
 function PhoneHealthAwards.check(account, row)
     local accountId = account.id
     local goals = PhoneHealth.loadProfile(accountId).goals

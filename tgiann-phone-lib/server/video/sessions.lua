@@ -2,18 +2,21 @@ local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/video/
 ---participant, a phone number for example). WebRTC signaling only travels between members of the same session
 ---and only members get relay credentials.
 
----@class VideoSession
----@field id number
----@field scope string
----@field owner string resource that opened it
----@field members table<string, number> key -> source
+
+
+
+
+
+
+
+
 
 local VideoSessions = {} __tlua_m.VideoSessions = VideoSessions;
 
 local sessions = {}
 local nextId = 0
 
----@return VideoSession? session, string? key
+---Returns `session`, `key`.
 function VideoSessions.find(source, scope)
     for _, session in pairs(sessions) do
         if not scope or session.scope == scope then
@@ -25,8 +28,7 @@ function VideoSessions.find(source, scope)
     return nil
 end
 
----@param scope string
----@return number id
+---Returns `id`.
 exports("VideoSessionOpen", function(scope)
     assert(type(scope) == "string" and scope ~= "", "VideoSessionOpen: scope required")
     nextId += 1
@@ -35,8 +37,7 @@ exports("VideoSessionOpen", function(scope)
 end)
 
 ---Replaces the members of a session.
----@param id number
----@param members table<string, number> key -> source
+---`members`: key -> source.
 exports("VideoSessionSync", function(id, members)
     local session = sessions[id]
     if not session then return end
@@ -49,7 +50,6 @@ exports("VideoSessionSync", function(id, members)
     session.members = list
 end)
 
----@param id number
 exports("VideoSessionClose", function(id)
     sessions[id] = nil
 end)

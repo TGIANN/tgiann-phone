@@ -156,9 +156,8 @@ local function newRef()
     return "INV-" .. lib.string.random("AAAA1111")
 end
 
----@param parts { seq: number, amount: number, dueAt: number }[] empty for single payment invoices
----@return number id
----@return string ref
+---`parts`: empty for single payment invoices.
+---Returns `id`, `ref`.
 function BillingStore.insert(data, items, parts)
     local ref = newRef()
     local time = data.createdAt
@@ -296,8 +295,7 @@ function BillingStore.addEvent(invoiceId, eventType, actor, amount, note)
 end
 
 ---Open invoices first (pending, unpaid, disputed), then the rest newest first.
----@return BillingInvoice[] invoices
----@return boolean hasMore
+---Returns `invoices`, `hasMore`.
 function BillingStore.listReceived(citizenid, offset)
     local rows = MySQL.query.await([[
         SELECT * FROM tgiann_phone_invoices WHERE receiver_citizenid = ?
@@ -310,8 +308,7 @@ end
 
 ---Invoices issued by the player himself, every invoice of the businesses he may see in full,
 ---and his own invoices of the other businesses he bills for.
----@return BillingInvoice[] invoices
----@return boolean hasMore
+---Returns `invoices`, `hasMore`.
 function BillingStore.listSent(citizenid, senders, offset)
     local clauses, params = { "(sender_type = 'player' AND sender_id = ?)" }, { citizenid }
     for i = 1, #senders do
@@ -342,10 +339,8 @@ local BUSINESS_FILTERS = {
 }
 
 ---Every invoice issued in a business name, newest first, with the per-filter counts for the Business tab.
----@param query string receiver, issuer or invoice number, "" for none
----@return BillingInvoice[] invoices
----@return boolean hasMore
----@return { all: number, open: number, paid: number, closed: number } counts
+---`query`: receiver, issuer or invoice number, "" for none.
+---Returns `invoices`, `hasMore`, `counts`.
 function BillingStore.listBusiness(senderType, senderId, filter, query, offset)
     local where, params = { "sender_type = ?", "sender_id = ?" }, { senderType, senderId }
     if query ~= "" then
@@ -397,7 +392,7 @@ function BillingStore.summary(citizenid)
 end
 
 ---Money that left an invoice for someone other than the business: "vat" (removed from the economy), "commission" and city "tax".
----@param job? string treasury job the city tax went to, nil for the billing treasury
+---`job`: treasury job the city tax went to, nil for the billing treasury.
 function BillingStore.addLedger(kind, amount, invoiceId, job)
     MySQL.insert.await("INSERT INTO tgiann_phone_billing_ledger (kind, amount, invoice_id, job, created_at) VALUES (?, ?, ?, NULLIF(?, ''), ?)", { kind, amount, invoiceId, job or "", now() })
 end

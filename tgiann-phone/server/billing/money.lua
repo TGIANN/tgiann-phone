@@ -50,8 +50,7 @@ local function isOption(session, optionId)
 end
 
 ---Takes `amount` from the payer for the invoice. Returns a lang key on failure.
----@return boolean ok
----@return string? errorKey
+---Returns `ok`, `errorKey`.
 function BillingMoney.debit(session, optionId, amount, invoice)
     if type(optionId) ~= "string" or not isOption(session, optionId) then return false, "UI_BILLING_MSG_NO_ACCOUNT" end
     if BillingMoney.bankActive() then
@@ -65,7 +64,7 @@ end
 
 ---Takes up to `amount` from the receiver's main bank money for an overdue invoice, never below zero.
 ---Without tgiann-bank only online receivers can be charged.
----@return number taken
+---Returns `taken`.
 function BillingMoney.collect(invoice, amount)
     if amount <= 0 then return 0 end
     local citizenid = invoice.receiverCitizenid
@@ -85,7 +84,7 @@ function BillingMoney.collect(invoice, amount)
     return take
 end
 
----@param channel string tgiann-bank history channel
+---`channel`: tgiann-bank history channel.
 local function bankDeposit(iban, amount, reason, invoice, channel)
     return iban ~= nil and exports[BANK]:AddMoney(iban, amount, reason, invoice.ref, channel) ~= false
 end
@@ -217,8 +216,7 @@ end
 ---Sends `amount` of a paid invoice back to the receiver, reversing the split of `credit`:
 ---the sender returns its share, the issuer his commission (the sender covers it when he can't), the VAT share
 ---left the economy on payment so it is created again, the receiver always gets the full `amount` back.
----@return boolean ok
----@return string? errorKey
+---Returns `ok`, `errorKey`.
 function BillingMoney.refund(invoice, amount)
     if amount <= 0 then return true end
     local gross = invoice.total + (invoice.penalty or 0)

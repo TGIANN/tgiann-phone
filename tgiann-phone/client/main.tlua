@@ -173,8 +173,8 @@ local UI_SECTIONS = {
     showPhoneNearby = function(out: UiLoadData) out.showPhoneNearby = { active = config.showPhoneNearby.active, debug = config.debug == true } end,
 }
 
----@param section? string nil = every one
-local function resendUiSettings(section)
+---`section`: nil = every one.
+local function resendUiSettings(section?: string)
     if not ClientState.uiLoaded then return end
     local out = {}
     for name, put in pairs(UI_SECTIONS) do
@@ -236,8 +236,8 @@ OnPhoneKeybinds(function()
 end)
 
 RegisterNetEvent("tgiann-phone:openFromItem")
----@param changed boolean another phone item than the one on screen was used
-AddEventHandler("tgiann-phone:openFromItem", function(changed)
+---`changed`: another phone item than the one on screen was used.
+AddEventHandler("tgiann-phone:openFromItem", function(changed: boolean)
     if Phone.isOpen then
         if changed then Phone:reload() end
         return

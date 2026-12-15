@@ -57,8 +57,8 @@ function BillingDisputes.openDisputes(): BillingInvoice[]
     return BillingStore.hydrate(rows)
 end
 
----@return table result
-function BillingDisputes.dispute(session: PhoneSession, id: any, reason: any)
+---Returns `result`.
+function BillingDisputes.dispute(session: PhoneSession, id: any, reason: any): table
     local settings = config.billing.disputes
     if not settings or not settings.active then return { ok = false, error = "UI_BILLING_UNAVAILABLE" } end
     local text = BillingRefunds.cleanText(reason, settings.reasonMax or NOTE_MAX)
@@ -85,9 +85,8 @@ local function resumeDue(invoice: BillingInvoice)
 end
 
 ---Applies the outcome. Money moves first, so a failed refund leaves the dispute open.
----@return boolean ok
----@return string? errorKey
-local function settle(session: PhoneSession, invoice: BillingInvoice, resolution: "rejected"|"reduced"|"cancelled", newTotal?: number)
+---Returns `ok`, `errorKey`.
+local function settle(session: PhoneSession, invoice: BillingInvoice, resolution: "rejected"|"reduced"|"cancelled", newTotal?: number): boolean, string?
     if resolution == "rejected" then
         if not BillingStore.transition(invoice.id, "unpaid", { "disputed" }) then return false, "UI_BILLING_MSG_NOT_PENDING" end
         resumeDue(invoice)
@@ -116,8 +115,8 @@ local function settle(session: PhoneSession, invoice: BillingInvoice, resolution
     return true
 end
 
----@return table result
-function BillingDisputes.resolveDispute(session: PhoneSession, id: any, resolution: any, note: any, newTotal: any)
+---Returns `result`.
+function BillingDisputes.resolveDispute(session: PhoneSession, id: any, resolution: any, note: any, newTotal: any): table
     if not RESOLUTIONS[resolution] then return { ok = false, error = "UI_BILLING_MSG_RESOLVE_INVALID" } end
     local total = tonumber(newTotal)
     if resolution == "reduced" and (not total or total ~= math.floor(total)) then return { ok = false, error = "UI_BILLING_MSG_RESOLVE_INVALID" } end
@@ -152,8 +151,8 @@ function BillingDisputes.resolveDispute(session: PhoneSession, id: any, resoluti
     return { ok = true, message = "UI_BILLING_MSG_RESOLVED" }
 end
 
----@return table result
-function BillingDisputes.disputes(session: PhoneSession)
+---Returns `result`.
+function BillingDisputes.disputes(session: PhoneSession): table
     if not BillingAuth.isResolver(session) then return { ok = false, error = "UI_BILLING_MSG_NOT_ALLOWED" } end
     return { ok = true, invoices = BillingDisputes.openDisputes() }
 end

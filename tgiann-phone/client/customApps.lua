@@ -28,7 +28,7 @@ local function toUrl(path)
     return "https://cfx-nui-" .. path:gsub("^/+", "")
 end
 
----@param ui? string raw ui value of a config app
+---`ui`: raw ui value of a config app.
 local function resourceFromUi(ui)
     if not ui then return nil end
     local host = ui:match("cfx%-nui%-([^/]+)")
@@ -139,8 +139,8 @@ function CustomApps.isBuiltin(id)
     return builtinIds[id] == true
 end
 
----@param owner? string resource that adds the app, nil for config.customApps
----@return boolean ok, string? err
+---`owner`: resource that adds the app, nil for config.customApps.
+---Returns `ok`, `err`.
 function CustomApps.add(app, owner, source)
     if type(app) ~= "table" then return false, "missing identifier" end
     local id = app.identifier
@@ -173,8 +173,8 @@ function CustomApps.add(app, owner, source)
     return true
 end
 
----@param owner? string only this resource's app is removed
----@return boolean ok, string? err
+---`owner`: only this resource's app is removed.
+---Returns `ok`, `err`.
 function CustomApps.remove(id, owner)
     if type(id) ~= "string" or id == "" then return false, "missing identifier" end
     local app = apps[id]
@@ -184,9 +184,9 @@ function CustomApps.remove(id, owner)
     return true
 end
 
----@param id any app id, "any" for every custom app
----@param message any passed to the app unchanged
----@return boolean ok, string? err
+---`id`: app id, "any" for every custom app.
+---`message`: passed to the app unchanged.
+---Returns `ok`, `err`.
 function CustomApps.sendMessage(id, message)
     if type(id) ~= "string" or id == "" then return false, "missing identifier" end
     if id ~= "any" and not apps[id] then return false, "app not found" end
@@ -209,7 +209,7 @@ function CustomApps.sync()
     UiUtility.sendNuiMessage("customAppsSync", { apps = CustomApps.entries() })
 end
 
----@param ... string handler keys, called in order
+---`...`: handler keys, called in order.
 local function runHandlers(app, ...)
     local keys = { ... }
     CreateThread(function()

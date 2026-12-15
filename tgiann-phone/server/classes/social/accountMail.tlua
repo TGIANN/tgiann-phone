@@ -12,8 +12,8 @@ local function send(from: string, to: string, subject: string, message: string, 
     return ok == true
 end
 
----@param name string brand shown as the sender and inside the texts
-function SocialAccountMail.mailer(app: string, name): SocialAuthMailer
+---`name`: brand shown as the sender and inside the texts.
+function SocialAccountMail.mailer(app: string, name: string): SocialAuthMailer
     return {
         enabled = function()
             return PhoneApps.isEnabled("mail")

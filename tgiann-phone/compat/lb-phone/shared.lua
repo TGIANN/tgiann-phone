@@ -47,22 +47,22 @@ LbPhoneCompat.socialApps = {
     twitter = "kiwitter",
 }
 
----@param lbApp any lb-phone app id ("Twitter", "Mail", "Photos"...)
----@return string appId this phone's app id
+---`lbApp`: lb-phone app id ("Twitter", "Mail", "Photos"...).
+---Returns `appId` (this phone's app id).
 function LbPhoneCompat.toAppId(lbApp)
     if type(lbApp) ~= "string" or lbApp == "" then return "settings" end
     local key = lbApp:lower()
     return LbPhoneCompat.appIds[key] or key
 end
 
----@param appId string this phone's app id
----@return string lbApp
+---`appId`: this phone's app id.
+---Returns `lbApp`.
 function LbPhoneCompat.toLbAppId(appId)
     return LbPhoneCompat.lbAppIds[appId] or appId
 end
 
----@param app any lb-phone social app name
----@return string? appId nil when this phone has no such app
+---`app`: lb-phone social app name.
+---Returns `appId` (nil when this phone has no such app).
 function LbPhoneCompat.toSocialApp(app)
     if type(app) ~= "string" then return nil end
     return LbPhoneCompat.socialApps[app:lower()]
@@ -89,7 +89,7 @@ function LbPhoneCompat.cellTowers()
 end
 
 ---Digits of a phone number ("(212) 345-6789" -> "2123456789").
----@return string? digits nil when nothing is left
+---Returns `digits` (nil when nothing is left).
 function LbPhoneCompat.digits(number)
     if type(number) == "number" then number = ("%d"):format(math.floor(number)) end
     if type(number) ~= "string" then return nil end

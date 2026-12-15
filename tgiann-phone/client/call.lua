@@ -16,7 +16,7 @@ local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 local currentCall = nil
 local talkThread = false
 
----@return boolean handled, any result
+---Returns `handled`, `result`.
 local function localAction(action, data)
     if not (currentCall and currentCall.localCall and __tlua['tgiann-phone/compat/lb-phone/client_numbers'].LocalCallAction) then return false end
     return true, __tlua['tgiann-phone/compat/lb-phone/client_numbers'].LocalCallAction(action, data)

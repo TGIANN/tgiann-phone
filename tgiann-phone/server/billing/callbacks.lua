@@ -20,8 +20,7 @@ local function withSession(source, cb)
     return cb(session)
 end
 
----@return BillingInvoice[] invoices
----@return boolean hasMore
+---Returns `invoices`, `hasMore`.
 local function listBox(session, box, offset)
     if box == "sent" then return BillingStore.listSent(session.citizenid, BillingAuth.senders(session), offset) end
     return BillingStore.listReceived(session.citizenid, offset)

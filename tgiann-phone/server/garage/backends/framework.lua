@@ -9,7 +9,7 @@ local GarageFramework = {} __tlua_m.GarageFramework = GarageFramework;
 
 local JG = "jg-advancedgarages"
 
----@return string tableName, string ownerColumn, string propsColumn
+---Returns `tableName`, `ownerColumn`, `propsColumn`.
 local function tableOf()
     if config.qbx or config.framework == "qb" then return "player_vehicles", "citizenid", "mods" end
     return "owned_vehicles", "owner", "vehicle"

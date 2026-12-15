@@ -40,7 +40,7 @@ lib.callback.register("tgiann-phone:simList", function(source)
     return { ok = true, sims = getSimItems(session.xPlayer) }
 end)
 
----@return table result
+---Returns `result`.
 local function insertSim(session, slot)
     if session.simNumber or not session:checkItem() then return { ok = false, error = "UI_SIM_INSERT_FAILED" } end
 
@@ -96,7 +96,7 @@ end)
 
 ---The removed SIM keeps its number and generation in the item metadata. The phone is emptied
 ---first so a failed write can never duplicate the card.
----@return table result
+---Returns `result`.
 local function removeSim(session)
     if not session:beginAction() then return { ok = false, error = "UI_SIM_REMOVE_FAILED" } end
     local number, generation = session.simNumber, session.simGen or 1

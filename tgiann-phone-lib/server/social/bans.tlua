@@ -22,8 +22,8 @@ function SocialBans.set(app: string, profileId: number, opts: { reason?: string,
     return true
 end
 
----@return boolean lifted
-function SocialBans.lift(app: string, profileId: number)
+---Returns `lifted`.
+function SocialBans.lift(app: string, profileId: number): boolean
     local affected = MySQL.update.await("DELETE FROM tgiann_phone_social_bans WHERE app = ? AND profile_id = ?", { app, profileId })
     return affected ~= nil and affected > 0
 end
@@ -45,8 +45,8 @@ function SocialBans.get(app: string, profileId: number?): SocialBanRow?
 end
 
 ---Active ban rows of several profiles in one query (admin report pages); expired rows count as not banned.
----@return table<number, SocialBanRow> profile id -> row
-function SocialBans.getMany(app: string, profileIds: number[])
+---Returns `profile` (id -> row).
+function SocialBans.getMany(app: string, profileIds: number[]): table<number, SocialBanRow>
     local out = {}
     if #profileIds == 0 then return out end
     local rows = MySQL.query.await(
@@ -67,10 +67,9 @@ function SocialBans.payload(row: SocialBanRow): SocialBan
 end
 
 ---SQL fragment hiding banned profiles.
----@param column? string profile id column, "p.profile_id" by default
----@return string sql
----@return any[] params
-function SocialBans.exclusion(app: string, column)
+---`column`: profile id column, "p.profile_id" by default.
+---Returns `sql`, `params`.
+function SocialBans.exclusion(app: string, column?: string): string, any[]
     local sql = (" AND %s NOT IN (SELECT profile_id FROM tgiann_phone_social_bans WHERE app = ? AND (`until` IS NULL OR `until` > ?))")
         :format(column or "p.profile_id")
     return sql, { app, SocialApp.now() }

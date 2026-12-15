@@ -63,7 +63,7 @@ end)
 local fetchSeq = 0
 local fetchPending = {}
 
----@return any result nil when the player closed the picker or the phone
+---Returns `result` (nil when the player closed the picker or the phone).
 local function fetchPhone(event, data)
     fetchSeq += 1
     local id = fetchSeq
@@ -93,7 +93,7 @@ AddEventHandler("tgiann-phone:hook:visibility", function(isOpen)
     end
 end)
 
----@return boolean opened the phone was closed and this opened it
+---Returns `opened` (the phone was closed and this opened it).
 local function ensureOpen()
     if Phone.isOpen then return false end
     Phone:open()
@@ -110,7 +110,7 @@ export("ShowComponent", function(options, cb)
     end)
 end)
 
----@return string? url
+---Returns `url`.
 local function takeWithCamera(data)
     local opened = ensureOpen()
     if not Phone.isOpen then return nil end
@@ -144,8 +144,8 @@ end)
 -- Animations: lb-phone presets ({ default, call, camera } x { onFoot, inVehicle } x { open, base, close })
 -- become this phone's poses; the vehicle set is used for every seat
 
----@param group any lb-phone PhoneAnimations
----@param keep PhoneAnimPoseConfig current pose, its text transitions stay
+---`group`: lb-phone PhoneAnimations.
+---`keep`: current pose, its text transitions stay.
 local function toPose(group, keep)
     if type(group) ~= "table" or type(group.onFoot) ~= "table" or type(group.onFoot.base) ~= "table" then return nil end
     local onFoot = group.onFoot

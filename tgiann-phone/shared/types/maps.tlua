@@ -4,147 +4,193 @@ type MapShareDuration = "1h"|"eod"|"forever"
 type MapPlaceSource = "blip"|"pin"|"saved"|"postal"
 type MapPlaceCategory = "health"|"police"|"fire"|"gas"|"bank"|"shop"|"food"|"services"|"entertainment"|"transport"|"government"|"other"|string
 
----@class MapPoint
----@field x number
----@field y number
+interface MapPoint {
+    x: number
+    y: number
+}
 
----@class MapPosition : MapPoint
----@field heading number compass bearing in degrees, clockwise from north (0 = north, 90 = east)
----@field street? string
----@field zone? string
----@field postal? string
----@field speed? number m/s
+interface MapPosition extends MapPoint {
+    ---compass bearing in degrees, clockwise from north (0 = north, 90 = east)
+    heading: number
+    street?: string
+    zone?: string
+    postal?: string
+    ---m/s
+    speed?: number
+}
 
----@class MapPlace
----@field id string "blip:<sprite>:<n>" or "pin:<pin id>"
----@field name string
----@field x number
----@field y number
----@field category? string
----@field description? string
----@field icon? string lucide icon name, image url or "blip:<radar name>"
----@field color? string "#rrggbb" blip colour
----@field source MapPlaceSource
+interface MapPlace {
+    ---"blip:<sprite>:<n>" or "pin:<pin id>"
+    id: string
+    name: string
+    x: number
+    y: number
+    category?: string
+    description?: string
+    ---lucide icon name, image url or "blip:<radar name>"
+    icon?: string
+    ---"#rrggbb" blip colour
+    color?: string
+    source: MapPlaceSource
+}
 
----@class SavedPlace
----@field id number
----@field name string
----@field x number
----@field y number
----@field icon? string
----@field note? string
----@field createdAt number epoch ms
+interface SavedPlace {
+    id: number
+    name: string
+    x: number
+    y: number
+    icon?: string
+    note?: string
+    ---epoch ms
+    createdAt: number
+}
 
----@class RouteInfo
----@field active boolean
----@field x? number waypoint
----@field y? number waypoint
----@field distance? number metres by road (straight line when approximate)
----@field approximate? boolean
----@field eta? number seconds
----@field street? string street the player is on
----@field turn? MapTurn
----@field turnDistance? number metres to the next junction
----@field arrived? boolean
----@field path? number[][] { x, y } points along the game's GPS route
----@field pathId? number changes whenever the path is sampled again
+interface RouteInfo {
+    active: boolean
+    ---waypoint
+    x?: number
+    ---waypoint
+    y?: number
+    ---metres by road (straight line when approximate)
+    distance?: number
+    approximate?: boolean
+    ---seconds
+    eta?: number
+    ---street the player is on
+    street?: string
+    turn?: MapTurn
+    ---metres to the next junction
+    turnDistance?: number
+    arrived?: boolean
+    ---{ x, y } points along the game's GPS route
+    path?: number[][]
+    ---changes whenever the path is sampled again
+    pathId?: number
+}
 
----@class LocationShare
----@field id number
----@field number string
----@field name? string
----@field avatarUrl? string
----@field expiresAt number|nil epoch ms, nil = until stopped
----@field since number epoch ms
+interface LocationShare {
+    id: number
+    number: string
+    name?: string
+    avatarUrl?: string
+    ---epoch ms, nil = until stopped
+    expiresAt: number|nil
+    ---epoch ms
+    since: number
+}
 
----@class ShareRequest
----@field id number
----@field number string
----@field name? string
----@field avatarUrl? string
----@field time number epoch ms
+interface ShareRequest {
+    id: number
+    number: string
+    name?: string
+    avatarUrl?: string
+    ---epoch ms
+    time: number
+}
 
----@class PersonLocation
----@field number string
----@field x number
----@field y number
----@field heading? number
----@field updatedAt number epoch ms
----@field online boolean
+interface PersonLocation {
+    number: string
+    x: number
+    y: number
+    heading?: number
+    ---epoch ms
+    updatedAt: number
+    online: boolean
+}
 
----@class PhoneDeviceLostMode
----@field message string
----@field number? string
+interface PhoneDeviceLostMode {
+    message: string
+    number?: string
+}
 
----@class PhoneDevice
----@field deviceId string
----@field label string
----@field isThis boolean
----@field online boolean
----@field x? number
----@field y? number
----@field updatedAt? number epoch ms
----@field lostMode PhoneDeviceLostMode|nil
+interface PhoneDevice {
+    deviceId: string
+    label: string
+    isThis: boolean
+    online: boolean
+    x?: number
+    y?: number
+    ---epoch ms
+    updatedAt?: number
+    lostMode: PhoneDeviceLostMode|nil
+}
 
----@class ChatLocationAttachment
----@field kind "location"
----@field x number
----@field y number
----@field label? string
+interface ChatLocationAttachment {
+    kind: "location"
+    x: number
+    y: number
+    label?: string
+}
 
 ---Postal row from data/postals.json: { code, x, y }.
 type MapPostal = [string, number, number]
 
----@class MapsBootData
----@field position MapPosition
----@field waypoint MapPoint|nil
----@field places MapPlace[] map blips + pins
----@field postals MapPostal[]
----@field tileUrl string|nil
----@field maxNativeZoom number
----@field styles MapStyle[]
----@field maxSavedPlaces number
----@field lostModeMessageMax number
+interface MapsBootData {
+    position: MapPosition
+    waypoint: MapPoint|nil
+    ---map blips + pins
+    places: MapPlace[]
+    postals: MapPostal[]
+    tileUrl: string|nil
+    maxNativeZoom: number
+    styles: MapStyle[]
+    maxSavedPlaces: number
+    lostModeMessageMax: number
+}
 
----@class MapInfoAt
----@field street? string
----@field zone? string
----@field postal? string
+interface MapInfoAt {
+    street?: string
+    zone?: string
+    postal?: string
+}
 
 ---AddMapPin / UpdateMapPin input.
----@class MapPinInput
----@field x number
----@field y number
----@field label string
----@field description? string
----@field icon? string lucide icon name or image url
----@field category? string
+interface MapPinInput {
+    x: number
+    y: number
+    label: string
+    description?: string
+    ---lucide icon name or image url
+    icon?: string
+    category?: string
+}
 
----@class MapPin
----@field owner string resource that added the pin
----@field place MapPlace
+interface MapPin {
+    ---resource that added the pin
+    owner: string
+    place: MapPlace
+}
 
 ---Debounce state of GenerateDirectionsToCoord turn hints.
----@class MapsTurnState
----@field committed? MapTurn
----@field pending? MapTurn
----@field count number
+interface MapsTurnState {
+    committed?: MapTurn
+    pending?: MapTurn
+    count: number
+}
 
 ---Known blip sprite: lang key of its name and the place category.
----@class MapBlipLabel
----@field labelKey string
----@field category MapPlaceCategory
+interface MapBlipLabel {
+    labelKey: string
+    category: MapPlaceCategory
+}
 
----@class PhoneMapsDeviceSoundConfig
----@field name string GTA sound name
----@field set string GTA sound set
----@field duration number seconds
+interface PhoneMapsDeviceSoundConfig {
+    ---GTA sound name
+    name: string
+    ---GTA sound set
+    set: string
+    ---seconds
+    duration: number
+}
 
----@class PhoneMapsConfig
----@field tileUrl? string tile url template with {style} {z} {x} {y}, nil = built-in tiles
----@field maxNativeZoom number
----@field maxSavedPlaces number
----@field peopleUpdateInterval number ms
----@field shareDurations MapShareDuration[]
----@field lostModeMessageMax number
----@field deviceSound PhoneMapsDeviceSoundConfig
+interface PhoneMapsConfig {
+    ---tile url template with {style} {z} {x} {y}, nil = built-in tiles
+    tileUrl?: string
+    maxNativeZoom: number
+    maxSavedPlaces: number
+    ---ms
+    peopleUpdateInterval: number
+    shareDurations: MapShareDuration[]
+    lostModeMessageMax: number
+    deviceSound: PhoneMapsDeviceSoundConfig
+}

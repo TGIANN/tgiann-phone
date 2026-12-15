@@ -45,7 +45,6 @@ local PHONE_CHAT_EVENTS = {
 } __tlua_m.PHONE_CHAT_EVENTS = PHONE_CHAT_EVENTS;
 
 ---Messaging apps of this phone by app id (the shared chat callbacks route on it).
----@type table<string, PhoneLibMessengerApi>
 local PhoneMessengers = {} __tlua_m.PhoneMessengers = PhoneMessengers;
 
 ---Bound Messenger functions (call with a dot, no self).

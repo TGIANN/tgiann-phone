@@ -9,9 +9,8 @@ import { Sessions } from '../classes/session'
 
 import { BillingAuth } from './auth'
 
----@return string? citizenid
----@return string? name
-local function playerOf(src: number)
+---Returns `citizenid`, `name`.
+local function playerOf(src: number): string?, string?
     local xPlayer = tgiLib.getPlayer(src)
     if not xPlayer then return nil end
     return tostring(xPlayer:getCid()), xPlayer:getCharacterName()
@@ -41,10 +40,8 @@ end
 ---Full invoice: explicit sender, line items, optional note. `vat = true` adds the VAT of the sender (admin panel rates).
 ---Payment terms (`dueDays`, `installments`, `requireSignature`, `photos`) follow the same limits as the app; a single `photoUrl` is still accepted.
 ---`commission` is the issuer's share in money (at most the item total), paid to the issuer as the invoice is paid; it needs an `issuer`.
----@return BillingInvoice? invoice
----@return string? errorKey
----@return any[]? params
-local function CreateInvoice(data: { sender: BillingSender, issuer?: number|string, target: { kind: "source"|"number"|"citizenid", value: string|number }, items: BillingItemInput[], note?: string, requireAccept?: boolean, vat?: boolean, commission?: number, dueDays?: number, installments?: { count: number, days: number }, requireSignature?: boolean, photos?: string[], photoUrl?: string })
+---Returns `invoice`, `errorKey`, `params`.
+local function CreateInvoice(data: { sender: BillingSender, issuer?: number|string, target: { kind: "source"|"number"|"citizenid", value: string|number }, items: BillingItemInput[], note?: string, requireAccept?: boolean, vat?: boolean, commission?: number, dueDays?: number, installments?: { count: number, days: number }, requireSignature?: boolean, photos?: string[], photoUrl?: string }): BillingInvoice?, string?, any[]?
     if type(data) ~= "table" or type(data.sender) ~= "table" or not data.sender.type or not data.sender.id then return nil, "UI_BILLING_MSG_INVALID" end
     local terms, termsErr, termsParams = BillingService.cleanTerms(data)
     if not terms then return nil, termsErr, termsParams end
@@ -94,14 +91,10 @@ export local BillingApi = {}
 BillingApi.createInvoice = CreateInvoice
 
 ---Short form: one line item, issued by a player as his job (when he can bill for it) or as himself.
----@param src number issuing player
----@param targetSrc number receiving player
----@param amount number
----@param reason string
----@param senderType? "job"|"player"
----@return BillingInvoice? invoice
----@return string? errorKey
-Export("SendInvoice", function(src, targetSrc, amount, reason, senderType)
+---`src`: issuing player.
+---`targetSrc`: receiving player.
+---Returns `invoice`, `errorKey`.
+Export("SendInvoice", function(src: number, targetSrc: number, amount: number, reason: string, senderType?: "job"|"player"): BillingInvoice?, string?
     local session = Sessions.getOrCreate(src)
     if not session then return nil, "UI_BILLING_MSG_INVALID" end
     local senders = BillingAuth.senders(session)
@@ -118,45 +111,36 @@ Export("SendInvoice", function(src, targetSrc, amount, reason, senderType)
     })
 end)
 
----@param id number|string invoice id or ref
----@return BillingInvoice?
-Export("GetInvoice", function(id)
+---`id`: invoice id or ref.
+Export("GetInvoice", function(id: number|string): BillingInvoice?
     if type(id) == "string" and id:find("^INV%-") then return BillingStore.getByRef(id) end
     return BillingStore.get(tonumber(id) or 0)
 end)
 
----@param citizenid string
----@param offset? number
----@return BillingInvoice[] invoices
----@return boolean hasMore
-Export("GetReceivedInvoices", function(citizenid, offset)
+---Returns `invoices`, `hasMore`.
+Export("GetReceivedInvoices", function(citizenid: string, offset?: number): BillingInvoice[], boolean
     return BillingStore.listReceived(citizenid, offset or 0)
 end)
 
----@param citizenid string
----@return BillingSummary
-Export("GetBillingSummary", function(citizenid)
+Export("GetBillingSummary", function(citizenid: string): BillingSummary
     return BillingStore.summary(citizenid)
 end)
 
----@param citizenid string
----@return boolean
-Export("HasUnpaidInvoices", function(citizenid)
+Export("HasUnpaidInvoices", function(citizenid: string): boolean
     return BillingStore.summary(citizenid).unpaidCount > 0
 end)
 
 ---True when what the citizen still owes on unpaid invoices (penalties included, paid parts left out) is above `amount`.
----@param amount any invalid or negative counts as 0
-function BillingApi.unpaidTotalOver(citizenid: string, amount): boolean
+---`amount`: invalid or negative counts as 0.
+function BillingApi.unpaidTotalOver(citizenid: string, amount: any): boolean
     local limit = tonumber(amount) or 0
     if limit ~= limit or limit < 0 then limit = 0 end
     return BillingStore.summary(citizenid).unpaidTotal > limit
 end
 
----@param citizenid string|number? citizenid, or the source of an online player
----@param amount number invalid or negative counts as 0
----@return boolean
-Export("HasUnpaidInvoicesOver", function(citizenid, amount)
+---`citizenid`: citizenid, or the source of an online player.
+---`amount`: invalid or negative counts as 0.
+Export("HasUnpaidInvoicesOver", function(citizenid: string|number?, amount: number): boolean
     if type(citizenid) == "number" then citizenid = playerOf(citizenid) end
     if type(citizenid) ~= "string" then return false end
     return BillingApi.unpaidTotalOver(citizenid, amount)
@@ -193,30 +177,26 @@ end
 Export("GetUnpaidInvoices", GetUnpaidInvoices)
 BillingApi.unpaidInvoices = GetUnpaidInvoices
 
----@param id number|string invoice id or ref
-local function findInvoice(id): BillingInvoice?
+---`id`: invoice id or ref.
+local function findInvoice(id: number|string): BillingInvoice?
     if type(id) == "string" and id:find("^INV%-") then return BillingStore.getByRef(id) end
     return BillingStore.get(tonumber(id) or 0)
 end
 BillingApi.findInvoice = findInvoice
 
 ---Money already paid on an unpaid invoice goes back to the receiver first.
----@param id number|string invoice id or ref
----@return boolean ok
----@return string? errorKey
-Export("CancelInvoice", function(id)
+---`id`: invoice id or ref.
+---Returns `ok`, `errorKey`.
+Export("CancelInvoice", function(id: number|string): boolean, string?
     local invoice = findInvoice(id)
     if not invoice then return false, "UI_BILLING_MSG_NOT_FOUND" end
     return BillingService.cancelInvoice(invoice, nil)
 end)
 
 ---Sends money of a paid invoice back to the receiver, `amount` nil refunds everything left.
----@param id number|string invoice id or ref
----@param amount? number
----@param reason? string
----@return boolean ok
----@return string? errorKey
-Export("RefundInvoice", function(id, amount, reason)
+---`id`: invoice id or ref.
+---Returns `ok`, `errorKey`.
+Export("RefundInvoice", function(id: number|string, amount?: number, reason?: string): boolean, string?
     local invoice = findInvoice(id)
     if not invoice then return false, "UI_BILLING_MSG_NOT_FOUND" end
     local value = amount ~= nil and math.floor(tonumber(amount) or 0) or nil
@@ -226,18 +206,15 @@ Export("RefundInvoice", function(id, amount, reason)
 end)
 
 ---Runs the city taxes now instead of waiting for the next pass.
----@return number sent invoices
-Export("RunCityTaxes", function()
+---Returns `sent` (invoices).
+Export("RunCityTaxes", function(): number
     return BillingTaxes.run()
 end)
 
 ---One-off city invoice, sent in the city name with no VAT.
----@param citizenid string
----@param label string line item, 1..40 characters
----@param amount number
----@param dueDays? number 0..365, 0 = no due date
----@return BillingInvoice? invoice
----@return string? errorKey
-Export("ChargeCityTax", function(citizenid, label, amount, dueDays)
+---`label`: line item, 1..40 characters.
+---`dueDays`: 0..365, 0 = no due date.
+---Returns `invoice`, `errorKey`.
+Export("ChargeCityTax", function(citizenid: string, label: string, amount: number, dueDays?: number): BillingInvoice?, string?
     return BillingTaxes.charge(citizenid, label, amount, dueDays)
 end)

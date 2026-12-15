@@ -26,9 +26,9 @@ local MAX_EMOJI = 16
 ---source -> { app, conversationId } the open phone is looking at
 local activeBySource: table<number, { app: string, conversationId: number }> = {}
 
----@param app string unique app id, becomes the `app` column
----@param events MessengerEvents client event names the deliveries use
-function Messenger:constructor(app, hooks: MessengerHooks, events, owner: string)
+---`app`: unique app id, becomes the `app` column.
+---`events`: client event names the deliveries use.
+function Messenger:constructor(app: string, hooks: MessengerHooks, events: MessengerEvents, owner: string)
     self.app = app
     self.hooks = hooks
     self.events = events
@@ -64,8 +64,8 @@ local function convKey(a: string, b: string): string
     return ("%s:%s"):format(a, b)
 end
 
----@return number epoch ms
-local function now()
+---Returns `epoch` (ms).
+local function now(): number
     return os.time() * 1000
 end
 
@@ -129,8 +129,8 @@ local function sanitizeMoney(data: table<string, any>): PhoneMessageAttachment?
 end
 
 ---Shared contact / note / voice / location / sticker / poll card carried by a message.
----@param trusted? boolean written by server code (money cards are only accepted then)
-local function sanitizeAttachment(input: any, trusted): PhoneMessageAttachment?
+---`trusted`: written by server code (money cards are only accepted then).
+local function sanitizeAttachment(input: any, trusted?: boolean): PhoneMessageAttachment?
     if type(input) ~= "table" then return nil end
     local data: table<string, any> = input
     if data.type == "money" then return trusted and sanitizeMoney(data) or nil end
@@ -285,8 +285,8 @@ function Messenger:sourcesOf(address: string): number[]
 end
 
 ---Finds or creates the 1-on-1 conversation between two addresses.
----@return number conversationId
-function Messenger:getOrCreateConversation(a: string, b: string)
+---Returns `conversationId`.
+function Messenger:getOrCreateConversation(a: string, b: string): number
     local key = convKey(a, b)
     local id = MySQL.scalar.await("SELECT id FROM tgiann_phone_conversations WHERE app = ? AND conv_key = ?", { self.app, key })
     if id then return id end
@@ -342,8 +342,8 @@ function Messenger:memberList(conversationId: number): { address: string, role: 
     return list
 end
 
----@param row table conversation row joined with the caller's member row
-local function conversationOf(row, address: string): PhoneConversation
+---`row`: conversation row joined with the caller's member row.
+local function conversationOf(row: table, address: string): PhoneConversation
     local group = row.kind == "group"
     local mutedUntil = tonumber(row.muted_until) or 0
     return {
@@ -381,8 +381,8 @@ local CONVERSATION_SELECT = [[
 
 ---One page of conversation summaries for an address: pinned first, then newest activity. Groups show up
 ---even before their first message.
----@return PhoneConversation[] conversations, boolean hasMore
-function Messenger:getConversations(address: string, offset: number)
+---Returns `conversations`, `hasMore`.
+function Messenger:getConversations(address: string, offset: number): PhoneConversation[], boolean
     -- The page is picked from stored columns first: the per-row counts below then run for one page only, not for
     -- every chat the address ever had (a job line collects one chat per caller)
     local page = MySQL.query.await([[
@@ -434,8 +434,8 @@ function Messenger:getConversation(address: string, conversationId: number): Pho
 end
 
 ---Paged messages of a conversation, oldest first within the page window (the caller's cleared history skipped).
----@return PhoneMessage[]? messages, boolean hasMore
-function Messenger:getMessages(address: string, conversationId: number, offset: number)
+---Returns `messages`, `hasMore`.
+function Messenger:getMessages(address: string, conversationId: number, offset: number): PhoneMessage[]?, boolean
     local clearedId = MySQL.scalar.await(
         "SELECT cleared_id FROM tgiann_phone_conversation_members WHERE conversation_id = ? AND address = ?",
         { conversationId, address }
@@ -476,8 +476,8 @@ end
 
 ---Stores a message in a conversation, delivers it live to every other member and notifies the ones not
 ---looking at it (muted members and system lines never notify).
----@param toAddress? string the direct peer (for hooks)
-function Messenger:post(fromAddress: string, conversationId: number, data: { body?: string, media?: string[], attachment?: table, replyTo?: number, forwarded?: boolean, kind?: string, silent?: boolean, trusted?: boolean }, toAddress): PhoneMessage?
+---`toAddress`: the direct peer (for hooks).
+function Messenger:post(fromAddress: string, conversationId: number, data: { body?: string, media?: string[], attachment?: table, replyTo?: number, forwarded?: boolean, kind?: string, silent?: boolean, trusted?: boolean }, toAddress?: string): PhoneMessage?
     local system = data.kind == "system"
     local body = type(data.body) == "string" and data.body:sub(1, MAX_BODY) or nil
     if body == "" then body = nil end
@@ -534,8 +534,8 @@ function Messenger:post(fromAddress: string, conversationId: number, data: { bod
 end
 
 ---Sends a message from one address to another (creates the direct conversation on first contact).
----@return PhoneMessage? message nil when the payload is empty/invalid
-function Messenger:send(fromAddress: string, toAddress: string, data: { body?: string, media?: string[], attachment?: table, conversationId?: number, replyTo?: number, forwarded?: boolean, silent?: boolean })
+---Returns `message` (nil when the payload is empty/invalid).
+function Messenger:send(fromAddress: string, toAddress: string, data: { body?: string, media?: string[], attachment?: table, conversationId?: number, replyTo?: number, forwarded?: boolean, silent?: boolean }): PhoneMessage?
     local conversationId = data.conversationId
     if conversationId then
         if not self:isMember(fromAddress, conversationId) then return nil end

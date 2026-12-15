@@ -48,7 +48,7 @@ local placedOn = nil
 
 ---Selfie stick length: 0 = none, 1..STICK_LEVELS. The resource that holds the phone prop draws it (stickHost).
 local stick = 0
----@type string|false resource that draws the stick (CameraStickSupport), false = the stick button stays hidden
+---resource that draws the stick (CameraStickSupport), false = the stick button stays hidden.
 local stickHost = false
 
 ---The lens set down in the world: it keeps its spot and the player walks freely in front of it.
@@ -63,12 +63,12 @@ local function angleLerp(from, to, t)
     return from + diff * t
 end
 
----@return number in -180..180
+---Returns `in` (-180..180).
 local function wrapAngle(degrees)
     return (degrees + 540.0) % 360.0 - 180.0
 end
 
----@return number, number, number, number forward x, y and right x, y
+---Returns `forward` (x, y and right x, y).
 local function axesOf(headingDeg)
     local rad = math.rad(headingDeg)
     local fwdX, fwdY = -math.sin(rad), math.cos(rad)
@@ -175,7 +175,7 @@ end
 
 ---Drag look on either lens: drag right turns the view right, drag up tilts it up.
 ---On the tripod it turns the standing camera instead of the player.
----@param dx number pixels, normalized to a 1080p screen
+---`dx`: pixels, normalized to a 1080p screen.
 local function look(dx, dy)
     if not cam.active then return end
     local cfg = config.camera
@@ -407,7 +407,7 @@ local function stop()
     notify()
 end
 
----@param on? boolean nil = toggle
+---`on`: nil = toggle.
 local function setTripod(on)
     if on == nil then on = tripod == nil end
     if on then placeTripod() else pickUpTripod() end
@@ -416,13 +416,10 @@ end
 exports("CameraStart", start)
 exports("CameraStop", stop)
 
----@param dx number
----@param dy number
 exports("CameraLook", function(dx, dy)
     look(tonumber(dx) or 0.0, tonumber(dy) or 0.0)
 end)
 
----@param fov number
 exports("CameraZoom", function(fov)
     if not cam.active or type(fov) ~= "number" then return end
     cam.fov = math.min(MAX_FOV, math.max(MIN_FOV, fov)) + 0.0
@@ -445,8 +442,8 @@ end
 exports("CameraFlip", flip)
 
 ---Sets the camera down on a tripod where the lens is, or picks it back up (the tripod buttons of the camera pages).
----@param on? boolean nil = toggle
----@return boolean on the camera stands on the tripod now
+---`on`: nil = toggle.
+---Returns `on` (the camera stands on the tripod now).
 exports("CameraTripod", function(on)
     if cam.active and tripodCfg.active then setTripod(on) end
     return tripod ~= nil
@@ -456,8 +453,8 @@ local stickPressUntil = 0
 
 ---Selfie stick of the front lens (the stick buttons of the camera pages): each press makes it one step longer,
 ---after the longest it is put away.
----@param level? integer 0..3, nil = next step
----@return integer level the stick has now (0 = none)
+---`level`: 0..3, nil = next step.
+---Returns `level` (the stick has now (0 = none)).
 exports("CameraStick", function(level)
     local allowed = cam.active and cam.front and not tripod and not cache.vehicle and stickEnabled()
     if type(level) ~= "number" then level = allowed and (stick + 1) % (STICK_LEVELS + 1) or 0 end
@@ -471,7 +468,6 @@ exports("CameraStick", function(level)
 end)
 
 ---The phone resource that draws the selfie stick with its phone prop says so (false when it stops drawing it).
----@param on boolean
 exports("CameraStickSupport", function(on)
     local invoker = GetInvokingResource()
     if on == true then
@@ -490,7 +486,6 @@ AddEventHandler("onResourceStop", function(resource)
 end)
 
 ---The phone prop the front lens sits on (false = none, the hand bone is used).
----@param entity number|false
 exports("CameraAnchor", function(entity)
     if lockedAnchor then return end
     cam.anchor = type(entity) == "number" and entity ~= 0 and entity or false

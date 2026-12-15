@@ -35,7 +35,7 @@ local function uiButtons(buttons)
     return list
 end
 
----@return number? id nil when data is invalid
+---Returns `id` (nil when data is invalid).
 local function showPhonePopUp(data)
     if type(data) ~= "table" then return nil end
     local inputs = {}
@@ -74,7 +74,7 @@ local function closePhonePopUp()
     UiUtility.sendNuiMessageAsync("lbPopUp", false)
 end
 
----@return number? id nil when data is invalid
+---Returns `id` (nil when data is invalid).
 local function showPhoneContextMenu(data)
     if type(data) ~= "table" then return nil end
     local buttons = buttonList(data.buttons)
@@ -94,7 +94,7 @@ local function closePhoneContextMenu()
     UiUtility.sendNuiMessageAsync("lbContextMenu", false)
 end
 
----@param index any 1-based, nil when dismissed
+---`index`: 1-based, nil when dismissed.
 local function pressButton(buttons, index)
     local button = buttons[tonumber(index) or 0]
     if button and button.onSelect then button.onSelect() end

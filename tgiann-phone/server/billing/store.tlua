@@ -156,10 +156,9 @@ local function newRef(): string
     return "INV-" .. lib.string.random("AAAA1111")
 end
 
----@param parts { seq: number, amount: number, dueAt: number }[] empty for single payment invoices
----@return number id
----@return string ref
-function BillingStore.insert(data: { sender: BillingSender, issuerCitizenid: string, issuerName: string, receiverCitizenid: string, receiverName: string, receiverNumber?: string, total: number, subtotal: number, vatRate: number, vat: number, commission: number, brandColor?: string, brandLogo?: string, status: BillingStatus, note?: string, createdAt: number, dueAt?: number, overdueMode: BillingOverdueMode, penaltyMultiplier: number, installmentCount: number, installmentDays: number, requireSignature: boolean, photos?: string[] }, items: BillingItemInput[], parts)
+---`parts`: empty for single payment invoices.
+---Returns `id`, `ref`.
+function BillingStore.insert(data: { sender: BillingSender, issuerCitizenid: string, issuerName: string, receiverCitizenid: string, receiverName: string, receiverNumber?: string, total: number, subtotal: number, vatRate: number, vat: number, commission: number, brandColor?: string, brandLogo?: string, status: BillingStatus, note?: string, createdAt: number, dueAt?: number, overdueMode: BillingOverdueMode, penaltyMultiplier: number, installmentCount: number, installmentDays: number, requireSignature: boolean, photos?: string[] }, items: BillingItemInput[], parts: { seq: number, amount: number, dueAt: number }[]): number, string
     local ref = newRef()
     local time = data.createdAt
     local id = MySQL.insert.await([[
@@ -296,9 +295,8 @@ function BillingStore.addEvent(invoiceId: number, eventType: string, actor?: str
 end
 
 ---Open invoices first (pending, unpaid, disputed), then the rest newest first.
----@return BillingInvoice[] invoices
----@return boolean hasMore
-function BillingStore.listReceived(citizenid: string, offset: number)
+---Returns `invoices`, `hasMore`.
+function BillingStore.listReceived(citizenid: string, offset: number): BillingInvoice[], boolean
     local rows = MySQL.query.await([[
         SELECT * FROM tgiann_phone_invoices WHERE receiver_citizenid = ?
         ORDER BY (status IN ('pending', 'unpaid', 'disputed')) DESC, id DESC LIMIT ? OFFSET ?
@@ -310,9 +308,8 @@ end
 
 ---Invoices issued by the player himself, every invoice of the businesses he may see in full,
 ---and his own invoices of the other businesses he bills for.
----@return BillingInvoice[] invoices
----@return boolean hasMore
-function BillingStore.listSent(citizenid: string, senders: BillingSender[], offset: number)
+---Returns `invoices`, `hasMore`.
+function BillingStore.listSent(citizenid: string, senders: BillingSender[], offset: number): BillingInvoice[], boolean
     local clauses, params = { "(sender_type = 'player' AND sender_id = ?)" }, { citizenid }
     for i = 1, #senders do
         local sender = senders[i]
@@ -342,11 +339,9 @@ local BUSINESS_FILTERS: table<string, string> = {
 }
 
 ---Every invoice issued in a business name, newest first, with the per-filter counts for the Business tab.
----@param query string receiver, issuer or invoice number, "" for none
----@return BillingInvoice[] invoices
----@return boolean hasMore
----@return { all: number, open: number, paid: number, closed: number } counts
-function BillingStore.listBusiness(senderType: string, senderId: string, filter: "all"|"open"|"paid"|"closed", query, offset: number)
+---`query`: receiver, issuer or invoice number, "" for none.
+---Returns `invoices`, `hasMore`, `counts`.
+function BillingStore.listBusiness(senderType: string, senderId: string, filter: "all"|"open"|"paid"|"closed", query: string, offset: number): BillingInvoice[], boolean, { all: number, open: number, paid: number, closed: number }
     local where, params = { "sender_type = ?", "sender_id = ?" }, { senderType, senderId }
     if query ~= "" then
         local like = "%" .. query .. "%"
@@ -397,8 +392,8 @@ function BillingStore.summary(citizenid: string): BillingSummary
 end
 
 ---Money that left an invoice for someone other than the business: "vat" (removed from the economy), "commission" and city "tax".
----@param job? string treasury job the city tax went to, nil for the billing treasury
-function BillingStore.addLedger(kind: "vat"|"commission"|"tax", amount: number, invoiceId: number?, job)
+---`job`: treasury job the city tax went to, nil for the billing treasury.
+function BillingStore.addLedger(kind: "vat"|"commission"|"tax", amount: number, invoiceId: number?, job?: string)
     MySQL.insert.await("INSERT INTO tgiann_phone_billing_ledger (kind, amount, invoice_id, job, created_at) VALUES (?, ?, ?, NULLIF(?, ''), ?)", { kind, amount, invoiceId, job or "", now() })
 end
 

@@ -2,19 +2,22 @@
 ---participant, a phone number for example). WebRTC signaling only travels between members of the same session
 ---and only members get relay credentials.
 
----@class VideoSession
----@field id number
----@field scope string
----@field owner string resource that opened it
----@field members table<string, number> key -> source
+interface VideoSession {
+    id: number
+    scope: string
+    ---resource that opened it
+    owner: string
+    ---key -> source
+    members: table<string, number>
+}
 
 export local VideoSessions = {}
 
 local sessions: table<number, VideoSession> = {}
 local nextId = 0
 
----@return VideoSession? session, string? key
-function VideoSessions.find(source: number, scope?: string)
+---Returns `session`, `key`.
+function VideoSessions.find(source: number, scope?: string): VideoSession?, string?
     for _, session in pairs(sessions) do
         if not scope or session.scope == scope then
             for key, src in pairs(session.members) do
@@ -25,9 +28,8 @@ function VideoSessions.find(source: number, scope?: string)
     return nil
 end
 
----@param scope string
----@return number id
-exports("VideoSessionOpen", function(scope)
+---Returns `id`.
+exports("VideoSessionOpen", function(scope: string): number
     assert(type(scope) == "string" and scope ~= "", "VideoSessionOpen: scope required")
     nextId += 1
     sessions[nextId] = { id = nextId, scope = scope, owner = GetInvokingResource() or cache.resource, members = {} }
@@ -35,9 +37,8 @@ exports("VideoSessionOpen", function(scope)
 end)
 
 ---Replaces the members of a session.
----@param id number
----@param members table<string, number> key -> source
-exports("VideoSessionSync", function(id, members)
+---`members`: key -> source.
+exports("VideoSessionSync", function(id: number, members: table<string, number>)
     local session = sessions[id]
     if not session then return end
     local list = {}
@@ -49,8 +50,7 @@ exports("VideoSessionSync", function(id, members)
     session.members = list
 end)
 
----@param id number
-exports("VideoSessionClose", function(id)
+exports("VideoSessionClose", function(id: number)
     sessions[id] = nil
 end)
 

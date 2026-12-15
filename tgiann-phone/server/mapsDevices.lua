@@ -19,17 +19,17 @@ local MAX_DEVICES = 20
 local MAX_LABEL = 60
 local MAX_LOST_MESSAGE = 160
 
----@type table<number, { deviceId: string, accountId: number, label: string, savedAt: number, x?: number, y?: number }> source -> device its session runs on
+---}> source -> device its session runs on.
 local tracked = {}
 local lostByDevice = nil
----@type table<string, number> device id -> game timer until the next Play Sound
+---device id -> game timer until the next Play Sound.
 local soundUntil = {}
 
 local function round(value)
     return math.floor(value * 100 + 0.5) / 100
 end
 
----@return number? x, number? y
+---Returns `x`, `y`.
 local function pedPosition(source)
     local ped = GetPlayerPed(source)
     if ped == 0 then return nil, nil end
@@ -114,7 +114,7 @@ local function track(source, session, force)
 end
 
 ---Source of the player whose ready phone runs the device and still carries it.
----@param includeLocked boolean? also match a phone showing the account-locked screen
+---`includeLocked`: also match a phone showing the account-locked screen.
 local function holderOf(deviceId, accountId, includeLocked)
     local candidates = {}
     for _, session in pairs(Sessions.bySource) do

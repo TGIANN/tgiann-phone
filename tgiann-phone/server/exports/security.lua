@@ -1,7 +1,7 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/exports/security'] = __tlua_m; ---Lock screen passcode of the phone behind a number.
 local PhoneExports = __tlua['tgiann-phone/server/exports/phone'].PhoneExports;
 
----@return string? pin
+---Returns `pin`.
 local function getPhonePin(phoneNumber)
     local account = PhoneExports.accountOfNumber(phoneNumber)
     return account and account.settings.pin or nil
@@ -12,7 +12,7 @@ SecurityExports.getPhonePin = getPhonePin
 Export("GetPhonePin", getPhonePin)
 
 ---Removes the passcode and every TGI Face of the phone behind a number.
----@return boolean ok, string? error
+---Returns `ok`, `error`.
 local function resetPhoneSecurity(phoneNumber)
     local account = PhoneExports.accountOfNumber(phoneNumber)
     if not account then return false, "UI_DEVICE_ACTION_FAILED" end

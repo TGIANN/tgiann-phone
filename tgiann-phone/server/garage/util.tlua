@@ -16,8 +16,8 @@ function GarageUtil.session(source: number): PhoneSession?
     return Sessions.getReady(source)
 end
 
----@return string? plate trimmed upper case, nil when empty
-function GarageUtil.plate(plate: any)
+---Returns `plate` (trimmed upper case, nil when empty).
+function GarageUtil.plate(plate: any): string?
     if type(plate) ~= "string" and type(plate) ~= "number" then return nil end
     local value = tgiLib.trim(tostring(plate)):upper()
     if value == "" or #value > 15 then return nil end
@@ -39,8 +39,8 @@ function GarageUtil.health(value: any, fallback: number): number
     return math.floor(GarageUtil.clamp(number / 10, 0, 100) + 0.5)
 end
 
----@return number? signed 32 bit model hash
-function GarageUtil.hash(hash: any)
+---Returns `signed` (32 bit model hash).
+function GarageUtil.hash(hash: any): number?
     local number = tonumber(hash)
     if not number then return nil end
     number = math.floor(number) & 0xFFFFFFFF
@@ -63,9 +63,9 @@ function GarageUtil.liveVehicles(): table<string, number>
     return map
 end
 
----@param plate string normalised plate
----@return number? entity
-function GarageUtil.findLive(plate)
+---`plate`: normalised plate.
+---Returns `entity`.
+function GarageUtil.findLive(plate: string): number?
     local list = GetAllVehicles()
     for i = 1, #list do
         local entity = list[i]
@@ -102,8 +102,8 @@ function GarageUtil.decode(value: any): table?
     return type(decoded) == "table" and decoded or nil
 end
 
----@param coords any vector or table with x/y
-function GarageUtil.point(coords): { x: number, y: number, z?: number }?
+---`coords`: vector or table with x/y.
+function GarageUtil.point(coords: any): { x: number, y: number, z?: number }?
     if coords == nil then return nil end
     local x, y = tonumber(coords.x), tonumber(coords.y)
     if not x or not y then return nil end

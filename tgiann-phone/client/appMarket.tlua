@@ -30,8 +30,8 @@ local function applyInstallResult(result: PhoneAppInstallResult?)
     end
 end
 
----@return boolean ok, string? errKey
-function AppMarket.setInstalled(id: string, installed: boolean)
+---Returns `ok`, `errKey`.
+function AppMarket.setInstalled(id: string, installed: boolean): boolean, string?
     local result
     if installed then
         result = lib.callback.await("tgiann-phone:appMarketInstall", false, { id = id })

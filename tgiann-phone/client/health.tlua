@@ -23,8 +23,8 @@ local function resetAcc()
 end
 resetAcc()
 
----@return string activity, number speed m/s
-local function activityOf(ped: number)
+---Returns `activity`, `speed` (m/s).
+local function activityOf(ped: number): string, number
     local speed = GetEntitySpeed(ped)
     if IsPedSwimming(ped) or IsPedSwimmingUnderWater(ped) then return "swim", speed end
     local vehicle = GetVehiclePedIsIn(ped, false)
@@ -48,8 +48,8 @@ local function targetHeartRate(ped: number, activity: string, speed: number): nu
     return math.min(model.max, target)
 end
 
----@return number kcal for one second
-local function kcalOf(activity: string, speed: number)
+---Returns `kcal` (for one second).
+local function kcalOf(activity: string, speed: number): number
     local met = MET[activity] or 0
     if activity == "cycle" then met = math.min(CYCLE_MET_MAX, met + speed * CYCLE_MET_PER_MS) end
     return met * config.health.bodyWeight / 3600

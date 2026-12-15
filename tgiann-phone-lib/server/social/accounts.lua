@@ -25,7 +25,7 @@ local function blocked(key)
     return false
 end
 
----@return string error
+---Returns `error`.
 local function failed(key, max, waitMs)
     local entry = fails[key] or { count = 0 }
     entry.count = entry.count + 1
@@ -68,8 +68,7 @@ function SocialAccounts.state(app, accountId, maxOwned)
 end
 
 ---New profile owned by the account, signed in right away.
----@return SocialProfileRow? row
----@return string? error
+---Returns `row`, `error`.
 function SocialAccounts.signup(app, accountId, data, maxOwned)
     if type(data) ~= "table" then return nil, "UI_SOCIAL_MSG_FAILED" end
     if SocialProfiles.countByAccount(app, accountId) >= maxOwned then return nil, "UI_SOCIAL_MSG_PROFILE_LIMIT" end
@@ -90,10 +89,9 @@ function SocialAccounts.signup(app, accountId, data, maxOwned)
 end
 
 ---Logs the account into a profile by handle (or its e-mail) and password; the owner never needs the password.
----@param handle any handle with or without @, or the profile e-mail
----@param key string rate limit key (player source)
----@return SocialProfileRow? row
----@return string? error
+---`handle`: handle with or without @, or the profile e-mail.
+---`key`: rate limit key (player source).
+---Returns `row`, `error`.
 function SocialAccounts.login(app, accountId, handle, password, key, opts)
     local limitKey = ("%s:%s"):format(app, key)
     if blocked(limitKey) then return nil, "UI_SOCIAL_MSG_TOO_MANY_ATTEMPTS" end
@@ -116,8 +114,7 @@ function SocialAccounts.login(app, accountId, handle, password, key, opts)
 end
 
 ---Switches to a remembered profile.
----@return SocialProfileRow? row
----@return string? error
+---Returns `row`, `error`.
 function SocialAccounts.switch(app, accountId, profileId)
     profileId = tonumber(profileId)
     if not profileId or not SocialLogins.isRemembered(app, accountId, profileId) then return nil, "UI_SOCIAL_MSG_NOT_FOUND" end
@@ -141,8 +138,7 @@ function SocialAccounts.forget(app, accountId, profileId)
 end
 
 ---Owner changes the password; every other account signed into the profile is dropped.
----@return number[]? dropped accounts that lost the profile, nil when refused
----@return string? error
+---Returns `dropped` (accounts that lost the profile, nil when refused), `error`.
 function SocialAccounts.setPassword(app, accountId, profileId, password)
     local row = SocialProfiles.getById(app, profileId)
     if not row or row.account_id ~= accountId then return nil, "UI_SOCIAL_MSG_OWNER_ONLY" end
@@ -153,10 +149,8 @@ function SocialAccounts.setPassword(app, accountId, profileId, password)
 end
 
 ---Owner deletes the profile for good (posts, follows, logins...).
----@param password any the profile password, asked again before deleting
----@return boolean ok
----@return string? error
----@return number[]? counterparts profiles whose counters changed
+---`password`: the profile password, asked again before deleting.
+---Returns `ok`, `error`, `counterparts` (profiles whose counters changed).
 function SocialAccounts.delete(app, accountId, profileId, password)
     local row = SocialProfiles.getById(app, profileId)
     if not row or row.account_id ~= accountId then return false, "UI_SOCIAL_MSG_OWNER_ONLY" end

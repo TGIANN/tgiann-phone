@@ -9,7 +9,6 @@ local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
 
 local AppMarket = {} __tlua_m.AppMarket = AppMarket;
 
----@type table<string, PhoneCustomAppCatalogEntry>
 local CustomAppCatalog = {}
 
 local ERR_UNAVAILABLE = "UI_APPMARKET_ERR_UNAVAILABLE"
@@ -32,16 +31,16 @@ local LINK_TLDS = {
 }
 
 local builtin = {}
----@type table<string, string> lower-case id -> the id as the catalog or the built-ins spell it
+---lower-case id -> the id as the catalog or the built-ins spell it.
 local spelling = {}
 for _, id in ipairs(PhoneApps.BUILTIN) do
     builtin[id] = true
     spelling[id:lower()] = id
 end
 
----@type table<number, number> account id -> game timer of a purchase in progress
+---account id -> game timer of a purchase in progress.
 local busy = {}
----@type table<string, number> license -> catalog entries that player's phones added
+---license -> catalog entries that player's phones added.
 local clientAdded = {}
 local clientCatalogSize = 0
 
@@ -107,7 +106,7 @@ local function defaultInstalled(id)
     return entry ~= nil and not entry.removable
 end
 
----@param entry? PhoneCustomAppCatalogEntry nil removes the id
+---`entry`: nil removes the id.
 local function setCatalogEntry(id, entry)
     CustomAppCatalog[id] = entry
     spelling[id:lower()] = entry and id or nil
@@ -144,7 +143,7 @@ function AppMarket.getInstalls(accountId)
     return map
 end
 
----@param installs? table<string, boolean> explicit choices already loaded
+---`installs`: explicit choices already loaded.
 function AppMarket.isInstalled(accountId, id, installs)
     if PhoneApps.CORE[id] then return true end
     if not PhoneApps.isEnabled(id) then return false end
@@ -189,10 +188,8 @@ local function pushInstalls(accountId, exceptSource, installs)
 end
 
 ---Installs or removes an app without charging. Pushes the new state to the account's other open phones.
----@param exceptSource? number session that already gets the state in its reply
----@return boolean ok
----@return string? error
----@return table<string, boolean>? installs explicit choices after the change
+---`exceptSource`: session that already gets the state in its reply.
+---Returns `ok`, `error`, `installs` (explicit choices after the change).
 function AppMarket.setInstalled(accountId, id, installed, exceptSource)
     if installed then
         if not PhoneApps.isEnabled(id) then return false, ERR_UNAVAILABLE end
@@ -217,7 +214,7 @@ function AppMarket.setInstalled(accountId, id, installed, exceptSource)
     return true, nil, installs
 end
 
----@return number rating, number count
+---Returns `rating`, `count`.
 local function ratingOf(total, sum)
     local count = tonumber(total) or 0
     if count <= 0 then return 0, 0 end
@@ -246,7 +243,7 @@ function AppMarket.getStats()
     return stats
 end
 
----@return number rating, number count
+---Returns `rating`, `count`.
 local function ratingOfApp(id)
     local row = MySQL.single.await("SELECT COUNT(*) AS total, SUM(stars) AS stars FROM tgiann_phone_app_reviews WHERE app_id = ?", { id })
     if not row then return 0, 0 end
@@ -262,8 +259,7 @@ local function hasLink(text)
     return false
 end
 
----@return string? text
----@return boolean? rejected
+---Returns `text`, `rejected`.
 local function cleanReview(value)
     if type(value) ~= "string" then return nil end
     local text = TrimText((value:gsub("%c", " "):gsub("%s+", " "))) or ""
@@ -279,7 +275,7 @@ local function maskNumber(digits)
     return ("(%s) ***-**%s"):format(digits:sub(1, 3), digits:sub(9, 10))
 end
 
----@return string name, string? avatarUrl
+---Returns `name`, `avatarUrl`.
 local function authorOf(row)
     local cached = Accounts.byId[row.account_id]
     local settings = cached and cached.settings
@@ -313,9 +309,9 @@ end
 
 ---App a script adds from its server side. Its price and whether every phone has it are taken only from here and from
 ---config.customApps; an app only a phone reports is free and removable.
----@param app any PhoneCustomAppInput
----@param owner string resource that adds the app, it goes away when that resource stops
----@return boolean ok, string? err
+---`app`: PhoneCustomAppInput.
+---`owner`: resource that adds the app, it goes away when that resource stops.
+---Returns `ok`, `err`.
 function AppMarket.addServerApp(app, owner)
     if type(app) ~= "table" then return false, "missing identifier" end
     local id = AppMarket.validId(app.identifier)
@@ -342,8 +338,8 @@ function AppMarket.addServerApp(app, owner)
     return true
 end
 
----@param owner string only this resource's app is removed
----@return boolean ok, string? err
+---`owner`: only this resource's app is removed.
+---Returns `ok`, `err`.
 function AppMarket.removeServerApp(id, owner)
     id = AppMarket.validId(id)
     local entry = id and CustomAppCatalog[id]

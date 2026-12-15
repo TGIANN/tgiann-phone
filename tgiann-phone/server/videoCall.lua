@@ -3,10 +3,10 @@
 local Calls = __tlua['tgiann-phone/server/classes/call'].Calls;
 local PhoneLib = __tlua['tgiann-phone/server/phoneLib'].PhoneLib;
 
----@type table<number, number> call id -> lib video session id
+---call id -> lib video session id.
 local sessions = {}
 
----@return PhoneCall? call
+---Returns `call`.
 local function joinedIn(source)
     local call = Calls.bySource(source)
     if not call or call.status ~= "active" then return nil end

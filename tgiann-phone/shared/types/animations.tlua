@@ -1,86 +1,115 @@
 ---Drag-to-look outside the open phone (configs/config.lua).
----@class PhoneLookWhileOpenConfig
----@field active boolean
----@field sensitivity number drag speed multiplier
----@field invertY boolean dragging up looks down
----@field holdToLook PhoneLookHoldConfig
+interface PhoneLookWhileOpenConfig {
+    active: boolean
+    ---drag speed multiplier
+    sensitivity: number
+    ---dragging up looks down
+    invertY: boolean
+    holdToLook: PhoneLookHoldConfig
+}
 
 ---Hold a key while the phone is open: the mouse turns the camera instead of moving the cursor.
----@class PhoneLookHoldConfig
----@field active boolean
----@field key string default key mapping (keyboard), players can rebind it
+interface PhoneLookHoldConfig {
+    active: boolean
+    ---default key mapping (keyboard), players can rebind it
+    key: string
+}
 
 ---Dead / downed player rules (configs/config.lua).
 ---Weapon in hand rules (admin panel, Phone > Defaults).
----@class PhoneWeaponsConfig
----@field blockArmed boolean the phone can not be opened or lifted with a weapon in hand; drawing one closes it
----@field holster boolean opening the phone puts the weapon in hand away (tgiLib.HolsterWeapon), when not blocked
+interface PhoneWeaponsConfig {
+    ---the phone can not be opened or lifted with a weapon in hand; drawing one closes it
+    blockArmed: boolean
+    ---opening the phone puts the weapon in hand away (tgiLib.HolsterWeapon), when not blocked
+    holster: boolean
+}
 
----@class PhoneDeadConfig
----@field blockPhone boolean the phone can not be opened or lifted while dead
----@field endCallsOnDeath boolean dying hangs up / declines the current call
----@field blockAnswer boolean incoming calls can not be answered while dead
+interface PhoneDeadConfig {
+    ---the phone can not be opened or lifted while dead
+    blockPhone: boolean
+    ---dying hangs up / declines the current call
+    endCallsOnDeath: boolean
+    ---incoming calls can not be answered while dead
+    blockAnswer: boolean
+}
 
 ---Phone in hand prop and animations (configs/configAnimations.lua).
----@class PhoneAnimationsConfig
----@field active boolean
----@field inVehicle boolean false = no prop and no animation in vehicles
----@field blend number TaskPlayAnim blend speed
----@field checkInterval number ms between pose checks while the phone is in use
----@field prop PhoneAnimPropConfig
----@field dicts PhoneAnimDicts
----@field text PhoneAnimPoseConfig
----@field typing PhoneAnimPoseConfig
----@field call PhoneAnimPoseConfig
----@field speaker PhoneAnimPoseConfig
----@field selfie PhoneAnimSelfieConfig
----@field photo PhoneAnimPoseConfig
----@field landscape PhoneAnimPoseConfig
----@field hideWhen PhoneAnimHideConfig
+interface PhoneAnimationsConfig {
+    active: boolean
+    ---false = no prop and no animation in vehicles
+    inVehicle: boolean
+    ---TaskPlayAnim blend speed
+    blend: number
+    ---ms between pose checks while the phone is in use
+    checkInterval: number
+    prop: PhoneAnimPropConfig
+    dicts: PhoneAnimDicts
+    text: PhoneAnimPoseConfig
+    typing: PhoneAnimPoseConfig
+    call: PhoneAnimPoseConfig
+    speaker: PhoneAnimPoseConfig
+    selfie: PhoneAnimSelfieConfig
+    photo: PhoneAnimPoseConfig
+    landscape: PhoneAnimPoseConfig
+    hideWhen: PhoneAnimHideConfig
+}
 
----@class PhoneAnimPropConfig
----@field active boolean
----@field model string
----@field bone number
----@field offset vector3
----@field rotation vector3
----@field openModel? string model while the phone is unfolded
----@field openOffset vector3
----@field openRotation vector3
----@field stickOffset? vector3 the selfie stick in the hand, on the same bone
----@field stickRotation? vector3
----@field itemModels { item: string, model: string }[] phone items with their own prop model
+interface PhoneAnimPropConfig {
+    active: boolean
+    model: string
+    bone: number
+    offset: vector3
+    rotation: vector3
+    ---model while the phone is unfolded
+    openModel?: string
+    openOffset: vector3
+    openRotation: vector3
+    ---the selfie stick in the hand, on the same bone
+    stickOffset?: vector3
+    stickRotation?: vector3
+    ---phone items with their own prop model
+    itemModels: { item: string, model: string }[]
+}
 
----@class PhoneAnimDicts
----@field onFoot string
----@field female? string
----@field stealth? string
----@field firstPerson? string
----@field driver? string
----@field driverFirstPerson? string
----@field passenger? string
+interface PhoneAnimDicts {
+    onFoot: string
+    female?: string
+    stealth?: string
+    firstPerson?: string
+    driver?: string
+    driverFirstPerson?: string
+    passenger?: string
+}
 
 ---One pose. Clips play from the situation's set in dicts; dict = one fixed set, or extra sets per situation
 ---searched before dicts. false = no clip for that step.
----@class PhoneAnimPoseConfig
----@field dict? string|table<string, string>
----@field base? string looped pose
----@field enter? string|false from nothing
----@field exit? string|false back to nothing
----@field fromText? string|false from the reading pose
----@field toText? string|false back to the reading pose
+interface PhoneAnimPoseConfig {
+    dict?: string|table<string, string>
+    ---looped pose
+    base?: string
+    ---from nothing
+    enter?: string|false
+    ---back to nothing
+    exit?: string|false
+    ---from the reading pose
+    fromText?: string|false
+    ---back to the reading pose
+    toText?: string|false
+}
 
 ---The selfie pose plays from one fixed set (the panel requires its name).
----@class PhoneAnimSelfieConfig : PhoneAnimPoseConfig
----@field dict string
+interface PhoneAnimSelfieConfig extends PhoneAnimPoseConfig {
+    dict: string
+}
 
----@class PhoneAnimHideConfig
----@field swimming boolean
----@field ragdoll boolean
----@field falling boolean
----@field cuffed boolean
----@field aiming boolean
----@field scenario boolean
----@field vehicleClasses number[]
+interface PhoneAnimHideConfig {
+    swimming: boolean
+    ragdoll: boolean
+    falling: boolean
+    cuffed: boolean
+    aiming: boolean
+    scenario: boolean
+    vehicleClasses: number[]
+}
 
 type PhoneAnimState = "none"|"text"|"typing"|"speaker"|"call"|"selfie"|"stick"|"photo"|"landscape"

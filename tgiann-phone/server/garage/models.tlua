@@ -3,11 +3,14 @@ import { GarageUtil } from './util'
 
 export local GarageModels = {}
 
----@class GarageModelInfo
----@field model string spawn name
----@field label? string
----@field brand? string
----@field type? string CreateVehicleServerSetter type when the framework knows it
+interface GarageModelInfo {
+    ---spawn name
+    model: string
+    label?: string
+    brand?: string
+    ---CreateVehicleServerSetter type when the framework knows it
+    type?: string
+}
 
 interface GarageModelIndex {
     byHash: table<number, GarageModelInfo>
@@ -71,10 +74,10 @@ local function ensure(): GarageModelIndex
     return built
 end
 
----@param hash any model hash from props or a hash column
----@param nameHint? string spawn name column when the framework stores it
----@return number? hash, string model, string? label, string? brand
-function GarageModels.resolve(hash, nameHint)
+---`hash`: model hash from props or a hash column.
+---`nameHint`: spawn name column when the framework stores it.
+---Returns `hash`, `model`, `label`, `brand`.
+function GarageModels.resolve(hash: any, nameHint?: string): number?, string, string?, string?
     local idx = ensure()
     local info
     if type(nameHint) == "string" and nameHint ~= "" then
@@ -88,8 +91,8 @@ function GarageModels.resolve(hash, nameHint)
     return signed, model, nil, nil
 end
 
----@return string vehicleType
-function GarageModels.spawnType(hash: any)
+---Returns `vehicleType`.
+function GarageModels.spawnType(hash: any): string
     local info = ensure().byHash[GarageUtil.hash(hash) or 0]
     return info and info.type or "automobile"
 end

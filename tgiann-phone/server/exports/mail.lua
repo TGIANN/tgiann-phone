@@ -5,7 +5,7 @@ local MailService = __tlua['tgiann-phone/server/mail'].MailService;
 local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
 local PhoneExports = __tlua['tgiann-phone/server/exports/phone'].PhoneExports;
 
----@return boolean ok, number|string mailIdOrError
+---Returns `ok`, `mailIdOrError`.
 local function sendMail(data)
     if type(data) ~= "table" then return false, "UI_MAIL_ERR_FAILED" end
     local to = data.to
@@ -40,7 +40,7 @@ MailExports.sendMail = sendMail
 Export("SendMail", sendMail)
 
 ---Creates an extra mail account (address or local part, the mail domain is added).
----@return boolean ok, string? error
+---Returns `ok`, `error`.
 local function createMailAccount(address, password)
     return MailService.createAccount(address, password)
 end
@@ -48,7 +48,7 @@ MailExports.createMailAccount = createMailAccount
 Export("CreateMailAccount", createMailAccount)
 
 ---Mail address the phone behind a number uses (the active one while the phone is online).
----@return string? address
+---Returns `address`.
 local function getMailAddress(phoneNumber)
     local number = PhoneExports.digits(phoneNumber)
     if not number then return nil end
@@ -60,7 +60,7 @@ MailExports.getMailAddress = getMailAddress
 Export("GetMailAddress", getMailAddress)
 
 ---Mail addresses signed in on the phone a player holds, its own phone address first (empty while the phone is off).
----@return string[] addresses
+---Returns `addresses`.
 local function getMailAddresses(source)
     if not PhoneApps.isEnabled("mail") then return {} end
     local session = Sessions.getReady(source)
@@ -78,7 +78,7 @@ MailExports.mailAddressExists = mailAddressExists
 Export("MailAddressExists", mailAddressExists)
 
 ---Deletes a mail from every mailbox.
----@return boolean ok
+---Returns `ok`.
 local function deleteMail(mailId)
     local id = tonumber(mailId)
     if not id then return false end
@@ -88,7 +88,7 @@ MailExports.deleteMail = deleteMail
 Export("DeleteMail", deleteMail)
 
 ---Changes a mail account password; other phones are signed out unless keepSignedIn.
----@return boolean ok
+---Returns `ok`.
 local function changeMailPassword(address, password, keepSignedIn)
     return MailService.changePassword(address, password, keepSignedIn) == true
 end

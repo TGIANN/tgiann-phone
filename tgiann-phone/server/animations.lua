@@ -28,10 +28,10 @@ addModels()
 AdminPanel.OnReady(addModels)
 AdminPanel.OnApplied("animations", addModels)
 
----@type table<number, number[]> source -> net ids of the phone prop (and the selfie stick it hangs on)
+---source -> net ids of the phone prop (and the selfie stick it hangs on).
 local props = {}
 
----@return number? entity a phone prop this player made
+---Returns `entity` (a phone prop this player made).
 local function ownProp(netId, source)
     local entity = NetworkGetEntityFromNetworkId(netId)
     if entity == 0 or not DoesEntityExist(entity) then return nil end

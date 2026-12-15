@@ -72,8 +72,7 @@ local function foodMenu(senderType, senderId)
 end
 
 ---The business price list. A tgiann-food-jobs business always bills its active menu items at the menu prices.
----@return BillingPriceItem[] prices
----@return boolean fromMenu
+---Returns `prices`, `fromMenu`.
 function BillingBusiness.prices(senderType, senderId)
     local menu = foodMenu(senderType, senderId)
     if menu then
@@ -157,8 +156,7 @@ local function sharedCommissionJob(sender)
 end
 
 ---Business-wide commission percent paid to the issuing staff member.
----@return number rate
----@return boolean shared the value is the tgiann-food-jobs worker cut
+---Returns `rate`, `shared` (the value is the tgiann-food-jobs worker cut).
 function BillingBusiness.commissionRate(sender)
     if sender.type == "city" then return 0, false end
     local job = sharedCommissionJob(sender)
@@ -173,7 +171,7 @@ end
 
 ---Permissions of the player inside a business. Bosses and owners can do everything.
 ---Job grades without a saved role may bill; business employees need the owner's approval first.
----@param grade? number job grade
+---`grade`: job grade.
 function BillingBusiness.role(sender, session, grade)
     local roles = BillingBusiness.settings(sender.type, sender.id).roles
     if sender.type == "job" then
@@ -188,8 +186,7 @@ function BillingBusiness.role(sender, session, grade)
 end
 
 ---Brand printed on new invoices: the color and the approved logo.
----@return string? color
----@return string? logo
+---Returns `color`, `logo`.
 function BillingBusiness.brand(sender)
     if sender.type == "player" or sender.type == "city" then return nil, nil end
     local settings = BillingBusiness.settings(sender.type, sender.id)
@@ -224,9 +221,7 @@ end
 local savers = {}
 
 ---Food businesses: one menu item's price (inside its min / max) or visibility, written to tgiann-food-jobs.
----@return boolean ok
----@return string? errorKey
----@return number? limit
+---Returns `ok`, `errorKey`, `limit`.
 function savers.menu(senderType, senderId, value)
     local key = menuKey(senderType, senderId)
     if not key or not foodMenu(senderType, senderId) or type(value) ~= "table" or type(value.name) ~= "string" then return false, "UI_BILLING_MSG_INVALID" end
@@ -241,8 +236,7 @@ function savers.menu(senderType, senderId, value)
     return true
 end
 
----@return boolean ok
----@return string? errorKey
+---Returns `ok`, `errorKey`.
 function savers.prices(senderType, senderId, value)
     if foodMenu(senderType, senderId) then return false, "UI_BILLING_MSG_INVALID" end
     if type(value) ~= "table" or #value > config.billing.maxPriceItems then return false, "UI_BILLING_MSG_INVALID" end
@@ -272,8 +266,7 @@ function savers.prices(senderType, senderId, value)
     return true
 end
 
----@return boolean ok
----@return string? errorKey
+---Returns `ok`, `errorKey`.
 function savers.listOnly(senderType, senderId, value)
     if type(value) ~= "boolean" then return false, "UI_BILLING_MSG_INVALID" end
     local settings = BillingBusiness.settings(senderType, senderId)
@@ -282,8 +275,7 @@ function savers.listOnly(senderType, senderId, value)
     return true
 end
 
----@return boolean ok
----@return string? errorKey
+---Returns `ok`, `errorKey`.
 function savers.roles(senderType, senderId, value)
     if type(value) ~= "table" then return false, "UI_BILLING_MSG_INVALID" end
     local entries = value
@@ -308,8 +300,7 @@ function savers.roles(senderType, senderId, value)
 end
 
 ---Business-wide commission. Food businesses write it to the tgiann-food-jobs worker cut instead.
----@return boolean ok
----@return string? errorKey
+---Returns `ok`, `errorKey`.
 function savers.commission(senderType, senderId, value)
     local percent = roundPercent(value)
     if not percent then return false, "UI_BILLING_MSG_INVALID" end
@@ -326,8 +317,7 @@ function savers.commission(senderType, senderId, value)
     return true
 end
 
----@return boolean ok
----@return string? errorKey
+---Returns `ok`, `errorKey`.
 function savers.brand(senderType, senderId, value)
     if type(value) ~= "table" then return false, "UI_BILLING_MSG_INVALID" end
     local brand = value
@@ -354,9 +344,7 @@ function savers.brand(senderType, senderId, value)
     return true
 end
 
----@return boolean ok
----@return string? errorKey
----@return number? limit broken min / max of a food menu price
+---Returns `ok`, `errorKey`, `limit` (broken min / max of a food menu price).
 function BillingBusiness.save(senderType, senderId, section, value)
     local saver = savers[section]
     if not saver then return false, "UI_BILLING_MSG_INVALID" end

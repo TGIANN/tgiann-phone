@@ -8,9 +8,9 @@ local KiwitterPresence = {} __tlua_m.KiwitterPresence = KiwitterPresence;
 
 local APP = "kiwitter"
 
----@type table<number, number> source -> profile id of the snapshot it loaded
+---source -> profile id of the snapshot it loaded.
 local sourceProfile = {}
----@type table<number, true> online profile ids
+---online profile ids.
 local online = {}
 
 local function accountOf(source)

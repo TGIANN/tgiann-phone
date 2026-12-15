@@ -21,16 +21,16 @@ local function merged(base: table<string, any>, override: table<string, any>?): 
     return rule
 end
 
----@param apps table[] rows { app, deletePost, banAccount } of the admin panel
-local function appRow(apps, app: string): table?
+---`apps`: rows { app, deletePost, banAccount } of the admin panel.
+local function appRow(apps: table[], app: string): table?
     for _, row in ipairs(apps or {}) do
         if row.app == app then return row end
     end
     return nil
 end
 
----@return table? rule enabled rule with a valid threshold
-local function ruleOf(app: string, key: "deletePost"|"banAccount")
+---Returns `rule` (enabled rule with a valid threshold).
+local function ruleOf(app: string, key: "deletePost"|"banAccount"): table?
     local settings = config.reportModeration
     if not settings then return nil end
     -- an app with its own row in the admin panel uses that row's rules instead of the general ones

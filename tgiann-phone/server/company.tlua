@@ -11,8 +11,8 @@ local nextMessageId = 0
 
 local PhoneCompany = {}
 
----@param company any job or label of a fixed line
-function PhoneCompany.lineOf(company): PhoneFixedLine?
+---`company`: job or label of a fixed line.
+function PhoneCompany.lineOf(company: any): PhoneFixedLine?
     if type(company) ~= "string" or company == "" then return nil end
     local name = company:lower()
     for _, line in ipairs(config.calls.fixedLines or {}) do
@@ -24,8 +24,8 @@ function PhoneCompany.lineOf(company): PhoneFixedLine?
     return nil
 end
 
----@return number? messageId nil when the company has no fixed line or nobody gets it
-function PhoneCompany.send(source: number, company: string, message?: string, coords?: vector2|vector3|table, anonymous?: boolean)
+---Returns `messageId` (nil when the company has no fixed line or nobody gets it).
+function PhoneCompany.send(source: number, company: string, message?: string, coords?: vector2|vector3|table, anonymous?: boolean): number?
     local line = PhoneCompany.lineOf(company)
     local session = Sessions.getReady(source)
     if not line or not session then return nil end

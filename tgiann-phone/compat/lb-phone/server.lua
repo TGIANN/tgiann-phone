@@ -56,7 +56,7 @@ function LbServer.warnOnce(name, reason)
 end
 
 ---Registers an export for an app this phone does not have: it returns the documented "nothing" values.
----@param ... any values returned to the caller
+---`...`: values returned to the caller.
 function LbServer.stub(name, ...)
     local values = table.pack(...)
     LbServer.export(name, function()
@@ -83,7 +83,7 @@ LbServer.sourceOfIdentifier = PhoneExports.sourceOfIdentifier
 local checks = {}
 local nextCheckId = 0
 
----@return boolean allowed
+---Returns `allowed`.
 function LbServer.runChecks(event, source, ...)
     local ids = {}
     for id, check in pairs(checks) do
@@ -123,8 +123,7 @@ Export("LbRunChecks", function(event, source, ...)
 end)
 
 ---Forwards an lb-phone export to tgiann-phone-apps (InstaPic = InstaFrame, Trendy = Tiktak, DarkChat = Shade).
----@return boolean handled false when tgiann-phone-apps is not running
----@return ... any the export's results
+---Returns `handled` (false when tgiann-phone-apps is not running), `...` (the export's results).
 function LbServer.apps(name, ...)
     if not IsResourceStarted("tgiann-phone-apps") then return false end
     return true, exports["tgiann-phone-apps"]:LbPhone(name, ...)
@@ -134,10 +133,10 @@ end
 -- phoneOpen, flashlight, phoneLandscape... are set by the client compat file.
 
 local knownNumber = {}
----@type table<string, boolean> numbers generated for an account before a player equipped them
+---numbers generated for an account before a player equipped them.
 local pendingGenerated = {}
 
----@param value any never nil, false clears
+---`value`: never nil, false clears.
 function LbServer.setState(source, key, value)
     if not LbPhoneCompat.active then return end
     local state = Player(source).state
@@ -148,7 +147,7 @@ end
 local CLIENT_STATES = { phoneOpen = "boolean", instapicIsLive = "boolean", phoneLandscape = "boolean", lbPhoneVariation = "number" }
 local CLIENT_STATE_SETS = 20
 local CLIENT_STATE_WINDOW_MS = 2000
----@type table<number, { count: number, ends: number }> source -> client state sets in the current window
+---}> source -> client state sets in the current window.
 local clientStateWindows = {}
 
 RegisterNetEvent("tgiann-phone:lbCompat:setState", function(key, value)

@@ -2,7 +2,7 @@ local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/exports/co
 local Contacts = __tlua['tgiann-phone/server/contacts'].Contacts;
 local PhoneExports = __tlua['tgiann-phone/server/exports/phone'].PhoneExports;
 
----@return boolean ok, number|string contactIdOrError
+---Returns `ok`, `contactIdOrError`.
 local function addContact(phoneNumber, data)
     local number = PhoneExports.digits(phoneNumber)
     if not number or type(data) ~= "table" then return false, "UI_CT_SAVE_FAILED" end

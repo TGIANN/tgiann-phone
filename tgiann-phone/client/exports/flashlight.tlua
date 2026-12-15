@@ -3,12 +3,12 @@ import { UiUtility } from '../utilty/ui'
 local HAND_BONE = 57005
 local DRAW_RANGE = 60.0
 
----@type table<number, true> server ids with the flashlight on
-local lit = {}
+---server ids with the flashlight on.
+local lit: table<number, true> = {}
 local drawInterval = nil
 local flashlightOn = false
----@type boolean what the server was last asked to show other players
-local published = false
+---what the server was last asked to show other players.
+local published: boolean = false
 
 local function drawLights()
     local myCoords = GetEntityCoords(cache.ped)
@@ -54,16 +54,16 @@ local function publish(on: boolean)
     TriggerServerEvent("tgiann-phone:server:setFlashlight", on)
 end
 
----@param on boolean true lights the phone flashlight (nearby players see it too)
-local function setPhoneFlashlight(on)
+---`on`: true lights the phone flashlight (nearby players see it too).
+local function setPhoneFlashlight(on: boolean)
     flashlightOn = on == true
     publish(flashlightOn)
     setLit(cache.serverId, flashlightOn)
     UiUtility.sendNuiMessage("flashlight", flashlightOn)
 end
 
----@return boolean on the phone flashlight is on
-local function isPhoneFlashlightOn()
+---Returns `on` (the phone flashlight is on).
+local function isPhoneFlashlightOn(): boolean
     return flashlightOn
 end
 

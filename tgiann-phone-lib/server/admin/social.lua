@@ -24,12 +24,13 @@ local PURGE_MAX = 200
 local PAGE = 20
 local SEARCH_MAX = 30
 
----@class PhoneSocialAdminEntry
----@field def PhoneSocialAdminModule
----@field resource string
----@field api PhoneSocialAdminApi
 
----@type table<string, PhoneSocialAdminEntry> app -> registered moderation
+
+
+
+
+
+---app -> registered moderation.
 local socials = {}
 
 local function isInt(value, min, max)
@@ -53,8 +54,7 @@ local function adminName(source)
     return "admin:" .. tostring(source)
 end
 
----@return boolean ok
----@return string? reason
+---Returns `ok`, `reason`.
 local function validBan(value)
     if value.days ~= nil and not isInt(value.days, 1, 365) then return false, "days must be a whole number 1-365" end
     if value.purgePosts ~= nil and type(value.purgePosts) ~= "boolean" then return false, "purgePosts must be a boolean" end
@@ -70,7 +70,7 @@ local function escapeLike(text)
     return (text:gsub("[\\%%_]", "\\%0"))
 end
 
----@return string[] apps that registered a moderation module
+---Returns `apps` (that registered a moderation module).
 local function knownApps(apps)
     local list = {}
     if type(apps) ~= "table" then return list end
@@ -89,8 +89,8 @@ local function reasonKey(reason)
     return "UI_SOCIAL_REPORT_" .. reason:upper()
 end
 
----@param media any decoded post media
----@return string? url of the first picture
+---`media`: decoded post media.
+---Returns `url` (of the first picture).
 local function firstMedia(media)
     local first = type(media) == "table" and media[1]
     if type(first) == "string" then return first end
@@ -98,7 +98,7 @@ local function firstMedia(media)
     return nil
 end
 
----@param profile table? profile summary
+---`profile`: profile summary.
 local function handleOf(profile)
     if type(profile) ~= "table" or type(profile.handle) ~= "string" then return "" end
     return "@" .. profile.handle
@@ -135,9 +135,7 @@ local function build(app, def)
         return id and SocialProfiles.getById(app, id) or nil
     end
 
-    ---@return boolean ok
-    ---@return string? errKey
-    ---@return table? result
+    ---Returns `ok`, `errKey`, `result`.
     local function profileResult(id)
         local row = SocialProfiles.getById(app, id)
         if not row then return false, "UI_ADMIN_ERR_INVALID", nil end
@@ -435,9 +433,8 @@ end
 
 
 ---Rows of the report list, newest first, of several apps at once.
----@param before any report id cursor
----@return PhoneSocialAdminReport[] items
----@return number? cursor of the next page
+---`before`: report id cursor.
+---Returns `items`, `cursor` (of the next page).
 local function listReports(apps, closed, before)
     if #apps == 0 then return {}, nil end
     local params = { apps }
@@ -484,8 +481,7 @@ local function listReports(apps, closed, before)
 end
 
 ---Registers (or replaces) the moderation of a social app of the calling resource.
----@param name string app id unless def.app says otherwise
----@param def PhoneSocialAdminModule
+---`name`: app id unless def.app says otherwise.
 exports("RegisterSocialAdminModule", function(name, def)
     assert(type(def) == "table", "RegisterSocialAdminModule: definition table required")
     local app = def.app or name
@@ -513,18 +509,13 @@ AddEventHandler("onResourceStop", function(resource)
 end)
 
 ---Open (closed = false) or closed reports of the apps, newest first, a page at a time.
----@param apps string[]
----@param closed boolean
----@param before any report id of the last row of the previous page
----@return PhoneSocialAdminReport[] items, number? cursor
+---`before`: report id of the last row of the previous page.
+---Returns `items`, `cursor`.
 exports("SocialAdminReports", function(apps, closed, before)
     return listReports(knownApps(apps), closed == true, before)
 end)
 
 ---One report, fresh from the database.
----@param app string
----@param id any
----@return PhoneSocialAdminReport?
 exports("SocialAdminReport", function(app, id)
     local entry = socials[app]
     id = SocialPosts.cursor(id)
@@ -557,9 +548,6 @@ exports("SocialAdminReport", function(app, id)
 end)
 
 ---Accounts of the apps matching a name, @handle or e-mail (light rows for the list).
----@param apps string[]
----@param search string
----@return PhoneSocialAdminAccount[]
 exports("SocialAdminAccounts", function(apps, search)
     apps = knownApps(apps)
     local trimmed = TrimText(search)
@@ -596,9 +584,6 @@ exports("SocialAdminAccounts", function(apps, search)
 end)
 
 ---One account with everything the account card shows.
----@param app string
----@param id any
----@return PhoneSocialAdminAccount?
 exports("SocialAdminAccount", function(app, id)
     local entry = socials[app]
     local row = entry and entry.api.profileRow(id)
@@ -606,12 +591,10 @@ exports("SocialAdminAccount", function(app, id)
     return flatAccount(app, entry.api.adminProfile(row))
 end)
 
----@type table<string, { at: number, value: PhoneSocialAdminStats? }> one minute per app: every panel open reads it, the counts scan
+---}> one minute per app: every panel open reads it, the counts scan.
 local statsCache = {}
 
 ---Overview numbers of an app (accounts, active premium, posts today), at most a minute old.
----@param app string
----@return PhoneSocialAdminStats?
 exports("SocialAdminStats", function(app)
     local entry = socials[app]
     if not entry then return nil end
@@ -624,8 +607,6 @@ exports("SocialAdminStats", function(app)
 end)
 
 ---Open reports of the apps (the sidebar badge).
----@param apps string[]
----@return number
 exports("SocialAdminOpenReports", function(apps)
     apps = knownApps(apps)
     if #apps == 0 then return 0 end
@@ -633,11 +614,7 @@ exports("SocialAdminOpenReports", function(apps)
 end)
 
 ---Runs a moderation button. The app's own actions (def.actions, Kiwitter premium and badges) get the admin name.
----@param app string
----@param name string
----@param value table
----@param source number the admin
----@return { ok: boolean, errKey?: string, ids?: number[], profileId?: number, password?: string|false }
+---`source`: the admin.
 exports("SocialAdminAction", function(app, name, value, source)
     local entry = socials[app]
     if not entry or type(name) ~= "string" then return { ok = false, errKey = "UI_ADMIN_ERR_INVALID" } end

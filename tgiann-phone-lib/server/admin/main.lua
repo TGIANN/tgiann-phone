@@ -15,7 +15,7 @@ end
 AdminPanel.IsAdmin = PhoneLibAdmin.isAdmin
 
 ---Texts of a module for every language: the keys of `langs` (a resource's config.langs) that start with one of the prefixes.
----@return table<string, table<string, string>> code -> key -> text
+---Returns `code` (-> key -> text).
 function PhoneLibAdmin.texts(langs, prefixes)
     local out = {}
     for code, texts in pairs(langs) do
@@ -57,16 +57,12 @@ function PhoneLibAdmin.ownableBusinesses()
 end
 
 ---Phone admin check (/phoneadmin, moderation tools inside the apps).
----@param src number
----@return boolean
 exports("IsAdmin", function(src)
     return PhoneLibAdmin.isAdmin(src)
 end)
 
 ---Waiting work of another phone resource in the login notice (tgiann-phone logo requests); gone when it stops.
----@param name string
----@param label string shown name, already in the server language
----@param count fun(): number
+---`label`: shown name, already in the server language.
 exports("RegisterAdminPending", function(name, label, count)
     PhoneLibAdmin.pendingExtra[name] = { label = function() return label end, count = count, resource = GetInvokingResource() }
 end)

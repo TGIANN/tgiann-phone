@@ -9,12 +9,12 @@ local JammerServer = {} __tlua_m.JammerServer = JammerServer;
 local SIBLINGS = { ["tgiann-phone"] = true, ["tgiann-radio-v2"] = true, ["tgiann-voice"] = true }
 local PLACE_EVENT = ("%s:jammerPlace"):format(cache.resource)
 
----@type table<string, string> jammer id -> placer's citizen id, also in the server KVP so the limit holds across a restart
+---jammer id -> placer's citizen id, also in the server KVP so the limit holds across a restart.
 local placedBy = {}
 local PLACER_KVP = "jammer:"
----@type table<number, number> source -> game timer until its placing is accepted
+---source -> game timer until its placing is accepted.
 local pending = {}
----@type table<number, number> source -> game timer of its next allowed use
+---source -> game timer of its next allowed use.
 local nextUse = {}
 local counter = 0
 local expiring = false
@@ -65,7 +65,7 @@ local function add(jammer, cid, id)
 end
 
 -- the jammers of this script's last run: the server game timer goes on across a restart
----@type table<string, string> jammer id -> placer's citizen id
+---jammer id -> placer's citizen id.
 local placers = {}
 local find = StartFindKvp(PLACER_KVP)
 repeat
@@ -86,7 +86,7 @@ end
 -- placers of jammers that did not come back (the server restarted)
 for id in pairs(placers) do DeleteResourceKvpNoSync(PLACER_KVP .. id) end
 
----@return number|nil x, number|nil y, number|nil z
+---Returns `x`, `y`, `z`.
 local function pedCoords(src)
     local ped = GetPlayerPed(src)
     if ped == 0 then return nil end
@@ -122,7 +122,7 @@ local function use(src)
     TriggerClientEvent(PLACE_EVENT, src)
 end
 
----@param stopping? string a resource that is stopping
+---`stopping`: a resource that is stopping.
 local function register(stopping)
     if JammerShared.voiceRunning(stopping) then return end
     tgiLib.CreateUseableItem(JammerShared.ITEM, use)

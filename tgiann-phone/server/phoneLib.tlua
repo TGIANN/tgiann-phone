@@ -45,8 +45,7 @@ export local PHONE_CHAT_EVENTS = {
 }
 
 ---Messaging apps of this phone by app id (the shared chat callbacks route on it).
----@type table<string, PhoneLibMessengerApi>
-export local PhoneMessengers = {}
+export local PhoneMessengers: table<string, PhoneLibMessengerApi> = {}
 
 ---Bound Messenger functions (call with a dot, no self).
 export function CreatePhoneMessenger(app: string, hooks: MessengerHooks): PhoneLibMessengerApi

@@ -15,9 +15,9 @@ end
 
 local STATES: table<string, true> = { garaged = true, out = true, impounded = true }
 
----@param row table GetPlayerVehicleDetails row
----@param from? vector3 player coords, picks the nearest impound
-local function impoundOf(row, kind: "car"|"air"|"boat", from): PhoneVehicleImpound?
+---`row`: GetPlayerVehicleDetails row.
+---`from`: player coords, picks the nearest impound.
+local function impoundOf(row: table, kind: "car"|"air"|"boat", from?: vector3): PhoneVehicleImpound?
     local impound = type(row.impound) == "table" and row.impound or nil
     if not impound then return nil end
     local fine = tonumber(impound.fine) or 0
@@ -31,8 +31,8 @@ local function impoundOf(row, kind: "car"|"air"|"boat", from): PhoneVehicleImpou
     }
 end
 
----@param row table GetPlayerVehicleDetails row
-local function fromRow(row, citizenid: string, from?: vector3): GarageEntry?
+---`row`: GetPlayerVehicleDetails row.
+local function fromRow(row: table, citizenid: string, from?: vector3): GarageEntry?
     local plate = GarageUtil.plate(row.plate)
     if not plate then return nil end
     local props = GarageUtil.decode(row.properties) or {}
@@ -75,8 +75,8 @@ local function fromRow(row, citizenid: string, from?: vector3): GarageEntry?
     return { vehicle = vehicle, props = props, ownerCid = ownerCid, parked = parked }
 end
 
----@param from? vector3 player coords
-function GarageRealparking.list(citizenid: string, job?: string, from): GarageEntry[]
+---`from`: player coords.
+function GarageRealparking.list(citizenid: string, job?: string, from?: vector3): GarageEntry[]
     local rows = exports[RES]:GetPlayerVehicleDetails(citizenid, job) or {}
     local list = {}
     for i = 1, #rows do
@@ -100,14 +100,14 @@ function GarageRealparking.shares(plate: string): { cid: string, name: string }[
     return exports[RES]:GetVehicleShares(plate) or {}
 end
 
----@return boolean ok, string? error realparking error key
-function GarageRealparking.share(ownerCid: string, plate: string, targetCid: string)
+---Returns `ok`, `error` (realparking error key).
+function GarageRealparking.share(ownerCid: string, plate: string, targetCid: string): boolean, string?
     local ok, err = exports[RES]:ShareVehicle(ownerCid, plate, targetCid)
     return ok == true, err
 end
 
----@return boolean ok, string? error realparking error key
-function GarageRealparking.unshare(ownerCid: string, plate: string, targetCid: string)
+---Returns `ok`, `error` (realparking error key).
+function GarageRealparking.unshare(ownerCid: string, plate: string, targetCid: string): boolean, string?
     local ok, err = exports[RES]:UnshareVehicle(ownerCid, plate, targetCid)
     return ok == true, err
 end

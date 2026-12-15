@@ -44,8 +44,8 @@ local function settle(invoice: BillingInvoice, partId?: number)
     end
 end
 
----@param remaining number amount due of the invoice or the part
-local function applyRule(invoice: BillingInvoice, remaining, partId?: number, receiverNumber?: string)
+---`remaining`: amount due of the invoice or the part.
+local function applyRule(invoice: BillingInvoice, remaining: number, partId?: number, receiverNumber?: string)
     local mode = invoice.overdueMode
     if mode == "debt" then
         penalize(invoice, remaining, partId, receiverNumber)
@@ -71,8 +71,8 @@ local function applyRule(invoice: BillingInvoice, remaining, partId?: number, re
     penalize(invoice, remaining, partId, receiverNumber)
 end
 
----@return boolean handled
-local function processInvoice(row: { id: number, receiver_number?: string }, time: number)
+---Returns `handled`.
+local function processInvoice(row: { id: number, receiver_number?: string }, time: number): boolean
     if not BillingService.lock(row.id) then return false end
     local invoice = BillingStore.get(row.id)
     local handled = invoice ~= nil and invoice.status == "unpaid" and #invoice.installments == 0 and BillingStore.markOverdue(row.id, time)
@@ -81,8 +81,8 @@ local function processInvoice(row: { id: number, receiver_number?: string }, tim
     return handled
 end
 
----@return boolean handled
-local function processPart(row: { id: number, invoice_id: number, amount: number, penalty: number, receiver_number?: string }, time: number)
+---Returns `handled`.
+local function processPart(row: { id: number, invoice_id: number, amount: number, penalty: number, receiver_number?: string }, time: number): boolean
     local invoiceId = row.invoice_id
     if not BillingService.lock(invoiceId) then return false end
     local invoice = BillingStore.get(invoiceId)

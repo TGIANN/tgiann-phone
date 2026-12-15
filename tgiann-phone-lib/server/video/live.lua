@@ -3,14 +3,19 @@
 ---viewer (the consumer's viewer cap protects its upload); with LiveKit in configs/configServer.lua the streamer
 ---publishes to a LiveKit room and the viewers watch from there, without a cap.
 
----@class LiveBroadcast
----@field id number
----@field scope string
----@field session number video session id
----@field host number streamer source
----@field viewers table<number, true>
----@field max number? viewer cap, nil = none
----@field room string LiveKit room name
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 local broadcasts = {}
 local nextId = 0
@@ -38,11 +43,7 @@ local function countOf(live)
 end
 
 ---Opens a broadcast for the streamer; `maxViewers` only applies peer to peer.
----@param scope string
----@param hostSource number
----@param maxViewers number?
----@return number id
----@return "livekit"|"p2p" mode
+---Returns `id`, `mode`.
 exports("LiveOpen", function(scope, hostSource, maxViewers)
     assert(type(scope) == "string" and scope ~= "", "LiveOpen: scope required")
     nextId += 1
@@ -61,11 +62,7 @@ exports("LiveOpen", function(scope, hostSource, maxViewers)
 end)
 
 ---Adds a viewer. false + "full" when the peer to peer cap is reached, "gone" when the broadcast ended.
----@param id number
----@param source number
----@return boolean ok
----@return string? reason
----@return string? key the viewer's participant id
+---Returns `ok`, `reason`, `key` (the viewer's participant id).
 exports("LiveJoin", function(id, source)
     local live = broadcasts[id]
     if not live then return false, "gone" end
@@ -76,8 +73,6 @@ exports("LiveJoin", function(id, source)
     return true, nil, "v" .. source
 end)
 
----@param id number
----@param source number
 exports("LiveLeave", function(id, source)
     local live = broadcasts[id]
     if not live or not live.viewers[source] then return end
@@ -85,7 +80,6 @@ exports("LiveLeave", function(id, source)
     syncMembers(live)
 end)
 
----@param id number
 exports("LiveClose", function(id)
     local live = broadcasts[id]
     if not live then return end
@@ -94,8 +88,6 @@ exports("LiveClose", function(id)
 end)
 
 ---Participant ids of the viewers (what the streamer's page connects to).
----@param id number
----@return string[]
 exports("LiveViewerKeys", function(id)
     local live = broadcasts[id]
     local list = {}
@@ -104,8 +96,6 @@ exports("LiveViewerKeys", function(id)
     return list
 end)
 
----@param id number
----@return number
 exports("LiveViewerCount", function(id)
     local live = broadcasts[id]
     return live and countOf(live) or 0

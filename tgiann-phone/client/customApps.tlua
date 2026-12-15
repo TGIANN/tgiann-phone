@@ -28,8 +28,8 @@ local function toUrl(path: string): string
     return "https://cfx-nui-" .. path:gsub("^/+", "")
 end
 
----@param ui? string raw ui value of a config app
-local function resourceFromUi(ui): string?
+---`ui`: raw ui value of a config app.
+local function resourceFromUi(ui?: string): string?
     if not ui then return nil end
     local host = ui:match("cfx%-nui%-([^/]+)")
     if host then return host end
@@ -139,9 +139,9 @@ function CustomApps.isBuiltin(id: string): boolean
     return builtinIds[id] == true
 end
 
----@param owner? string resource that adds the app, nil for config.customApps
----@return boolean ok, string? err
-function CustomApps.add(app: any, owner, source?: PhoneAppSource)
+---`owner`: resource that adds the app, nil for config.customApps.
+---Returns `ok`, `err`.
+function CustomApps.add(app: any, owner?: string, source?: PhoneAppSource): boolean, string?
     if type(app) ~= "table" then return false, "missing identifier" end
     local id: any = app.identifier
     if type(id) ~= "string" or id == "" then return false, "missing identifier" end
@@ -173,9 +173,9 @@ function CustomApps.add(app: any, owner, source?: PhoneAppSource)
     return true
 end
 
----@param owner? string only this resource's app is removed
----@return boolean ok, string? err
-function CustomApps.remove(id: any, owner)
+---`owner`: only this resource's app is removed.
+---Returns `ok`, `err`.
+function CustomApps.remove(id: any, owner?: string): boolean, string?
     if type(id) ~= "string" or id == "" then return false, "missing identifier" end
     local app = apps[id]
     if not app or app.entry.source == "config" or app.owner ~= owner then return false, "app not found" end
@@ -184,10 +184,10 @@ function CustomApps.remove(id: any, owner)
     return true
 end
 
----@param id any app id, "any" for every custom app
----@param message any passed to the app unchanged
----@return boolean ok, string? err
-function CustomApps.sendMessage(id, message)
+---`id`: app id, "any" for every custom app.
+---`message`: passed to the app unchanged.
+---Returns `ok`, `err`.
+function CustomApps.sendMessage(id: any, message: any): boolean, string?
     if type(id) ~= "string" or id == "" then return false, "missing identifier" end
     if id ~= "any" and not apps[id] then return false, "app not found" end
     if not ClientState.uiLoaded then return false, "app not open" end
@@ -209,8 +209,8 @@ function CustomApps.sync()
     UiUtility.sendNuiMessage("customAppsSync", { apps = CustomApps.entries() })
 end
 
----@param ... string handler keys, called in order
-local function runHandlers(app: PhoneCustomApp, ...)
+---`...`: handler keys, called in order.
+local function runHandlers(app: PhoneCustomApp, ...: string)
     local keys = { ... }
     CreateThread(function()
         for _, key in ipairs(keys) do

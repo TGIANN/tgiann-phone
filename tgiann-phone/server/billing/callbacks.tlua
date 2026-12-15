@@ -20,9 +20,8 @@ local function withSession(source: number, cb: (fun(session: PhoneSession): tabl
     return cb(session)
 end
 
----@return BillingInvoice[] invoices
----@return boolean hasMore
-local function listBox(session: PhoneSession, box: "received"|"sent", offset: number)
+---Returns `invoices`, `hasMore`.
+local function listBox(session: PhoneSession, box: "received"|"sent", offset: number): BillingInvoice[], boolean
     if box == "sent" then return BillingStore.listSent(session.citizenid, BillingAuth.senders(session), offset) end
     return BillingStore.listReceived(session.citizenid, offset)
 end

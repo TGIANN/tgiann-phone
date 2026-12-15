@@ -14,11 +14,13 @@ local BillingMoney = __tlua['tgiann-phone/server/billing/money'].BillingMoney;
 local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
 local AddPhoneNotification = __tlua['tgiann-phone/server/notification'].AddPhoneNotification;
 
----@class BillingPosRequest
----@field invoiceId number
----@field employee number
----@field target number
----@field banner? table notification sent again when the target reconnects
+
+
+
+
+
+
+
 
 local pending = {}
 local nextRequestId = 1000000

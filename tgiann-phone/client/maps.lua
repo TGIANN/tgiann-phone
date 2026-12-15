@@ -76,9 +76,9 @@ function Maps.headingDelta(a, b)
     return delta > 180 and 360 - delta or delta
 end
 
----@param distance number metres
----@param speed? number m/s
----@return integer seconds
+---`distance`: metres.
+---`speed`: m/s.
+---Returns `seconds`.
 function Maps.eta(distance, speed)
     local pace = speed or 0
     if pace < ETA_MIN_SPEED then pace = ETA_MIN_SPEED end
@@ -146,7 +146,7 @@ end
 local area = {}
 local areaCoords = nil
 
----@param force boolean refresh street/zone/postal even when the player barely moved
+---`force`: refresh street/zone/postal even when the player barely moved.
 local function readPosition(force)
     local entity = cache.vehicle or cache.ped
     local coords = GetEntityCoords(entity)
@@ -190,7 +190,7 @@ local pathCache = { id = 0 }
 local PATH_KINDS = { 0, 1 }
 
 ---Points along the active GPS route, nil while the game has none (the map then draws a straight line).
----@param length number route length in metres
+---`length`: route length in metres.
 local function sampleGpsPath(length)
     local step = math.max(PATH_MIN_STEP, length / PATH_POINTS)
     for _, kind in ipairs(PATH_KINDS) do
@@ -585,7 +585,7 @@ local function buildPin(key, data)
     }
 end
 
----@return boolean ok, string? err
+---Returns `ok`, `err`.
 function Maps.addPin(id, data, resource)
     local key = pinKey(id)
     if not key then return false, "missing id" end
@@ -599,7 +599,7 @@ function Maps.addPin(id, data, resource)
     return true
 end
 
----@return boolean ok, string? err
+---Returns `ok`, `err`.
 function Maps.updatePin(id, patch, resource)
     local key = pinKey(id)
     local existing = key and pins[key]
@@ -625,7 +625,7 @@ function Maps.updatePin(id, patch, resource)
     return true
 end
 
----@return boolean ok, string? err
+---Returns `ok`, `err`.
 function Maps.removePin(id, resource)
     local key = pinKey(id)
     local existing = key and pins[key]

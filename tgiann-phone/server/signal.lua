@@ -19,7 +19,7 @@ local RADIUS_MAX = 5000
 local MAP_LIMIT = 20000
 local MLO_MATCH = 1.0
 
----@type table<number, number> source -> bars
+---source -> bars.
 local barsOf = {}
 
 local SignalStore = {} __tlua_m.SignalStore = SignalStore;
@@ -28,7 +28,7 @@ function SignalStore.active()
     return config.signal.active == true
 end
 
----@return number bars 0-4 (always 4 with the signal system off); tgiann-voice measures them while it runs, jammers included
+---Returns `bars` (0-4 (always 4 with the signal system off); tgiann-voice measures them while it runs, jammers included).
 function SignalStore.bars(source)
     if PhoneVoice.running() then return PhoneVoice.bars(source) end
     -- checked at the server position: a client cannot leave a jammer out of its report
@@ -84,7 +84,7 @@ local function clampNumber(value, min, max, fallback)
     return math.max(min, math.min(max, number))
 end
 
----@return number fullRange, number maxRange
+---Returns `fullRange`, `maxRange`.
 local function cleanRanges(fullRange, maxRange, fallbackFull, fallbackMax)
     local full = math.floor(clampNumber(fullRange, RANGE_MIN, RANGE_MAX - RANGE_GAP, fallbackFull))
     local max = math.floor(clampNumber(maxRange, RANGE_MIN, RANGE_MAX, fallbackMax))
@@ -137,7 +137,7 @@ for _, file in ipairs({ TOWERS, ZONES }) do
 end
 
 ---A name nobody uses yet: "Vespucci Blvd, Pillbox Hill", then "... 2".
----@param except string? key of the record being renamed
+---`except`: key of the record being renamed.
 local function freeLabel(base, fallback, except)
     base = cleanLabel(base)
     if base == "" then base = fallback end
@@ -157,14 +157,14 @@ local function freeLabel(base, fallback, except)
     return label
 end
 
----@param value table|nil nil deletes
+---`value`: nil deletes.
 local function commit(file, key, value)
     AdminPanel.Commit({ file = file, action = value and "create" or "delete", key = key, value = value })
     PhoneVoice.push()
 end
 
 ---Where the edit puts the place: the admin's own position (here) or the map point with the ground height their game read.
----@return number? x, number? y, number? z
+---Returns `x`, `y`, `z`.
 local function placeOf(source, payload)
     if payload.here then
         local coords = GetEntityCoords(GetPlayerPed(source))
@@ -176,8 +176,8 @@ local function placeOf(source, payload)
 end
 
 ---The interior origin the admin's game read; refused when another MLO zone already has it.
----@param except string? key of the zone being moved
----@return table? origin, string? errKey
+---`except`: key of the zone being moved.
+---Returns `origin`, `errKey`.
 local function interiorOf(payload, except)
     local origin = type(payload.interior) == "table" and payload.interior or {}
     local x, y, z = coord(origin.x, MAP_LIMIT), coord(origin.y, MAP_LIMIT), coord(origin.z, 1000)
@@ -190,7 +190,7 @@ local function interiorOf(payload, except)
     return { x = x, y = y, z = z }, nil
 end
 
----@return string file
+---Returns `file`.
 local function fileOf(kind)
     return kind == "zone" and ZONES or TOWERS
 end

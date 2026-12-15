@@ -17,8 +17,8 @@ local function newRequestId(): number
     return id
 end
 
----@param results table packed return values
-local function reply(source: number, requestId: any, results)
+---`results`: packed return values.
+local function reply(source: number, requestId: any, results: table)
     if #msgpack.pack(results) > LATENT_OVER_BYTES then
         TriggerLatentClientEvent("lb-phone:cb:response", source, LATENT_BPS, requestId, table.unpack(results, 1, results.n))
         return
@@ -43,8 +43,8 @@ local function admit(entry: LbCallbackEntry, source: number): boolean
     return true
 end
 
----@param base boolean handler gets (source, phoneNumber, ...) and only runs for players with a phone number
-local function register(name: any, handler: any, options: any, base): boolean
+---`base`: handler gets (source, phoneNumber, ...) and only runs for players with a phone number.
+local function register(name: any, handler: any, options: any, base: boolean): boolean
     local exportName = base and "BaseCallback" or "RegisterCallback"
     if type(name) ~= "string" or name == "" or (type(handler) ~= "function" and type(handler) ~= "table") then
         LbServer.warnOnce(exportName .. ":invalid", "got an invalid name or handler")

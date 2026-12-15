@@ -24,12 +24,12 @@ local PROVIDER_HOSTS = {
     discord = { "cdn.discordapp.com", "media.discordapp.net" },
     fivemanage = { "fivemanage.com" },
 }
----@type table<string, true> hosts of the files the phone stored since the start
+---hosts of the files the phone stored since the start.
 local storedHosts = {}
 
 ---Stores a photo or video where tgiann-media-lib's storage config says for tgiann-phone.
----@param name string file name prefix
----@return string? url
+---`name`: file name prefix.
+---Returns `url`.
 local function storeMedia(name, base64, contentType)
     if not IsResourceStarted(MEDIA_LIB) then
         print("^1[tgiann-phone camera]^7 tgiann-media-lib is not started, photos and videos cannot be saved")
@@ -74,7 +74,7 @@ end)
 
 ---Stores a JPEG made by another resource (base64, no data: prefix) and adds it to the player's gallery. Blocks until
 ---the upload ends.
----@return string? url
+---Returns `url`.
 local function saveGalleryImage(source, base64, filename)
     local session = Sessions.getReady(source)
     if not session or type(base64) ~= "string" or #base64 > 6000000 then return nil end
@@ -251,10 +251,7 @@ local snippetBusy = {}
 
 ---Records a few seconds of the player's voice (push to talk) for another resource and sends the clip (BCV2, base64)
 ---to the player's client as `eventName`. tgiann-phone-apps' Petto learns pet names with it.
----@param source number
----@param ms number
----@param eventName string
----@return boolean started
+---Returns `started`.
 Export("RecordVoiceSnippet", function(source, ms, eventName)
     if not IsResourceStarted("tgiann-voice-lib") or snippetBusy[source] or type(eventName) ~= "string" then return false end
     if not Sessions.getReady(source) or Calls.bySource(source) then return false end

@@ -211,8 +211,8 @@ local function switch(path: string, label: string, hint?: string, showIf?: table
     return { widget = "switch", path = path, label = label, hint = hint, showIf = showIf }
 end
 
----@param extra? table<string, any> unit, step, decimals, showIf
-local function number(path: string, min: number, max: number, label: string, hint?: string, extra): table
+---`extra`: unit, step, decimals, showIf.
+local function number(path: string, min: number, max: number, label: string, hint?: string, extra?: table<string, any>): table
     local field = { widget = "number", path = path, min = min, max = max, integer = true, label = label, hint = hint }
     for k, v in pairs(extra or {}) do field[k] = v end
     if field.decimals then field.integer = nil end

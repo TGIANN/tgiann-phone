@@ -186,15 +186,15 @@ local function notifyEventOwner(account: PhoneAccount, record: TgiannEventRecord
     })
 end
 
----@param now number epoch ms
----@param start number epoch ms
-local function reminderState(now, start, reminder: number?): integer
+---`now`: epoch ms.
+---`start`: epoch ms.
+local function reminderState(now: number, start: number, reminder: number?): integer
     if reminder == nil or start < now then return 1 end
     return 0
 end
 
----@return table|string payload or an error key
-local function sanitizeSave(data: CalendarSavePayload)
+---Returns `payload` (or an error key).
+local function sanitizeSave(data: CalendarSavePayload): table|string
     local title = trim(data.title)
     local titleLength = charCount(title)
     if not titleLength or titleLength < 1 or titleLength > MAX_TITLE then return "UI_CAL_ERR_TITLE" end
@@ -493,9 +493,7 @@ lib.callback.register("tgiann-phone:calendarStats", function(source, data: any)
     return stats
 end)
 
----@param action "created"|"approved"|"deleted"
----@param record TgiannEventRecord
-AddEventHandler("tgiann-event:server:eventChanged", function(action, record)
+AddEventHandler("tgiann-event:server:eventChanged", function(action: "created"|"approved"|"deleted", record: TgiannEventRecord)
     if not PhoneApps.isEnabled("calendar") or not config.calendar.useTgiannEvent then return end
     if type(record) ~= "table" or not isFiniteNumber(record.id) then return end
 

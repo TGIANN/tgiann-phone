@@ -23,7 +23,7 @@ local SELECT_NOTIF = [[
 ]]
 
 ---Stores a notification; nil when skipped (self or duplicate).
----@return number? id
+---Returns `id`.
 function SocialNotifications.add(app, receiverId, kind, actorId, postId)
     if receiverId == actorId then return nil end
     if DEDUPED[kind] then
@@ -67,9 +67,8 @@ local function toItems(app, profileId, rows)
 end
 
 ---Newest first.
----@param before any notification id cursor
----@return SocialNotification[] items
----@return boolean hasMore
+---`before`: notification id cursor.
+---Returns `items`, `hasMore`.
 function SocialNotifications.list(app, profileId, before)
     local params = { app, profileId }
     local sql = __tlua['tgiann-phone-lib/server/social/blocks'].SocialBlocks.apply(SELECT_NOTIF, params, app, profileId, "n.actor_id")

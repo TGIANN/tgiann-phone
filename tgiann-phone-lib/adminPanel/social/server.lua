@@ -13,16 +13,15 @@ local function say(key, ...)
     return (tostring(value):gsub("{(%d+)}", function(i) return tostring(args[(tonumber(i) or 0) + 1] or "") end))
 end
 
----@param ms any database time stamp in milliseconds
+---`ms`: database time stamp in milliseconds.
 local function dateOf(ms)
     local value = tonumber(ms)
     if not value then return "" end
     return os.date("%d.%m.%Y %H:%M", math.floor(value / 1000)) --[[@as string]]
 end
 
----@param key any "<app>:<id>"
----@return string? app
----@return number? id
+---`key`: "<app>:<id>".
+---Returns `app`, `id`.
 local function parseKey(key)
     if type(key) ~= "string" or #key > 60 then return nil, nil end
     local app, id = key:match("^([%w_]+):(%d+)$")
@@ -215,8 +214,7 @@ for _, spec in ipairs(PhoneSocialAdmin.specs) do
     end)
 end
 
----@return boolean ok false = a bad duration (a timed ban must never turn into a permanent one)
----@return number? days of a timed ban, nil = permanent
+---Returns `ok` (false = a bad duration (a timed ban must never turn into a permanent one)), `days` (of a timed ban, nil = permanent).
 local function daysOf(form)
     if form.duration == "permanent" then return true, nil end
     if form.duration ~= "days" then return false, nil end

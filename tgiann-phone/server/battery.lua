@@ -7,7 +7,7 @@ local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
 local SAVE_INTERVAL_MS = 300000
 
 local levels = {}
----@type table<number, string> source -> device id its level belongs to
+---source -> device id its level belongs to.
 local deviceOf = {}
 
 local BatteryStore = {} __tlua_m.BatteryStore = BatteryStore;

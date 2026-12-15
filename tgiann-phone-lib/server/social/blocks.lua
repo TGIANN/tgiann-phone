@@ -24,8 +24,7 @@ function SocialBlocks.eitherBlocked(app, a, b)
     ) ~= nil
 end
 
----@return boolean ok
----@return string? error
+---Returns `ok`, `error`.
 function SocialBlocks.set(app, blockerId, blockedId, on)
     if blockerId == blockedId then return false, "UI_SOCIAL_MSG_FAILED" end
     if not SocialProfiles.getById(app, blockedId) then return false, "UI_SOCIAL_MSG_NOT_FOUND" end
@@ -63,9 +62,8 @@ function SocialBlocks.listOf(app, blockerId)
 end
 
 ---SQL fragment hiding profiles blocked either way by the viewer.
----@param column? string profile id column, "p.profile_id" by default
----@return string sql
----@return any[] params
+---`column`: profile id column, "p.profile_id" by default.
+---Returns `sql`, `params`.
 function SocialBlocks.exclusion(app, viewerId, column)
     column = column or "p.profile_id"
     local sql = ([[

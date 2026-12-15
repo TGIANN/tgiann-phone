@@ -2,8 +2,8 @@
 import { Notifications } from '../classes/notifications'
 import { Sessions } from '../classes/session'
 
----@return boolean ok
-local function addNotificationToEveryone(data: PhoneNotificationData, save?: boolean)
+---Returns `ok`.
+local function addNotificationToEveryone(data: PhoneNotificationData, save?: boolean): boolean
     if type(data) ~= "table" or type(data.app) ~= "string" then return false end
     if save then
         Notifications.addToEveryAccount(data)

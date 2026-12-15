@@ -11,16 +11,16 @@ export local CallVoice = {}
 local TICK_MS = 500
 
 ---Sources that got a voice payload from a call and must be cleared when they drop out.
----@type table<number, table<number, boolean>> call id → source set
-local touched = {}
+---call id → source set.
+local touched: table<number, table<number, boolean>> = {}
 
 ---Which call sent the payload a source is currently using.
----@type table<number, number> source → call id
-local payloadOwner = {}
+---source → call id.
+local payloadOwner: table<number, number> = {}
 
 ---Speaker-mode bystanders per call.
----@type table<number, table<number, number>> call id → { [bystander source] = speaker phone source }
-local listeners = {}
+---call id → { [bystander source] = speaker phone source }.
+local listeners: table<number, table<number, number>> = {}
 
 local function clear(source: number)
     TriggerClientEvent("tgiann-phone:voiceSync", source, {})
@@ -81,8 +81,8 @@ local function sameListeners(a: table<number, number>?, b: table<number, number>
 end
 
 ---Recomputes the bystanders of every speaker phone.
----@return table<number, boolean> ids of the calls whose bystanders changed
-local function assign(phones: { callId: number, source: number, coords: vector3, bucket: number }[])
+---Returns `ids` (of the calls whose bystanders changed).
+local function assign(phones: { callId: number, source: number, coords: vector3, bucket: number }[]): table<number, boolean>
     local fresh: table<number, table<number, number>> = {}
     if #phones > 0 then
         local busy = callSources()

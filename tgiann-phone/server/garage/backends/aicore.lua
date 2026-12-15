@@ -16,7 +16,7 @@ end
 
 local STATES = { garage = "garaged", out = "out", impound = "impounded" }
 
----@param owned table ai-vehicles OwnedVehicle
+---`owned`: ai-vehicles OwnedVehicle.
 local function fromVehicle(owned, citizenid, from)
     local plate = GarageUtil.plate(owned.plate)
     if not plate then return nil end
@@ -44,7 +44,7 @@ local function fromVehicle(owned, citizenid, from)
 end
 
 ---ai-vehicles keeps the vehicles of online characters (the phone's owner always is).
----@param citizenid string ai-core's citizenid is the character id
+---`citizenid`: ai-core's citizenid is the character id.
 ---@diagnostic disable-next-line: unused-local
 function GarageAiCore.list(citizenid, _job, from)
     local owned = exports[VEHICLES]:GetVehicles({ type = "character", id = tostring(citizenid) }) or {}
@@ -61,7 +61,7 @@ function GarageAiCore.canTakeOut()
 end
 
 ---Spawns the vehicle through ai-vehicles at the valet's spot.
----@return number? entity
+---Returns `entity`.
 function GarageAiCore.spawn(source, entry, point)
     if not entry.vehicleId then return nil end
     local p = promise.new()

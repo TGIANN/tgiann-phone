@@ -4,8 +4,8 @@ import { SmsMessenger } from '../sms'
 
 import { PhoneExports } from './phone'
 
----@return boolean ok, PhoneSmsResult|string resultOrError
-local function sendSms(fromNumber: string|number, toNumber: string|number, data: PhoneSmsData)
+---Returns `ok`, `resultOrError`.
+local function sendSms(fromNumber: string|number, toNumber: string|number, data: PhoneSmsData): boolean, PhoneSmsResult|string
     local from, to = PhoneExports.digits(fromNumber), PhoneExports.digits(toNumber)
     if not from or not to or from == to or type(data) ~= "table" then return false, "UI_MSG_SEND_FAILED" end
     local sent = SmsMessenger.send(from, to, {
@@ -23,8 +23,8 @@ MessageExports.sendSms = sendSms
 Export("SendSms", sendSms)
 
 ---Sends a location card (opens in Maps) as a Messages app text (works while either side is offline).
----@return boolean ok, PhoneSmsResult|string resultOrError
-local function sendLocationMessage(fromNumber: string|number, toNumber: string|number, x: number, y: number, label?: string)
+---Returns `ok`, `resultOrError`.
+local function sendLocationMessage(fromNumber: string|number, toNumber: string|number, x: number, y: number, label?: string): boolean, PhoneSmsResult|string
     local from, to = PhoneExports.digits(fromNumber), PhoneExports.digits(toNumber)
     if not from or not to or from == to then return false, "UI_MSG_SEND_FAILED" end
     local location = SanitizeMapLocation({ x = x, y = y, label = label })

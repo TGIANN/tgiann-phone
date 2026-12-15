@@ -24,13 +24,13 @@ local PROVIDER_HOSTS: table<string, string[]> = {
     discord = { "cdn.discordapp.com", "media.discordapp.net" },
     fivemanage = { "fivemanage.com" },
 }
----@type table<string, true> hosts of the files the phone stored since the start
-local storedHosts = {}
+---hosts of the files the phone stored since the start.
+local storedHosts: table<string, true> = {}
 
 ---Stores a photo or video where tgiann-media-lib's storage config says for tgiann-phone.
----@param name string file name prefix
----@return string? url
-local function storeMedia(name, base64: string, contentType: "image/jpeg"|"video/webm")
+---`name`: file name prefix.
+---Returns `url`.
+local function storeMedia(name: string, base64: string, contentType: "image/jpeg"|"video/webm"): string?
     if not IsResourceStarted(MEDIA_LIB) then
         print("^1[tgiann-phone camera]^7 tgiann-media-lib is not started, photos and videos cannot be saved")
         return nil
@@ -74,8 +74,8 @@ end)
 
 ---Stores a JPEG made by another resource (base64, no data: prefix) and adds it to the player's gallery. Blocks until
 ---the upload ends.
----@return string? url
-local function saveGalleryImage(source: number, base64: string, filename?: string)
+---Returns `url`.
+local function saveGalleryImage(source: number, base64: string, filename?: string): string?
     local session = Sessions.getReady(source)
     if not session or type(base64) ~= "string" or #base64 > 6000000 then return nil end
     local name = type(filename) == "string" and filename:gsub("%.%w+$", ""):gsub("[^%w%-_]", ""):sub(1, 40) or ""
@@ -251,11 +251,8 @@ local snippetBusy: table<number, boolean> = {}
 
 ---Records a few seconds of the player's voice (push to talk) for another resource and sends the clip (BCV2, base64)
 ---to the player's client as `eventName`. tgiann-phone-apps' Petto learns pet names with it.
----@param source number
----@param ms number
----@param eventName string
----@return boolean started
-Export("RecordVoiceSnippet", function(source, ms, eventName)
+---Returns `started`.
+Export("RecordVoiceSnippet", function(source: number, ms: number, eventName: string): boolean
     if not IsResourceStarted("tgiann-voice-lib") or snippetBusy[source] or type(eventName) ~= "string" then return false end
     if not Sessions.getReady(source) or Calls.bySource(source) then return false end
     ms = math.max(500, math.min(5000, tonumber(ms) or 2000))

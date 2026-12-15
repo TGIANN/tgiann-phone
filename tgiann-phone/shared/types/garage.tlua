@@ -1,90 +1,126 @@
 type PhoneVehicleState = "garaged"|"out"|"impounded"
 
----@class PhoneVehicleGarage
----@field key string
----@field label string
----@field x number
----@field y number
+interface PhoneVehicleGarage {
+    key: string
+    label: string
+    x: number
+    y: number
+}
 
----@class PhoneVehicleImpound
----@field reason? string
----@field fee number
----@field until? number epoch ms the police fine ends
----@field garage? PhoneVehicleGarage impound lot
+interface PhoneVehicleImpound {
+    reason?: string
+    fee: number
+    ---epoch ms the police fine ends
+    until?: number
+    ---impound lot
+    garage?: PhoneVehicleGarage
+}
 
 ---Vehicle as Garage shows it (garageList, GetPhoneVehicles export).
----@class PhoneVehicle
----@field plate string trimmed upper case
----@field model string spawn name ("" when the server can not resolve it)
----@field hash number signed model hash
----@field label? string display name when the framework knows it
----@field brand? string
----@field class? string
----@field state PhoneVehicleState
----@field garage? PhoneVehicleGarage
----@field fuel number 0-100
----@field engine number 0-100
----@field body number 0-100
----@field tank? number 0-100
----@field mileage? number km
----@field insurance? { daysLeft: number, towing: number }
----@field impound? PhoneVehicleImpound
----@field shared? { owner: string } shared with me, owner name
----@field sharedWith? { cid: string, name: string }[] my vehicle shared with others
----@field job? string
----@field nickname? string
----@field favorite boolean
----@field colors? { primary: number[] } rgb
+interface PhoneVehicle {
+    ---trimmed upper case
+    plate: string
+    ---spawn name ("" when the server can not resolve it)
+    model: string
+    ---signed model hash
+    hash: number
+    ---display name when the framework knows it
+    label?: string
+    brand?: string
+    class?: string
+    state: PhoneVehicleState
+    garage?: PhoneVehicleGarage
+    ---0-100
+    fuel: number
+    ---0-100
+    engine: number
+    ---0-100
+    body: number
+    ---0-100
+    tank?: number
+    ---km
+    mileage?: number
+    insurance?: { daysLeft: number, towing: number }
+    impound?: PhoneVehicleImpound
+    ---shared with me, owner name
+    shared?: { owner: string }
+    ---my vehicle shared with others
+    sharedWith?: { cid: string, name: string }[]
+    job?: string
+    nickname?: string
+    favorite: boolean
+    ---rgb
+    colors?: { primary: number[] }
+}
 
 ---Server-side vehicle record: the UI shape plus what spawning and locating need.
----@class GarageEntry
----@field vehicle PhoneVehicle
----@field props table decoded vehicle properties (never sent to the UI)
----@field ownerCid string
----@field rawPlate? string plate exactly as the framework table stores it
----@field parked? { x: number, y: number } parked slot position (realparking)
----@field lastCoords? { x: number, y: number } last saved position (qbx)
----@field vehicleId? number qbx player_vehicles id
----@field entity? number live entity when the vehicle is out
----@field modelClass? number GTA vehicle class reported by the owner client during a valet check
+interface GarageEntry {
+    vehicle: PhoneVehicle
+    ---decoded vehicle properties (never sent to the UI)
+    props: table
+    ownerCid: string
+    ---plate exactly as the framework table stores it
+    rawPlate?: string
+    ---parked slot position (realparking)
+    parked?: { x: number, y: number }
+    ---last saved position (qbx)
+    lastCoords?: { x: number, y: number }
+    ---qbx player_vehicles id
+    vehicleId?: number
+    ---live entity when the vehicle is out
+    entity?: number
+    ---GTA vehicle class reported by the owner client during a valet check
+    modelClass?: number
+}
 
----@class GarageLocation
----@field key string
----@field label string
----@field x number
----@field y number
----@field impound boolean
----@field fee? number
----@field kind "car"|"air"|"boat"|"any"
----@field jobs? string[]
+interface GarageLocation {
+    key: string
+    label: string
+    x: number
+    y: number
+    impound: boolean
+    fee?: number
+    kind: "car"|"air"|"boat"|"any"
+    jobs?: string[]
+}
 
----@class GarageBackend
----@field list fun(citizenid: string, job?: string, from?: vector3): GarageEntry[]
----@field canTakeOut fun(): boolean
----@field takeOut fun(entry: GarageEntry, entity: number): boolean
----@field spawn? fun(source: number, entry: GarageEntry, point: { x: number, y: number, z: number, h: number }): number? backends that spawn the vehicle themselves (look, fuel, keys)
+interface GarageBackend {
+    list: fun(citizenid: string, job?: string, from?: vector3):GarageEntry[]
+    canTakeOut: fun():boolean
+    takeOut: fun(entry: GarageEntry, entity: number):boolean
+    ---backends that spawn the vehicle themselves (look, fuel, keys)
+    spawn?: fun(source: number, entry: GarageEntry, point: { x: number, y: number, z: number, h: number }):number?
+}
 
----@class PhoneGarageValetConfig
----@field enabled boolean
----@field basePrice number
----@field perKm number
----@field maxDistance number meters, 0 = no limit
----@field cooldownSeconds number
----@field spawnDistanceMin number meters
----@field spawnDistanceMax number meters
----@field allowImpounded boolean
----@field allowShared boolean
+interface PhoneGarageValetConfig {
+    enabled: boolean
+    basePrice: number
+    perKm: number
+    ---meters, 0 = no limit
+    maxDistance: number
+    cooldownSeconds: number
+    ---meters
+    spawnDistanceMin: number
+    ---meters
+    spawnDistanceMax: number
+    allowImpounded: boolean
+    allowShared: boolean
+}
 
----@class PhoneGarageRemoteConfig
----@field enabled boolean
----@field range number meters
----@field actions { lock: boolean, lights: boolean, engine: boolean }
----@field lockSound? { name: string, volume?: number, maxDistance?: number } lock/unlock beep file (tgiann-sounds or interact-sound)
+interface PhoneGarageRemoteConfig {
+    enabled: boolean
+    ---meters
+    range: number
+    actions: { lock: boolean, lights: boolean, engine: boolean }
+    ---lock/unlock beep file (tgiann-sounds or interact-sound)
+    lockSound?: { name: string, volume?: number, maxDistance?: number }
+}
 
 type PhoneGarageKeySystem = "auto"|"tgiann-hotwire"|"qbx_vehiclekeys"|"qb-vehiclekeys"|"wasabi_carlock"|"none"
 
----@class PhoneGarageConfig
----@field keys PhoneGarageKeySystem
----@field valet PhoneGarageValetConfig
----@field remote PhoneGarageRemoteConfig
----@field useTgiannRealparking boolean
+interface PhoneGarageConfig {
+    keys: PhoneGarageKeySystem
+    valet: PhoneGarageValetConfig
+    remote: PhoneGarageRemoteConfig
+    useTgiannRealparking: boolean
+}

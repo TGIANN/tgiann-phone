@@ -23,7 +23,7 @@ local function resetAcc()
 end
 resetAcc()
 
----@return string activity, number speed m/s
+---Returns `activity`, `speed` (m/s).
 local function activityOf(ped)
     local speed = GetEntitySpeed(ped)
     if IsPedSwimming(ped) or IsPedSwimmingUnderWater(ped) then return "swim", speed end
@@ -48,7 +48,7 @@ local function targetHeartRate(ped, activity, speed)
     return math.min(model.max, target)
 end
 
----@return number kcal for one second
+---Returns `kcal` (for one second).
 local function kcalOf(activity, speed)
     local met = MET[activity] or 0
     if activity == "cycle" then met = math.min(CYCLE_MET_MAX, met + speed * CYCLE_MET_PER_MS) end

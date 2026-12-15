@@ -6,8 +6,8 @@ local registered = {}
 
 ---Item names a feature may not take: the phone and SIM items, and names another feature uses now. A name once
 ---registered keeps calling this file until a restart, so a taken name would silence its first owner.
----@param wanted table<string, string|false> feature id -> item name of the record being saved (false = off)
----@return boolean ok
+---`wanted`: feature id -> item name of the record being saved (false = off).
+---Returns `ok`.
 local function UseableItemsFree(wanted)
     local reserved = { [config.simCard.itemName] = true }
     for _, name in ipairs(config.phoneItemNames) do reserved[name] = true end
@@ -24,8 +24,8 @@ local function UseableItemsFree(wanted)
     return true
 end __tlua_m.UseableItemsFree = UseableItemsFree;
 
----@param id string the feature ("billingPaper", "billingPos")
----@param item string|false the item name, false = the feature is off
+---`id`: the feature ("billingPaper", "billingPos").
+---`item`: the item name, false = the feature is off.
 local function SetUseableItem(id, item, handler)
     owners[id] = { item = item, handler = handler }
     if not item or registered[item] then return end

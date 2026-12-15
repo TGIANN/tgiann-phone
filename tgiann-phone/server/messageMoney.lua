@@ -10,7 +10,7 @@ local PhoneMoney = __tlua['tgiann-phone/server/payments'].PhoneMoney;
 
 local NumberUtility = __tlua['tgiann-phone/server/utilty/number'].NumberUtility;
 
----@type table<number, true> requests being answered right now (double taps)
+---requests being answered right now (double taps).
 local answering = {}
 
 local function sessionOf(source)

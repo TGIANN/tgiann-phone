@@ -1,96 +1,131 @@
----@class PhoneConfigInfo
----@field framework "qbox"|"qb"|"esx"
----@field debug boolean
----@field emailDomain string
----@field phoneItem { required: boolean, names: string[], unique: boolean } unique = every phone item carries its own data
----@field numberPrefixes string[]
+interface PhoneConfigInfo {
+    framework: "qbox"|"qb"|"esx"
+    debug: boolean
+    emailDomain: string
+    ---unique = every phone item carries its own data
+    phoneItem: { required: boolean, names: string[], unique: boolean }
+    numberPrefixes: string[]
+}
 
----@class PhoneContactInput
----@field name string shown name (the number when empty)
----@field number string|number
----@field avatarUrl? string
----@field email? string
----@field notes? string
+interface PhoneContactInput {
+    ---shown name (the number when empty)
+    name: string
+    number: string|number
+    avatarUrl?: string
+    email?: string
+    notes?: string
+}
 
----@class PhoneSmsData
----@field body? string
----@field media? string[] image URLs
----@field conversationId? number send into this conversation instead of the one between the two numbers
+interface PhoneSmsData {
+    body?: string
+    ---image URLs
+    media?: string[]
+    ---send into this conversation instead of the one between the two numbers
+    conversationId?: number
+}
 
----@class PhoneSmsResult
----@field conversationId number
----@field messageId number
+interface PhoneSmsResult {
+    conversationId: number
+    messageId: number
+}
 
----@class PhoneStartCallOptions
----@field callerNumber? string|number number shown to the callee (defaults to the caller's own number)
----@field hideNumber? boolean
----@field requirePhone? boolean false = the caller does not need a phone of their own (needs callerNumber)
----@field line? string job or label of a fixed line (config.calls.fixedLines) to call instead of a number
----@field video? boolean
+interface PhoneStartCallOptions {
+    ---number shown to the callee (defaults to the caller's own number)
+    callerNumber?: string|number
+    hideNumber?: boolean
+    ---false = the caller does not need a phone of their own (needs callerNumber)
+    requirePhone?: boolean
+    ---job or label of a fixed line (config.calls.fixedLines) to call instead of a number
+    line?: string
+    video?: boolean
+}
 
----@class PhoneCallInfoParticipant
----@field number string
----@field source? number
----@field state PhoneCallParticipantState
----@field muted boolean
----@field speaker boolean
+interface PhoneCallInfoParticipant {
+    number: string
+    source?: number
+    state: PhoneCallParticipantState
+    muted: boolean
+    speaker: boolean
+}
 
----@class PhoneCallInfo
----@field id number
----@field status PhoneCallStatus
----@field video boolean
----@field hideNumber boolean
----@field startedAt number epoch ms
----@field answeredAt? number epoch ms
----@field line? { label: string, jobs: string[] } fixed line the call was placed to
----@field caller { number: string, source?: number }
----@field callee { number?: string, source?: number } first participant that is not the caller (whoever answered, for fixed lines)
----@field participants PhoneCallInfoParticipant[]
+interface PhoneCallInfo {
+    id: number
+    status: PhoneCallStatus
+    video: boolean
+    hideNumber: boolean
+    ---epoch ms
+    startedAt: number
+    ---epoch ms
+    answeredAt?: number
+    ---fixed line the call was placed to
+    line?: { label: string, jobs: string[] }
+    caller: { number: string, source?: number }
+    ---first participant that is not the caller (whoever answered, for fixed lines)
+    callee: { number?: string, source?: number }
+    participants: PhoneCallInfoParticipant[]
+}
 
----@class KiwitterProfileInfo
----@field id number
----@field handle string
----@field displayName string
----@field avatarUrl? string
----@field verified boolean
----@field premium boolean
----@field badges SocialBadge[] held badges, government > business > verified > premium
----@field badge? SocialBadge the one shown next to the name
+interface KiwitterProfileInfo {
+    id: number
+    handle: string
+    displayName: string
+    avatarUrl?: string
+    verified: boolean
+    premium: boolean
+    ---held badges, government > business > verified > premium
+    badges: SocialBadge[]
+    ---the one shown next to the name
+    badge?: SocialBadge
+}
 
----@class PhoneMailInput
----@field to string address, or a phone number (sent to that phone's email)
----@field from? string sender address, or the sender name for script mail
----@field subject? string
----@field message? string
----@field attachments? string[] image URLs
----@field actions? MailAction[]
+interface PhoneMailInput {
+    ---address, or a phone number (sent to that phone's email)
+    to: string
+    ---sender address, or the sender name for script mail
+    from?: string
+    subject?: string
+    message?: string
+    ---image URLs
+    attachments?: string[]
+    actions?: MailAction[]
+}
 
 -- Client exports (client/exports)
 
----@class PhoneMenuButton
----@field title string
----@field color? "red"|"blue"
----@field disabled? boolean
----@field bold? boolean
----@field onSelect? fun() called when the player presses the button
+interface PhoneMenuButton {
+    title: string
+    color?: "red"|"blue"
+    disabled?: boolean
+    bold?: boolean
+    ---called when the player presses the button
+    onSelect?: fun()
+}
 
----@class PhonePopUpInput
----@field placeholder? string
----@field value? string
----@field type? "text"|"password"|"number"
----@field minCharacters? number
----@field maxCharacters? number
----@field onChange? fun(value: string) called with the typed value when a button is pressed
+interface PhonePopUpInput {
+    placeholder?: string
+    value?: string
+    type?: "text"|"password"|"number"
+    minCharacters?: number
+    maxCharacters?: number
+    ---called with the typed value when a button is pressed
+    onChange?: fun(value: string)
+}
 
----@class PhonePopUp
----@field title string
----@field description? string
----@field vertical? boolean buttons stacked instead of side by side
----@field inputs? PhonePopUpInput[] up to 3
----@field buttons PhoneMenuButton[] up to 8
+interface PhonePopUp {
+    title: string
+    description?: string
+    ---buttons stacked instead of side by side
+    vertical?: boolean
+    ---up to 3
+    inputs?: PhonePopUpInput[]
+    ---up to 8
+    buttons: PhoneMenuButton[]
+}
 
----@class PhoneContextMenu
----@field title? string
----@field buttons PhoneMenuButton[] up to 8
+interface PhoneContextMenu {
+    title?: string
+    ---up to 8
+    buttons: PhoneMenuButton[]
+}
 
 -- lb-phone compatibility (compat/lb-phone)

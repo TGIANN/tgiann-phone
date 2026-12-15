@@ -26,8 +26,8 @@ local MAX_EMOJI = 16
 ---source -> { app, conversationId } the open phone is looking at
 local activeBySource = {}
 
----@param app string unique app id, becomes the `app` column
----@param events MessengerEvents client event names the deliveries use
+---`app`: unique app id, becomes the `app` column.
+---`events`: client event names the deliveries use.
 function Messenger:constructor(app, hooks, events, owner)
     self.app = app
     self.hooks = hooks
@@ -64,7 +64,7 @@ local function convKey(a, b)
     return ("%s:%s"):format(a, b)
 end
 
----@return number epoch ms
+---Returns `epoch` (ms).
 local function now()
     return os.time() * 1000
 end
@@ -129,7 +129,7 @@ local function sanitizeMoney(data)
 end
 
 ---Shared contact / note / voice / location / sticker / poll card carried by a message.
----@param trusted? boolean written by server code (money cards are only accepted then)
+---`trusted`: written by server code (money cards are only accepted then).
 local function sanitizeAttachment(input, trusted)
     if type(input) ~= "table" then return nil end
     local data = input
@@ -285,7 +285,7 @@ function Messenger:sourcesOf(address)
 end
 
 ---Finds or creates the 1-on-1 conversation between two addresses.
----@return number conversationId
+---Returns `conversationId`.
 function Messenger:getOrCreateConversation(a, b)
     local key = convKey(a, b)
     local id = MySQL.scalar.await("SELECT id FROM tgiann_phone_conversations WHERE app = ? AND conv_key = ?", { self.app, key })
@@ -342,7 +342,7 @@ function Messenger:memberList(conversationId)
     return list
 end
 
----@param row table conversation row joined with the caller's member row
+---`row`: conversation row joined with the caller's member row.
 local function conversationOf(row, address)
     local group = row.kind == "group"
     local mutedUntil = tonumber(row.muted_until) or 0
@@ -381,7 +381,7 @@ local CONVERSATION_SELECT = [[
 
 ---One page of conversation summaries for an address: pinned first, then newest activity. Groups show up
 ---even before their first message.
----@return PhoneConversation[] conversations, boolean hasMore
+---Returns `conversations`, `hasMore`.
 function Messenger:getConversations(address, offset)
     -- The page is picked from stored columns first: the per-row counts below then run for one page only, not for
     -- every chat the address ever had (a job line collects one chat per caller)
@@ -434,7 +434,7 @@ function Messenger:getConversation(address, conversationId)
 end
 
 ---Paged messages of a conversation, oldest first within the page window (the caller's cleared history skipped).
----@return PhoneMessage[]? messages, boolean hasMore
+---Returns `messages`, `hasMore`.
 function Messenger:getMessages(address, conversationId, offset)
     local clearedId = MySQL.scalar.await(
         "SELECT cleared_id FROM tgiann_phone_conversation_members WHERE conversation_id = ? AND address = ?",
@@ -476,7 +476,7 @@ end
 
 ---Stores a message in a conversation, delivers it live to every other member and notifies the ones not
 ---looking at it (muted members and system lines never notify).
----@param toAddress? string the direct peer (for hooks)
+---`toAddress`: the direct peer (for hooks).
 function Messenger:post(fromAddress, conversationId, data, toAddress)
     local system = data.kind == "system"
     local body = type(data.body) == "string" and data.body:sub(1, MAX_BODY) or nil
@@ -534,7 +534,7 @@ function Messenger:post(fromAddress, conversationId, data, toAddress)
 end
 
 ---Sends a message from one address to another (creates the direct conversation on first contact).
----@return PhoneMessage? message nil when the payload is empty/invalid
+---Returns `message` (nil when the payload is empty/invalid).
 function Messenger:send(fromAddress, toAddress, data)
     local conversationId = data.conversationId
     if conversationId then

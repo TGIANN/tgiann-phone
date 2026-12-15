@@ -12,7 +12,7 @@ local MAX_IDS = 64
 
 ---Adds a note unless the account already holds MAX_NOTES; the cap is in the statement, so two saves at once
 ---cannot both pass a count read before them.
----@return integer? id nil when the account is full or the insert failed
+---Returns `id` (nil when the account is full or the insert failed).
 local function InsertNote(accountId, folderId, title, body, favorite, locked, now)
     local id = MySQL.insert.await(
         "INSERT INTO tgiann_phone_notes (account_id, folder_id, title, body, favorite, locked, created_at, updated_at) SELECT ?, ?, ?, ?, ?, ?, ?, ? FROM DUAL WHERE (SELECT COUNT(*) FROM tgiann_phone_notes WHERE account_id = ?) < ?",

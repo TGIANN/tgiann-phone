@@ -16,10 +16,9 @@ function SocialPolls.decode(raw: string?): SocialPollStored?
 end
 
 ---Validated poll ready to store.
----@param raw any { options: string[], durationMinutes: number }
----@return SocialPollStored? poll
----@return string? error
-function SocialPolls.clean(app: string, raw)
+---`raw`: { options: string[], durationMinutes: number }.
+---Returns `poll`, `error`.
+function SocialPolls.clean(app: string, raw: any): SocialPollStored?, string?
     if type(raw) ~= "table" or type(raw.options) ~= "table" then return nil, "UI_SOCIAL_MSG_POLL_INVALID" end
     local limits = SocialApp.limitsOf(app)
     local maxOptions = limits.pollMaxOptions or 4
@@ -96,11 +95,9 @@ function SocialPolls.payload(app: string, row: SocialPostRow, viewerId: number?)
 end
 
 ---One vote per profile, no change afterwards.
----@param choice any zero-based option index
----@return SocialPoll? poll with myVote
----@return string? error
----@return boolean? counted false when the profile had already voted
-function SocialPolls.vote(app: string, profileId: number, postId: number, choice)
+---`choice`: zero-based option index.
+---Returns `poll` (with myVote), `error`, `counted` (false when the profile had already voted).
+function SocialPolls.vote(app: string, profileId: number, postId: number, choice: any): SocialPoll?, string?, boolean?
     local row = SocialPosts.getRow(app, postId)
     local stored = row and SocialPolls.decode(row.poll)
     if not row or not stored then return nil, "UI_SOCIAL_MSG_NOT_FOUND" end

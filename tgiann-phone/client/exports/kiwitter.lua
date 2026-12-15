@@ -1,6 +1,5 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/exports/kiwitter'] = __tlua_m; ---@param data { body: string, media?: string[], parentId?: number|string } posted as the player's signed in Kiwitter profile, parentId makes it a reply
----@return boolean ok
----@return number|string? postIdOrErrKey post id on success, lang key on failure
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/exports/kiwitter'] = __tlua_m; ---`data`: posted as the player's signed in Kiwitter profile, parentId makes it a reply.
+---Returns `ok`, `postIdOrErrKey` (post id on success, lang key on failure).
 local function createKiwitterPost(data)
     if type(data) ~= "table" or type(data.body) ~= "string" then return false, "UI_SOCIAL_MSG_FAILED" end
     local parentId = tonumber(data.parentId)

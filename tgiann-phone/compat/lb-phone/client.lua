@@ -67,7 +67,7 @@ function LbPhoneClient.event(name, lbName, ...)
     if LbPhoneCompat.active then TriggerEvent(("lb-phone:%s"):format(lbName or name), ...) end
 end
 
----@type table<string, any> the value the server was last asked to set per key
+---the value the server was last asked to set per key.
 local sentStates = {}
 
 ---Replicated player state bag value lb-phone keeps on the player's own bag, set by the server (compat/lb-phone/server.lua), only with the layer on. Never writes nil.
@@ -88,7 +88,7 @@ local setState = LbPhoneClient.setState
 local checks = {}
 local checkSeq = 0
 
----@return boolean allowed
+---Returns `allowed`.
 function LbPhoneClient.runChecks(event, ...)
     for i = 1, #checks do
         local check = checks[i]
@@ -123,7 +123,7 @@ function Editable.canOpenPhone()
 end
 
 ---Wallpaper id (or photo url) of the active lock screen's home screen.
----@param s table settings
+---`s`: settings.
 local function activeLockWallpaper(s)
     local list = type(s.lockScreens) == "table" and s.lockScreens or {}
     local lock = list[1]
@@ -135,7 +135,7 @@ local function activeLockWallpaper(s)
     return wall.id == "custom" and wall.custom or wall.id or ""
 end
 
----@param s table settings
+---`s`: settings.
 function LbPhoneClient.streamerMode(s)
     return type(s.streamerMode) == "table" and s.streamerMode.on == true
 end

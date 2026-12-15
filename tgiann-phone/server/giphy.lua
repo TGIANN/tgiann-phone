@@ -12,14 +12,16 @@ local HOUR_MS = 60 * 60 * 1000
 local PURGE_DAYS = 30
 local KINDS = { gifs = true, stickers = true }
 
----@class GiphyCacheEntry
----@field at number fetched (os.time ms)
----@field result table
+
+
+
+
+
 
 local memory = {}
----@type table<string, promise> GIPHY requests on their way, shared by everyone asking the same thing
+---GIPHY requests on their way, shared by everyone asking the same thing.
 local inFlight = {}
----@type number[] send times (ms) of the requests in the last hour
+---send times (ms) of the requests in the last hour.
 local sent = {}
 
 local function now()
@@ -40,7 +42,7 @@ local function urlEncode(text)
     return (text:gsub("[^%w%-_%.~]", function(c) return ("%%%02X"):format(c:byte()) end))
 end
 
----@param item table GIPHY object
+---`item`: GIPHY object.
 local function toItem(item)
     local images = type(item.images) == "table" and item.images or {}
     local small = images.fixed_width or images.downsized or {}
@@ -86,7 +88,7 @@ local function fetch(url, offset)
 end
 
 ---Fresh cache, else GIPHY (one request per key at a time), else the stale copy, else busy.
----@param ttl number ms
+---`ttl`: ms.
 local function answer(key, url, offset, ttl)
     local hit = cached(key)
     if hit and now() - hit.at < ttl then return hit.result end

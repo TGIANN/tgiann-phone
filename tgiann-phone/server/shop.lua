@@ -6,7 +6,7 @@ local NumberUtility = __tlua['tgiann-phone/server/utilty/number'].NumberUtility;
 
 local STORE_RANGE = 6.0
 
----@return table? xPlayer, string? citizenid
+---Returns `xPlayer`, `citizenid`.
 local function getPlayer(source)
     if not config.shop.active then return nil end
     local xPlayer = tgiLib.getPlayer(source)
@@ -82,7 +82,7 @@ local function moneyTypeOf(value)
 end
 
 ---Takes the money after the item landed: a full inventory never costs anything.
----@return string? errorLangKey
+---Returns `errorLangKey`.
 local function sellItem(xPlayer, moneyType, price, itemName, metadata)
     if tgiLib.getMoney(xPlayer, moneyType) < price then return "SHOP_NO_MONEY" end
     if not tgiLib.addItem(xPlayer, itemName, 1, nil, metadata) then return "SHOP_INVENTORY_FULL" end
@@ -96,7 +96,7 @@ end
 local MAX_LINE_COUNT = 50
 
 ---Validates the cart coming from the NUI: known products, sane counts, a total.
----@return { kind: "sim"|"phone", count: number, price: number, phone?: PhoneShopPhone }[]? lines, number total
+---Returns `lines`, `total`.
 local function readCart(items)
     if type(items) ~= "table" then return nil, 0 end
     local lines, total = {}, 0

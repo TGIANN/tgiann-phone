@@ -3,14 +3,19 @@
 ---viewer (the consumer's viewer cap protects its upload); with LiveKit in configs/configServer.lua the streamer
 ---publishes to a LiveKit room and the viewers watch from there, without a cap.
 
----@class LiveBroadcast
----@field id number
----@field scope string
----@field session number video session id
----@field host number streamer source
----@field viewers table<number, true>
----@field max number? viewer cap, nil = none
----@field room string LiveKit room name
+interface LiveBroadcast {
+    id: number
+    scope: string
+    ---video session id
+    session: number
+    ---streamer source
+    host: number
+    viewers: table<number, true>
+    ---viewer cap, nil = none
+    max: number?
+    ---LiveKit room name
+    room: string
+}
 
 local broadcasts: table<number, LiveBroadcast> = {}
 local nextId = 0
@@ -38,12 +43,8 @@ local function countOf(live: LiveBroadcast): number
 end
 
 ---Opens a broadcast for the streamer; `maxViewers` only applies peer to peer.
----@param scope string
----@param hostSource number
----@param maxViewers number?
----@return number id
----@return "livekit"|"p2p" mode
-exports("LiveOpen", function(scope, hostSource, maxViewers)
+---Returns `id`, `mode`.
+exports("LiveOpen", function(scope: string, hostSource: number, maxViewers: number?): number, "livekit"|"p2p"
     assert(type(scope) == "string" and scope ~= "", "LiveOpen: scope required")
     nextId += 1
     local live = {
@@ -61,12 +62,8 @@ exports("LiveOpen", function(scope, hostSource, maxViewers)
 end)
 
 ---Adds a viewer. false + "full" when the peer to peer cap is reached, "gone" when the broadcast ended.
----@param id number
----@param source number
----@return boolean ok
----@return string? reason
----@return string? key the viewer's participant id
-exports("LiveJoin", function(id, source)
+---Returns `ok`, `reason`, `key` (the viewer's participant id).
+exports("LiveJoin", function(id: number, source: number): boolean, string?, string?
     local live = broadcasts[id]
     if not live then return false, "gone" end
     if source == live.host then return false, "host" end
@@ -76,17 +73,14 @@ exports("LiveJoin", function(id, source)
     return true, nil, "v" .. source
 end)
 
----@param id number
----@param source number
-exports("LiveLeave", function(id, source)
+exports("LiveLeave", function(id: number, source: number)
     local live = broadcasts[id]
     if not live or not live.viewers[source] then return end
     live.viewers[source] = nil
     syncMembers(live)
 end)
 
----@param id number
-exports("LiveClose", function(id)
+exports("LiveClose", function(id: number)
     local live = broadcasts[id]
     if not live then return end
     exports[cache.resource]:VideoSessionClose(live.session)
@@ -94,9 +88,7 @@ exports("LiveClose", function(id)
 end)
 
 ---Participant ids of the viewers (what the streamer's page connects to).
----@param id number
----@return string[]
-exports("LiveViewerKeys", function(id)
+exports("LiveViewerKeys", function(id: number): string[]
     local live = broadcasts[id]
     local list = {}
     if not live then return list end
@@ -104,9 +96,7 @@ exports("LiveViewerKeys", function(id)
     return list
 end)
 
----@param id number
----@return number
-exports("LiveViewerCount", function(id)
+exports("LiveViewerCount", function(id: number): number
     local live = broadcasts[id]
     return live and countOf(live) or 0
 end)

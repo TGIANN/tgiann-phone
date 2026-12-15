@@ -44,8 +44,7 @@ function BillingRefunds.refundable(invoice)
 end
 
 ---Moves the money and records the refund. Call it under the invoice lock.
----@return boolean ok
----@return string? errorKey
+---Returns `ok`, `errorKey`.
 function BillingRefunds.apply(invoice, amount, actor, reason)
     local ok, err = BillingMoney.refund(invoice, amount)
     if not ok then return false, err end
@@ -63,9 +62,7 @@ function BillingRefunds.cleanText(value, max)
 end
 
 ---Refunds a paid invoice; `amount` nil sends back everything left.
----@return boolean ok
----@return string? errorKey
----@return number? amount
+---Returns `ok`, `errorKey`, `amount`.
 function BillingRefunds.run(invoiceId, amount, actor, reason)
     if not BillingService.lock(invoiceId) then return false, "UI_BILLING_MSG_FAILED" end
     local invoice = BillingStore.get(invoiceId)
@@ -89,7 +86,7 @@ function BillingRefunds.run(invoiceId, amount, actor, reason)
     return true, nil, amount
 end
 
----@return table result
+---Returns `result`.
 function BillingRefunds.refund(session, id, amount, reason)
     local settings = config.billing.refunds
     if not settings or not settings.active then return { ok = false, error = "UI_BILLING_UNAVAILABLE" } end

@@ -29,8 +29,8 @@ local function toBirdyPost(post: SocialPost): LbBirdyPost
     }
 end
 
----@param username any "@name" or "name"
-local function handleOf(username): string?
+---`username`: "@name" or "name".
+local function handleOf(username: any): string?
     return type(username) == "string" and username or nil
 end
 

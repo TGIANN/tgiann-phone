@@ -15,8 +15,8 @@ local function uiText(key: string, ...: any): string
 end
 
 ---One pass over the players per request instead of one per looked-up character
----@return table<string, number> citizenid -> source of every online character
-local function onlineSources()
+---Returns `citizenid` (-> source of every online character).
+local function onlineSources(): table<string, number>
     local map = {}
     for _, src in ipairs(GetPlayers()) do
         local id = tonumber(src) --[[@as number]]
@@ -40,8 +40,8 @@ local function person(list: table<string, AdminPersonEntry>, citizenid: string?,
     return entry
 end
 
----@return table[] rows { key, record } for the panel list
-local function search(query: string)
+---Returns `rows` ({ key, record } for the panel list).
+local function search(query: string): table[]
     local found: table<string, AdminPersonEntry> = {}
     local like = "%" .. query .. "%"
     local digits = query:gsub("%D", "")
@@ -100,8 +100,8 @@ local function search(query: string)
 end
 
 ---App accounts of several phone accounts in one query, as the lines the panel shows ("kiwitter @sam, Banned")
----@return table<number, string[]> account id -> its app accounts
-local function appsOf(accountIds: number[])
+---Returns `account` (id -> its app accounts).
+local function appsOf(accountIds: number[]): table<number, string[]>
     local byAccount: table<number, string[]> = {}
     for _, row in ipairs(MySQL.query.await(
         "SELECT l.account_id, p.app, p.handle, l.active, (SELECT 1 FROM tgiann_phone_social_bans b WHERE b.app = p.app AND b.profile_id = p.id LIMIT 1) AS banned FROM tgiann_phone_social_logins l JOIN tgiann_phone_social_profiles p ON p.id = l.profile_id WHERE l.account_id IN (?) ORDER BY p.app",
@@ -120,8 +120,8 @@ local function appsOf(accountIds: number[])
     return byAccount
 end
 
----@return table|nil record
-local function detail(citizenid: string)
+---Returns `record`.
+local function detail(citizenid: string): table|nil
     local names = GetCharacterNames({ citizenid }) or {}
     local numbers, numberList = {}, {}
     for _, row in ipairs(MySQL.query.await(

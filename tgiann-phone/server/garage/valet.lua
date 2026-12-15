@@ -8,10 +8,10 @@ local GarageValet = {} __tlua_m.GarageValet = GarageValet;
 
 local BANK = "tgiann-bank"
 
----@type table<string, number> citizenid -> os.time() the cooldown ends
+---citizenid -> os.time() the cooldown ends.
 local cooldowns = {}
 
----@return number seconds
+---Returns `seconds`.
 function GarageValet.cooldownLeft(citizenid)
     local ends = cooldowns[citizenid]
     if not ends then return 0 end
@@ -53,11 +53,8 @@ end
 ---Boats, helicopters, planes and trains can not be brought by the valet.
 local NON_LAND_CLASSES = { [14] = true, [15] = true, [16] = true, [21] = true }
 
----@param plate string normalised plate
----@return GarageEntry? entry
----@return number price
----@return number distance meters
----@return string? error
+---`plate`: normalised plate.
+---Returns `entry`, `price`, `distance` (meters), `error`.
 function GarageValet.validate(session, plate)
     local valet = config.garage.valet
     if valet.enabled ~= true or not GarageData.backend().canTakeOut() then return nil, 0, 0, "valet_disabled" end

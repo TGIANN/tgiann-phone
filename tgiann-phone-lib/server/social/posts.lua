@@ -39,7 +39,7 @@ local SELECT_POST = [[
 SocialPosts.SELECT = SELECT_POST
 SocialPosts.PAGE_SIZE = PAGE_SIZE
 
----@type table<string, number> "app:profileId" -> GetGameTimer of the last post
+---"app:profileId" -> GetGameTimer of the last post.
 local lastPost = {}
 
 local function decodeMedia(raw)
@@ -70,7 +70,7 @@ local function authorOf(row)
     return profile and SocialProfiles.toSummary(profile) or { id = row.profile_id, handle = "", displayName = "", avatarUrl = nil, verified = false, premium = false, badges = {} }
 end
 
----@param extra any[] params placed before the ids
+---`extra`: params placed before the ids.
 local function withIds(ids, extra)
     local params = {}
     for _, value in ipairs(extra) do params[#params + 1] = value end
@@ -206,8 +206,7 @@ function SocialPosts.toPayload(row, viewerId)
     return payloads(row.app, { row }, viewerId)[1]
 end
 
----@return SocialPost[] items
----@return boolean hasMore
+---Returns `items`, `hasMore`.
 local function toPage(app, rows, viewerId)
     local hasMore = #rows > PAGE_SIZE
     if hasMore then rows[#rows] = nil end
@@ -241,7 +240,7 @@ function SocialPosts.getRowAny(app, id)
 end
 
 ---Rows by id, deleted or not, in one query (admin report pages).
----@return table<number, SocialPostRow> id -> row
+---Returns `id` (-> row).
 function SocialPosts.getRowsAny(app, ids)
     local out = {}
     if #ids == 0 then return out end
@@ -269,9 +268,8 @@ function SocialPosts.byIds(app, ids, viewerId)
 end
 
 ---Every kind the profile wrote, newest first.
----@param before any post id cursor
----@return SocialPost[] items
----@return boolean hasMore
+---`before`: post id cursor.
+---Returns `items`, `hasMore`.
 function SocialPosts.listByProfile(app, profileId, viewerId, before)
     local params = { app, profileId }
     local sql = SELECT_POST .. " WHERE p.app = ? AND p.profile_id = ? AND p.deleted = 0"
@@ -282,9 +280,8 @@ function SocialPosts.listByProfile(app, profileId, viewerId, before)
     return toPage(app, MySQL.query.await(sql .. " ORDER BY p.id DESC LIMIT ?", params) or {}, viewerId)
 end
 
----@param before any post id cursor
----@return SocialPost[] items
----@return boolean hasMore
+---`before`: post id cursor.
+---Returns `items`, `hasMore`.
 function SocialPosts.feed(app, viewerId, mode, before)
     local params, sql
     if mode == "following" then
@@ -323,9 +320,8 @@ local function authorHighlightOf(app, id)
 end
 
 ---Replies of a post: authors whose plan highlights replies first, then oldest first. The `after` reply id is a keyset cursor over (highlight, id).
----@param after any reply id cursor
----@return SocialPost[] items
----@return boolean hasMore
+---`after`: reply id cursor.
+---Returns `items`, `hasMore`.
 function SocialPosts.replies(app, parentId, viewerId, after)
     local params = { app, parentId }
     local sql = __tlua['tgiann-phone-lib/server/social/blocks'].SocialBlocks.apply(SELECT_POST .. " WHERE p.app = ? AND p.parent_id = ? AND p.kind = 'reply' AND p.deleted = 0", params, app, viewerId)
@@ -351,9 +347,8 @@ function SocialPosts.replies(app, parentId, viewerId, after)
 end
 
 ---Posts the profile bookmarked or liked, newest post first.
----@param before any post id cursor
----@return SocialPost[] items
----@return boolean hasMore
+---`before`: post id cursor.
+---Returns `items`, `hasMore`.
 function SocialPosts.reacted(app, profileId, kind, before)
     local params = { kind, app, profileId }
     local sql = __tlua['tgiann-phone-lib/server/social/blocks'].SocialBlocks.apply(SELECT_POST .. [[
@@ -384,7 +379,7 @@ function SocialPosts.countsOf(app, ids)
 end
 
 ---Records first views of live posts not written by the viewer and bumps their view counters.
----@return number[] newIds posts whose counter went up
+---Returns `newIds` (posts whose counter went up).
 function SocialPosts.addViews(app, profileId, ids)
     if #ids == 0 then return {} end
     local params = withIds(ids, { app })
@@ -476,8 +471,7 @@ local function indexBody(app, postId, body, now)
     )
 end
 
----@return string[]? list
----@return string? error
+---Returns `list`, `error`.
 local function cleanMedia(app, media, max)
     if media == nil then return {} end
     if type(media) ~= "table" then return nil, "UI_SOCIAL_MSG_FAILED" end
@@ -515,8 +509,7 @@ local function targetRow(app, id)
     return row
 end
 
----@return SocialPost? post
----@return string? error
+---Returns `post`, `error`.
 function SocialPosts.create(app, profileId, data)
     if type(data) ~= "table" then return nil, "UI_SOCIAL_MSG_FAILED" end
     local profile = SocialProfiles.getById(app, profileId)
@@ -605,8 +598,7 @@ local function softDelete(app, row)
 end
 
 ---Soft delete by the author.
----@return SocialPostRow? row the deleted row
----@return string? error
+---Returns `row` (the deleted row), `error`.
 function SocialPosts.delete(app, id, byProfileId)
     local row = getRow(app, tonumber(id) or 0)
     if not row or row.profile_id ~= byProfileId then return nil, "UI_SOCIAL_MSG_NOT_FOUND" end
@@ -615,7 +607,7 @@ function SocialPosts.delete(app, id, byProfileId)
 end
 
 ---Soft delete by a moderator, whoever wrote the post.
----@return SocialPostRow? row the deleted row
+---Returns `row` (the deleted row).
 function SocialPosts.adminDelete(app, id)
     local row = getRow(app, tonumber(id) or 0)
     if not row then return nil end
@@ -626,8 +618,7 @@ end
 local EDIT_KINDS = { post = true, quote = true, reply = true }
 
 ---Edit of the body of an own post inside the edit window a held plan (or the app's limits.editMinutes) gives. Hashtags and mentions are indexed again.
----@return SocialPost? post
----@return string? error
+---Returns `post`, `error`.
 function SocialPosts.edit(app, id, byProfileId, body)
     local row = getRow(app, tonumber(id) or 0)
     if not row or row.profile_id ~= byProfileId or not EDIT_KINDS[row.kind] then return nil, "UI_SOCIAL_MSG_NOT_FOUND" end

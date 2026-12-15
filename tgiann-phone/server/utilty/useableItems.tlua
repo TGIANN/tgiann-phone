@@ -6,9 +6,9 @@ local registered: table<string, boolean> = {}
 
 ---Item names a feature may not take: the phone and SIM items, and names another feature uses now. A name once
 ---registered keeps calling this file until a restart, so a taken name would silence its first owner.
----@param wanted table<string, string|false> feature id -> item name of the record being saved (false = off)
----@return boolean ok
-export function UseableItemsFree(wanted)
+---`wanted`: feature id -> item name of the record being saved (false = off).
+---Returns `ok`.
+export function UseableItemsFree(wanted: table<string, string|false>): boolean
     local reserved = { [config.simCard.itemName] = true }
     for _, name in ipairs(config.phoneItemNames) do reserved[name] = true end
     local seen = {}
@@ -24,9 +24,9 @@ export function UseableItemsFree(wanted)
     return true
 end
 
----@param id string the feature ("billingPaper", "billingPos")
----@param item string|false the item name, false = the feature is off
-export function SetUseableItem(id, item, handler: fun(source: number, itemData: any))
+---`id`: the feature ("billingPaper", "billingPos").
+---`item`: the item name, false = the feature is off.
+export function SetUseableItem(id: string, item: string|false, handler: fun(source: number, itemData: any))
     owners[id] = { item = item, handler = handler }
     if not item or registered[item] then return end
     registered[item] = true

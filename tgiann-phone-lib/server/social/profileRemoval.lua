@@ -5,8 +5,8 @@ local POSTS = "tgiann_phone_social_posts"
 local AFFECTED_MAX = 200
 
 ---Counter drop on the posts the removed profile's live posts / reactions pointed at.
----@param column string counter column on the target post
----@param source string subquery returning (target id, amount)
+---`column`: counter column on the target post.
+---`source`: subquery returning (target id, amount).
 local function dropCounter(app, id, column, source)
     return {
         query = ("UPDATE %s t JOIN (%s) x ON x.target = t.id SET t.%s = GREATEST(t.%s - x.amount, 0) WHERE t.app = ?"):format(POSTS, source, column, column),
@@ -14,7 +14,7 @@ local function dropCounter(app, id, column, source)
     }
 end
 
----@param column string parent_id / quote_id
+---`column`: parent_id / quote_id.
 local function ownKind(kind, column)
     return ("SELECT %s AS target, COUNT(*) AS amount FROM %s WHERE app = ? AND profile_id = ? AND deleted = 0 AND kind = '%s' AND %s IS NOT NULL GROUP BY %s")
         :format(column, POSTS, kind, column, column)
@@ -55,9 +55,7 @@ local SocialProfileRemoval = {} __tlua_m.SocialProfileRemoval = SocialProfileRem
 
 ---Soft deletes every post, drops follows (fixing the other side's counters), reactions, votes, blocks,
 ---DM requests, the ban, notifications, hashtag / mention rows, then the profile row. Conversations stay.
----@return boolean ok
----@return number[] counterparts profiles whose follow counters changed
----@return number[] affected posts whose counters changed (capped)
+---Returns `ok`, `counterparts` (profiles whose follow counters changed), `affected` (posts whose counters changed (capped)).
 function SocialProfileRemoval.remove(app, id)
     local counterparts = followCounterparts(app, id)
     local affected = affectedPosts(app, id)
@@ -105,8 +103,8 @@ function SocialProfileRemoval.remove(app, id)
 end
 
 ---Counter drop on the posts that the listed posts of one kind pointed at.
----@param column string counter column on the target post
----@param target string parent_id / quote_id
+---`column`: counter column on the target post.
+---`target`: parent_id / quote_id.
 local function dropFor(app, ids, column, kind, target)
     local values = { app }
     for _, postId in ipairs(ids) do values[#values + 1] = postId end
@@ -120,7 +118,7 @@ end
 
 ---Moderator purge: soft deletes the newest `max` live posts of the profile in one transaction,
 ---fixing the reply / quote / repost counters they fed and the profile's post count.
----@return { id: number, kind: SocialPostKind, parent_id: number?, quote_id: number? }[] rows the deleted rows
+---Returns `rows` (the deleted rows).
 function SocialProfileRemoval.purgePosts(app, id, max)
     local rows = MySQL.query.await(
         ("SELECT id, kind, parent_id, quote_id FROM %s WHERE app = ? AND profile_id = ? AND deleted = 0 ORDER BY id DESC LIMIT %d"):format(POSTS, max),

@@ -54,7 +54,7 @@ local function toCallInfo(call)
 end
 
 ---Starts a call from a player to a number or a fixed line, optionally under another caller number.
----@return boolean ok, number|string callIdOrError
+---Returns `ok`, `callIdOrError`.
 local function startCall(playerId, target, options)
     options = type(options) == "table" and options or {}
     local source = tonumber(playerId)
@@ -96,7 +96,7 @@ CallExports.getCall = getCall
 Export("GetCall", getCall)
 
 ---Whether the player is in a call (ringing included).
----@return boolean inCall, number? callId
+---Returns `inCall`, `callId`.
 local function isInCall(source)
     local call = Calls.bySource(tonumber(source) or 0)
     if not call then return false end
@@ -106,7 +106,7 @@ CallExports.isInCall = isInCall
 Export("IsInCall", isInCall)
 
 ---Ends the player's call like the red button: declines, cancels or hangs up.
----@return boolean ok
+---Returns `ok`.
 local function endCall(playerId)
     local source = tonumber(playerId)
     local call = source and Calls.bySource(source)

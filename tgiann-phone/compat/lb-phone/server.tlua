@@ -56,8 +56,8 @@ function LbServer.warnOnce(name: string, reason: string)
 end
 
 ---Registers an export for an app this phone does not have: it returns the documented "nothing" values.
----@param ... any values returned to the caller
-function LbServer.stub(name: string, ...)
+---`...`: values returned to the caller.
+function LbServer.stub(name: string, ...: any)
     local values = table.pack(...)
     LbServer.export(name, function()
         LbServer.warnOnce(name, "is not supported by tgiann-phone, it returns an empty value")
@@ -83,8 +83,8 @@ LbServer.sourceOfIdentifier = PhoneExports.sourceOfIdentifier
 local checks: table<number, LbCheck> = {}
 local nextCheckId = 0
 
----@return boolean allowed
-function LbServer.runChecks(event: string, source: number, ...: any)
+---Returns `allowed`.
+function LbServer.runChecks(event: string, source: number, ...: any): boolean
     local ids: number[] = {}
     for id, check in pairs(checks) do
         if check.event == event then ids[#ids + 1] = id end
@@ -123,9 +123,8 @@ Export("LbRunChecks", function(event: any, source: any, ...)
 end)
 
 ---Forwards an lb-phone export to tgiann-phone-apps (InstaPic = InstaFrame, Trendy = Tiktak, DarkChat = Shade).
----@return boolean handled false when tgiann-phone-apps is not running
----@return ... any the export's results
-function LbServer.apps(name: string, ...: any)
+---Returns `handled` (false when tgiann-phone-apps is not running), `...` (the export's results).
+function LbServer.apps(name: string, ...: any): boolean, any
     if not IsResourceStarted("tgiann-phone-apps") then return false end
     return true, exports["tgiann-phone-apps"]:LbPhone(name, ...)
 end
@@ -134,11 +133,11 @@ end
 -- phoneOpen, flashlight, phoneLandscape... are set by the client compat file.
 
 local knownNumber: table<number, string|false> = {}
----@type table<string, boolean> numbers generated for an account before a player equipped them
-local pendingGenerated = {}
+---numbers generated for an account before a player equipped them.
+local pendingGenerated: table<string, boolean> = {}
 
----@param value any never nil, false clears
-function LbServer.setState(source: number, key: string, value)
+---`value`: never nil, false clears.
+function LbServer.setState(source: number, key: string, value: any)
     if not LbPhoneCompat.active then return end
     local state = Player(source).state
     if state[key] ~= value then state:set(key, value, true) end
@@ -148,8 +147,8 @@ end
 local CLIENT_STATES: table<string, "boolean" | "number"> = { phoneOpen = "boolean", instapicIsLive = "boolean", phoneLandscape = "boolean", lbPhoneVariation = "number" }
 local CLIENT_STATE_SETS = 20
 local CLIENT_STATE_WINDOW_MS = 2000
----@type table<number, { count: number, ends: number }> source -> client state sets in the current window
-local clientStateWindows = {}
+---}> source -> client state sets in the current window.
+local clientStateWindows: table<number, { count: number, ends: number }> = {}
 
 RegisterNetEvent("tgiann-phone:lbCompat:setState", function(key: any, value: any)
     local src = source

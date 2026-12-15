@@ -5,8 +5,8 @@ import { MailService } from '../mail'
 import { PhoneApps } from '../../shared/apps'
 import { PhoneExports } from './phone'
 
----@return boolean ok, number|string mailIdOrError
-local function sendMail(data: PhoneMailInput)
+---Returns `ok`, `mailIdOrError`.
+local function sendMail(data: PhoneMailInput): boolean, number|string
     if type(data) ~= "table" then return false, "UI_MAIL_ERR_FAILED" end
     local to = data.to
     if type(to) == "number" or (type(to) == "string" and not to:find("@", 1, true)) then
@@ -40,16 +40,16 @@ MailExports.sendMail = sendMail
 Export("SendMail", sendMail)
 
 ---Creates an extra mail account (address or local part, the mail domain is added).
----@return boolean ok, string? error
-local function createMailAccount(address: string, password: string)
+---Returns `ok`, `error`.
+local function createMailAccount(address: string, password: string): boolean, string?
     return MailService.createAccount(address, password)
 end
 MailExports.createMailAccount = createMailAccount
 Export("CreateMailAccount", createMailAccount)
 
 ---Mail address the phone behind a number uses (the active one while the phone is online).
----@return string? address
-local function getMailAddress(phoneNumber: string|number)
+---Returns `address`.
+local function getMailAddress(phoneNumber: string|number): string?
     local number = PhoneExports.digits(phoneNumber)
     if not number then return nil end
     local source = PhoneExports.getSourceByNumber(number)
@@ -60,8 +60,8 @@ MailExports.getMailAddress = getMailAddress
 Export("GetMailAddress", getMailAddress)
 
 ---Mail addresses signed in on the phone a player holds, its own phone address first (empty while the phone is off).
----@return string[] addresses
-local function getMailAddresses(source: number)
+---Returns `addresses`.
+local function getMailAddresses(source: number): string[]
     if not PhoneApps.isEnabled("mail") then return {} end
     local session = Sessions.getReady(source)
     return session and MailService.addressesOf(session.account) or {}
@@ -78,8 +78,8 @@ MailExports.mailAddressExists = mailAddressExists
 Export("MailAddressExists", mailAddressExists)
 
 ---Deletes a mail from every mailbox.
----@return boolean ok
-local function deleteMail(mailId: number|string)
+---Returns `ok`.
+local function deleteMail(mailId: number|string): boolean
     local id = tonumber(mailId)
     if not id then return false end
     return MailService.delete(id) == true
@@ -88,8 +88,8 @@ MailExports.deleteMail = deleteMail
 Export("DeleteMail", deleteMail)
 
 ---Changes a mail account password; other phones are signed out unless keepSignedIn.
----@return boolean ok
-local function changeMailPassword(address: string, password: string, keepSignedIn?: boolean)
+---Returns `ok`.
+local function changeMailPassword(address: string, password: string, keepSignedIn?: boolean): boolean
     return MailService.changePassword(address, password, keepSignedIn) == true
 end
 MailExports.changeMailPassword = changeMailPassword

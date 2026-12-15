@@ -11,7 +11,7 @@ local nextMessageId = 0
 
 local PhoneCompany = {}
 
----@param company any job or label of a fixed line
+---`company`: job or label of a fixed line.
 function PhoneCompany.lineOf(company)
     if type(company) ~= "string" or company == "" then return nil end
     local name = company:lower()
@@ -24,7 +24,7 @@ function PhoneCompany.lineOf(company)
     return nil
 end
 
----@return number? messageId nil when the company has no fixed line or nobody gets it
+---Returns `messageId` (nil when the company has no fixed line or nobody gets it).
 function PhoneCompany.send(source, company, message, coords, anonymous)
     local line = PhoneCompany.lineOf(company)
     local session = Sessions.getReady(source)

@@ -67,8 +67,8 @@ function LbPhoneClient.event(name: string, lbName?: string, ...: any)
     if LbPhoneCompat.active then TriggerEvent(("lb-phone:%s"):format(lbName or name), ...) end
 end
 
----@type table<string, any> the value the server was last asked to set per key
-local sentStates = {}
+---the value the server was last asked to set per key.
+local sentStates: table<string, any> = {}
 
 ---Replicated player state bag value lb-phone keeps on the player's own bag, set by the server (compat/lb-phone/server.lua), only with the layer on. Never writes nil.
 function LbPhoneClient.setState(key: "phoneOpen" | "instapicIsLive" | "phoneLandscape" | "lbPhoneVariation", value: any)
@@ -88,8 +88,8 @@ local setState = LbPhoneClient.setState
 local checks: LbCompatCheck[] = {}
 local checkSeq = 0
 
----@return boolean allowed
-function LbPhoneClient.runChecks(event: string, ...: any)
+---Returns `allowed`.
+function LbPhoneClient.runChecks(event: string, ...: any): boolean
     for i = 1, #checks do
         local check = checks[i]
         if check.event == event and check.handler(...) == false then return false end
@@ -123,8 +123,8 @@ function Editable.canOpenPhone()
 end
 
 ---Wallpaper id (or photo url) of the active lock screen's home screen.
----@param s table settings
-local function activeLockWallpaper(s): string
+---`s`: settings.
+local function activeLockWallpaper(s: table): string
     local list: table<string, any>[] = type(s.lockScreens) == "table" and s.lockScreens or {}
     local lock = list[1]
     for _, item in ipairs(list) do
@@ -135,8 +135,8 @@ local function activeLockWallpaper(s): string
     return wall.id == "custom" and wall.custom or wall.id or ""
 end
 
----@param s table settings
-function LbPhoneClient.streamerMode(s): boolean
+---`s`: settings.
+function LbPhoneClient.streamerMode(s: table): boolean
     return type(s.streamerMode) == "table" and s.streamerMode.on == true
 end
 

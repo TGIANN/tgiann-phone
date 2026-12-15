@@ -38,8 +38,8 @@ local LIFETIME = {
 local MOVE_STREAKS = { [7] = "move_streak_7", [30] = "move_streak_30", [100] = "move_streak_100" }
 
 local dayState: table<number, { day: string, got: table<string, boolean>, best: number?, streaked: boolean? }> = {}
----@type table<number, number> last lifetime check per account
-local lifetimeAt = {}
+---last lifetime check per account.
+local lifetimeAt: table<number, number> = {}
 
 local function bitCount(mask: integer): integer
     local count = 0
@@ -76,8 +76,8 @@ local function grant(account: PhoneAccount, awards: HealthAwardMap, id: string)
     })
 end
 
----@param value any oxmysql DATE (string, or ms timestamp with dateStrings off)
-local function dayString(value): string
+---`value`: oxmysql DATE (string, or ms timestamp with dateStrings off).
+local function dayString(value: any): string
     if type(value) == "number" then return os.date("%Y-%m-%d", math.floor(value / 1000)) end
     return tostring(value):sub(1, 10)
 end
@@ -96,8 +96,8 @@ local function streakOf(accountId: number, test: (fun(row: table): boolean)): in
     return streak
 end
 
----@param row table today's health row
-function PhoneHealthAwards.check(account: PhoneAccount, row)
+---`row`: today's health row.
+function PhoneHealthAwards.check(account: PhoneAccount, row: table)
     local accountId = account.id
     local goals = PhoneHealth.loadProfile(accountId).goals
     local day = {

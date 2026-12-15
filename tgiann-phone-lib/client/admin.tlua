@@ -18,8 +18,8 @@ OnPlayerLoaded(function()
 end)
 
 ---The data spec of a camera setting (min / max come from the panel schema, so the tool and the field agree).
----@param path string[] keys under the camera section
-local function specOf(path): { min: number, max: number }
+---`path`: keys under the camera section.
+local function specOf(path: string[]): { min: number, max: number }
     local sections = PhoneLibPanel.files.settings.sections
     local spec = sections and sections.camera
     for _, key in ipairs(path) do spec = spec and spec.fields and spec.fields[key] end
@@ -27,17 +27,20 @@ local function specOf(path): { min: number, max: number }
     return { min = spec.min, max = spec.max }
 end
 
----@class PhoneLibTuneValue
----@field key string
----@field label string already translated
----@field min number
----@field max number
----@field speed number change per second while the key is held
----@field decimals integer
----@field unit string
+interface PhoneLibTuneValue {
+    key: string
+    ---already translated
+    label: string
+    min: number
+    max: number
+    ---change per second while the key is held
+    speed: number
+    decimals: integer
+    unit: string
+}
 
----@param mouse boolean the mouse turns the view
-local function rows(list: PhoneLibTuneValue[], v: table<string, number>, selected: integer, mouse): table[]
+---`mouse`: the mouse turns the view.
+local function rows(list: PhoneLibTuneValue[], v: table<string, number>, selected: integer, mouse: boolean): table[]
     local lang = AdminPanel.Tools.Lang()
     local out = { { icon = { "arrowLeftKey", "arrowRightKey" }, label = t("UI_ADMIN_LIB_TOOL_PICK") } }
     for i, item in ipairs(list) do
@@ -53,8 +56,8 @@ end
 
 ---Left / right picks a value, up / down changes it (shift / ctrl faster / slower); onChange shows the draft at once.
 ---Returns the values, nil when cancelled.
----@param opts { frame?: fun(), mouse?: boolean } frame runs every frame (a preview drawn by the tool); mouse = the mouse turns the view
-local function tune(list: PhoneLibTuneValue[], values: table<string, number>, onChange: fun(values: table<string, number>), opts): table<string, number>|nil
+---`opts`: frame runs every frame (a preview drawn by the tool); mouse = the mouse turns the view.
+local function tune(list: PhoneLibTuneValue[], values: table<string, number>, onChange: fun(values: table<string, number>), opts: { frame?: fun(), mouse?: boolean }): table<string, number>|nil
     local v, raw = {}, {}
     for _, item in ipairs(list) do
         local n = math.max(item.min, math.min(item.max, tonumber(values[item.key]) or item.min)) + 0.0
@@ -122,8 +125,8 @@ local LENS_VALUES = {
 }
 
 ---The real phone camera of this lib on the admin, with the draft lens values: the mouse turns the view.
----@param data PhoneAdminWorldEdit data.value = the lens section
-local function editLens(lensName: "front"|"back", data): table|nil
+---`data`: data.value = the lens section.
+local function editLens(lensName: "front"|"back", data: PhoneAdminWorldEdit): table|nil
     local value = data.value
     if type(value) ~= "table" then return nil end
     local state = PhoneLibCamera.state()

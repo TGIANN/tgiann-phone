@@ -85,8 +85,8 @@ local function startClocks(key: string, citizenids: string[], time: number)
     end
 end
 
----@return number sent
-local function runTax(key: string, tax: PhoneBillingTax, citizenids: string[])
+---Returns `sent`.
+local function runTax(key: string, tax: PhoneBillingTax, citizenids: string[]): number
     local rows = MySQL.query.await("SELECT citizenid, last_at FROM tgiann_phone_billing_tax_runs WHERE tax_key = ?", { key }) or {}
     local runs: table<string, number> = {}
     for i = 1, #rows do runs[rows[i].citizenid] = tonumber(rows[i].last_at) or 0 end
@@ -130,9 +130,8 @@ function BillingTaxes.run(): number
 end
 
 ---Ad-hoc city invoice for other scripts.
----@return BillingInvoice? invoice
----@return string? errorKey
-function BillingTaxes.charge(citizenid: string, label: string, amount: number, dueDays?: number)
+---Returns `invoice`, `errorKey`.
+function BillingTaxes.charge(citizenid: string, label: string, amount: number, dueDays?: number): BillingInvoice?, string?
     if type(citizenid) ~= "string" or citizenid == "" then return nil, "UI_BILLING_MSG_NO_TARGET" end
     local text = CleanText(label, 40)
     local price = math.floor(tonumber(amount) or 0)

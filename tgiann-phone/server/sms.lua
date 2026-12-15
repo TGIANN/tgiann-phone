@@ -13,7 +13,7 @@ local SignalStore = __tlua['tgiann-phone/server/signal'].SignalStore;
 
 local NumberUtility = __tlua['tgiann-phone/server/utilty/number'].NumberUtility;
 
----@return string? number
+---Returns `number`.
 local function numberOf(source)
     local session = Sessions.getReady(source)
     if not session then return nil end

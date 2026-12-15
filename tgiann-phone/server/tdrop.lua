@@ -12,18 +12,29 @@ local Contacts = __tlua['tgiann-phone/server/contacts'].Contacts;
 local NumberUtility = __tlua['tgiann-phone/server/utilty/number'].NumberUtility;
 local AddPhoneNotification = __tlua['tgiann-phone/server/notification'].AddPhoneNotification;
 
----@class TDropRequest
----@field kind "number"|"note"|"location"|"media"|"app"
----@field from number sender source
----@field fromAccountId number sender phone account id (note lookups survive relogs)
----@field target number receiver source
----@field number? string shared raw number (kind "number")
----@field name string display name (contact name / note title)
----@field noteId? number shared note id on the sender's account (kind "note")
----@field noteBody? string note text a script shares directly (kind "note" without noteId)
----@field location? { x: number, y: number, label?: string } shared map point (kind "location")
----@field media? { url: string, type: "image"|"video", orientation: string } shared gallery item (kind "media")
----@field app? { id: string, message: any } custom app content (kind "app"): accepting opens the app with message
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -92,7 +103,7 @@ end)
 
 ---Sends a share request to one player, who gets an actions banner. A script share (scripted) skips the range
 ---and the receiver's TDrop switch, and may send a note's text directly (title + body).
----@return table result { ok, requestId?, timeout?, error? }
+---Returns `result` ({ ok, requestId?, timeout?, error? }).
 local function TDropSend(source, data, scripted)
     if not config.tDrop.active or type(data) ~= "table" then return { ok = false } end
     local sender = Sessions.getReady(source)
@@ -362,8 +373,6 @@ AddEventHandler("playerDropped", function()
 end)
 
 ---Whether other players can find this player's phone with TDrop right now (Petto pets meet only then).
----@param source number
----@return boolean
 Export("IsTDropDiscoverable", function(source)
     return config.tDrop.active == true and isDiscoverable(Sessions.get(source))
 end)

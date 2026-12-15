@@ -65,8 +65,8 @@ local function roundVec(v, digits)
 end
 
 ---Phone in hand (Animations): the phone prop in the admin's hand in the reading pose, moved with the gizmo.
----@param data PhoneAdminWorldEdit data.value = the prop section
----@param open boolean the unfolded phone
+---`data`: data.value = the prop section.
+---`open`: the unfolded phone.
 local function editPhoneProp(data, open)
     if type(data.value) ~= "table" then return nil end
     local v = data.value
@@ -114,7 +114,7 @@ end
 
 ---Selfie stick (Animations): the stick at full length with the phone on it in the admin's hand, in the selfie pose,
 ---the handle moved with the gizmo (the same parts and spots as client/animations.lua).
----@param data PhoneAdminWorldEdit data.value = the prop section
+---`data`: data.value = the prop section.
 local function editStickProp(data)
     if type(data.value) ~= "table" then return nil end
     local v = data.value

@@ -4,19 +4,19 @@ local MenuExports = __tlua['tgiann-phone/client/exports/menus'].MenuExports;
 
 local companyCalls = true
 
----@return number? messageId
+---Returns `messageId`.
 local function sendCompanyMessage(company, message, anonymous)
     return lib.callback.await("tgiann-phone:companyMessage", false, company, message, nil, anonymous == true)
 end
 
----@param coords? vector3 the player's position when left out
----@return number? messageId
+---`coords`: the player's position when left out.
+---Returns `messageId`.
 local function sendCompanyCoords(company, coords, anonymous)
     local point = coords or GetEntityCoords(cache.ped)
     return lib.callback.await("tgiann-phone:companyMessage", false, company, nil, { x = point.x, y = point.y }, anonymous == true)
 end
 
----@return boolean enabled
+---Returns `enabled`.
 local function setCompanyCalls(enabled)
     companyCalls = enabled == true
     TriggerServerEvent("tgiann-phone:companyCalls", companyCalls)

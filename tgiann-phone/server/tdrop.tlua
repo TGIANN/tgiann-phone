@@ -12,18 +12,29 @@ import { Contacts } from './contacts'
 import { NumberUtility } from './utilty/number'
 import { AddPhoneNotification } from './notification'
 
----@class TDropRequest
----@field kind "number"|"note"|"location"|"media"|"app"
----@field from number sender source
----@field fromAccountId number sender phone account id (note lookups survive relogs)
----@field target number receiver source
----@field number? string shared raw number (kind "number")
----@field name string display name (contact name / note title)
----@field noteId? number shared note id on the sender's account (kind "note")
----@field noteBody? string note text a script shares directly (kind "note" without noteId)
----@field location? { x: number, y: number, label?: string } shared map point (kind "location")
----@field media? { url: string, type: "image"|"video", orientation: string } shared gallery item (kind "media")
----@field app? { id: string, message: any } custom app content (kind "app"): accepting opens the app with message
+interface TDropRequest {
+    kind: "number"|"note"|"location"|"media"|"app"
+    ---sender source
+    from: number
+    ---sender phone account id (note lookups survive relogs)
+    fromAccountId: number
+    ---receiver source
+    target: number
+    ---shared raw number (kind "number")
+    number?: string
+    ---display name (contact name / note title)
+    name: string
+    ---shared note id on the sender's account (kind "note")
+    noteId?: number
+    ---note text a script shares directly (kind "note" without noteId)
+    noteBody?: string
+    ---shared map point (kind "location")
+    location?: { x: number, y: number, label?: string }
+    ---shared gallery item (kind "media")
+    media?: { url: string, type: "image"|"video", orientation: string }
+    ---custom app content (kind "app"): accepting opens the app with message
+    app?: { id: string, message: any }
+}
 
 type TDropResultStatus = "accepted"|"declined"|"timeout"|"cancelled"|"failed"
 
@@ -92,8 +103,8 @@ end)
 
 ---Sends a share request to one player, who gets an actions banner. A script share (scripted) skips the range
 ---and the receiver's TDrop switch, and may send a note's text directly (title + body).
----@return table result { ok, requestId?, timeout?, error? }
-export function TDropSend(source: number, data: table, scripted?: boolean)
+---Returns `result` ({ ok, requestId?, timeout?, error? }).
+export function TDropSend(source: number, data: table, scripted?: boolean): table
     if not config.tDrop.active or type(data) ~= "table" then return { ok = false } end
     local sender = Sessions.getReady(source)
     if not sender then return { ok = false } end
@@ -362,8 +373,6 @@ AddEventHandler("playerDropped", function()
 end)
 
 ---Whether other players can find this player's phone with TDrop right now (Petto pets meet only then).
----@param source number
----@return boolean
-Export("IsTDropDiscoverable", function(source)
+Export("IsTDropDiscoverable", function(source: number): boolean
     return config.tDrop.active == true and isDiscoverable(Sessions.get(source))
 end)

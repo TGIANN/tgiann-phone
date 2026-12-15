@@ -57,7 +57,7 @@ function GarageData.list(session)
     return entries
 end
 
----@param plate string normalised plate
+---`plate`: normalised plate.
 function GarageData.find(session, plate)
     local entries = GarageData.list(session)
     for i = 1, #entries do

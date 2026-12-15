@@ -1,10 +1,17 @@
 ---TDrop number sharing (configs/config.lua).
----@class PhoneTDropConfig
----@field active boolean master switch for the TDrop feature
----@field range number meters: players within this distance can be shared with
----@field requestTimeout number seconds the receiver has to accept before the request auto-declines
+interface PhoneTDropConfig {
+    ---master switch for the TDrop feature
+    active: boolean
+    ---meters: players within this distance can be shared with
+    range: number
+    ---seconds the receiver has to accept before the request auto-declines
+    requestTimeout: number
+}
 
 ---A nearby TDrop-discoverable player.
----@class TDropTarget
----@field src number player server id
----@field name string display name (phone profile name or character name)
+interface TDropTarget {
+    ---player server id
+    src: number
+    ---display name (phone profile name or character name)
+    name: string
+}

@@ -3,8 +3,8 @@
 local SWITCH_ONS = 6
 local WINDOW_MS = 2000
 
----@type table<number, { count: number, ends: number }> source -> switch-ons in the current window
-local windows = {}
+---}> source -> switch-ons in the current window.
+local windows: table<number, { count: number, ends: number }> = {}
 
 local function allowOn(src: number): boolean
     local now = GetGameTimer()

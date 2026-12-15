@@ -21,44 +21,44 @@ function MapsServer.session(source: number): PhoneSession?
     return Sessions.getReady(source)
 end
 
----@return number epoch ms
-function MapsServer.now()
+---Returns `epoch` (ms).
+function MapsServer.now(): number
     return os.time() * 1000
 end
 
 ---Single-line text: control characters removed, trimmed, cut to max characters.
----@return string? text nil when not a string
-function MapsServer.cleanText(value: any, max: number)
+---Returns `text` (nil when not a string).
+function MapsServer.cleanText(value: any, max: number): string?
     if type(value) ~= "string" then return nil end
     return CleanText((value:gsub("%c", " ")), max)
 end
 
----@return string? digits nil when not a usable phone number
-function MapsServer.number(value: any)
+---Returns `digits` (nil when not a usable phone number).
+function MapsServer.number(value: any): string?
     local digits = PhoneExports.digits(value)
     if not digits or not NumberUtility.isNumber(digits) then return nil end
     return digits
 end
 
 ---Name and picture an account shows to others (the viewer's contacts win in the UI).
----@return string? name, string? avatarUrl
-function MapsServer.profileOf(account: PhoneAccount?)
+---Returns `name`, `avatarUrl`.
+function MapsServer.profileOf(account: PhoneAccount?): string?, string?
     if not account then return nil, nil end
     local settings = account.settings or {}
     local name = type(settings.profileName) == "string" and settings.profileName ~= "" and settings.profileName or nil
     return name, ContactPhotos.sharedUrlOf(settings) or nil
 end
 
----@return string? icon lucide icon name, "" clears
-local function sanitizeIcon(value: any)
+---Returns `icon` (lucide icon name, "" clears).
+local function sanitizeIcon(value: any): string?
     if type(value) ~= "string" then return nil end
     if value == "" then return "" end
     if #value > MAX_ICON or not value:match("^[%w%-_]+$") then return nil end
     return value
 end
 
----@return table savedPlace
-local function toSavedPlace(row: table)
+---Returns `savedPlace`.
+local function toSavedPlace(row: table): table
     return {
         id = row.id,
         name = row.name,
@@ -70,8 +70,8 @@ local function toSavedPlace(row: table)
     }
 end
 
----@return table? row
-local function getRow(accountId: number, id: number)
+---Returns `row`.
+local function getRow(accountId: number, id: number): table?
     return MySQL.single.await(
         "SELECT id, name, x, y, icon, note, created_at FROM tgiann_phone_map_places WHERE id = ? AND account_id = ?",
         { id, accountId }

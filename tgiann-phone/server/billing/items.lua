@@ -11,7 +11,7 @@ local AddPhoneNotification = __tlua['tgiann-phone/server/notification'].AddPhone
 
 local BillingItems = {} __tlua_m.BillingItems = BillingItems;
 
----@type table<string, table<number, number>> citizenid -> invoice id -> GetGameTimer when the view ends
+---citizenid -> invoice id -> GetGameTimer when the view ends.
 local views = {}
 
 function BillingItems.grantView(citizenid, invoiceId, minutes)
@@ -29,7 +29,7 @@ function BillingItems.viewGranted(citizenid, invoiceId)
     return false
 end
 
----@return table result
+---Returns `result`.
 function BillingItems.print(session, id)
     local paper = config.billing.paperItem
     if not paper or not paper.active then return { ok = false, error = "UI_BILLING_MSG_NOT_ALLOWED" } end

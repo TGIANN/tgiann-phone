@@ -46,8 +46,8 @@ local function optText(value: any, maxLen: number): string
 end
 
 ---Whitelists the contact fields coming from the NUI.
----@return table? fields nil when the required fields are invalid
-local function sanitizeContact(data: table)
+---Returns `fields` (nil when the required fields are invalid).
+local function sanitizeContact(data: table): table?
     local name = optText(data.name, 80)
     local number = type(data.number) == "string" and data.number:gsub("%D", "") or ""
     if not name or not NumberUtility.isNumber(number) then return nil end
@@ -67,8 +67,8 @@ end
 
 export local Contacts = {}
 
----@param store PhoneContactStore the store the row is shown under
-function Contacts.byId(id: number, store): PhoneContact?
+---`store`: the store the row is shown under.
+function Contacts.byId(id: number, store: PhoneContactStore): PhoneContact?
     local row = MySQL.single.await("SELECT * FROM tgiann_phone_contacts WHERE id = ?", { id })
     return row and toContact(row, { [row.owner_type .. ":" .. row.owner_key] = store }) or nil
 end
@@ -106,9 +106,7 @@ function Contacts.listFor(session: PhoneSession): PhoneContact[]
 end
 
 ---Contacts of the phone a player has open (bank friend picker etc.), nil without a ready phone.
----@param source number
----@return { name: string, number: string }[]?
-Export("GetContacts", function(source)
+Export("GetContacts", function(source: number): { name: string, number: string }[]?
     local session = getReadySession(source)
     if not session then return nil end
     local list = {}
@@ -125,8 +123,8 @@ lib.callback.register("tgiann-phone:contactsList", function(source): PhoneContac
 end)
 
 ---Finds a contact row the session is allowed to touch.
----@return table? row
-local function getOwnedContact(session: PhoneSession, id: number)
+---Returns `row`.
+local function getOwnedContact(session: PhoneSession, id: number): table?
     local row = MySQL.single.await("SELECT * FROM tgiann_phone_contacts WHERE id = ?", { id })
     if not row then return nil end
     for _, owner in ipairs(session:getContactOwners()) do
@@ -230,8 +228,8 @@ end)
 
 ---Adds (or updates by number) a contact on the phone behind a number: the default store of the phone
 ---running it, else its SIM in SIM mode, else its account.
----@return number? id
-function Contacts.addToNumber(phoneNumber: string, data: PhoneContactInput)
+---Returns `id`.
+function Contacts.addToNumber(phoneNumber: string, data: PhoneContactInput): number?
     local contactNumber = tostring(data.number or ""):gsub("%D", "")
     if not NumberUtility.isNumber(contactNumber) then return nil end
 

@@ -126,7 +126,7 @@ local function authorOf(author)
     return { name = clip(nameOf(author), AUTHOR_MAX), icon_url = httpsOf(icon) }
 end
 
----@param ms number? epoch ms
+---`ms`: epoch ms.
 local function isoOf(ms)
     local seconds = tonumber(ms)
     if not seconds then return nil end
@@ -239,7 +239,7 @@ local function forget(postId)
     MySQL.update.await("DELETE FROM tgiann_phone_kiwitter_feed WHERE post_id = ?", { postId })
 end
 
----@param name string lowercase header name
+---`name`: lowercase header name.
 local function headerOf(headers, name)
     for key, value in pairs(headers) do
         if type(key) == "string" and key:lower() == name then return tonumber(value) end

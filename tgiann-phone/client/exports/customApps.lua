@@ -3,33 +3,33 @@ local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/exports/cu
 local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
 local AppMarket = __tlua['tgiann-phone/client/appMarket'].AppMarket;
 
----@param resource? string resource that owns the app (removed when it stops)
----@return boolean ok, string? err
+---`resource`: resource that owns the app (removed when it stops).
+---Returns `ok`, `err`.
 local function addPhoneApp(app, resource)
     return CustomApps.add(app, resource or cache.resource, "custom")
 end
 
----@param resource? string only an app added by this resource is removed
----@return boolean ok, string? err
+---`resource`: only an app added by this resource is removed.
+---Returns `ok`, `err`.
 local function removePhoneApp(id, resource)
     return CustomApps.remove(id, resource or cache.resource)
 end
 
----@param id string app id, "any" sends to every custom app
----@param data any delivered to the app unchanged (window "message" event)
----@return boolean ok, string? err
+---`id`: app id, "any" sends to every custom app.
+---`data`: delivered to the app unchanged (window "message" event).
+---Returns `ok`, `err`.
 local function sendPhoneAppMessage(id, data)
     return CustomApps.sendMessage(id, data)
 end
 
----@return boolean ok, string? errKey
+---Returns `ok`, `errKey`.
 local function setPhoneAppInstalled(id, installed)
     if type(id) ~= "string" or id == "" then return false, "missing identifier" end
     if not CustomApps.get(id) and not CustomApps.isBuiltin(id) then return false, "app not found" end
     return AppMarket.setInstalled(id, installed == true)
 end
 
----@return boolean installed
+---Returns `installed`.
 local function isPhoneAppInstalled(id)
     if type(id) ~= "string" or id == "" then return false end
     return AppMarket.isInstalled(id)

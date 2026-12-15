@@ -16,8 +16,8 @@ import { UiUtility } from './utilty/ui'
 local currentCall: PhoneCallView? = nil
 local talkThread = false
 
----@return boolean handled, any result
-local function localAction(action: string, data: any)
+---Returns `handled`, `result`.
+local function localAction(action: string, data: any): boolean, any
     if not (currentCall and currentCall.localCall and LocalCallAction) then return false end
     return true, LocalCallAction(action, data)
 end

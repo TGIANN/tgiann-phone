@@ -12,10 +12,10 @@ local DAY = 86400000
 local LOOP_SECONDS = 600
 local BATCH = 200
 local running = false
----@type table<string, boolean> "app:plan:profileId" with a purchase in progress
-local busy = {}
----@type table<string, number> "app:plan" -> epoch ms of the previous loop pass
-local lastPass = {}
+---"app:plan:profileId" with a purchase in progress.
+local busy: table<string, boolean> = {}
+---"app:plan" -> epoch ms of the previous loop pass.
+local lastPass: table<string, number> = {}
 
 ---@type SocialPlan[]
 SocialPlans.list = { "premium", "verified" }
@@ -67,10 +67,9 @@ function SocialPlans.holds(row: SocialProfileRow, plan: SocialPlan): boolean
 end
 
 ---SQL condition (1/0) matching holds() for a profiles alias.
----@param alias string profiles table alias
----@return string sql
----@return any[] params
-function SocialPlans.holdsSql(app: string, plan: SocialPlan, alias)
+---`alias`: profiles table alias.
+---Returns `sql`, `params`.
+function SocialPlans.holdsSql(app: string, plan: SocialPlan, alias: string): string, any[]
     local p = alias .. "." .. plan
     local sql = ("(%s_admin = 1 OR %s_lifetime = 1 OR (%s_until IS NOT NULL AND %s_until + (CASE WHEN %s_auto = 1 THEN ? ELSE 0 END) > ?))")
         :format(p, p, p, p, p)
@@ -78,8 +77,8 @@ function SocialPlans.holdsSql(app: string, plan: SocialPlan, alias)
 end
 
 ---Writes the `verified` flag readers use from the plan columns; returns whether it changed.
----@return boolean changed
-function SocialPlans.syncVerified(app: string, profileId: number)
+---Returns `changed`.
+function SocialPlans.syncVerified(app: string, profileId: number): boolean
     local holds, params = SocialPlans.holdsSql(app, "verified", "p")
     local changed = MySQL.update.await(
         ("UPDATE tgiann_phone_social_profiles p SET p.verified = %s WHERE p.app = ? AND p.id = ? AND p.verified <> %s"):format(holds, holds),
@@ -134,10 +133,9 @@ local function toTreasury(amount: number, settings: SocialPlanSettings)
     if hook then hook(amount, settings.plan) end
 end
 
----@param citizenid string payer
----@return boolean ok
----@return string? error
-function SocialPlans.buy(app: string, plan: SocialPlan, row: SocialProfileRow, citizenid)
+---`citizenid`: payer.
+---Returns `ok`, `error`.
+function SocialPlans.buy(app: string, plan: SocialPlan, row: SocialProfileRow, citizenid: string): boolean, string?
     local settings = SocialPlans.settingsOf(app, plan)
     if not settings or not settings.active then return false, ("UI_SOCIAL_MSG_%s_OFF"):format(plan:upper()) end
     local now = SocialApp.now()
@@ -167,9 +165,8 @@ function SocialPlans.buy(app: string, plan: SocialPlan, row: SocialProfileRow, c
 end
 
 ---Turns auto renewal off; the plan stays until the paid period ends.
----@return boolean ok
----@return string? error
-function SocialPlans.cancel(app: string, plan: SocialPlan, row: SocialProfileRow)
+---Returns `ok`, `error`.
+function SocialPlans.cancel(app: string, plan: SocialPlan, row: SocialProfileRow): boolean, string?
     if SocialApp.bool(col(row, plan, "admin")) or not SocialApp.bool(col(row, plan, "auto")) or not col(row, plan, "until") then return false, "UI_SOCIAL_MSG_FAILED" end
     MySQL.update.await(("UPDATE tgiann_phone_social_profiles SET %s_auto = 0 WHERE app = ? AND id = ?"):format(plan), { app, row.id })
     afterChange(app, plan, row.id)
@@ -178,9 +175,8 @@ function SocialPlans.cancel(app: string, plan: SocialPlan, row: SocialProfileRow
 end
 
 ---Turns auto renewal back on while the paid period still runs (subscription plans only).
----@return boolean ok
----@return string? error
-function SocialPlans.resume(app: string, plan: SocialPlan, row: SocialProfileRow)
+---Returns `ok`, `error`.
+function SocialPlans.resume(app: string, plan: SocialPlan, row: SocialProfileRow): boolean, string?
     local settings = SocialPlans.settingsOf(app, plan)
     if not settings or settings.mode ~= "subscription" then return false, "UI_SOCIAL_MSG_FAILED" end
     if SocialApp.bool(col(row, plan, "admin")) or (tonumber(col(row, plan, "until")) or 0) <= SocialApp.now() then return false, "UI_SOCIAL_MSG_FAILED" end
@@ -208,8 +204,8 @@ function SocialPlans.adminSet(app: string, plan: SocialPlan, profileId: number, 
     afterChange(app, plan, profileId)
 end
 
----@return number? at epoch ms of the last failed renewal
-local function lastFailAt(app: string, plan: SocialPlan, profileId: number)
+---Returns `at` (epoch ms of the last failed renewal).
+local function lastFailAt(app: string, plan: SocialPlan, profileId: number): number?
     return tonumber(MySQL.scalar.await(
         "SELECT MAX(at) FROM tgiann_phone_social_premium_log WHERE app = ? AND product = ? AND profile_id = ? AND kind = 'fail'",
         { app, plan, profileId }

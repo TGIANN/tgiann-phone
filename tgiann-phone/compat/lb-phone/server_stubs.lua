@@ -14,7 +14,7 @@ LbServer.export("GetCellTowers", LbPhoneCompat.cellTowers)
 -- InstaPic, Trendy and DarkChat run on tgiann-phone-apps (InstaFrame, Tiktak, Shade); without it they return
 -- lb-phone's empty values
 
----@param ... any values returned without tgiann-phone-apps
+---`...`: values returned without tgiann-phone-apps.
 local function appsExport(name, ...)
     local defaults = table.pack(...)
     LbServer.export(name, function(...)

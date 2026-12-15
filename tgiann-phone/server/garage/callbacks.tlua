@@ -12,8 +12,8 @@ function GarageServer.shareInfo(): { enabled: boolean }
     return { enabled = GarageData.backendName() == "realparking" }
 end
 
----@return PhoneSession?, string? plate
-function GarageServer.request(source: number, data: any)
+---Returns `plate`.
+function GarageServer.request(source: number, data: any): PhoneSession?, string?
     local session = GarageUtil.session(source)
     if not session or type(data) ~= "table" then return nil end
     local plate = GarageUtil.plate(data.plate)

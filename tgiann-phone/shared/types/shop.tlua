@@ -1,55 +1,83 @@
 ---SIM card system (configs/config.lua).
----@class PhoneSimCardConfig
----@field active boolean true = numbers live on SIM card items, no SIM means no number
----@field itemName string inventory item used as a SIM card
+interface PhoneSimCardConfig {
+    ---true = numbers live on SIM card items, no SIM means no number
+    active: boolean
+    ---inventory item used as a SIM card
+    itemName: string
+}
 
 ---Phone store (configs/configShop.lua).
----@class PhoneShopConfig
----@field active boolean
----@field simPrice number price of a new SIM card
----@field simReplacePrice number price of replacing a lost SIM (same number, older copies stop working)
----@field phones PhoneShopPhone[] phone models sold in the store
----@field interact { maxDistance: number, pressDistance: number }
----@field blip { active: boolean, sprite: number, color: number, scale: number }
+interface PhoneShopConfig {
+    active: boolean
+    ---price of a new SIM card
+    simPrice: number
+    ---price of replacing a lost SIM (same number, older copies stop working)
+    simReplacePrice: number
+    ---phone models sold in the store
+    phones: PhoneShopPhone[]
+    interact: { maxDistance: number, pressDistance: number }
+    blip: { active: boolean, sprite: number, color: number, scale: number }
+}
 
----@class PhoneShopPhone
----@field itemName string inventory item given on purchase
----@field price number
----@field label? string filled on the client from the inventory item list
+interface PhoneShopPhone {
+    ---inventory item given on purchase
+    itemName: string
+    price: number
+    ---filled on the client from the inventory item list
+    label?: string
+}
 
 ---A store of the admin panel (data/shopLocations.json).
----@class PhoneShopLocation
----@field name? table<string, string>|string blip name per language
----@field ped { model: string, coord: { x: number, y: number, z: number, w: number }, idle?: table } clerk (AdminPanel.Ped)
+interface PhoneShopLocation {
+    ---blip name per language
+    name?: table<string, string>|string
+    ---clerk (AdminPanel.Ped)
+    ped: { model: string, coord: { x: number, y: number, z: number, w: number }, idle?: table }
+}
 
 ---A registered phone number (tgiann_phone_numbers).
----@class PhoneNumberInfo
----@field number string
----@field ownerCitizenid? string character that bought or first activated the SIM
----@field ownerName? string character name at purchase
----@field purchasedAt? number epoch ms of the purchase / first activation
----@field holderCitizenid? string character whose phone last used the number
----@field holderName? string phone profile name of that character (character name when the profile has none)
----@field lastUsedAt? number epoch ms the number was last used
----@field generation number current SIM generation, older SIM copies are disabled
+interface PhoneNumberInfo {
+    number: string
+    ---character that bought or first activated the SIM
+    ownerCitizenid?: string
+    ---character name at purchase
+    ownerName?: string
+    ---epoch ms of the purchase / first activation
+    purchasedAt?: number
+    ---character whose phone last used the number
+    holderCitizenid?: string
+    ---phone profile name of that character (character name when the profile has none)
+    holderName?: string
+    ---epoch ms the number was last used
+    lastUsedAt?: number
+    ---current SIM generation, older SIM copies are disabled
+    generation: number
+}
 
 ---A SIM card the store lists for its owner.
----@class PhoneShopSim
----@field number string
----@field generation number
----@field inUse boolean an online phone runs this SIM right now
----@field holderName? string who used the SIM last (phone profile name)
----@field lastUsedAt? number epoch ms
+interface PhoneShopSim {
+    number: string
+    generation: number
+    ---an online phone runs this SIM right now
+    inUse: boolean
+    ---who used the SIM last (phone profile name)
+    holderName?: string
+    ---epoch ms
+    lastUsedAt?: number
+}
 
 ---Store snapshot sent to the NUI when the store opens.
----@class PhoneShopData
----@field ok boolean
----@field money { cash: number, bank: number } player balances
----@field simEnabled boolean SIM cards are sold (config.simCard.active)
----@field simPrice number
----@field simReplacePrice number
----@field phones PhoneShopPhone[]
----@field sims PhoneShopSim[]
+interface PhoneShopData {
+    ok: boolean
+    ---player balances
+    money: { cash: number, bank: number }
+    ---SIM cards are sold (config.simCard.active)
+    simEnabled: boolean
+    simPrice: number
+    simReplacePrice: number
+    phones: PhoneShopPhone[]
+    sims: PhoneShopSim[]
+}
 
 interface PhoneShopResult extends PhoneOkResult {
     bought?: integer

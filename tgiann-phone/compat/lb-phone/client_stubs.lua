@@ -47,7 +47,7 @@ end)
 local owned = { musicTray = {}, liveTray = {} }
 local ownedSeq = 0
 
----@return string|number id
+---Returns `id`.
 local function own(kind, id, data)
     ownedSeq += 1
     id = id or ("%s-%d"):format(kind, ownedSeq)
@@ -61,8 +61,8 @@ local function ownedBy(kind, id)
     return nil
 end
 
----@param id any nil = every entry of the calling resource
----@return boolean removed
+---`id`: nil = every entry of the calling resource.
+---Returns `removed`.
 local function disown(kind, id)
     local resource = GetInvokingResource() or cache.resource
     if id ~= nil then
@@ -76,9 +76,9 @@ local function disown(kind, id)
     return true
 end
 
----@param patch any table or a single key
----@param value any used with a single key
----@return boolean success, string? errorReason
+---`patch`: table or a single key.
+---`value`: used with a single key.
+---Returns `success`, `errorReason`.
 local function updateOwned(kind, id, patch, value)
     local entry = ownedBy(kind, id)
     if not entry then return false, "not_found" end

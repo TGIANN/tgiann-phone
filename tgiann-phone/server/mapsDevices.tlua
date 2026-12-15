@@ -19,18 +19,18 @@ local MAX_DEVICES = 20
 local MAX_LABEL = 60
 local MAX_LOST_MESSAGE = 160
 
----@type table<number, { deviceId: string, accountId: number, label: string, savedAt: number, x?: number, y?: number }> source -> device its session runs on
-local tracked = {}
+---}> source -> device its session runs on.
+local tracked: table<number, { deviceId: string, accountId: number, label: string, savedAt: number, x?: number, y?: number }> = {}
 local lostByDevice: table<string, { accountId: number, message: string, number?: string }>? = nil
----@type table<string, number> device id -> game timer until the next Play Sound
-local soundUntil = {}
+---device id -> game timer until the next Play Sound.
+local soundUntil: table<string, number> = {}
 
 local function round(value: number): number
     return math.floor(value * 100 + 0.5) / 100
 end
 
----@return number? x, number? y
-local function pedPosition(source: number)
+---Returns `x`, `y`.
+local function pedPosition(source: number): number?, number?
     local ped = GetPlayerPed(source)
     if ped == 0 then return nil, nil end
     local coords = GetEntityCoords(ped)
@@ -114,8 +114,8 @@ local function track(source: number, session: PhoneSession, force?: boolean)
 end
 
 ---Source of the player whose ready phone runs the device and still carries it.
----@param includeLocked boolean? also match a phone showing the account-locked screen
-local function holderOf(deviceId: string, accountId: number, includeLocked): number?
+---`includeLocked`: also match a phone showing the account-locked screen.
+local function holderOf(deviceId: string, accountId: number, includeLocked: boolean?): number?
     local candidates: PhoneSession[] = {}
     for _, session in pairs(Sessions.bySource) do
         if (session.status == "ready" or (includeLocked and session.status == "locked")) and session.account and session.account.id == accountId and session:getDeviceId() == deviceId then

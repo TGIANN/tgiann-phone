@@ -8,11 +8,11 @@ export local GarageValet = {}
 
 local BANK = "tgiann-bank"
 
----@type table<string, number> citizenid -> os.time() the cooldown ends
-local cooldowns = {}
+---citizenid -> os.time() the cooldown ends.
+local cooldowns: table<string, number> = {}
 
----@return number seconds
-function GarageValet.cooldownLeft(citizenid: string)
+---Returns `seconds`.
+function GarageValet.cooldownLeft(citizenid: string): number
     local ends = cooldowns[citizenid]
     if not ends then return 0 end
     local left = ends - os.time()
@@ -53,12 +53,9 @@ end
 ---Boats, helicopters, planes and trains can not be brought by the valet.
 local NON_LAND_CLASSES = { [14] = true, [15] = true, [16] = true, [21] = true }
 
----@param plate string normalised plate
----@return GarageEntry? entry
----@return number price
----@return number distance meters
----@return string? error
-function GarageValet.validate(session: PhoneSession, plate)
+---`plate`: normalised plate.
+---Returns `entry`, `price`, `distance` (meters), `error`.
+function GarageValet.validate(session: PhoneSession, plate: string): GarageEntry?, number, number, string?
     local valet = config.garage.valet
     if valet.enabled ~= true or not GarageData.backend().canTakeOut() then return nil, 0, 0, "valet_disabled" end
 

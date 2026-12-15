@@ -57,7 +57,7 @@ function BillingDisputes.openDisputes()
     return BillingStore.hydrate(rows)
 end
 
----@return table result
+---Returns `result`.
 function BillingDisputes.dispute(session, id, reason)
     local settings = config.billing.disputes
     if not settings or not settings.active then return { ok = false, error = "UI_BILLING_UNAVAILABLE" } end
@@ -85,8 +85,7 @@ local function resumeDue(invoice)
 end
 
 ---Applies the outcome. Money moves first, so a failed refund leaves the dispute open.
----@return boolean ok
----@return string? errorKey
+---Returns `ok`, `errorKey`.
 local function settle(session, invoice, resolution, newTotal)
     if resolution == "rejected" then
         if not BillingStore.transition(invoice.id, "unpaid", { "disputed" }) then return false, "UI_BILLING_MSG_NOT_PENDING" end
@@ -116,7 +115,7 @@ local function settle(session, invoice, resolution, newTotal)
     return true
 end
 
----@return table result
+---Returns `result`.
 function BillingDisputes.resolveDispute(session, id, resolution, note, newTotal)
     if not RESOLUTIONS[resolution] then return { ok = false, error = "UI_BILLING_MSG_RESOLVE_INVALID" } end
     local total = tonumber(newTotal)
@@ -152,7 +151,7 @@ function BillingDisputes.resolveDispute(session, id, resolution, note, newTotal)
     return { ok = true, message = "UI_BILLING_MSG_RESOLVED" }
 end
 
----@return table result
+---Returns `result`.
 function BillingDisputes.disputes(session)
     if not BillingAuth.isResolver(session) then return { ok = false, error = "UI_BILLING_MSG_NOT_ALLOWED" } end
     return { ok = true, invoices = BillingDisputes.openDisputes() }

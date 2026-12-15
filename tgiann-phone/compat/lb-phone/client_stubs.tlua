@@ -47,8 +47,8 @@ end)
 local owned: table<string, table<string|number, LbCompatOwned>> = { musicTray = {}, liveTray = {} }
 local ownedSeq = 0
 
----@return string|number id
-local function own(kind: string, id?: string|number, data: table)
+---Returns `id`.
+local function own(kind: string, id?: string|number, data: table): string|number
     ownedSeq += 1
     id = id or ("%s-%d"):format(kind, ownedSeq)
     owned[kind][id] = { id = id, resource = GetInvokingResource() or cache.resource, data = data }
@@ -61,9 +61,9 @@ local function ownedBy(kind: string, id: any): LbCompatOwned?
     return nil
 end
 
----@param id any nil = every entry of the calling resource
----@return boolean removed
-local function disown(kind: string, id)
+---`id`: nil = every entry of the calling resource.
+---Returns `removed`.
+local function disown(kind: string, id: any): boolean
     local resource = GetInvokingResource() or cache.resource
     if id ~= nil then
         if not ownedBy(kind, id) then return false end
@@ -76,10 +76,10 @@ local function disown(kind: string, id)
     return true
 end
 
----@param patch any table or a single key
----@param value any used with a single key
----@return boolean success, string? errorReason
-local function updateOwned(kind: string, id: any, patch, value)
+---`patch`: table or a single key.
+---`value`: used with a single key.
+---Returns `success`, `errorReason`.
+local function updateOwned(kind: string, id: any, patch: any, value: any): boolean, string?
     local entry = ownedBy(kind, id)
     if not entry then return false, "not_found" end
     if type(patch) == "table" then

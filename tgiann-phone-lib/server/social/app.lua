@@ -12,7 +12,7 @@ local SocialApp = Class("SocialApp") __tlua_m.SocialApp = SocialApp;
 ---@type table<string, SocialApp>
 SocialApp.instances = {}
 
----@param app string unique app id, becomes the `app` column
+---`app`: unique app id, becomes the `app` column.
 function SocialApp:constructor(app, hooks, owner)
     self.app = app
     self.hooks = hooks
@@ -35,8 +35,8 @@ function SocialApp.limitsOf(app)
 end
 
 ---Hands a social notification to the app (in its own thread, the caller does not wait). Self actions and blocked pairs are skipped.
----@param receiverId number receiver profile id
----@param post? { id: number } the post the notification points at
+---`receiverId`: receiver profile id.
+---`post`: the post the notification points at.
 function SocialApp:notify(receiverId, kind, actor, post)
     if not self.hooks.notify or not receiverId or receiverId == actor.id then return end
     CreateThread(function()
@@ -52,7 +52,7 @@ function SocialApp.notifyProfile(app, receiverId, kind, actor, post)
 end
 
 ---Image link check of the app (`imageAllowed` hook): http(s) or a tgiann-phone TGI Avatar code by default.
----@return string? url "" clears, nil means refused
+---Returns `url` ("" clears, nil means refused).
 function SocialApp.imageAllowed(app, url)
     local instance = SocialApp.instances[app]
     if instance and instance.hooks.imageAllowed then return instance.hooks.imageAllowed(url) end
@@ -63,7 +63,7 @@ function SocialApp.imageAllowed(app, url)
     return url:match("^https?://") and url or nil
 end
 
----@return number epoch ms
+---Returns `epoch` (ms).
 function SocialApp.now()
     return os.time() * 1000
 end

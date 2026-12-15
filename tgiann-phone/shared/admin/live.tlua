@@ -3,7 +3,7 @@ import { PhoneAdmin } from './main'
 
 export local AdminLive = {}
 
----@param file string a settings file of PhoneAdmin.files whose sections are config tables
-function AdminLive.live(file)
+---`file`: a settings file of PhoneAdmin.files whose sections are config tables.
+function AdminLive.live(file: string)
     PhoneAdminLive(PhoneAdmin.files, file)
 end

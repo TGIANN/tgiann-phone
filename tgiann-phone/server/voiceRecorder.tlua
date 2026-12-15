@@ -16,8 +16,8 @@ local recording: table<number, { startedAt: number }> = {}
 export local VoiceMemos = {}
 
 ---Files a stored recording in the account's Voice Recorder app (nil when the list is full).
----@param duration number? ms
-function VoiceMemos.insert(accountId: number, name: string, url: string, duration): PhoneVoiceMemo?
+---`duration`: ms.
+function VoiceMemos.insert(accountId: number, name: string, url: string, duration: number?): PhoneVoiceMemo?
     local count = MySQL.scalar.await("SELECT COUNT(*) FROM tgiann_phone_voice_memos WHERE account_id = ?", { accountId })
     if count >= config.voiceRecorder.maxRecordings then return nil end
     duration = type(duration) == "number" and math.max(0, math.floor(duration)) or 0
@@ -95,8 +95,8 @@ lib.callback.register("tgiann-phone:voiceList", function(source, data: any)
     return { memos = memos, folders = folders, hasMore = hasMore }
 end)
 
----@return string? errorKey
-local function captureBusy(source: number)
+---Returns `errorKey`.
+local function captureBusy(source: number): string?
     if recording[source] then return "UI_VR_ERR_BUSY" end
     local call = Calls.bySource(source)
     if call and call.recording and call.recording.source == source then return "UI_VR_ERR_BUSY" end

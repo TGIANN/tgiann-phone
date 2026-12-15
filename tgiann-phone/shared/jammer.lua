@@ -12,23 +12,27 @@ local JammerShared = {
 local VOICE = "tgiann-voice"
 local REACH, FEET, STEP = 2.0, 1.0, 1.0
 
----@class JammerData
----@field x number
----@field y number
----@field z number
----@field heading number
----@field radius number
----@field radio boolean
----@field phone boolean
----@field ends number|nil server game timer when its battery runs out
----@field owner? string the script that placed it, filled when the key is stored
----@field id? string its id in that script, filled when the key is stored
 
----@type table<string, JammerData> key -> jammer, every script's
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+---key -> jammer, every script's.
 local list = {}
 local listeners = {}
 
----@param stopping? string a resource that is stopping (its state may still read "started")
+---`stopping`: a resource that is stopping (its state may still read "started").
 function JammerShared.voiceRunning(stopping)
     return stopping ~= VOICE and GetResourceState(VOICE) == "started"
 end
@@ -37,8 +41,7 @@ function JammerShared.key(id)
     return ("tgiann-jammer:%s:%s"):format(cache.resource, id)
 end
 
----@return string|nil owner resource
----@return string|nil id
+---Returns `owner` (resource), `id`.
 function JammerShared.parseKey(key)
     return key:match("^tgiann%-jammer:([%w_%-]+):(%d+)$")
 end
@@ -72,14 +75,14 @@ function JammerShared.all()
     return list
 end
 
----@param stopping? string a resource that is stopping (its state may still read "started")
+---`stopping`: a resource that is stopping (its state may still read "started").
 function JammerShared.live(key, stopping)
     local owner = list[key] and list[key].owner
     return owner ~= nil and owner ~= stopping and GetResourceState(owner) == "started"
 end
 
 ---Whether a live jammer of the kind covers a point.
----@param stopping? string a resource that is stopping
+---`stopping`: a resource that is stopping.
 function JammerShared.covers(kind, x, y, z, stopping)
     for key, jammer in pairs(list) do
         if jammer[kind] then

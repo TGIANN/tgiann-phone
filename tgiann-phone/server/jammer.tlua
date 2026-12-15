@@ -9,13 +9,13 @@ export local JammerServer = {}
 local SIBLINGS = { ["tgiann-phone"] = true, ["tgiann-radio-v2"] = true, ["tgiann-voice"] = true }
 local PLACE_EVENT = ("%s:jammerPlace"):format(cache.resource)
 
----@type table<string, string> jammer id -> placer's citizen id, also in the server KVP so the limit holds across a restart
-local placedBy = {}
+---jammer id -> placer's citizen id, also in the server KVP so the limit holds across a restart.
+local placedBy: table<string, string> = {}
 local PLACER_KVP = "jammer:"
----@type table<number, number> source -> game timer until its placing is accepted
-local pending = {}
----@type table<number, number> source -> game timer of its next allowed use
-local nextUse = {}
+---source -> game timer until its placing is accepted.
+local pending: table<number, number> = {}
+---source -> game timer of its next allowed use.
+local nextUse: table<number, number> = {}
 local counter = 0
 local expiring = false
 
@@ -65,8 +65,8 @@ local function add(jammer: JammerData, cid: string|nil, id?: string)
 end
 
 -- the jammers of this script's last run: the server game timer goes on across a restart
----@type table<string, string> jammer id -> placer's citizen id
-local placers = {}
+---jammer id -> placer's citizen id.
+local placers: table<string, string> = {}
 local find = StartFindKvp(PLACER_KVP)
 repeat
     local name = FindKvp(find)
@@ -86,8 +86,8 @@ end
 -- placers of jammers that did not come back (the server restarted)
 for id in pairs(placers) do DeleteResourceKvpNoSync(PLACER_KVP .. id) end
 
----@return number|nil x, number|nil y, number|nil z
-local function pedCoords(src: number)
+---Returns `x`, `y`, `z`.
+local function pedCoords(src: number): number|nil, number|nil, number|nil
     local ped = GetPlayerPed(src)
     if ped == 0 then return nil end
     local coords = GetEntityCoords(ped)
@@ -122,8 +122,8 @@ local function use(src: number)
     TriggerClientEvent(PLACE_EVENT, src)
 end
 
----@param stopping? string a resource that is stopping
-local function register(stopping)
+---`stopping`: a resource that is stopping.
+local function register(stopping?: string)
     if JammerShared.voiceRunning(stopping) then return end
     tgiLib.CreateUseableItem(JammerShared.ITEM, use)
 end

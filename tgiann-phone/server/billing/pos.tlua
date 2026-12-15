@@ -14,11 +14,13 @@ import { BillingMoney } from './money'
 import { PhoneApps } from '../../shared/apps'
 import { AddPhoneNotification } from '../notification'
 
----@class BillingPosRequest
----@field invoiceId number
----@field employee number
----@field target number
----@field banner? table notification sent again when the target reconnects
+interface BillingPosRequest {
+    invoiceId: number
+    employee: number
+    target: number
+    ---notification sent again when the target reconnects
+    banner?: table
+}
 
 local pending: table<number, BillingPosRequest> = {}
 local nextRequestId = 1000000

@@ -13,11 +13,11 @@ local CAPS = { steps = 3.5, walk = 10, cycle = 22, swim = 3, climb = 3, kcal = 0
 local HR_MIN, HR_MAX = 30, 230
 local HISTORY_MAX_DAYS = 366
 
----@type table<number, number> last upload per player (GetGameTimer)
+---last upload per player (GetGameTimer).
 local lastUpload = {}
----@type table<number, { day: string, row: table }> today's row per account
+---}> today's row per account.
 local today = {}
----@type table<number, { hour: number, seconds: number }> standing seconds of the current hour per account
+---}> standing seconds of the current hour per account.
 local standing = {}
 
 local function dayKey(offset)

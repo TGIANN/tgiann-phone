@@ -57,8 +57,8 @@ function GarageData.list(session: PhoneSession): GarageEntry[]
     return entries
 end
 
----@param plate string normalised plate
-function GarageData.find(session: PhoneSession, plate): GarageEntry?
+---`plate`: normalised plate.
+function GarageData.find(session: PhoneSession, plate: string): GarageEntry?
     local entries = GarageData.list(session)
     for i = 1, #entries do
         if entries[i].vehicle.plate == plate then return entries[i] end

@@ -12,8 +12,8 @@ import { BillingItems } from '../billing/items'
 import { BillingPos } from '../billing/pos'
 import { BillingTaxes } from '../billing/taxes'
 
----@return table<string, table> rows by that field
-local function byKey(list: table<string, any>[]|nil, field: string)
+---Returns `rows` (by that field).
+local function byKey(list: table<string, any>[]|nil, field: string): table<string, table>
     local map = {}
     for _, row in ipairs(list or {}) do
         if type(row[field]) == "string" and row[field] ~= "" then map[row[field]] = row end
@@ -22,8 +22,8 @@ local function byKey(list: table<string, any>[]|nil, field: string)
 end
 
 ---config.billing from a settings record
----@param s table<string, any> the settings record
-local function build(s): PhoneBillingConfig
+---`s`: the settings record.
+local function build(s: table<string, any>): PhoneBillingConfig
     local limits, tax, c = s.limits, s.tax, s.collection
     local trustedCitizens = {}
     for citizenid, row in pairs(byKey(s.trusted, "citizenid")) do
@@ -112,8 +112,8 @@ local function moneyText(money: number): string
     return FormatMoney and FormatMoney(money) or tostring(money)
 end
 
----@return table<string, table> notice lines of the Treasury card
-local function treasuryNotices()
+---Returns `notice` (lines of the Treasury card).
+local function treasuryNotices(): table<string, table>
     local totals = BillingStore.ledgerTotals()
     return {
         balance = { text = "UI_ADMIN_BILLING_TREASURY_BALANCE", args = { moneyText(BillingStore.treasuryBalance()) }, tone = "info" },
@@ -160,8 +160,7 @@ AdminPanel.Lookup("billingLogoImages", function()
 end)
 
 -- Waiting work counts on the sidebar buttons (tab id -> count); other tabs add theirs in PhoneAdminBadges
----@type table<string, fun(): number>
-local PhoneAdminBadges = {
+local PhoneAdminBadges: table<string, fun(): number> = {
     billingLogos = function()
         local count = logoLookups(AdminPanel.All("billingLogos"))
         return count
@@ -211,8 +210,8 @@ AdminPanel.Rule("billingLogos", function()
     return false, "ADMIN_ERR_INVALID", "logo requests are answered with the approve / reject buttons"
 end)
 
----@return table result
-local function reviewLogo(src: number, key: any, approve: boolean)
+---Returns `result`.
+local function reviewLogo(src: number, key: any, approve: boolean): table
     if not AdminPanel.IsAdmin(src) then return { ok = false, errKey = "ADMIN_ERR_NO_PERM" } end
     if type(key) ~= "string" then return { ok = false, errKey = "ADMIN_ERR_INVALID" } end
     local senderType, senderId = key:match("^(%a+):(.+)$")

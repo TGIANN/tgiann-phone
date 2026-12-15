@@ -5,13 +5,13 @@ import { PhoneCamera } from '../camera'
 import { UiUtility } from '../utilty/ui'
 import { AppExports } from './apps'
 
----@return boolean open the phone camera is in use
-local function isPhoneCameraOpen()
+---Returns `open` (the phone camera is in use).
+local function isPhoneCameraOpen(): boolean
     return PhoneCamera.active == true
 end
 
----@return boolean selfie the phone camera is in use with the front lens
-local function isPhoneSelfieCam()
+---Returns `selfie` (the phone camera is in use with the front lens).
+local function isPhoneSelfieCam(): boolean
     return PhoneCamera.active == true and PhoneCamera.front == true
 end
 
@@ -35,9 +35,9 @@ end
 
 local VIDEO_EXTENSIONS = { "%.mp4", "%.webm", "%.mov", "%.m4v" }
 
----@param url string https link of an image or video
----@return boolean saved
-local function saveToPhoneGallery(url)
+---`url`: https link of an image or video.
+---Returns `saved`.
+local function saveToPhoneGallery(url: string): boolean
     if type(url) ~= "string" then return false end
     local lower = url:lower()
     local isVideo = false

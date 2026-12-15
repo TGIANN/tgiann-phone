@@ -25,7 +25,7 @@ local ATTEMPT_COOLDOWN_SECONDS = 60
 local EMAIL_DOMAIN_PATTERN = config.emailDomain:lower():gsub("%p", "%%%0")
 
 ---Local part of a lowercased email on the configured domain, nil when the shape is wrong.
----@return string? email, string? localPart
+---Returns `email`, `localPart`.
 local function splitEmail(email)
     if type(email) ~= "string" or #email > 80 then return nil end
     email = email:lower()
@@ -35,7 +35,7 @@ local function splitEmail(email)
 end
 
 ---New accounts: same rules as the setup wizard (3 to 30 of a-z 0-9 . _ -, no leading/trailing or double dot).
----@return string? email lowercased
+---Returns `email` (lowercased).
 local function normalizeNewEmail(email)
     local normalized, localPart = splitEmail(email)
     if not normalized or not localPart then return nil end
@@ -45,7 +45,7 @@ local function normalizeNewEmail(email)
 end
 
 ---Logins only need the basic shape so accounts made under older rules still sign in.
----@return string? email lowercased
+---Returns `email` (lowercased).
 local function normalizeLoginEmail(email)
     return (splitEmail(email))
 end
@@ -133,7 +133,7 @@ end
 
 ---Image URL check shared by avatars and billing pictures: http(s) only (or a TGI Avatar code), and pasted links are
 ---held against config.avatarUrlBlacklist. Links produced by the phone's own upload skip the blacklist.
----@return string? url "" clears, nil means refused
+---Returns `url` ("" clears, nil means refused).
 local function IsImageUrlAllowed(url)
     if type(url) ~= "string" then return nil end
     if url == "" then return "" end
@@ -221,7 +221,7 @@ local function sanitizeCategoryList(list)
     return sanitized
 end
 
----@param fallback string action when the slot is missing or broken
+---`fallback`: action when the slot is missing or broken.
 local function sanitizeActionSlot(value, fallback)
     if type(value) ~= "table" then value = {} end
     return {
@@ -396,8 +396,7 @@ local function sanitizeSettings(data)
     }
 end
 
----@param source number
----@param silent any true = pocket peek, no "no phone" notification
+---`silent`: true = pocket peek, no "no phone" notification.
 lib.callback.register("tgiann-phone:requestOpen", function(source, silent)
     local session = Sessions.getOrCreate(source)
     if not session then return nil end
@@ -439,8 +438,6 @@ local function setupAccount(session, source, login, email, password)
     return { ok = true, state = session:buildUiPayload() }
 end
 
----@param source number
----@param data PhoneSetupAccountRequest
 lib.callback.register("tgiann-phone:setupAccount", function(source, data)
     local session = Sessions.get(source)
     if not session or session.status ~= "setup" or type(data) ~= "table" then
@@ -459,7 +456,7 @@ lib.callback.register("tgiann-phone:setupAccount", function(source, data)
 end)
 
 ---Password check of the locked phone's own account (Sign In Again / Erase Phone).
----@return PhoneSession? session, PhoneActionResult? failure
+---Returns `session`, `failure`.
 local function verifyLockedDevice(source, data)
     local session = Sessions.get(source)
     if not session or session.status ~= "locked" or not session.account or type(data) ~= "table" then
@@ -475,8 +472,6 @@ local function verifyLockedDevice(source, data)
     return session
 end
 
----@param source number
----@param data PhoneDevicePasswordRequest
 lib.callback.register("tgiann-phone:deviceSignIn", function(source, data)
     local session, failure = verifyLockedDevice(source, data)
     if not session then return failure end
@@ -495,8 +490,6 @@ lib.callback.register("tgiann-phone:deviceSignIn", function(source, data)
     return result
 end)
 
----@param source number
----@param data PhoneDevicePasswordRequest
 lib.callback.register("tgiann-phone:deviceErase", function(source, data)
     local session, failure = verifyLockedDevice(source, data)
     if not session then return failure end
@@ -646,8 +639,6 @@ lib.callback.register("tgiann-phone:tgiFaceRemove", function(source, data)
 end)
 
 ---Only for an account still in its first setup (a login to a set up account never runs it).
----@param source number
----@param data PhoneSetupCompleteRequest
 lib.callback.register("tgiann-phone:setupComplete", function(source, data)
     local session = Sessions.getReady(source)
     if not session or type(data) ~= "table" or session.account:isSetupDone() then return { ok = false } end

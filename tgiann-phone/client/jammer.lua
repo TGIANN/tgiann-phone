@@ -10,9 +10,9 @@ local DRAW = 120.0
 local CHECK_MS = 1000
 local PICKUP_EVENT = ("%s:jammerPickup"):format(cache.resource)
 
----@type table<string, number> own jammer id -> local prop
+---own jammer id -> local prop.
 local props = {}
----@type table<string, boolean> own jammer id -> pickup prompt shown
+---own jammer id -> pickup prompt shown.
 local prompts = {}
 local covered = { radio = false, phone = false }
 local listeners = {}
@@ -86,7 +86,7 @@ local function setCovered(kind, on)
     for i = 1, #listeners do listeners[i](kind, on) end
 end
 
----@param stopping? string a resource that is stopping: its jammers and tgiann-voice's takeover end now
+---`stopping`: a resource that is stopping: its jammers and tgiann-voice's takeover end now.
 local function check(stopping)
     local coords = GetEntityCoords(cache.ped)
     local voice = JammerShared.voiceRunning(stopping)

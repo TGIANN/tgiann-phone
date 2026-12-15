@@ -7,17 +7,17 @@ local AddPhoneNotification = __tlua['tgiann-phone/server/notification'].AddPhone
 
 local BANK = "tgiann-bank"
 
----@type table<number, boolean> sources that loaded the bank snapshot
+---sources that loaded the bank snapshot.
 local loaded = {}
 
 -- Who gets an account's deltas: built from each loaded snapshot and kept current by the accountAdded /
 -- accountRemoved / accountDeleted hooks, so a hook only visits that account's phones instead of every
 -- phone that ever opened the app
----@type table<string, table<number, true>> iban -> sources whose snapshot has the account
+---iban -> sources whose snapshot has the account.
 local viewers = {}
----@type table<number, table<string, true>> source -> ibans of its snapshot
+---source -> ibans of its snapshot.
 local viewing = {}
----@type table<number, string> source -> citizenid of its snapshot
+---source -> citizenid of its snapshot.
 local loadedCid = {}
 
 local function watch(source, iban)
@@ -92,7 +92,7 @@ local HISTORY_LIMIT = 200
 local LEDGER_ACCOUNT_ID = 1
 local PERIOD_SECONDS = { day = 86400, week = 604800, month = 2592000 }
 
----@param timestamp number epoch seconds
+---`timestamp`: epoch seconds.
 local function ledgerRow(amount, reason, balance, timestamp, id, accountId, actor)
     return {
         id = id,

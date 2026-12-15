@@ -11,12 +11,12 @@ local Shop = {
     clerk = nil,
 } __tlua_m.Shop = Shop;
 
----@param key string store record key
+---`key`: store record key.
 local function clerkName(key)
     return "tgiann_phone_shop_" .. key
 end
 
----@param fromUi boolean the NUI already closed itself (ESC)
+---`fromUi`: the NUI already closed itself (ESC).
 local function closeShop(fromUi)
     if not Shop.isOpen then return end
     Shop.isOpen = false
@@ -29,7 +29,7 @@ local function closeShop(fromUi)
     end
 end
 
----@param key string store record key
+---`key`: store record key.
 local function openShop(key)
     if Shop.isOpen then return end
     if Phone.isOpen or Phone.peeking then Phone:close() end
@@ -94,7 +94,7 @@ end)
 
 -- What the stores put into the world on this client (clerk, prompt, blip), rebuilt on every panel edit of the store
 -- settings or the store list (a few stores, so all of them).
----@type table<string, integer|false> store key -> its blip (false = none)
+---store key -> its blip (false = none).
 local built = {}
 
 local function destroyStores()

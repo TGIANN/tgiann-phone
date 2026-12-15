@@ -11,15 +11,15 @@ local CallVoice = {} __tlua_m.CallVoice = CallVoice;
 local TICK_MS = 500
 
 ---Sources that got a voice payload from a call and must be cleared when they drop out.
----@type table<number, table<number, boolean>> call id → source set
+---call id → source set.
 local touched = {}
 
 ---Which call sent the payload a source is currently using.
----@type table<number, number> source → call id
+---source → call id.
 local payloadOwner = {}
 
 ---Speaker-mode bystanders per call.
----@type table<number, table<number, number>> call id → { [bystander source] = speaker phone source }
+---call id → { [bystander source] = speaker phone source }.
 local listeners = {}
 
 local function clear(source)
@@ -81,7 +81,7 @@ local function sameListeners(a, b)
 end
 
 ---Recomputes the bystanders of every speaker phone.
----@return table<number, boolean> ids of the calls whose bystanders changed
+---Returns `ids` (of the calls whose bystanders changed).
 local function assign(phones)
     local fresh = {}
     if #phones > 0 then

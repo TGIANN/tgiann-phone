@@ -22,14 +22,14 @@ function GarageMeta.of(citizenid: string): table<string, { nickname?: string, fa
     return map
 end
 
----@return string? nickname "" clears, nil when invalid
-function GarageMeta.cleanNickname(value: any)
+---Returns `nickname` ("" clears, nil when invalid).
+function GarageMeta.cleanNickname(value: any): string?
     if type(value) ~= "string" then return nil end
     return CleanText((value:gsub("%c", " ")), MAX_NICKNAME)
 end
 
----@param nickname? string "" clears
-function GarageMeta.set(citizenid: string, plate: string, nickname, favorite?: boolean)
+---`nickname`: "" clears.
+function GarageMeta.set(citizenid: string, plate: string, nickname?: string, favorite?: boolean)
     local current = GarageMeta.of(citizenid)[plate] or { favorite = false }
     local nextNickname = current.nickname or ""
     if nickname ~= nil then nextNickname = nickname end

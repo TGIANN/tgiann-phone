@@ -6,7 +6,7 @@ if GetResourceState("esx_billing") ~= "missing" then
     return
 end
 
----@type table<number, boolean> invoice ids created through the bridge
+---invoice ids created through the bridge.
 local bridged = {}
 
 local function sourceOf(citizenid)
@@ -19,7 +19,7 @@ local function sourceOf(citizenid)
     return nil
 end
 
----@return string? job society job name, nil for a personal bill
+---Returns `job` (society job name, nil for a personal bill).
 local function societyJob(sharedAccountName)
     if type(sharedAccountName) ~= "string" or not sharedAccountName:find("^society_") then return nil end
     local job = sharedAccountName:gsub("^society_", "")

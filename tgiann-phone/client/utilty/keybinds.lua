@@ -4,15 +4,15 @@ local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/utilty/key
 -- while the panel keeps it, players keep the key they picked. Binds are made once the panel's values are loaded.
 local PhoneAdmin = __tlua['tgiann-phone/shared/admin/main'].PhoneAdmin;
 
----@type table<string, CKeybind> id -> the bind in use
+---id -> the bind in use.
 local binds = {}
----@type table<string, CKeybind> bind name -> bind (going back to a key turns its old bind on again)
+---bind name -> bind (going back to a key turns its old bind on again).
 local created = {}
 local binders = {}
 
----@param id string bind name with the shipped key ("tgiann_phone_toggle")
----@param key string|false|nil the key (input mapper id, "F1"); nil / false = no bind (the feature is off)
----@param shipped string the key the script ships with: that key keeps the plain id as its name
+---`id`: bind name with the shipped key ("tgiann_phone_toggle").
+---`key`: the key (input mapper id, "F1"); nil / false = no bind (the feature is off).
+---`shipped`: the key the script ships with: that key keeps the plain id as its name.
 local function SetPhoneKeybind(id, key, shipped, props)
     local name = key and (key == shipped and id or ("%s_%s"):format(id, key)) or nil
     local current = binds[id]

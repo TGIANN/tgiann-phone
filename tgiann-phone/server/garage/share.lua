@@ -20,7 +20,7 @@ local function shareError(code)
     return code and SHARE_ERRORS[code] or "failed"
 end
 
----@return PhoneSession?, string? plate, GarageEntry? entry, string? error
+---Returns `plate`, `entry`, `error`.
 local function ownedRequest(source, data)
     local session, plate = GarageServer.request(source, data)
     if not session or not plate then return nil, nil, nil, "failed" end

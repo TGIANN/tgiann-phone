@@ -70,7 +70,7 @@ function PhoneController:emitVisibility()
     TriggerEvent("tgiann-phone:hook:visibility", self.isOpen, self.isOpen or self.peeking)
 end
 
----@param silent? boolean no notification when death blocks it (the phone was not opened by the player)
+---`silent`: no notification when death blocks it (the phone was not opened by the player).
 function PhoneController:open(silent)
     if self.isOpen or self.opening or self.disabled then return end
     if self:blockedByDeath() then
@@ -118,7 +118,7 @@ end
 
 ---Loads the phone's data without showing it (the first phone the player carries when the item mode picks one):
 ---calls, messages and notifications reach a phone that was never opened since joining.
----@param tries? number attempts 3 s apart while the server finds no phone (the inventory can load after the character)
+---`tries`: attempts 3 s apart while the server finds no phone (the inventory can load after the character).
 function PhoneController:preload(tries)
     if self.preloading then return end
     self.preloading = true
@@ -244,7 +244,7 @@ function PhoneController:watchPeek()
     end)
 end
 
----@param patch table<string, any> settings the player just changed
+---`patch`: settings the player just changed.
 function PhoneController:applySettings(patch)
     for key, value in pairs(patch) do
         self.settings[key] = value

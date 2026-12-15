@@ -17,21 +17,21 @@ local LAST_SAVE_MS = 30 * 1000
 ---A last position written to tgiann_phone_location_last.
 
 
----@type table<number, number> watcher source -> viewer account id
+---watcher source -> viewer account id.
 local watchers = {}
----@type table<number, string> watcher source -> signature of the last pushed list
+---watcher source -> signature of the last pushed list.
 local lastSent = {}
----@type table<number, MapsActiveShare[]> viewer account id -> shares pointing at it
+---viewer account id -> shares pointing at it.
 local sharesByTarget = {}
----@type table<number, number> viewer account id -> cache generation (a load started before a change is dropped)
+---viewer account id -> cache generation (a load started before a change is dropped).
 local cacheGen = {}
----@type table<number, { x: number, y: number, heading: number, updatedAt: number }> owner account id -> last known position
+---}> owner account id -> last known position.
 local lastKnown = {}
----@type table<number, true> owner account ids already looked up in tgiann_phone_location_last
+---owner account ids already looked up in tgiann_phone_location_last.
 local lastKnownLoaded = {}
----@type table<number, number> owner account id -> ms of the last tgiann_phone_location_last write
+---owner account id -> ms of the last tgiann_phone_location_last write.
 local lastSaved = {}
----@type table<number, number> source -> account id of its ready session
+---source -> account id of its ready session.
 local readyAccount = {}
 local loopRunning = false
 
@@ -39,7 +39,7 @@ local function round(value)
     return math.floor(value * 100 + 0.5) / 100
 end
 
----@return boolean valid, number? expiresAt epoch ms, nil = never
+---Returns `valid`, `expiresAt` (epoch ms, nil = never).
 function MapsShare.expiresFor(duration)
     local allowed = false
     for _, entry in ipairs(config.maps.shareDurations) do
@@ -108,8 +108,8 @@ local function pruneExpired(accountId)
 end
 
 ---Creates or refreshes the share owner -> target; the target is told about a new share.
----@param session PhoneSession owner
----@return table? share
+---`session`: owner.
+---Returns `share`.
 local function startShare(session, target, expiresAt)
     local ownerId = session.account.id
     local existing = MySQL.scalar.await(
@@ -147,7 +147,7 @@ local function startShare(session, target, expiresAt)
 end
 
 ---Target account behind a number coming from the NUI.
----@return PhoneAccount? target, string? error
+---Returns `target`, `error`.
 local function targetOf(session, value)
     local number = MapsServer.number(value)
     local target = number and Accounts.getByNumber(number) or nil

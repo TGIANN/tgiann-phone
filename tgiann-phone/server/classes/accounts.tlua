@@ -43,8 +43,8 @@ function Accounts.getByNumber(phoneNumber: string): PhoneAccount?
     return fromRow(row)
 end
 
----@return PhoneAccount? account, string? errorLangKey
-function Accounts.register(email: string, password: string)
+---Returns `account`, `errorLangKey`.
+function Accounts.register(email: string, password: string): PhoneAccount?, string?
     email = email:lower()
     if Accounts.getByEmail(email) then
         return nil, "UI_SETUP_EMAIL_TAKEN"
@@ -87,8 +87,8 @@ function Accounts.register(email: string, password: string)
     return account
 end
 
----@return PhoneAccount? account, string? errorLangKey
-function Accounts.authenticate(email: string, password: string)
+---Returns `account`, `errorLangKey`.
+function Accounts.authenticate(email: string, password: string): PhoneAccount?, string?
     local account = Accounts.getByEmail(email)
     if not account or not account:verifyPassword(password) then
         return nil, "UI_SETUP_WRONG_CREDENTIALS"

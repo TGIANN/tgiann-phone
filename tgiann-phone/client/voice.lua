@@ -17,11 +17,11 @@ local SPATIAL_EPSILON = 0.02
 
 local hearing = {}
 local submixes = {}
----@type number? speaker phone source the bystander voices come out of
+---speaker phone source the bystander voices come out of.
 local spatialHolder = nil
 local spatialThread = false
 local lastLeft, lastRight = -1.0, -1.0
----@type number[] players my voice reaches (the last send set)
+---players my voice reaches (the last send set).
 local sending = {}
 
 local RADIO_FX_PARAMS = {
@@ -36,7 +36,7 @@ local RADIO_FX_PARAMS = {
 
 -- the band a turned off phone filter falls back to on a submix that already has the radio effect (sounds plain)
 local OPEN_BAND = { freq_low = 20.0, freq_hi = 20000.0, rm_mix = 0.0, fudge = 0.0 }
----@type table<number, true> submixes the radio effect was put on
+---submixes the radio effect was put on.
 local withFx = {}
 
 ---Puts the phone filter on a submix (again after a panel edit).
@@ -91,7 +91,7 @@ end)
 
 ---Left/right output of the speaker phone for this listener: distance falloff,
 ---then a balance pan from the camera heading towards the phone.
----@return number left, number right
+---Returns `left`, `right`.
 local function spatialVolumes(holder)
     local voice = config.calls.voice
     local settings = voice.speakerSettings

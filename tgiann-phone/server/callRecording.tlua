@@ -15,8 +15,8 @@ local function libReady()
     return config.calls.recording.active and IsResourceStarted("tgiann-voice-lib")
 end
 
----@return number[] sources of every joined participant
-local function joinedSources(call: PhoneCall)
+---Returns `sources` (of every joined participant).
+local function joinedSources(call: PhoneCall): number[]
     local list = {}
     for _, p in pairs(call.participants) do
         if p.state == "joined" and p.source then list[#list + 1] = p.source end
@@ -24,9 +24,9 @@ local function joinedSources(call: PhoneCall)
     return list
 end
 
----@param source number recorder
----@return string? errorKey
-function CallRecording.start(call: PhoneCall, source)
+---`source`: recorder.
+---Returns `errorKey`.
+function CallRecording.start(call: PhoneCall, source: number): string?
     if not libReady() then return "UI_CALL_ERR_RECORD_OFF" end
     if call.recording then return "UI_CALL_ERR_RECORDING" end
     local p = call:participantOf(source)

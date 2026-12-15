@@ -19,14 +19,14 @@ local AddPhoneNotification = __tlua['tgiann-phone/server/notification'].AddPhone
 
 local BillingService = {} __tlua_m.BillingService = BillingService;
 
----@type table<number, boolean> sources that loaded the billing snapshot
+---sources that loaded the billing snapshot.
 local loaded = {}
 BillingService.loaded = loaded
 
----@type table<string, number> citizenid -> os.time of the last created invoice
+---citizenid -> os.time of the last created invoice.
 local lastCreate = {}
 
----@type table<number, number> invoice id -> GetGameTimer of the lock
+---invoice id -> GetGameTimer of the lock.
 local locks = {}
 local LOCK_TIMEOUT = 30000
 local DAY = 86400000
@@ -145,7 +145,7 @@ function BillingService.pushBusinessSenders(senderType, senderId)
 end
 
 ---Notifies every phone of the character; offline characters get it on the number the invoice went to.
----@param category "invoice"|"business" invoices the player got / invoices their business sent
+---`category`: invoices the player got / invoices their business sent.
 local function notify(citizenid, number, message, invoiceId, category)
     local data = { app = "billing", category = category, title = t("BILLING_NOTIF_TITLE"), message = message, clickData = { app = "billing", id = invoiceId } }
     local delivered = false
@@ -159,7 +159,7 @@ local function notify(citizenid, number, message, invoiceId, category)
 end
 BillingService.notify = notify
 
----@param range? number meters, the nearby list distance plus a margin by default
+---`range`: meters, the nearby list distance plus a margin by default.
 local function withinReach(source, target, range)
     local pedA, pedB = GetPlayerPed(source), GetPlayerPed(target)
     if pedA == 0 or pedB == 0 then return false end
@@ -168,7 +168,7 @@ end
 BillingService.withinReach = withinReach
 
 ---Players around the source who can receive an invoice.
----@param range? number defaults to config.billing.nearbyDistance + 2
+---`range`: defaults to config.billing.nearbyDistance + 2.
 function BillingService.nearby(source, range)
     local list = {}
     for _, id in ipairs(GetPlayers()) do
@@ -181,9 +181,8 @@ function BillingService.nearby(source, range)
     return list
 end
 
----@param issuer? PhoneSession nil when a script creates the invoice
----@return { citizenid: string, name: string, number?: string }?
----@return string? errorKey
+---`issuer`: nil when a script creates the invoice.
+---Returns `errorKey`.
 local function resolveReceiver(issuer, target)
     if type(target) ~= "table" then return nil, "UI_BILLING_MSG_NO_TARGET" end
     if target.kind == "source" then
@@ -209,8 +208,7 @@ local function resolveReceiver(issuer, target)
     return nil, "UI_BILLING_MSG_NO_TARGET"
 end
 
----@return BillingItemInput[]?
----@return number total
+---Returns `total`.
 local function cleanItems(raw)
     if type(raw) ~= "table" or #raw == 0 or #raw > config.billing.maxItems then return nil, 0 end
     local list = raw
@@ -229,15 +227,14 @@ local function cleanItems(raw)
     return items, total
 end
 
----@param rate number VAT percent
+---`rate`: VAT percent.
 function BillingService.vatOf(subtotal, rate)
     if rate <= 0 then return 0 end
     return math.floor(subtotal * rate / 100 + 0.5)
 end
 
 ---VAT rate of the sender and the issuer's commission share of the subtotal.
----@return number vatRate
----@return number commission
+---Returns `vatRate`, `commission`.
 function BillingService.senderMoney(sender, subtotal)
     local commission = sender.type ~= "player" and math.floor(subtotal * sender.role.commission / 100) or 0
     return BillingBusiness.vatRate(sender), commission
@@ -291,9 +288,7 @@ local function wholeNumber(value)
 end
 
 ---Validates the payment terms of a new invoice: due date, installment plan, signature and photos.
----@return { dueDays: number, installments?: { count: number, days: number }, requireSignature: boolean, photos: string[] }? terms
----@return string? errorKey
----@return any[]? params
+---Returns `terms`, `errorKey`, `params`.
 function BillingService.cleanTerms(input)
     local maxDueDays = math.floor(tonumber(BillingService.setting("maxDueDays")) or 0)
     local dueDays = input.dueDays == nil and 0 or wholeNumber(input.dueDays)
@@ -421,7 +416,7 @@ function BillingService.insert(data)
     return invoice
 end
 
----@return table result
+---Returns `result`.
 function BillingService.create(session, input)
     if type(input) ~= "table" or type(input.sender) ~= "table" then return { ok = false, error = "UI_BILLING_MSG_INVALID" } end
     local time = os.time()
@@ -479,8 +474,8 @@ local function ensureSigned(invoice, signature)
     return true
 end
 
----@param signature? string vector strokes JSON, required to accept an invoice that asks for a signature
----@return table result
+---`signature`: vector strokes JSON, required to accept an invoice that asks for a signature.
+---Returns `result`.
 function BillingService.respond(session, id, accept, signature)
     local invoice = ownInvoice(session, id)
     if not invoice then return { ok = false, error = "UI_BILLING_MSG_NOT_FOUND" } end
@@ -503,7 +498,7 @@ function BillingService.respond(session, id, accept, signature)
 end
 
 ---Pays the next open part of a split invoice.
----@return table result
+---Returns `result`.
 local function payInstallment(session, invoice, optionId)
     local part = BillingStore.nextPart(invoice.id)
     if not part then return { ok = false, error = "UI_BILLING_MSG_NOT_PAYABLE" } end
@@ -531,7 +526,7 @@ local function payInstallment(session, invoice, optionId)
     return { ok = true, message = "UI_BILLING_MSG_INSTALLMENT_PAID", params = { part.seq } }
 end
 
----@return table result
+---Returns `result`.
 local function payLocked(session, invoiceId, optionId, signature)
     local invoice = ownInvoice(session, invoiceId)
     if not invoice then return { ok = false, error = "UI_BILLING_MSG_NOT_FOUND" } end
@@ -560,8 +555,8 @@ end
 
 ---Single payment invoices are paid in full (penalty included, minus what was collected);
 ---split invoices pay their next open part.
----@param signature? string vector strokes JSON, required once when the invoice asks for a signature
----@return table result
+---`signature`: vector strokes JSON, required once when the invoice asks for a signature.
+---Returns `result`.
 function BillingService.pay(session, id, optionId, signature)
     local invoiceId = tonumber(id) or 0
     if not BillingService.lock(invoiceId) then return { ok = false, error = "UI_BILLING_MSG_NOT_PAYABLE" } end
@@ -575,8 +570,7 @@ local function waitsForSignature(invoice)
 end
 
 ---What paying everything takes from an invoice now: the whole amount left, every open installment included.
----@return number amount
----@return number parts open installments, 0 for single payment invoices
+---Returns `amount`, `parts` (open installments, 0 for single payment invoices).
 local function settleAmount(invoice)
     if #invoice.installments == 0 then return invoice.amountDue, 0 end
     local amount, parts = 0, 0
@@ -590,7 +584,7 @@ local function settleAmount(invoice)
 end
 
 ---Pays every open part of a split invoice with one charge.
----@return table result
+---Returns `result`.
 local function settleParts(session, invoice, optionId)
     local parts = BillingStore.openParts(invoice.id)
     local marked, amount = {}, 0
@@ -619,7 +613,7 @@ local function settleParts(session, invoice, optionId)
 end
 
 ---Unpaid invoices of the player that "pay all" covers, and the ones that wait for a signature first.
----@return table result
+---Returns `result`.
 function BillingService.payAllPreview(session)
     local items, skipped, total = {}, {}, 0
     for _, invoice in ipairs(BillingStore.listOpen(session.citizenid, 200)) do
@@ -639,8 +633,8 @@ end
 
 ---Pays the listed invoices from one money option. The balance is checked up front; an invoice that fails
 ---later (paid elsewhere, money gone) is skipped and counted.
----@param ids any invoice ids the player saw in the preview
----@return table result
+---`ids`: invoice ids the player saw in the preview.
+---Returns `result`.
 function BillingService.payAll(session, ids, optionId)
     if type(ids) ~= "table" or #ids == 0 then return { ok = false, error = "UI_BILLING_MSG_NOT_PAYABLE" } end
     local plan, total = {}, 0
@@ -686,9 +680,8 @@ function BillingService.payAll(session, ids, optionId)
 end
 
 ---Money already paid on an unpaid invoice (installments, collection) goes back to the receiver first.
----@param actor? string citizenid, nil for scripts
----@return boolean ok
----@return string? errorKey
+---`actor`: citizenid, nil for scripts.
+---Returns `ok`, `errorKey`.
 function BillingService.cancelInvoice(invoice, actor, actorName)
     if not BillingService.lock(invoice.id) then return false end
     local fresh = BillingStore.get(invoice.id)
@@ -715,7 +708,7 @@ function BillingService.cancelInvoice(invoice, actor, actorName)
     return true
 end
 
----@return table result
+---Returns `result`.
 function BillingService.cancel(session, id)
     local invoice = BillingStore.get(tonumber(id) or 0)
     if not invoice or not BillingAuth.canCancel(session, invoice) then return { ok = false, error = "UI_BILLING_MSG_NOT_FOUND" } end

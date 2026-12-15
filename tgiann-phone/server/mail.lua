@@ -78,7 +78,7 @@ local function fail(errorKey)
     return { ok = false, error = errorKey }
 end
 
----@return string? address, string? localPart
+---Returns `address`, `localPart`.
 local function normalizeAddress(value)
     if type(value) ~= "string" then return nil end
     local address = trim(value):lower()
@@ -290,7 +290,7 @@ local function toMail(row)
     }
 end
 
----@return string[]? urls, string? errorKey
+---Returns `urls`, `errorKey`.
 local function sanitizeAttachments(list, strict)
     local urls = {}
     if list == nil then return urls end
@@ -345,7 +345,7 @@ local function mailboxDisplayName(address, localPart)
     return localPart
 end
 
----@return string sender, string senderName, boolean isMailbox
+---Returns `sender`, `senderName`, `isMailbox`.
 local function resolveScriptSender(from)
     local address, localPart
     if type(from) == "string" and from:find("@", 1, true) then
@@ -386,7 +386,7 @@ local function purgeOrphans(mailIds)
     )
 end
 
----@return boolean ok, number|string idOrError, MailSummary? copy
+---Returns `ok`, `idOrError`, `copy`.
 local function deliver(data, player)
     local strict = player ~= nil
     local to = normalizeAddress(data.to)
@@ -495,7 +495,7 @@ local function deliver(data, player)
     return true, id, sentCopy or inboxCopy
 end
 
----@return boolean ok, number|string idOrError
+---Returns `ok`, `idOrError`.
 function MailService.send(data)
     if not PhoneApps.isEnabled("mail") then return false, "UI_MAIL_ERR_DISABLED" end
     if type(data) ~= "table" then return false, "UI_MAIL_ERR_FAILED" end
@@ -503,8 +503,8 @@ function MailService.send(data)
     return ok, result
 end
 
----@param address any full address or local part
----@return boolean ok, string? reason UI_MAIL_ERR_* lang key
+---`address`: full address or local part.
+---Returns `ok`, `reason` (UI_MAIL_ERR_* lang key).
 function MailService.createAccount(address, password)
     local normalized = normalizeNewAddress(address)
     if not normalized then return false, "UI_MAIL_ERR_INVALID_ADDRESS" end
@@ -529,7 +529,7 @@ function MailService.normalizeAddress(value)
     return (normalizeAddress(value))
 end
 
----@param address string normalized address
+---`address`: normalized address.
 function MailService.addressExists(address)
     return addressExists(address)
 end

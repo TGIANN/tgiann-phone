@@ -21,7 +21,7 @@ local function merged(base, override)
     return rule
 end
 
----@param apps table[] rows { app, deletePost, banAccount } of the admin panel
+---`apps`: rows { app, deletePost, banAccount } of the admin panel.
 local function appRow(apps, app)
     for _, row in ipairs(apps or {}) do
         if row.app == app then return row end
@@ -29,7 +29,7 @@ local function appRow(apps, app)
     return nil
 end
 
----@return table? rule enabled rule with a valid threshold
+---Returns `rule` (enabled rule with a valid threshold).
 local function ruleOf(app, key)
     local settings = config.reportModeration
     if not settings then return nil end

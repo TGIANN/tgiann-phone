@@ -24,9 +24,8 @@ function SocialBlocks.eitherBlocked(app: string, a: number, b: number): boolean
     ) ~= nil
 end
 
----@return boolean ok
----@return string? error
-function SocialBlocks.set(app: string, blockerId: number, blockedId: number, on: boolean)
+---Returns `ok`, `error`.
+function SocialBlocks.set(app: string, blockerId: number, blockedId: number, on: boolean): boolean, string?
     if blockerId == blockedId then return false, "UI_SOCIAL_MSG_FAILED" end
     if not SocialProfiles.getById(app, blockedId) then return false, "UI_SOCIAL_MSG_NOT_FOUND" end
     if not on then
@@ -63,10 +62,9 @@ function SocialBlocks.listOf(app: string, blockerId: number): SocialProfileSumma
 end
 
 ---SQL fragment hiding profiles blocked either way by the viewer.
----@param column? string profile id column, "p.profile_id" by default
----@return string sql
----@return any[] params
-function SocialBlocks.exclusion(app: string, viewerId: number, column)
+---`column`: profile id column, "p.profile_id" by default.
+---Returns `sql`, `params`.
+function SocialBlocks.exclusion(app: string, viewerId: number, column?: string): string, any[]
     column = column or "p.profile_id"
     local sql = ([[
         AND %s NOT IN (SELECT blocked_id FROM tgiann_phone_social_blocks WHERE app = ? AND blocker_id = ?)

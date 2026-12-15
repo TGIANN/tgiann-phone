@@ -54,8 +54,8 @@ function Notifications.addLive(sources: number[], data: PhoneNotificationData)
 end
 
 ---Stores a notification for an account and pushes it to its open sessions; a muted type is dropped.
----@return number? id
-function Notifications.add(account: PhoneAccount, data: PhoneNotificationData)
+---Returns `id`.
+function Notifications.add(account: PhoneAccount, data: PhoneNotificationData): number?
     if Notifications.isMuted(account, data) then return nil end
     local id = MySQL.insert.await(
         "INSERT INTO tgiann_phone_notifications (account_id, app, title, message, click_data, time) VALUES (?, ?, ?, ?, ?, ?)",

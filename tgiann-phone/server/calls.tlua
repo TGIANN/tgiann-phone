@@ -8,8 +8,8 @@ import { NumberUtility } from './utilty/number'
 
 local RECENTS_PAGE = 30
 
----@return PhoneSession? session, string? number
-local function getCallSession(source: number)
+---Returns `session`, `number`.
+local function getCallSession(source: number): PhoneSession?, string?
     local session = Sessions.getReady(source)
     if not session then return nil end
     local number = session:getNumber()
@@ -43,9 +43,9 @@ end)
 export local CallActions = {}
 
 ---The player's phone leaves its call: hang-up button, or the server finding it without signal (server/signal.lua)
----@param joinedOnly? boolean leave a phone that is still ringing alone
----@return boolean left
-function CallActions.leave(source: number, joinedOnly)
+---`joinedOnly`: leave a phone that is still ringing alone.
+---Returns `left`.
+function CallActions.leave(source: number, joinedOnly?: boolean): boolean
     local call = Calls.bySource(source)
     if not call then return false end
     local p = call:participantOf(source)

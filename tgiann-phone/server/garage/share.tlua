@@ -20,8 +20,8 @@ local function shareError(code?: string): string
     return code and SHARE_ERRORS[code] or "failed"
 end
 
----@return PhoneSession?, string? plate, GarageEntry? entry, string? error
-local function ownedRequest(source: number, data: any)
+---Returns `plate`, `entry`, `error`.
+local function ownedRequest(source: number, data: any): PhoneSession?, string?, GarageEntry?, string?
     local session, plate = GarageServer.request(source, data)
     if not session or not plate then return nil, nil, nil, "failed" end
     if not GarageServer.shareInfo().enabled then return nil, nil, nil, "share_disabled" end

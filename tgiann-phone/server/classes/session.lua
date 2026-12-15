@@ -52,7 +52,7 @@ local function listPhoneItems(xPlayer)
     return list
 end
 
----@return table? item first phone item found by name
+---Returns `item` (first phone item found by name).
 local function findPhoneByName(xPlayer)
     for _, itemName in ipairs(config.phoneItemNames) do
         local item = tgiLib.getItemByName(xPlayer, itemName)
@@ -195,7 +195,7 @@ end
 
 ---Makes sure the session runs on a phone item the player still carries, picking the
 ---first one found when the last used phone is gone.
----@return boolean ok, string? errorKey notify key when the phone can not open
+---Returns `ok`, `errorKey` (notify key when the phone can not open).
 function PhoneSession:ensureItem()
     if not config.usePhoneItem then return true end
     if not itemMetadataMode() then
@@ -257,7 +257,7 @@ end
 
 ---Binds an account to this session's phone (writes the device store).
 ---A SIM physically inside this phone stays in it across logins, so does the phone uid.
----@return boolean attached false when the phone item is gone
+---Returns `attached` (false when the phone item is gone).
 function PhoneSession:attachAccount(account)
     if not self:checkItem() then return false end
     account:ensureNumber()
@@ -282,7 +282,7 @@ function PhoneSession:attachAccount(account)
 end
 
 ---Removes the account from this phone (the account itself stays); the phone goes back to setup.
----@return boolean erased
+---Returns `erased`.
 function PhoneSession:eraseAccount()
     if not __tlua['tgiann-phone/server/classes/deviceStore'].ActiveDeviceStore:unlink(self) then return false end
     self.account = nil
@@ -294,7 +294,7 @@ function PhoneSession:eraseAccount()
 end
 
 ---The number this phone currently answers to.
----@return string? number nil in SIM mode while no SIM (or a disabled SIM) is inserted
+---Returns `number` (nil in SIM mode while no SIM (or a disabled SIM) is inserted).
 function PhoneSession:getNumber()
     if config.simCard.active then
         if self.simDisabled then return nil end
@@ -304,7 +304,7 @@ function PhoneSession:getNumber()
 end
 
 ---Resolves where a contact store physically lives for this session.
----@return string? ownerType, string? ownerKey nil when the store is not available
+---Returns `ownerType`, `ownerKey` (nil when the store is not available).
 function PhoneSession:getContactOwner(store)
     if store == "sim" then
         if not config.simCard.active or not self.simNumber or self.simDisabled then return nil end
@@ -347,7 +347,7 @@ end
 
 ---Inserts/removes a SIM card in this phone (device store + account mirror).
 ---A locked phone never touches the account mirror: that belongs to the account's active phone.
----@return boolean written false when the phone item is gone
+---Returns `written` (false when the phone item is gone).
 function PhoneSession:setSim(simNumber, simGen)
     local generation = simNumber and (simGen or 1) or nil
     if not __tlua['tgiann-phone/server/classes/deviceStore'].ActiveDeviceStore:updateSim(self, simNumber, generation) then return false end
@@ -372,13 +372,13 @@ function PhoneSession:hasSim()
     return config.simCard.active and self.simNumber ~= nil
 end
 
----@return { number: string, disabled: boolean }? sim card block for the NUI
+---Returns `sim` (card block for the NUI).
 function PhoneSession:getSimPayload()
     if not config.simCard.active or not self.simNumber then return nil end
     return { number = self.simNumber, disabled = self.simDisabled }
 end
 
----@return table payload for the NUI "phoneState" event
+---Returns `payload` (for the NUI "phoneState" event).
 function PhoneSession:buildUiPayload()
     if self.status == "setup" or not self.account then
         return { status = "setup", itemName = self.itemName }
@@ -432,7 +432,7 @@ function Sessions.getReady(source)
     return session
 end
 
----@return PhoneSession? session nil when the player can not be resolved
+---Returns `session` (nil when the player can not be resolved).
 function Sessions.getOrCreate(source)
     local session = currentSession(source, false)
     if session then return session end
@@ -462,7 +462,7 @@ end
 
 ---A SIM was replaced at the store: every phone still running an older copy of
 ---that number loses service on the spot (the card stays in, shown as disabled).
----@param generation number the generation that stays valid
+---`generation`: the generation that stays valid.
 function Sessions.disableSimCopies(number, generation)
     for source, session in pairs(Sessions.bySource) do
         if session.status == "ready" and session.simNumber == number and (session.simGen or 1) ~= generation and not session.simDisabled then

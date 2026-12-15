@@ -3,34 +3,34 @@ import { CustomApps } from '../customApps'
 import { PhoneApps } from '../../shared/apps'
 import { AppMarket } from '../appMarket'
 
----@param resource? string resource that owns the app (removed when it stops)
----@return boolean ok, string? err
-local function addPhoneApp(app: PhoneCustomAppInput, resource)
+---`resource`: resource that owns the app (removed when it stops).
+---Returns `ok`, `err`.
+local function addPhoneApp(app: PhoneCustomAppInput, resource?: string): boolean, string?
     return CustomApps.add(app, resource or cache.resource, "custom")
 end
 
----@param resource? string only an app added by this resource is removed
----@return boolean ok, string? err
-local function removePhoneApp(id: string, resource)
+---`resource`: only an app added by this resource is removed.
+---Returns `ok`, `err`.
+local function removePhoneApp(id: string, resource?: string): boolean, string?
     return CustomApps.remove(id, resource or cache.resource)
 end
 
----@param id string app id, "any" sends to every custom app
----@param data any delivered to the app unchanged (window "message" event)
----@return boolean ok, string? err
-local function sendPhoneAppMessage(id, data)
+---`id`: app id, "any" sends to every custom app.
+---`data`: delivered to the app unchanged (window "message" event).
+---Returns `ok`, `err`.
+local function sendPhoneAppMessage(id: string, data: any): boolean, string?
     return CustomApps.sendMessage(id, data)
 end
 
----@return boolean ok, string? errKey
-local function setPhoneAppInstalled(id: string, installed: boolean)
+---Returns `ok`, `errKey`.
+local function setPhoneAppInstalled(id: string, installed: boolean): boolean, string?
     if type(id) ~= "string" or id == "" then return false, "missing identifier" end
     if not CustomApps.get(id) and not CustomApps.isBuiltin(id) then return false, "app not found" end
     return AppMarket.setInstalled(id, installed == true)
 end
 
----@return boolean installed
-local function isPhoneAppInstalled(id: string)
+---Returns `installed`.
+local function isPhoneAppInstalled(id: string): boolean
     if type(id) ~= "string" or id == "" then return false end
     return AppMarket.isInstalled(id)
 end

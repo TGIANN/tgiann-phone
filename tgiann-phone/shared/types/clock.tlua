@@ -1,17 +1,21 @@
----@class PhoneClockSound
----@field id string file name inside sounds/ without .ogg
----@field label string
+interface PhoneClockSound {
+    ---file name inside sounds/ without .ogg
+    id: string
+    label: string
+}
 
----@class PhoneClockPresetConfig
----@field label string
----@field seconds number
+interface PhoneClockPresetConfig {
+    label: string
+    seconds: number
+}
 
----@class PhoneClockConfig
----@field snoozeMinutes number
----@field ringSeconds number
----@field maxAlarms number
----@field maxCities number
----@field maxPresets number
----@field sounds PhoneClockSound[]
----@field defaultCities { city: string }[]
----@field defaultPresets PhoneClockPresetConfig[]
+interface PhoneClockConfig {
+    snoozeMinutes: number
+    ringSeconds: number
+    maxAlarms: number
+    maxCities: number
+    maxPresets: number
+    sounds: PhoneClockSound[]
+    defaultCities: { city: string }[]
+    defaultPresets: PhoneClockPresetConfig[]
+}

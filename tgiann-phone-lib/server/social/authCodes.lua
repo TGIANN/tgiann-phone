@@ -54,9 +54,7 @@ function SocialAuthCodes.waitFor(app, purpose, address)
 end
 
 ---Stores a fresh code unless the address has to wait.
----@return string? code nil while the address has to wait
----@return number wait seconds before the next code may be sent
----@return number? id
+---Returns `code` (nil while the address has to wait), `wait` (seconds before the next code may be sent), `id`.
 function SocialAuthCodes.issue(app, purpose, address, profileId, payload)
     local wait = SocialAuthCodes.waitFor(app, purpose, address)
     if wait > 0 then return nil, wait end
@@ -90,10 +88,8 @@ end
 
 ---Checks a typed code. Every try (right or wrong) spends one of maxTries, the right one consumes the code.
 ---A row that `match` rejects counts as missing.
----@param value any typed code
----@return SocialAuthCodeRow? row the consumed code
----@return string? error
----@return number? triesLeft
+---`value`: typed code.
+---Returns `row` (the consumed code), `error`, `triesLeft`.
 function SocialAuthCodes.verify(app, purpose, address, value, match)
     local row = SocialAuthCodes.latest(app, purpose, address)
     if not row or (match and not match(row)) or not SocialAuthCodes.isLive(row) then return nil, "UI_SOCIAL_MSG_CODE_EXPIRED" end

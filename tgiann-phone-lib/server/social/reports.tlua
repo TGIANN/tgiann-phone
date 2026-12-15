@@ -15,9 +15,9 @@ local KINDS = { post = true, profile = true, message = true }
 local CLOSED = { dismissed = true, removed = true, banned = true }
 
 ---Tells the admin panels (server event, same machine) that reports opened or closed, so their badge and open list follow.
----@param opened number? the new report id
----@param closed number[]? the closed report ids
-local function changed(app: string, opened, closed)
+---`opened`: the new report id.
+---`closed`: the closed report ids.
+local function changed(app: string, opened: number?, closed: number[]?)
     TriggerEvent("tgiann-phone-lib:social:reports", app, { opened = opened, closed = closed })
 end
 
@@ -33,8 +33,8 @@ local function validReason(app: string, reason: any): boolean
 end
 
 ---Checks the target and returns a one-line description of it for logs.
----@return string? summary
-local function describeTarget(app: string, reporterId: number, kind: SocialReportKind, targetId: number)
+---Returns `summary`.
+local function describeTarget(app: string, reporterId: number, kind: SocialReportKind, targetId: number): string?
     if kind == "post" then
         local row = SocialPosts.getRow(app, targetId)
         if not row or row.profile_id == reporterId then return nil end
@@ -59,11 +59,9 @@ local function describeTarget(app: string, reporterId: number, kind: SocialRepor
     return ("message #%d from %s: %s"):format(row.id, row.sender, (row.body or ""):sub(1, 200))
 end
 
----@return number? id
----@return string|false|nil error "UI_SOCIAL_MSG_REPORTED_ALREADY" for a duplicate open report; false on success
----@return string? summary target description for logs (after a false, not a nil: values after a nil are lost when
----another resource calls this through the Social() table)
-function SocialReports.add(app: string, reporterId: number, kind: any, targetId: any, reason: any, note: any)
+---Returns `id`, `error` ("UI_SOCIAL_MSG_REPORTED_ALREADY" for a duplicate open report; false on success), `summary` (target description for logs; after a false, not a nil: values after a nil are lost when
+---another resource calls this through the Social() table).
+function SocialReports.add(app: string, reporterId: number, kind: any, targetId: any, reason: any, note: any): number?, string|false|nil, string?
     targetId = SocialPosts.cursor(targetId)
     if not KINDS[kind] or not targetId then return nil, "UI_SOCIAL_MSG_FAILED" end
     if not validReason(app, reason) then return nil, "UI_SOCIAL_MSG_FAILED" end
@@ -90,10 +88,9 @@ function SocialReports.add(app: string, reporterId: number, kind: any, targetId:
     return id, false, summary
 end
 
----@param before any report id cursor
----@return SocialReport[] items
----@return boolean hasMore
-local function list(app: string, before, closed: boolean)
+---`before`: report id cursor.
+---Returns `items`, `hasMore`.
+local function list(app: string, before: any, closed: boolean): SocialReport[], boolean
     local params = { app }
     local sql = ([[
         SELECT r.id AS report_id, r.kind AS report_kind, r.target_id, r.reason, r.note, r.status AS report_status,
@@ -132,23 +129,21 @@ local function list(app: string, before, closed: boolean)
 end
 
 ---Open reports, newest first.
----@param before any report id cursor
----@return SocialReport[] items
----@return boolean hasMore
-function SocialReports.listOpen(app: string, before)
+---`before`: report id cursor.
+---Returns `items`, `hasMore`.
+function SocialReports.listOpen(app: string, before: any): SocialReport[], boolean
     return list(app, before, false)
 end
 
 ---Closed reports, newest first. Legacy "resolved" rows come back as "dismissed".
----@param before any report id cursor
----@return SocialReport[] items
----@return boolean hasMore
-function SocialReports.listClosed(app: string, before)
+---`before`: report id cursor.
+---Returns `items`, `hasMore`.
+function SocialReports.listClosed(app: string, before: any): SocialReport[], boolean
     return list(app, before, true)
 end
 
----@param by string who closed it (admin name / identifier)
-function SocialReports.resolve(app: string, id: number, by, status: "dismissed"|"removed"|"banned"): boolean
+---`by`: who closed it (admin name / identifier).
+function SocialReports.resolve(app: string, id: number, by: string, status: "dismissed"|"removed"|"banned"): boolean
     if not CLOSED[status] then return false end
     local affected = MySQL.update.await(
         "UPDATE tgiann_phone_social_reports SET status = ?, resolved_at = ?, resolved_by = ? WHERE app = ? AND id = ? AND status = 'open'",
@@ -160,8 +155,8 @@ function SocialReports.resolve(app: string, id: number, by, status: "dismissed"|
 end
 
 ---Closes every open report on a post.
----@return number[] ids the closed report ids
-function SocialReports.closePost(app: string, postId: number, by: string, status: "dismissed"|"removed"|"banned")
+---Returns `ids` (the closed report ids).
+function SocialReports.closePost(app: string, postId: number, by: string, status: "dismissed"|"removed"|"banned"): number[]
     if not CLOSED[status] then return {} end
     local rows = MySQL.query.await(
         "SELECT id FROM tgiann_phone_social_reports WHERE app = ? AND kind = 'post' AND target_id = ? AND status = 'open'",
@@ -179,8 +174,8 @@ function SocialReports.closePost(app: string, postId: number, by: string, status
 end
 
 ---Closes every open report whose subject is the profile: reports on it, on its posts and on messages it sent.
----@return number[] ids the closed report ids
-function SocialReports.closeProfile(app: string, profileId: number, by: string, status: "dismissed"|"removed"|"banned")
+---Returns `ids` (the closed report ids).
+function SocialReports.closeProfile(app: string, profileId: number, by: string, status: "dismissed"|"removed"|"banned"): number[]
     if not CLOSED[status] then return {} end
     local rows = MySQL.query.await([[
         SELECT r.id FROM tgiann_phone_social_reports r

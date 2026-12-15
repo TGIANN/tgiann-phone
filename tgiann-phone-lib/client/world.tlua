@@ -41,16 +41,14 @@ local function temperatureAt(weather: string, hour: number, minute: number, unit
     return math.floor(celsius + 0.5)
 end
 
----@return { weather: string, temperature: number, unit: "C"|"F", hour: number, minute: number }
-exports("GameWeather", function()
+exports("GameWeather", function(): { weather: string, temperature: number, unit: "C"|"F", hour: number, minute: number }
     local weather = currentWeather()
     local hour, minute = GetClockHours(), GetClockMinutes()
     local unit = config.weather.temperatureUnit == "F" and "F" or "C"
     return { weather = weather, temperature = temperatureAt(weather, hour, minute, unit), unit = unit, hour = hour, minute = minute }
 end)
 
----@return { street: string, zone: string }
-exports("GameLocation", function()
+exports("GameLocation", function(): { street: string, zone: string }
     local coords = GetEntityCoords(cache.ped)
     local streetHash = GetStreetNameAtCoord(coords.x, coords.y, coords.z)
     return { street = GetStreetNameFromHashKey(streetHash), zone = GetFilenameForAudioConversation(GetNameOfZone(coords.x, coords.y, coords.z)) }

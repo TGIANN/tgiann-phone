@@ -5,15 +5,14 @@ import { StartLocalCall } from '../../compat/lb-phone/client_numbers'
 
 import { PhoneExports } from './phone'
 
----@return boolean inCall a call is ringing, active or on voicemail on this phone
-local function isInCall()
+---Returns `inCall` (a call is ringing, active or on voicemail on this phone).
+local function isInCall(): boolean
     return Phone.callOngoing == true
 end
 
----@param number string|number number to call; the phone opens first
----@return boolean ok
----@return string? errKey
-local function startCall(number, options?: { video?: boolean })
+---`number`: number to call; the phone opens first.
+---Returns `ok`, `errKey`.
+local function startCall(number: string|number, options?: { video?: boolean }): boolean, string?
     local target = PhoneExports.digits(number)
     if target == "" then return false, "UI_CALL_ERR_INVALID" end
     if not Phone.isOpen then Phone:open() end
@@ -35,7 +34,6 @@ Export("StartCall", startCall)
 
 ---A call of another resource's phone app shown in the TGI Pulse (nil ends it). Pulse controls arrive as the
 ---local event tgiann-phone:appCallAction(app, id, action, on), action = accept|decline|end|mute|speaker|open.
----@param call PhoneAppCall?
-Export("SetAppCall", function(call)
+Export("SetAppCall", function(call: PhoneAppCall?)
     SetAppCall(call)
 end)

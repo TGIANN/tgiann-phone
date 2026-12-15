@@ -1,7 +1,6 @@
----@param data { body: string, media?: string[], parentId?: number|string } posted as the player's signed in Kiwitter profile, parentId makes it a reply
----@return boolean ok
----@return number|string? postIdOrErrKey post id on success, lang key on failure
-local function createKiwitterPost(data)
+---`data`: posted as the player's signed in Kiwitter profile, parentId makes it a reply.
+---Returns `ok`, `postIdOrErrKey` (post id on success, lang key on failure).
+local function createKiwitterPost(data: { body: string, media?: string[], parentId?: number|string }): boolean, number|string?
     if type(data) ~= "table" or type(data.body) ~= "string" then return false, "UI_SOCIAL_MSG_FAILED" end
     local parentId = tonumber(data.parentId)
     local result = lib.callback.await("tgiann-phone:kiwitterCreatePost", false, {

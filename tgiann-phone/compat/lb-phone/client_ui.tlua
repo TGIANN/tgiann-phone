@@ -16,8 +16,8 @@ import { AddPhoneNotification } from '../../client/notification'
 
 local export = LbPhoneClient.export
 
----@return string digits only, "" when empty
-local function digits(value: any)
+---Returns `digits` (only, "" when empty).
+local function digits(value: any): string
     return LbPhoneCompat.digits(value) or ""
 end
 
@@ -128,8 +128,7 @@ local function menuButtons(buttons: any): PhoneMenuButton[]
     return list
 end
 
----@param data LbCompatPopUp|false
-export("SetPopUp", function(data)
+export("SetPopUp", function(data: LbCompatPopUp|false)
     if type(data) ~= "table" then
         MenuExports.closePhonePopUp()
         return

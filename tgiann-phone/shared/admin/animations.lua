@@ -24,7 +24,7 @@ local DICT_KEYS = { "onFoot", "female", "stealth", "firstPerson", "driver", "dri
 local dictFields = {}
 for _, key in ipairs(DICT_KEYS) do dictFields[key] = DICT end
 
----@param extra? table<string, any> more fields of the pose
+---`extra`: more fields of the pose.
 local function pose(extra)
     local fields = { enter = CLIP, base = BASE, exit = CLIP, fromText = CLIP, toText = CLIP }
     for k, v in pairs(extra or {}) do fields[k] = v end

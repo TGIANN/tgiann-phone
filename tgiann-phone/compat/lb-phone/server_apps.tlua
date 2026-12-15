@@ -63,8 +63,8 @@ end)
 
 -- AirShare: the phone's TDrop. A script share needs no range and ignores the receiver's TDrop switch
 
----@return table? request TDropSend data without target
-local function airShareRequest(shareType: string, shareData: table)
+---Returns `request` (TDropSend data without target).
+local function airShareRequest(shareType: string, shareData: table): table?
     if shareType == "image" then
         if type(shareData.src) ~= "string" then return nil end
         return { kind = "media", url = shareData.src, mediaType = shareData.isVideo and "video" or "image", orientation = "portrait" }

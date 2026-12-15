@@ -76,10 +76,10 @@ function Maps.headingDelta(a: number, b: number): number
     return delta > 180 and 360 - delta or delta
 end
 
----@param distance number metres
----@param speed? number m/s
----@return integer seconds
-function Maps.eta(distance, speed)
+---`distance`: metres.
+---`speed`: m/s.
+---Returns `seconds`.
+function Maps.eta(distance: number, speed?: number): integer
     local pace = speed or 0
     if pace < ETA_MIN_SPEED then pace = ETA_MIN_SPEED end
     return math.floor(distance / pace + 0.5)
@@ -146,8 +146,8 @@ end
 local area: MapInfoAt = {}
 local areaCoords: vector3? = nil
 
----@param force boolean refresh street/zone/postal even when the player barely moved
-local function readPosition(force): MapPosition
+---`force`: refresh street/zone/postal even when the player barely moved.
+local function readPosition(force: boolean): MapPosition
     local entity = cache.vehicle or cache.ped
     local coords = GetEntityCoords(entity)
     if force or not areaCoords or #(coords.xy - areaCoords.xy) > AREA_MOVE then
@@ -190,8 +190,8 @@ local pathCache: { target?: vector3, from?: vector3, path?: number[][], id: numb
 local PATH_KINDS = { 0, 1 }
 
 ---Points along the active GPS route, nil while the game has none (the map then draws a straight line).
----@param length number route length in metres
-local function sampleGpsPath(length): number[][]?
+---`length`: route length in metres.
+local function sampleGpsPath(length: number): number[][]?
     local step = math.max(PATH_MIN_STEP, length / PATH_POINTS)
     for _, kind in ipairs(PATH_KINDS) do
         local points = {}
@@ -585,8 +585,8 @@ local function buildPin(key: string, data: table): MapPlace?, string?
     }
 end
 
----@return boolean ok, string? err
-function Maps.addPin(id: string|number, data: MapPinInput, resource: string)
+---Returns `ok`, `err`.
+function Maps.addPin(id: string|number, data: MapPinInput, resource: string): boolean, string?
     local key = pinKey(id)
     if not key then return false, "missing id" end
     if type(data) ~= "table" then return false, "missing data" end
@@ -599,8 +599,8 @@ function Maps.addPin(id: string|number, data: MapPinInput, resource: string)
     return true
 end
 
----@return boolean ok, string? err
-function Maps.updatePin(id: string|number, patch: table, resource: string)
+---Returns `ok`, `err`.
+function Maps.updatePin(id: string|number, patch: table, resource: string): boolean, string?
     local key = pinKey(id)
     local existing = key and pins[key]
     if not key or not existing then return false, "pin not found" end
@@ -625,8 +625,8 @@ function Maps.updatePin(id: string|number, patch: table, resource: string)
     return true
 end
 
----@return boolean ok, string? err
-function Maps.removePin(id: string|number, resource: string)
+---Returns `ok`, `err`.
+function Maps.removePin(id: string|number, resource: string): boolean, string?
     local key = pinKey(id)
     local existing = key and pins[key]
     if not key or not existing then return false, "pin not found" end

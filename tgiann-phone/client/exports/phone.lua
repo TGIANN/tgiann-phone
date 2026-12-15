@@ -18,28 +18,28 @@ local function closePhone()
     end)
 end
 
----@param open? boolean true opens, false closes, nil flips the current state
+---`open`: true opens, false closes, nil flips the current state.
 local function togglePhone(open)
     if open == nil then open = not Phone.isOpen end
     if open then openPhone() else closePhone() end
 end
 
----@return boolean open the phone is open with focus
+---Returns `open` (the phone is open with focus).
 local function isPhoneOpen()
     return Phone.isOpen == true
 end
 
----@return boolean onScreen the phone is open or lifted for a notification or call
+---Returns `onScreen` (the phone is open or lifted for a notification or call).
 local function isPhoneOnScreen()
     return Phone.isOpen == true or Phone.peeking == true
 end
 
----@return boolean disabled SetPhoneDisabled(true) is in effect
+---Returns `disabled` (SetPhoneDisabled(true) is in effect).
 local function isPhoneDisabled()
     return Phone.disabled == true
 end
 
----@param disabled boolean true closes the phone and blocks opening it until set back to false
+---`disabled`: true closes the phone and blocks opening it until set back to false.
 local function setPhoneDisabled(disabled)
     Phone:setDisabled(disabled == true)
 end
@@ -51,30 +51,30 @@ local function reloadPhone()
     end)
 end
 
----@return string? number number of the phone in use, nil before the phone was first loaded or without a SIM
+---Returns `number` (number of the phone in use, nil before the phone was first loaded or without a SIM).
 local function getPhoneNumber()
     return Phone.phoneNumber
 end
 
----@return PhoneSettings settings last known settings of the phone in use
+---Returns `settings` (last known settings of the phone in use).
 local function getPhoneSettings()
     return Phone.settings
 end
 
----@return boolean enabled flight mode is on
+---Returns `enabled` (flight mode is on).
 local function isFlightModeOn()
     return Phone.settings.flightMode == true
 end
 
----@return string digits "" when empty
+---Returns `digits` ("" when empty).
 local function digitsOf(value)
     if type(value) == "number" then value = ("%d"):format(math.floor(value)) end
     if type(value) ~= "string" then return "" end
     return (value:gsub("%D", ""))
 end
 
----@param number? string|number only a phone item with this number counts
----@return boolean has the player carries a phone item (always true when config.usePhoneItem is off)
+---`number`: only a phone item with this number counts.
+---Returns `has` (the player carries a phone item (always true when config.usePhoneItem is off)).
 local function hasPhone(number)
     if not config.usePhoneItem then return true end
     local wanted = digitsOf(number)
@@ -110,8 +110,8 @@ PhoneExports.isFlightModeOn = isFlightModeOn
 PhoneExports.hasPhone = hasPhone
 
 ---Paints the phone frame in this color over the player's own Frame Color pick (tgiann-phone-accessories: the case on the phone).
----@param color? string #RRGGBB, nil or "" = back to the player's frame color
----@param hideSetting? boolean true: the Frame Color settings page is hidden while this color is on
+---`color`: RRGGBB, nil or "" = back to the player's frame color.
+---`hideSetting`: true: the Frame Color settings page is hidden while this color is on.
 local function setFrameColorOverride(color, hideSetting)
     local valid = type(color) == "string" and color:match("^#%x%x%x%x%x%x$") and color:upper() or ""
     UiUtility.sendNuiMessage("frameOverride", { color = valid, hideSetting = hideSetting == true and valid ~= "" })

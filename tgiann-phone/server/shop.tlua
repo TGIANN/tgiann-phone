@@ -6,8 +6,8 @@ import { NumberUtility } from './utilty/number'
 
 local STORE_RANGE = 6.0
 
----@return table? xPlayer, string? citizenid
-local function getPlayer(source: number)
+---Returns `xPlayer`, `citizenid`.
+local function getPlayer(source: number): table?, string?
     if not config.shop.active then return nil end
     local xPlayer = tgiLib.getPlayer(source)
     if not xPlayer then return nil end
@@ -82,8 +82,8 @@ local function moneyTypeOf(value: any): "cash"|"bank"?
 end
 
 ---Takes the money after the item landed: a full inventory never costs anything.
----@return string? errorLangKey
-local function sellItem(xPlayer: table, moneyType: "cash"|"bank", price: number, itemName: string, metadata: table?)
+---Returns `errorLangKey`.
+local function sellItem(xPlayer: table, moneyType: "cash"|"bank", price: number, itemName: string, metadata: table?): string?
     if tgiLib.getMoney(xPlayer, moneyType) < price then return "SHOP_NO_MONEY" end
     if not tgiLib.addItem(xPlayer, itemName, 1, nil, metadata) then return "SHOP_INVENTORY_FULL" end
     if not tgiLib.removeMoney(xPlayer, moneyType, price) then
@@ -96,8 +96,8 @@ end
 local MAX_LINE_COUNT = 50
 
 ---Validates the cart coming from the NUI: known products, sane counts, a total.
----@return { kind: "sim"|"phone", count: number, price: number, phone?: PhoneShopPhone }[]? lines, number total
-local function readCart(items: any)
+---Returns `lines`, `total`.
+local function readCart(items: any): { kind: "sim"|"phone", count: number, price: number, phone?: PhoneShopPhone }[]?, number
     if type(items) ~= "table" then return nil, 0 end
     local lines, total = {}, 0
     local list: any[] = items

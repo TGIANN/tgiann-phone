@@ -12,8 +12,8 @@ export local SocialFollows = {}
 local PAGE_SIZE = 25
 local COOLDOWN = 1000
 
----@type table<string, number> "app:profileId" -> GetGameTimer of the last follow change
-local lastChange = {}
+---"app:profileId" -> GetGameTimer of the last follow change.
+local lastChange: table<string, number> = {}
 
 local function coolingDown(app: string, followerId: number): boolean
     local key = app .. ":" .. followerId
@@ -41,10 +41,8 @@ function SocialFollows.isFollowing(app: string, followerId: number, followeeId: 
     ) ~= nil
 end
 
----@return boolean ok
----@return string? error
----@return boolean? added false when the follow already existed
-function SocialFollows.follow(app: string, followerId: number, followeeId: number)
+---Returns `ok`, `error`, `added` (false when the follow already existed).
+function SocialFollows.follow(app: string, followerId: number, followeeId: number): boolean, string?, boolean?
     if followerId == followeeId then return false, "UI_SOCIAL_MSG_FAILED" end
     if not SocialProfiles.getById(app, followeeId) then return false, "UI_SOCIAL_MSG_NOT_FOUND" end
     if SocialBlocks.eitherBlocked(app, followerId, followeeId) then return false, "UI_SOCIAL_MSG_BLOCKED" end
@@ -67,19 +65,17 @@ function SocialFollows.remove(app: string, followerId: number, followeeId: numbe
     if affected and affected > 0 then bumpCounters(app, followerId, followeeId, -1) end
 end
 
----@return boolean ok
----@return string? error
-function SocialFollows.unfollow(app: string, followerId: number, followeeId: number)
+---Returns `ok`, `error`.
+function SocialFollows.unfollow(app: string, followerId: number, followeeId: number): boolean, string?
     if coolingDown(app, followerId) then return false, "UI_SOCIAL_MSG_COOLDOWN" end
     SocialFollows.remove(app, followerId, followeeId)
     return true
 end
 
----@param joinColumn string follows column holding the listed profile
----@param whereColumn string follows column holding the profile whose list it is
----@return SocialFollowItem[] items
----@return boolean hasMore
-local function page(app: string, joinColumn, whereColumn, id: number, viewerId: number?, offset: any)
+---`joinColumn`: follows column holding the listed profile.
+---`whereColumn`: follows column holding the profile whose list it is.
+---Returns `items`, `hasMore`.
+local function page(app: string, joinColumn: string, whereColumn: string, id: number, viewerId: number?, offset: any): SocialFollowItem[], boolean
     local params = { app, viewerId or 0, app, app, id }
     local sql = ([[
         SELECT p.*, EXISTS(
@@ -104,15 +100,13 @@ local function page(app: string, joinColumn, whereColumn, id: number, viewerId: 
     return items, hasMore
 end
 
----@return SocialFollowItem[] items
----@return boolean hasMore
-function SocialFollows.followers(app: string, id: number, viewerId: number?, offset: any)
+---Returns `items`, `hasMore`.
+function SocialFollows.followers(app: string, id: number, viewerId: number?, offset: any): SocialFollowItem[], boolean
     return page(app, "follower_id", "followee_id", id, viewerId, offset)
 end
 
----@return SocialFollowItem[] items
----@return boolean hasMore
-function SocialFollows.following(app: string, id: number, viewerId: number?, offset: any)
+---Returns `items`, `hasMore`.
+function SocialFollows.following(app: string, id: number, viewerId: number?, offset: any): SocialFollowItem[], boolean
     return page(app, "followee_id", "follower_id", id, viewerId, offset)
 end
 

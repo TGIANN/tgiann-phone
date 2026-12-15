@@ -5,12 +5,12 @@ local PhoneCamera = __tlua['tgiann-phone/client/camera'].PhoneCamera;
 local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 local AppExports = __tlua['tgiann-phone/client/exports/apps'].AppExports;
 
----@return boolean open the phone camera is in use
+---Returns `open` (the phone camera is in use).
 local function isPhoneCameraOpen()
     return PhoneCamera.active == true
 end
 
----@return boolean selfie the phone camera is in use with the front lens
+---Returns `selfie` (the phone camera is in use with the front lens).
 local function isPhoneSelfieCam()
     return PhoneCamera.active == true and PhoneCamera.front == true
 end
@@ -35,8 +35,8 @@ end
 
 local VIDEO_EXTENSIONS = { "%.mp4", "%.webm", "%.mov", "%.m4v" }
 
----@param url string https link of an image or video
----@return boolean saved
+---`url`: https link of an image or video.
+---Returns `saved`.
 local function saveToPhoneGallery(url)
     if type(url) ~= "string" then return false end
     local lower = url:lower()

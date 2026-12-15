@@ -18,17 +18,25 @@ local function colorsOf(props)
     return primary and { primary = primary } or nil
 end
 
----@class GarageVehicleInput
----@field plate string normalised plate
----@field props table decoded vehicle properties
----@field state PhoneVehicleState
----@field spawnName? string spawn name column (qb/qbx)
----@field hash? number hash column
----@field fuel? number fuel column 0-100
----@field engine? number engine column 0-1000
----@field body? number body column 0-1000
----@field mileage? number
----@field job? string
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 function GarageNormalize.vehicle(input)
     local props = input.props or {}

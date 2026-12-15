@@ -39,9 +39,9 @@ end
 ---Generates a unique raw 10-digit phone number: random config prefix + 7 random digits.
 ---Every generated number is claimed in tgiann_phone_numbers so numbers living only
 ---on SIM item metadata can never be generated twice.
----@param ownerCitizenid? string character the number belongs to (SIM purchase / first activation)
----@param ownerName? string character name at purchase
----@return string? number nil when no free number could be found
+---`ownerCitizenid`: character the number belongs to (SIM purchase / first activation).
+---`ownerName`: character name at purchase.
+---Returns `number` (nil when no free number could be found).
 function NumberUtility.generate(ownerCitizenid, ownerName)
     if type(config.phoneNumberPrefixes) ~= "table" or #config.phoneNumberPrefixes == 0 then return nil end
     for _ = 1, MAX_ATTEMPTS do
@@ -84,13 +84,13 @@ function NumberUtility.getInfo(number)
 end
 
 ---A SIM card copy is valid while its generation matches the registry.
----@param simGen? number generation written on the SIM item (nil = minted before generations, counts as 1)
+---`simGen`: generation written on the SIM item (nil = minted before generations, counts as 1).
 function NumberUtility.isGenerationValid(info, simGen)
     return (simGen or 1) == info.generation
 end
 
 ---The character whose phone runs the number right now (bank transfers by number resolve here).
----@param name string phone profile name (character name when the profile has none)
+---`name`: phone profile name (character name when the profile has none).
 function NumberUtility.setHolder(number, citizenid, name)
     MySQL.update.await(
         "UPDATE tgiann_phone_numbers SET holder_citizenid = ?, holder_name = ?, last_used_at = NOW() WHERE number = ?",
@@ -99,7 +99,7 @@ function NumberUtility.setHolder(number, citizenid, name)
 end
 
 ---Blank SIMs activated in a phone belong to whoever inserted them first.
----@param name string character name
+---`name`: character name.
 function NumberUtility.setOwnerIfEmpty(number, citizenid, name)
     MySQL.update.await(
         "UPDATE tgiann_phone_numbers SET owner_citizenid = ?, owner_name = ?, purchased_at = NOW() WHERE number = ? AND owner_citizenid IS NULL",
@@ -108,7 +108,7 @@ function NumberUtility.setOwnerIfEmpty(number, citizenid, name)
 end
 
 ---Replacing a lost SIM: every copy carrying the old generation stops working.
----@return number generation the new SIM generation
+---Returns `generation` (the new SIM generation).
 function NumberUtility.bumpGeneration(number)
     MySQL.update.await("UPDATE tgiann_phone_numbers SET generation = generation + 1 WHERE number = ?", { number })
     return MySQL.scalar.await("SELECT generation FROM tgiann_phone_numbers WHERE number = ?", { number }) or 1
@@ -128,7 +128,7 @@ end
 
 ---The character a payment to the number reaches: whoever ran it last, else the phone running it right now (a number
 ---no phone marked yet, SIM cards off), else the character that bought it.
----@return string? citizenid, string? name, number? lastUsedAt epoch ms
+---Returns `citizenid`, `name`, `lastUsedAt` (epoch ms).
 function NumberUtility.resolveHolder(number)
     if type(number) ~= "string" then return nil end
     number = number:gsub("%D", "")
@@ -161,8 +161,7 @@ local function numberInUse(account, number)
     return inCall
 end
 
----@return string? new claimed in the registry
----@return string? errKey
+---Returns `new` (claimed in the registry), `errKey`.
 local function claimNumber(old, wanted)
     if wanted and wanted ~= "" then
         if not wanted:match("^%d+$") or not NumberUtility.isNumber(wanted) then return nil, "UI_ADMIN_PEOPLE_ERR_NUMBER_FORMAT" end
@@ -190,7 +189,7 @@ end
 
 ---Other phones that show the old number (a contact, a call, a block, a voicemail, a chat) get it renamed in place.
 ---Read after the commit: their rows hold the new number now.
----@param accountId number the account that changed, its own phones got the new number already
+---`accountId`: the account that changed, its own phones got the new number already.
 local function pushRename(old, new, accountId)
     local numbers = {}
     local rows = MySQL.query.await([[SELECT number FROM tgiann_phone_calls WHERE other_number = ?
@@ -218,8 +217,7 @@ local function pushRename(old, new, accountId)
     end
 end
 
----@return string? new
----@return string? errKey
+---Returns `new`, `errKey`.
 local function moveAccountNumber(account, wanted)
     local old = account.phoneNumber
     if config.simCard.active or not old then return nil, "UI_ADMIN_PEOPLE_ERR_NUMBER_SIM" end
@@ -303,9 +301,8 @@ end
 ---bills, Messages chats, lost mode), in one transaction together with the queries other resources add on
 ---tgiann-phone:hook:numberMoveQueries; tgiann-phone:hook:numberChanged follows the commit for in-memory state. The
 ---old number leaves the registry: anyone may get it after.
----@param wanted string? digits; empty = a random free number
----@return string? number the new number, nil on refusal
----@return string? errKey
+---`wanted`: digits; empty = a random free number.
+---Returns `number` (the new number, nil on refusal), `errKey`.
 function NumberUtility.changeAccountNumber(account, wanted)
     if changing[account.id] then return nil, "UI_ADMIN_PEOPLE_ERR_NUMBER_BUSY" end
     changing[account.id] = true
@@ -321,12 +318,12 @@ function NumberUtility.changeAccountNumber(account, wanted)
     return new, errKey
 end
 
----@return string? citizenid, string? name, number? lastUsedAt epoch ms
+---Returns `citizenid`, `name`, `lastUsedAt` (epoch ms).
 local function getHolder(number)
     return NumberUtility.resolveHolder(number)
 end
 
----@return string? citizenid, string? name, number? purchasedAt epoch ms
+---Returns `citizenid`, `name`, `purchasedAt` (epoch ms).
 local function getOwner(number)
     if type(number) ~= "string" then return nil end
     local row = MySQL.single.await("SELECT owner_citizenid, owner_name, purchased_at FROM tgiann_phone_numbers WHERE number = ?", { number })
