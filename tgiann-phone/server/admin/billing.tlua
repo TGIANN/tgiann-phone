@@ -12,9 +12,8 @@ import { BillingItems } from '../billing/items'
 import { BillingPos } from '../billing/pos'
 import { BillingTaxes } from '../billing/taxes'
 
----@type PhoneBillingConfig
----@diagnostic disable-next-line: missing-fields
-config.billing = {}
+-- filled by build() when the settings load
+config.billing = {} as PhoneBillingConfig
 
 ---@return table<string, table> rows by that field
 local function byKey(list: table<string, any>[]|nil, field: string)

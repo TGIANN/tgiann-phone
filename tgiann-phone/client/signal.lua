@@ -222,12 +222,10 @@ local function buildPreviewBlips()
 end
 
 local function drawCylinder(x, y, z, scale, height, rgb, alpha)
-    ---@diagnostic disable-next-line: param-type-mismatch
     DrawMarker(1, x, y, z, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, scale, scale, height, rgb[1], rgb[2], rgb[3], alpha, false, false, 2, false, nil, nil, false)
 end
 
 local function drawSphere(x, y, z, radius, rgb, alpha)
-    ---@diagnostic disable-next-line: param-type-mismatch
     DrawMarker(28, x, y, z, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, radius, radius, radius, rgb[1], rgb[2], rgb[3], alpha, false, false, 2, false, nil, nil, false)
 end
 

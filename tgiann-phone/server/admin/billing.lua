@@ -12,8 +12,7 @@ local PhoneAdmin = __tlua['tgiann-phone/shared/admin/main'].PhoneAdmin;
 ;
 ;
 
----@type PhoneBillingConfig
----@diagnostic disable-next-line: missing-fields
+-- filled by build() when the settings load
 config.billing = {}
 
 ---@return table<string, table> rows by that field

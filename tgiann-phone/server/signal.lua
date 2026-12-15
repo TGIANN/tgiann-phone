@@ -281,7 +281,6 @@ local OPS = {
 }
 
 -- one write budget per admin, like the panel's own patches
----@diagnostic disable-next-line: undefined-global
 local budget = AdminPanelWriteBudget:new(30, 10)
 AddEventHandler("playerDropped", function() budget:forget(source) end)
 

@@ -260,7 +260,6 @@ local DONE = {
 
 -- the buttons write like the panel does: one budget per admin (a ban with purge removes up to 200 posts); the class
 -- is a global of the core admin lib, loaded into this resource by its init
----@diagnostic disable-next-line: undefined-global
 local budget = AdminPanelWriteBudget:new(30, 10)
 AddEventHandler("playerDropped", function()
     budget:forget(source)

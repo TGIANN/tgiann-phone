@@ -10,7 +10,6 @@ function Editable.isAdmin(src)
     end
     local xPlayer = tgiLib.getFrameworkPlayer(src)
     if not xPlayer then return false end
-    ---@diagnostic disable-next-line: undefined-field
     return adminGroups[xPlayer.getGroup()] == true
 end
 
