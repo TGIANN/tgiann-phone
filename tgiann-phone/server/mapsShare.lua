@@ -12,11 +12,16 @@ local REQUEST_TTL_MS = 24 * 60 * 60 * 1000
 local REQUEST_RENOTIFY_MS = 60 * 1000
 local LAST_SAVE_MS = 30 * 1000
 
+---A share pointing at a viewer: the share's row id, its owner's account id, when it ends (epoch ms).
+
+---A last position written to tgiann_phone_location_last.
+
+
 ---@type table<number, number> watcher source -> viewer account id
 local watchers = {}
 ---@type table<number, string> watcher source -> signature of the last pushed list
 local lastSent = {}
----@type table<number, { id: number, owner: number, expiresAt?: number }[]> viewer account id -> shares pointing at it
+---@type table<number, MapsActiveShare[]> viewer account id -> shares pointing at it
 local sharesByTarget = {}
 ---@type table<number, number> viewer account id -> cache generation (a load started before a change is dropped)
 local cacheGen = {}

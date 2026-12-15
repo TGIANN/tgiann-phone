@@ -12,11 +12,16 @@ local REQUEST_TTL_MS = 24 * 60 * 60 * 1000
 local REQUEST_RENOTIFY_MS = 60 * 1000
 local LAST_SAVE_MS = 30 * 1000
 
+---A share pointing at a viewer: the share's row id, its owner's account id, when it ends (epoch ms).
+type MapsActiveShare = { id: number, owner: number, expiresAt?: number }
+---A last position written to tgiann_phone_location_last.
+type MapsLastSave = { accountId: number, x: number, y: number, heading: number, updatedAt: number }
+
 ---@type table<number, number> watcher source -> viewer account id
 local watchers = {}
 ---@type table<number, string> watcher source -> signature of the last pushed list
 local lastSent = {}
----@type table<number, { id: number, owner: number, expiresAt?: number }[]> viewer account id -> shares pointing at it
+---@type table<number, MapsActiveShare[]> viewer account id -> shares pointing at it
 local sharesByTarget = {}
 ---@type table<number, number> viewer account id -> cache generation (a load started before a change is dropped)
 local cacheGen = {}
@@ -297,8 +302,8 @@ lib.callback.register("tgiann-phone:mapsShareRespond", function(source, data: an
 end)
 
 ---Active shares pointing at a viewer (cached); expired ones are deleted and both sides told.
-local function activeShares(accountId: number, now: number): { id: number, owner: number, expiresAt?: number }[]
-    local shares = sharesByTarget[accountId]
+local function activeShares(accountId: number, now: number): MapsActiveShare[]
+    local shares: MapsActiveShare[]? = sharesByTarget[accountId]
     if not shares then
         local gen = cacheGen[accountId]
         local rows = MySQL.query.await(
@@ -312,7 +317,7 @@ local function activeShares(accountId: number, now: number): { id: number, owner
         if cacheGen[accountId] == gen then sharesByTarget[accountId] = shares end
     end
 
-    local active, expired = {}, {}
+    local active: MapsActiveShare[], expired: MapsActiveShare[] = {}, {}
     for _, share in ipairs(shares) do
         if share.expiresAt and share.expiresAt <= now then
             expired[#expired + 1] = share
@@ -354,7 +359,7 @@ local function loadLastKnown(ownerIds: number[])
     end
 end
 
-local function writeLastKnown(saves: table[])
+local function writeLastKnown(saves: MapsLastSave[])
     if #saves == 0 then return end
     local values, params = {}, {}
     for _, save in ipairs(saves) do
@@ -382,7 +387,7 @@ end
 ---Pushes PersonLocation[] to every watcher (or only one), skipping unchanged lists.
 local function tick(only?: number)
     local now = MapsServer.now()
-    local list = {}
+    local list: { source: number, accountId: number }[] = {}
     for src, accountId in pairs(watchers) do
         if not only or only == src then
             local session = Sessions.bySource[src]
@@ -407,14 +412,14 @@ local function tick(only?: number)
         return
     end
 
-    local sourceOfAccount = {}
+    local sourceOfAccount: table<number, number> = {}
     for src, session in pairs(Sessions.bySource) do
         if session.status == "ready" and session.account and not sourceOfAccount[session.account.id] then
             sourceOfAccount[session.account.id] = src
         end
     end
 
-    local sharesOf, owners, ownerSeen = {}, {}, {}
+    local sharesOf: table<number, MapsActiveShare[]>, owners: number[], ownerSeen: table<number, true> = {}, {}, {}
     for _, watcher in ipairs(list) do
         local shares = sharesOf[watcher.accountId] or activeShares(watcher.accountId, now)
         sharesOf[watcher.accountId] = shares
@@ -426,13 +431,13 @@ local function tick(only?: number)
         end
     end
 
-    local offline = {}
+    local offline: number[] = {}
     for _, ownerId in ipairs(owners) do
         if not sourceOfAccount[ownerId] then offline[#offline + 1] = ownerId end
     end
     loadLastKnown(offline)
 
-    local people, saves = {}, {}
+    local people: table<number, PersonLocation>, saves: MapsLastSave[] = {}, {}
     for _, ownerId in ipairs(owners) do
         local account = Accounts.getById(ownerId)
         local src = sourceOfAccount[ownerId]
