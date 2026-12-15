@@ -171,7 +171,7 @@ end
 
 function SocialAuthFlow.codeResend(source: number, data: any): table
     return withApp(source, data, function(app, adapter, ctx)
-        local purpose = data.purpose
+        local purpose: any = data.purpose
         if not PURPOSES[purpose] then return fail("UI_SOCIAL_MSG_FAILED") end
         if purpose == "reset" then return startReset(app, adapter, data.login or data.email) end
 

@@ -46,7 +46,8 @@ end
 function PhoneLibAdmin.ownableBusinesses()
     local list = {}
     if not IsResourceStarted("tgiann-lib") then return list end
-    for keyName, panel in pairs(exports["tgiann-lib"]:GetAllControlPanels() or {}) do
+    local panels = exports["tgiann-lib"]:GetAllControlPanels() or {}
+    for keyName, panel in pairs(panels) do
         local name = panel.tgiannShopData and panel.tgiannShopData.name
         if type(name) == "table" then name = name[config.lang] or name.en or select(2, next(name)) end
         list[#list + 1] = { keyName = keyName, label = type(name) == "string" and name or keyName, resource = panel.ownerResource }

@@ -120,6 +120,7 @@ lib.callback.register("tgiann-phone-lib:liveToken", function(source, id)
     local host = live.host == source
     if not host and not live.viewers[source] then return { ok = false } end
     local identity = host and "host" or ("v" .. source)
+    -- server/video/hmac.js
     local token = exports[cache.resource]:LiveKitToken(config.liveKit.apiKey, config.liveKit.apiSecret, identity, live.room, host, TOKEN_TTL)
     if type(token) ~= "string" then return { ok = false } end
     return { ok = true, url = config.liveKit.url, token = token }

@@ -39,7 +39,7 @@ function SocialNotifications.add(app: string, receiverId: number, kind: SocialNo
     )
 end
 
-local function toItems(app: string, profileId: number, rows: table[]): SocialNotification[]
+local function toItems(app: string, profileId: number, rows: table<string, any>[]): SocialNotification[]
     local postIds, seen = {}, {}
     for _, row in ipairs(rows) do
         local id = row.notif_post_id

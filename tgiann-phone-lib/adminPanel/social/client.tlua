@@ -9,7 +9,7 @@ local function ask(spec: PhoneSocialAdminSpec, name: string, data: table): table
 end
 
 for _, spec in ipairs(PhoneSocialAdmin.specs) do
-    local names = {}
+    local names: string[] = {}
     for _, name in ipairs(BUTTONS) do names[#names + 1] = name end
     for _, name in ipairs(spec.actions or {}) do names[#names + 1] = name end
     for _, name in ipairs(names) do

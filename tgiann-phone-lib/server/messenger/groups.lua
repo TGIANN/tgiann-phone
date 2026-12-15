@@ -43,7 +43,8 @@ function Messenger:createGroup(ownerAddress, data)
     if not title then return nil, "UI_CHAT_ERR_GROUP_TITLE" end
     local members = {}
     local seen = { [ownerAddress] = true }
-    for _, target in ipairs(type(data.members) == "table" and data.members or {}) do
+    local wanted = type(data.members) == "table" and data.members or {}
+    for _, target in ipairs(wanted) do
         local address = type(target) == "string" and self.hooks.resolveTarget(ownerAddress, target) or nil
         if address and not seen[address] then
             seen[address] = true
@@ -108,7 +109,8 @@ function Messenger:addMembers(address, conversationId, targets)
     if not isGroupAdmin(self, address, conversationId) then return false, "UI_CHAT_ERR_NOT_ADMIN" end
     local count = #self:membersOf(conversationId)
     local added = {}
-    for _, target in ipairs(type(targets) == "table" and targets or {}) do
+    local wanted = type(targets) == "table" and targets or {}
+    for _, target in ipairs(wanted) do
         local member = type(target) == "string" and self.hooks.resolveTarget(address, target) or nil
         if member and not self:isMember(member, conversationId) then
             if count + 1 > maxMembers(self) then break end

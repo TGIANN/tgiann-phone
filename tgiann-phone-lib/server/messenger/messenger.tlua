@@ -86,7 +86,7 @@ local function sanitizeMedia(media: any): string[]?
     if type(media) == "string" then media = { media } end
     if type(media) ~= "table" then return nil end
     local list = {}
-    for _, url in ipairs(media) do
+    for _, url in ipairs(media as any[]) do
         if type(url) == "string" and #url <= MAX_MEDIA_URL and url:match("^https?://") then
             list[#list + 1] = url
             if #list >= MAX_MEDIA_COUNT then break end
@@ -126,7 +126,7 @@ local MONEY_MODES = { send = true, request = true }
 local MONEY_STATUS = { paid = true, pending = true, declined = true, cancelled = true }
 
 ---Money card (sent money / money request). Only the server writes these: a client sent card is dropped.
-local function sanitizeMoney(data: table): PhoneMessageAttachment?
+local function sanitizeMoney(data: table<string, any>): PhoneMessageAttachment?
     local amount = tonumber(data.amount)
     if not MONEY_MODES[data.mode] or not MONEY_STATUS[data.status] or not amount or amount < 1 then return nil end
     local note = type(data.note) == "string" and ClipText(data.note:gsub("%c", ""), MAX_ATTACH_NAME) or nil
@@ -136,8 +136,9 @@ end
 
 ---Shared contact / note / voice / location / sticker / poll card carried by a message.
 ---@param trusted? boolean written by server code (money cards are only accepted then)
-local function sanitizeAttachment(data: any, trusted): PhoneMessageAttachment?
-    if type(data) ~= "table" then return nil end
+local function sanitizeAttachment(input: any, trusted): PhoneMessageAttachment?
+    if type(input) ~= "table" then return nil end
+    local data: table<string, any> = input
     if data.type == "money" then return trusted and sanitizeMoney(data) or nil end
     if data.type == "location" or data.kind == "location" then
         local location = SanitizeMapLocation(data)
@@ -252,7 +253,7 @@ local function buildMessages(rows: table[]): PhoneMessage[]
         local found = MySQL.query.await(("SELECT * FROM tgiann_phone_messages WHERE id IN (%s)"):format(placeholders(#replyIds)), replyIds) or {}
         for _, reply in ipairs(found) do replyRows[reply.id] = reply end
     end
-    local reactions = {}
+    local reactions: table<integer, { address: string, emoji: string }[]> = {}
     local reactionRows = MySQL.query.await(
         ("SELECT message_id, address, emoji FROM tgiann_phone_message_reactions WHERE message_id IN (%s) ORDER BY created_at"):format(placeholders(#ids)),
         ids

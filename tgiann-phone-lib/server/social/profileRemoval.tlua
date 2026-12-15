@@ -127,7 +127,7 @@ function SocialProfileRemoval.purgePosts(app: string, id: number, max: number)
         { app, id }
     ) or {}
     if #rows == 0 then return rows end
-    local ids = {}
+    local ids: number[] = {}
     for i, row in ipairs(rows) do ids[i] = row.id end
     local byIds = { app }
     for _, postId in ipairs(ids) do byIds[#byIds + 1] = postId end

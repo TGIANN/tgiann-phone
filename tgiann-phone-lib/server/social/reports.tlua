@@ -108,7 +108,7 @@ local function list(app: string, before, closed: boolean)
         params[#params + 1] = cursor
     end
     params[#params + 1] = PAGE_SIZE + 1
-    local rows = MySQL.query.await(sql .. " ORDER BY r.id DESC LIMIT ?", params) or {}
+    local rows: table<string, any>[] = MySQL.query.await(sql .. " ORDER BY r.id DESC LIMIT ?", params) or {}
     local hasMore = #rows > PAGE_SIZE
     local items = {}
     for i = 1, math.min(#rows, PAGE_SIZE) do

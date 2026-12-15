@@ -136,8 +136,9 @@ end
 
 ---Shared contact / note / voice / location / sticker / poll card carried by a message.
 ---@param trusted? boolean written by server code (money cards are only accepted then)
-local function sanitizeAttachment(data, trusted)
-    if type(data) ~= "table" then return nil end
+local function sanitizeAttachment(input, trusted)
+    if type(input) ~= "table" then return nil end
+    local data = input
     if data.type == "money" then return trusted and sanitizeMoney(data) or nil end
     if data.type == "location" or data.kind == "location" then
         local location = SanitizeMapLocation(data)

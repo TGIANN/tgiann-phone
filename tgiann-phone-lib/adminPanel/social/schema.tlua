@@ -68,7 +68,7 @@ local ACCOUNT_SECTIONS = {
     hasPassword = BOOL, otherLogins = NUMBER, passwordText = text(160),
 }
 
-local function file(base: table): table
+local function file(base: table<string, any>): table
     local out = { store = "remote", keyMax = KEY.keyMax, keyPattern = KEY.keyPattern }
     for key, value in pairs(base) do out[key] = value end
     return out

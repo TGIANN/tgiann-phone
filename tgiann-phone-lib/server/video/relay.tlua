@@ -27,7 +27,7 @@ local function cloudflareServers(): PhoneLibIceServer[]?
                 p:resolve(nil)
                 return
             end
-            local data = json.decode(body)
+            local data: table<string, any>? = json.decode(body)
             local servers = data and data.iceServers
             if type(servers) == "table" and servers.urls then servers = { servers } end
             p:resolve(type(servers) == "table" and servers or nil)
@@ -48,7 +48,8 @@ local function coturnServers(source: number): PhoneLibIceServer[]?
         return nil
     end
     local username = ("%d:phone%d"):format(os.time() + relay.credentialTtl, source)
-    local credential = exports[cache.resource]:HmacSha1(secret, username)
+    -- server/video/hmac.js
+    local credential: string? = exports[cache.resource]:HmacSha1(secret, username)
     if type(credential) ~= "string" then return nil end
     return { { urls = urls, username = username, credential = credential } }
 end

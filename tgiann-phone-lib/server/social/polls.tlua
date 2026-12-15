@@ -25,7 +25,7 @@ function SocialPolls.clean(app: string, raw)
     local maxOptions = limits.pollMaxOptions or 4
     if #raw.options < 2 or #raw.options > maxOptions then return nil, "UI_SOCIAL_MSG_POLL_INVALID" end
     local options = {}
-    for i, value in ipairs(raw.options) do
+    for i, value in ipairs(raw.options as any[]) do
         local text = SocialApp.trim(value)
         local length = text and SocialApp.length(text)
         if not length or length < 1 or length > OPTION_MAX then return nil, "UI_SOCIAL_MSG_POLL_INVALID" end
@@ -38,7 +38,7 @@ end
 
 ---Vote tallies and the viewer's choice keyed by post id, one query for every post.
 local function talliesOf(app: string, postIds: number[], viewerId: number?): table<number, { votes: table<integer, integer>, mine?: integer }>
-    local map = {}
+    local map: table<number, { votes: table<integer, integer>, mine?: integer }> = {}
     if #postIds == 0 then return map end
     local params = { viewerId or 0, app }
     for _, id in ipairs(postIds) do params[#params + 1] = id end
@@ -77,7 +77,7 @@ end
 
 ---Poll payloads keyed by post id for the rows that carry a poll.
 function SocialPolls.payloadsOf(app: string, rows: SocialPostRow[], viewerId: number?): table<number, SocialPoll>
-    local map, stored, ids = {}, {}, {}
+    local map: table<number, SocialPoll>, stored: table<number, SocialPollStored>, ids: number[] = {}, {}, {}
     for _, row in ipairs(rows) do
         local poll = SocialPolls.decode(row.poll)
         if poll and not stored[row.id] then

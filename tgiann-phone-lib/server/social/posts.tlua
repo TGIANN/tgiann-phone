@@ -80,7 +80,7 @@ end
 
 ---Mentioned profile summaries keyed by post id.
 local function mentionsOf(app: string, postIds: number[]): table<number, SocialProfileSummary[]>
-    local map = {}
+    local map: table<number, SocialProfileSummary[]> = {}
     if #postIds == 0 then return map end
     local rows = MySQL.query.await(
         ([[
@@ -100,7 +100,7 @@ end
 
 ---Liked / bookmarked / reposted flags of the viewer keyed by post id.
 local function viewerFlags(app: string, postIds: number[], viewerId: number?): table<number, SocialViewerFlags>
-    local map = {}
+    local map: table<number, SocialViewerFlags> = {}
     if not viewerId or #postIds == 0 then return map end
     local holders = SocialApp.placeholders(#postIds)
     local params = withIds(postIds, { app, viewerId })
@@ -483,7 +483,7 @@ local function cleanMedia(app: string, media: any, max: number)
     if type(media) ~= "table" then return nil, "UI_SOCIAL_MSG_FAILED" end
     if #media > max then return nil, "UI_SOCIAL_MSG_TOO_LONG" end
     local list = {}
-    for _, url in ipairs(media) do
+    for _, url in ipairs(media as any[]) do
         local allowed = SocialApp.imageAllowed(app, url)
         if not allowed or allowed == "" then return nil, "UI_SOCIAL_MSG_IMAGE_BLOCKED" end
         list[#list + 1] = allowed

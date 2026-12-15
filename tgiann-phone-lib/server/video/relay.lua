@@ -48,6 +48,7 @@ local function coturnServers(source)
         return nil
     end
     local username = ("%d:phone%d"):format(os.time() + relay.credentialTtl, source)
+    -- server/video/hmac.js
     local credential = exports[cache.resource]:HmacSha1(secret, username)
     if type(credential) ~= "string" then return nil end
     return { { urls = urls, username = username, credential = credential } }

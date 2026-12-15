@@ -5,7 +5,7 @@ import { SocialPosts } from './posts'
 ---@class SocialReactions
 export local SocialReactions = {}
 
-local COLUMNS = { like = "like_count", bookmark = "bookmark_count" }
+local COLUMNS: table<SocialReactionKind, string> = { like = "like_count", bookmark = "bookmark_count" }
 
 function SocialReactions.has(app: string, profileId: number, postId: number, kind: SocialReactionKind): boolean
     return MySQL.scalar.await(

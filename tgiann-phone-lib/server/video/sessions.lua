@@ -41,7 +41,8 @@ exports("VideoSessionSync", function(id, members)
     local session = sessions[id]
     if not session then return end
     local list = {}
-    for key, src in pairs(type(members) == "table" and members or {}) do
+    local given = type(members) == "table" and members or {}
+    for key, src in pairs(given) do
         local source = tonumber(src)
         if source then list[tostring(key)] = source end
     end

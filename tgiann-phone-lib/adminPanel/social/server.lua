@@ -121,7 +121,8 @@ AddEventHandler("tgiann-phone-lib:social:reports", function(app, change)
     for _, spec in ipairs(PhoneSocialAdmin.specs) do
         if spec.appSet[app] then
             local file = spec.id .. "Reports"
-            for _, id in ipairs(type(change.closed) == "table" and change.closed or {}) do
+            local closed = type(change.closed) == "table" and change.closed or {}
+            for _, id in ipairs(closed) do
                 local key = app .. ":" .. tostring(id)
                 if AdminPanel.Get(file, key) then AdminPanel.Commit({ file = file, action = "delete", key = key }) end
             end
@@ -277,7 +278,7 @@ lib.callback.register(cache.resource .. ":socialAdmin", function(source, specId,
     local button = BUTTONS[name]
     if button then
         action, value = button(id, form)
-        if not action then return { ok = false, errKey = "ADMIN_ERR_INVALID" } end
+        if not action or not value then return { ok = false, errKey = "ADMIN_ERR_INVALID" } end
     else
         -- the app's own buttons (Kiwitter premium): the form as it is, with the account id
         local known = false

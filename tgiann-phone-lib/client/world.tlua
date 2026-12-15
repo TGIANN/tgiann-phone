@@ -3,7 +3,7 @@
 local PEAK_HOUR = 15
 
 ---Daily mean temperature (°C) and day/night swing per GTA weather type.
-local WEATHER_MODEL = {
+local WEATHER_MODEL: table<string, { mean: number, swing: number }> = {
     extrasunny = { mean = 29, swing = 7 },
     clear = { mean = 25, swing = 6 },
     neutral = { mean = 22, swing = 5 },

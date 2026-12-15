@@ -14,7 +14,7 @@ function SocialAutoModeration.register(app: string, handlers: ({ removePost: (fu
     actions[app] = handlers
 end
 
-local function merged(base: table, override: table?): table
+local function merged(base: table<string, any>, override: table<string, any>?): table
     local rule = {}
     for key, value in pairs(base or {}) do rule[key] = value end
     for key, value in pairs(override or {}) do rule[key] = value end
