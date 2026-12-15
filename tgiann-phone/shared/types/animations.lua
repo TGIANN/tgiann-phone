@@ -47,6 +47,8 @@
 ---@field openModel? string model while the phone is unfolded
 ---@field openOffset vector3
 ---@field openRotation vector3
+---@field stickOffset? vector3 the selfie stick in the hand, on the same bone
+---@field stickRotation? vector3
 ---@field itemModels { item: string, model: string }[] phone items with their own prop model
 
 ---@class PhoneAnimDicts

@@ -3,7 +3,7 @@ local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/shared/admin/
 -- config.camera, config.weather, config.socialAuth, config.reportModeration and config.admin as before.
 
 ---@class PhoneLibAdminSchemaParts
----@field files table<string, table>
+---@field files table<string, PhoneAdminFileSchema>
 ---@field tabs table[]
 ---@field options table<string, { value: any, label?: string, text?: string }[]>
 local PhoneLibPanel = { files = {}, tabs = {}, options = {} } __tlua_m.PhoneLibPanel = PhoneLibPanel;

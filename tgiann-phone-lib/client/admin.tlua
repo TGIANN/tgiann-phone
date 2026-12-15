@@ -1,5 +1,5 @@
 ---World tools of the phone admin panel's camera tab (shared/admin/settings.lua) and the "waiting work" notice trigger.
-import { PhoneLibCameraLockAnchor } from './camera'
+import { PhoneLibCamera, PhoneLibCameraLockAnchor } from './camera'
 
 import { PhoneLibPanel } from '../shared/admin/settings'
 
@@ -20,9 +20,11 @@ end)
 ---The data spec of a camera setting (min / max come from the panel schema, so the tool and the field agree).
 ---@param path string[] keys under the camera section
 local function specOf(path): { min: number, max: number }
-    local spec = PhoneLibPanel.files.settings.sections.camera
-    for _, key in ipairs(path) do spec = spec.fields[key] end
-    return spec
+    local sections = PhoneLibPanel.files.settings.sections
+    local spec = sections and sections.camera
+    for _, key in ipairs(path) do spec = spec and spec.fields and spec.fields[key] end
+    assert(spec and spec.min and spec.max, "camera setting without a range: " .. table.concat(path, "."))
+    return { min = spec.min, max = spec.max }
 end
 
 ---@class PhoneLibTuneValue
@@ -120,14 +122,15 @@ local LENS_VALUES = {
 }
 
 ---The real phone camera of this lib on the admin, with the draft lens values: the mouse turns the view.
----@param data table data.value = the lens section
+---@param data PhoneAdminWorldEdit data.value = the lens section
 local function editLens(lensName: "front"|"back", data): table|nil
     local value = data.value
     if type(value) ~= "table" then return nil end
-    local state = exports[cache.resource]:CameraState()
+    local state = PhoneLibCamera.state()
     if state.active then return nil end
-    local live = config.camera.lens[lensName]
-    local saved = lib.table.deepclone(live)
+    local lens = config.camera.lens
+    local live: table<string, any> = lensName == "front" and lens.front or lens.back
+    local saved: table<string, any> = lib.table.deepclone(live)
 
     local prop
     -- everything that can fail runs inside: the camera, the phone and the anchor are always cleaned up below
@@ -141,16 +144,16 @@ local function editLens(lensName: "front"|"back", data): table|nil
             AttachEntityToEntity(prop, cache.ped, GetPedBoneIndex(cache.ped, HAND_BONE), 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, true, true, false, true, 1, true)
             PhoneLibCameraLockAnchor(prop)
         end
-        exports[cache.resource]:CameraStart({ selfieAnim = lensName == "front" })
-        if lensName == "back" then exports[cache.resource]:CameraFlip() end
-        exports[cache.resource]:CameraMouseLook(true)
+        PhoneLibCamera.start({ selfieAnim = lensName == "front" })
+        if lensName == "back" then PhoneLibCamera.flip() end
+        PhoneLibCamera.mouseLook(true)
         return tune(LENS_VALUES[lensName], value, function(v)
             for key, n in pairs(v) do live[key] = n end
         end, { mouse = true })
     end)
 
-    exports[cache.resource]:CameraMouseLook(false)
-    exports[cache.resource]:CameraStop()
+    PhoneLibCamera.mouseLook(false)
+    PhoneLibCamera.stop()
     PhoneLibCameraLockAnchor(false)
     if prop and DoesEntityExist(prop) then DeleteEntity(prop) end
     -- the saved value comes back from the server as a panel edit; until then the old one stays
@@ -167,11 +170,11 @@ local function editLens(lensName: "front"|"back", data): table|nil
     return out
 end
 
-AdminPanel.OnWorldEdit("lensFront", function(data: table): table? return editLens("front", data) end)
-AdminPanel.OnWorldEdit("lensBack", function(data: table): table? return editLens("back", data) end)
+AdminPanel.OnWorldEdit("lensFront", function(data: PhoneAdminWorldEdit): table? return editLens("front", data) end)
+AdminPanel.OnWorldEdit("lensBack", function(data: PhoneAdminWorldEdit): table? return editLens("back", data) end)
 
 ---Tripod model: where it stands behind the lens and its turn, seen from the side with the lens spot marked.
-AdminPanel.OnWorldEdit("tripodProp", function(data: table): any
+AdminPanel.OnWorldEdit("tripodProp", function(data: PhoneAdminWorldEdit): any
     local value = data.value
     if type(value) ~= "table" or type(value.prop) ~= "string" or not IsModelInCdimage(value.prop) then return nil end
     local ped = cache.ped
@@ -229,7 +232,7 @@ AdminPanel.OnWorldEdit("tripodProp", function(data: table): any
 end)
 
 -- the bone the front lens sits on without a phone in the hand: every bone of the admin's character is a dot
-AdminPanel.OnWorldEdit("bone", function(data: table): any
+AdminPanel.OnWorldEdit("bone", function(data: PhoneAdminWorldEdit): any
     local ped = cache.ped
     FreezeEntityPosition(ped, true)
     local bone = AdminPanel.Tools.PickBone(ped, data.value)
@@ -237,7 +240,7 @@ AdminPanel.OnWorldEdit("bone", function(data: table): any
     return bone
 end)
 
-AdminPanel.OnWorldEdit("ring", function(data: table): any
+AdminPanel.OnWorldEdit("ring", function(data: PhoneAdminWorldEdit): any
     local ped = cache.ped
     local spec = specOf({ "tripod", "maxDistance" })
     local values = AdminPanel.Tools.EditRings(GetEntityCoords(ped), GetEntityHeading(ped), {

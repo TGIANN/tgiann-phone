@@ -429,7 +429,7 @@ exports("CameraZoom", function(fov)
     SetCamFov(cam.handle, cam.fov)
 end)
 
-exports("CameraFlip", function()
+local function flip()
     if not cam.active then return end
     local wasOnTripod = tripod ~= nil
     clearTripod()
@@ -441,7 +441,8 @@ exports("CameraFlip", function()
     attachCam()
     if wasOnTripod and cam.selfieAnim then playSelfie() end
     notify()
-end)
+end
+exports("CameraFlip", flip)
 
 ---Sets the camera down on a tripod where the lens is, or picks it back up (the tripod buttons of the camera pages).
 ---@param on? boolean nil = toggle
@@ -501,15 +502,19 @@ export function PhoneLibCameraLockAnchor(entity: number|false)
     cam.anchor = entity
 end
 
----@param on boolean
-exports("CameraMouseLook", function(on)
+local function mouseLook(on: boolean)
     cam.mouseLook = on == true
-end)
+end
+exports("CameraMouseLook", mouseLook)
 
----@return { active: boolean, front: boolean, tripod: boolean, tripodEnabled: boolean, stick: integer, stickEnabled: boolean }
-exports("CameraState", function()
+local function state(): { active: boolean, front: boolean, tripod: boolean, tripodEnabled: boolean, stick: integer, stickEnabled: boolean }
     return { active = cam.active, front = cam.front, tripod = tripod ~= nil, tripodEnabled = tripodCfg.active, stick = stick, stickEnabled = stickEnabled() }
-end)
+end
+exports("CameraState", state)
+
+---The camera for code of this resource (the admin's lens tools), without going through its own exports.
+---@class PhoneLibCameraApi
+export local PhoneLibCamera = { start = start, stop = stop, flip = flip, mouseLook = mouseLook, state = state }
 
 AddEventHandler("onResourceStop", function(resource)
     if resource == cache.resource then stop() end

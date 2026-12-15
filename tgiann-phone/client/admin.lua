@@ -65,11 +65,11 @@ local function roundVec(v, digits)
 end
 
 ---Phone in hand (Animations): the phone prop in the admin's hand in the reading pose, moved with the gizmo.
----@param data table data.value = the prop section
+---@param data PhoneAdminWorldEdit data.value = the prop section
 ---@param open boolean the unfolded phone
 local function editPhoneProp(data, open)
+    if type(data.value) ~= "table" then return nil end
     local v = data.value
-    if type(v) ~= "table" then return nil end
     local model = joaat(open and v.openModel or v.model)
     if not IsModelInCdimage(model) then return nil end
     local ped = cache.ped
@@ -88,7 +88,7 @@ local function editPhoneProp(data, open)
             Wait(10)
             tries = tries + 1
         end
-        local o, r = v[offsetKey], v[rotationKey]
+        local o, r = open and v.openOffset or v.offset, open and v.openRotation or v.rotation
         local offset, rotation = vector3(o.x + 0.0, o.y + 0.0, o.z + 0.0), vector3(r.x + 0.0, r.y + 0.0, r.z + 0.0)
         local boneIndex = GetPedBoneIndex(ped, v.bone)
         local c = GetEntityCoords(ped)
@@ -114,10 +114,10 @@ end
 
 ---Selfie stick (Animations): the stick at full length with the phone on it in the admin's hand, in the selfie pose,
 ---the handle moved with the gizmo (the same parts and spots as client/animations.lua).
----@param data table data.value = the prop section
+---@param data PhoneAdminWorldEdit data.value = the prop section
 local function editStickProp(data)
+    if type(data.value) ~= "table" then return nil end
     local v = data.value
-    if type(v) ~= "table" then return nil end
     local models = { "tgiann_selfie_stick", "tgiann_selfie_stick_t2", "tgiann_selfie_stick_t3", "tgiann_selfie_stick_t4", v.model }
     for i, model in ipairs(models) do models[i] = joaat(model) end
     -- the stick parts come with tgiann-phone-assets (version checked), the phone model is the owner's choice

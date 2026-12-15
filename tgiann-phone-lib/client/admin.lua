@@ -20,9 +20,11 @@ end)
 ---The data spec of a camera setting (min / max come from the panel schema, so the tool and the field agree).
 ---@param path string[] keys under the camera section
 local function specOf(path)
-    local spec = PhoneLibPanel.files.settings.sections.camera
-    for _, key in ipairs(path) do spec = spec.fields[key] end
-    return spec
+    local sections = PhoneLibPanel.files.settings.sections
+    local spec = sections and sections.camera
+    for _, key in ipairs(path) do spec = spec and spec.fields and spec.fields[key] end
+    assert(spec and spec.min and spec.max, "camera setting without a range: " .. table.concat(path, "."))
+    return { min = spec.min, max = spec.max }
 end
 
 ---@class PhoneLibTuneValue
@@ -120,13 +122,14 @@ local LENS_VALUES = {
 }
 
 ---The real phone camera of this lib on the admin, with the draft lens values: the mouse turns the view.
----@param data table data.value = the lens section
+---@param data PhoneAdminWorldEdit data.value = the lens section
 local function editLens(lensName, data)
     local value = data.value
     if type(value) ~= "table" then return nil end
-    local state = exports[cache.resource]:CameraState()
+    local state = __tlua['tgiann-phone-lib/client/camera'].PhoneLibCamera.state()
     if state.active then return nil end
-    local live = config.camera.lens[lensName]
+    local lens = config.camera.lens
+    local live = lensName == "front" and lens.front or lens.back
     local saved = lib.table.deepclone(live)
 
     local prop
@@ -141,16 +144,16 @@ local function editLens(lensName, data)
             AttachEntityToEntity(prop, cache.ped, GetPedBoneIndex(cache.ped, HAND_BONE), 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, true, true, false, true, 1, true)
             __tlua['tgiann-phone-lib/client/camera'].PhoneLibCameraLockAnchor(prop)
         end
-        exports[cache.resource]:CameraStart({ selfieAnim = lensName == "front" })
-        if lensName == "back" then exports[cache.resource]:CameraFlip() end
-        exports[cache.resource]:CameraMouseLook(true)
+        __tlua['tgiann-phone-lib/client/camera'].PhoneLibCamera.start({ selfieAnim = lensName == "front" })
+        if lensName == "back" then __tlua['tgiann-phone-lib/client/camera'].PhoneLibCamera.flip() end
+        __tlua['tgiann-phone-lib/client/camera'].PhoneLibCamera.mouseLook(true)
         return tune(LENS_VALUES[lensName], value, function(v)
             for key, n in pairs(v) do live[key] = n end
         end, { mouse = true })
     end)
 
-    exports[cache.resource]:CameraMouseLook(false)
-    exports[cache.resource]:CameraStop()
+    __tlua['tgiann-phone-lib/client/camera'].PhoneLibCamera.mouseLook(false)
+    __tlua['tgiann-phone-lib/client/camera'].PhoneLibCamera.stop()
     __tlua['tgiann-phone-lib/client/camera'].PhoneLibCameraLockAnchor(false)
     if prop and DoesEntityExist(prop) then DeleteEntity(prop) end
     -- the saved value comes back from the server as a panel edit; until then the old one stays
