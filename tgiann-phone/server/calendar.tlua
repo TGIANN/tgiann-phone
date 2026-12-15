@@ -172,7 +172,7 @@ local function readySession(source: number): PhoneSession?
     return Sessions.getReady(source)
 end
 
-local function fetchPublic(session: PhoneSession, filter: table): TgiannEventRecord[]
+local function fetchPublic(session: PhoneSession, filter: TgiannEventFilter): TgiannEventRecord[]
     filter.includePending = isEventAdmin(session.source)
     return exports["tgiann-event"]:GetEvents(filter) or {}
 end
@@ -440,7 +440,7 @@ lib.callback.register("tgiann-phone:calendarBrowse", function(source, data: any)
     local nowSec = os.time()
     local mode = data.filter
     if mode == "pending" and not isEventAdmin(source) then return { events = {} } end
-    local filter = {}
+    local filter: TgiannEventFilter = {}
     if mode == "today" then
         local date = os.date("*t", nowSec)
         local dayStart = os.time({ year = date.year, month = date.month, day = date.day, hour = 0, min = 0, sec = 0 })
