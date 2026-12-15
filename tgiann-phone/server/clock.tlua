@@ -61,9 +61,9 @@ end
 
 local CLEANERS = {}
 
-function CLEANERS.alarms(value: any)
+function CLEANERS.alarms(value: any): table
     local sounds, seen = soundSet(), {}
-    return cleanList(value, config.clock.maxAlarms or 30, function(alarm)
+    return cleanList(value, config.clock.maxAlarms or 30, function(alarm): table?
         if type(alarm) ~= "table" then return nil end
         local id = cleanId(alarm.id)
         local hour, minute = cleanInt(alarm.hour, 0, 23), cleanInt(alarm.minute, 0, 59)
@@ -82,18 +82,18 @@ function CLEANERS.alarms(value: any)
     end)
 end
 
-function CLEANERS.cities(value: any)
+function CLEANERS.cities(value: any): table
     local seen = {}
-    return cleanList(value, config.clock.maxCities or 20, function(city)
+    return cleanList(value, config.clock.maxCities or 20, function(city): string?
         if type(city) ~= "string" or #city > 40 or not city:match("^[%l%d_]+$") or seen[city] then return nil end
         seen[city] = true
         return city
     end)
 end
 
-function CLEANERS.presets(value: any)
+function CLEANERS.presets(value: any): table
     local seen = {}
-    return cleanList(value, config.clock.maxPresets or 12, function(preset)
+    return cleanList(value, config.clock.maxPresets or 12, function(preset): table?
         if type(preset) ~= "table" then return nil end
         local id = cleanId(preset.id)
         local seconds = cleanInt(preset.seconds, 1, MAX_TIMER_MS // 1000)
@@ -103,7 +103,7 @@ function CLEANERS.presets(value: any)
     end)
 end
 
-function CLEANERS.timer(value: any)
+function CLEANERS.timer(value: any): table?
     if type(value) ~= "table" then return nil end
     local duration = cleanInt(value.duration, 1000, MAX_TIMER_MS)
     if not duration then return nil end
@@ -122,14 +122,14 @@ function CLEANERS.timer(value: any)
     return timer
 end
 
-function CLEANERS.stopwatch(value: any)
+function CLEANERS.stopwatch(value: any): table?
     if type(value) ~= "table" then return nil end
     local elapsed = tonumber(value.elapsed)
     if not elapsed or elapsed < 0 then return nil end
     local stopwatch = {
         status = value.status == "running" and "running" or "paused",
         elapsed = math.floor(elapsed),
-        laps = cleanList(value.laps, MAX_LAPS, function(lap)
+        laps = cleanList(value.laps, MAX_LAPS, function(lap): integer?
             lap = tonumber(lap)
             return lap and lap >= 0 and math.floor(lap) or nil
         end),
@@ -141,7 +141,7 @@ function CLEANERS.stopwatch(value: any)
     return stopwatch
 end
 
-function CLEANERS.prefs(value: any)
+function CLEANERS.prefs(value: any): { timerSound: string }
     local sounds = soundSet()
     value = type(value) == "table" and value or {}
     return { timerSound = cleanSound(value.timerSound, sounds) }

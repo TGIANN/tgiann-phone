@@ -207,7 +207,7 @@ local function sampleGpsPath(length): number[][]?
 end
 
 ---Cached GPS path: sampled again when the waypoint changes or the player moved on.
-local function routePath(target: vector3, coords: vector3, length?: number)
+local function routePath(target: vector3, coords: vector3, length?: number): number[][]?, number
     local moved = not pathCache.from or #(coords.xy - pathCache.from.xy) > PATH_RESAMPLE
     local retarget = not pathCache.target or #(target.xy - pathCache.target.xy) > 1.0
     if not length then

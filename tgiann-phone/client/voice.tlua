@@ -55,7 +55,7 @@ local function applyEffect(id: number, fx?: PhoneCallVoiceEffect)
     end
 end
 
-local function createSubmix(name: string, fx?: PhoneCallVoiceEffect)
+local function createSubmix(name: string, fx?: PhoneCallVoiceEffect): integer
     local id = CreateAudioSubmix(name)
     applyEffect(id, fx)
     SetAudioSubmixOutputVolumes(id, 0, 1.0, 1.0, 0.0, 0.0, 1.0, 1.0)

@@ -132,7 +132,7 @@ local function logoRecords(): table<string, table>
     return records
 end
 
-local function logoLookups(records: table<string, table>)
+local function logoLookups(records: table<string, table>): integer, table<string, string>
     local count, images = 0, {}
     for key, record in pairs(records) do
         count = count + 1

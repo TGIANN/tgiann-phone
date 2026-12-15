@@ -47,8 +47,7 @@ end)
 local baseNotificationClicked = Editable.onNotificationClicked
 
 -- A company message's buttons open as a context menu on tap
----@diagnostic disable-next-line: duplicate-set-field
-function Editable.onNotificationClicked(data)
+Editable.onNotificationClicked = function(data)
     baseNotificationClicked(data)
     local company = type(data) == "table" and type(data.clickData) == "table" and data.clickData.company or nil
     local buttons = type(company) == "table" and company.buttons or nil

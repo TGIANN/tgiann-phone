@@ -281,7 +281,7 @@ function PhoneCall:toView(source: number): PhoneCallView
     local gone = me ~= nil and me.state == "left" and self.status ~= "ended"
     -- A job line member sees the caller the way the line settings allow
     local mask = me and me.line and self.lineMask or nil
-    local function shown(number: string) return mask and self:lineAlias(number) or number end
+    local function shown(number: string): string return mask and self:lineAlias(number) or number end
     local participants = {}
     for _, number in ipairs(self.order) do
         local p = self.participants[number]

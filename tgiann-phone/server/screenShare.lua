@@ -49,7 +49,10 @@ end
 
 local function refresh(owner, share)
     local near = nearbyOf(owner)
-    if not near then return stop(owner) end
+    if not near then
+        stop(owner)
+        return
+    end
     local changed = false
     for viewer in pairs(share.viewers) do
         if not near[viewer] then

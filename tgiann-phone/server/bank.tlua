@@ -77,8 +77,8 @@ local function simpleAccount(session: PhoneSession): table
     }
 end
 
-local function simple(handler: (fun(session: PhoneSession, data: table): table))
-    return function(source: integer, data: any)
+local function simple(handler: (fun(session: PhoneSession, data: table): table)): (fun(source: integer, data: any): table)
+    return function(source: integer, data: any): table
         local session = getReadySession(source)
         if not session then return { ok = false, error = "UI_BANK_UNAVAILABLE" } end
         return handler(session, type(data) == "table" and data or {})
@@ -93,7 +93,7 @@ local LEDGER_ACCOUNT_ID = 1
 local PERIOD_SECONDS = { day = 86400, week = 604800, month = 2592000 }
 
 ---@param timestamp number epoch seconds
-local function ledgerRow(amount: number, reason: string, balance: number, timestamp, id: number, accountId: number, actor?: string)
+local function ledgerRow(amount: number, reason: string, balance: number, timestamp, id: number, accountId: number, actor?: string): table
     return {
         id = id,
         accountid = accountId,

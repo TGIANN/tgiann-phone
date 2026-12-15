@@ -204,10 +204,15 @@ local function takeSender(invoice, amount, reason)
 end
 
 local function giveSender(invoice, amount, reason)
-    if invoice.senderType == "job" then return payJob(invoice.senderId, amount, reason, invoice, "invoice") end
-    if invoice.senderType == "ownable" then return payOwnable(invoice.senderId, amount, reason, invoice) end
-    if invoice.senderType == "city" then return payCity(amount, reason, invoice) end
-    payCitizen(invoice.senderId, amount, reason, invoice, "invoice")
+    if invoice.senderType == "job" then
+        payJob(invoice.senderId, amount, reason, invoice, "invoice")
+    elseif invoice.senderType == "ownable" then
+        payOwnable(invoice.senderId, amount, reason, invoice)
+    elseif invoice.senderType == "city" then
+        payCity(amount, reason, invoice)
+    else
+        payCitizen(invoice.senderId, amount, reason, invoice, "invoice")
+    end
 end
 
 ---Sends `amount` of a paid invoice back to the receiver, reversing the split of `credit`:

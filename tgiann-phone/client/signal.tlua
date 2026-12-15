@@ -32,7 +32,10 @@ local function voiceRunning(): boolean
     return GetResourceState(VOICE) == "started"
 end
 
-local settings: { interiorPenalty: number, towers: { x: number, y: number, z: number, full: number, max: number }[], zones: { type: string, x: number, y: number, z: number, radius?: number, penalty: number }[] } = { interiorPenalty = 1, towers = {}, zones = {} }
+interface SignalTower { x: number, y: number, z: number, full: number, max: number }
+interface SignalZone { type: string, x: number, y: number, z: number, radius?: number, penalty: number }
+
+local settings: { interiorPenalty: number, towers: SignalTower[], zones: SignalZone[] } = { interiorPenalty = 1, towers = {}, zones = {} }
 
 ---Ring radius where the bars drop below `bars`
 ---@param bars number 1-4
@@ -229,7 +232,7 @@ local function drawSphere(x: number, y: number, z: number, radius: number, rgb: 
 end
 
 ---Closest towers that reach the player and the dead zones around, rebuilt every PREVIEW_REFRESH_MS
-local function previewScene(coords: vector3)
+local function previewScene(coords: vector3): { towers: SignalTower[], zones: SignalZone[] }
     local reaching = {}
     for _, tower in ipairs(settings.towers) do
         local distance = #(coords.xy - vector2(tower.x, tower.y))

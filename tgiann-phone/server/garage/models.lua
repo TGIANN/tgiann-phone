@@ -9,10 +9,15 @@ local GarageModels = {} __tlua_m.GarageModels = GarageModels;
 ---@field brand? string
 ---@field type? string CreateVehicleServerSetter type when the framework knows it
 
-local byHash
-local byName
 
-local function add(name, label, brand, hash, vehicleType)
+
+
+
+
+---Built on first use, dropped when the framework restarts (its vehicle list may change).
+local index = nil
+
+local function add(idx, name, label, brand, hash, vehicleType)
     if type(name) ~= "string" or name == "" then return end
     local info = {
         model = name,
@@ -20,60 +25,62 @@ local function add(name, label, brand, hash, vehicleType)
         brand = type(brand) == "string" and brand ~= "" and brand or nil,
         type = type(vehicleType) == "string" and vehicleType ~= "" and vehicleType or nil,
     }
-    byName[name:lower()] = info
+    idx.byName[name:lower()] = info
     local key = GarageUtil.hash(hash) or GarageUtil.hash(joaat(name))
-    if key then byHash[key] = info end
+    if key then idx.byHash[key] = info end
 end
 
-local function loadQbx()
+local function loadQbx(idx)
     if not HasExport("qbx_core", "GetVehiclesByName") then return end
     for name, data in pairs(exports.qbx_core:GetVehiclesByName() or {}) do
-        add(data.model or name, data.name, data.brand, data.hash, data.type)
+        add(idx, data.model or name, data.name, data.brand, data.hash, data.type)
     end
 end
 
-local function loadQb()
+local function loadQb(idx)
     local qbName = config.frameworkConfig and config.frameworkConfig.qbScriptName or "qb-core"
     if not HasExport(qbName, "GetCoreObject") then return end
     local core = exports[qbName]:GetCoreObject()
     for name, data in pairs(core and core.Shared and core.Shared.Vehicles or {}) do
-        add(data.model or name, data.name, data.brand, data.hash, data.type)
+        add(idx, data.model or name, data.name, data.brand, data.hash, data.type)
     end
 end
 
-local function loadEsx()
+local function loadEsx(idx)
     if not GarageUtil.tableExists("vehicles") then return end
     local rows = MySQL.query.await("SELECT `model`, `name` FROM `vehicles`") or {}
     for i = 1, #rows do
-        add(rows[i].model, rows[i].name, nil, nil)
+        add(idx, rows[i].model, rows[i].name, nil, nil)
     end
 end
 
 local function ensure()
-    if byHash then return end
-    byHash, byName = {}, {}
+    if index then return index end
+    local built = { byHash = {}, byName = {} }
+    index = built
     -- ai-core answers qbx_core's vehicle exports from its bridge
     if config.qbx or config.framework == "aicore" then
-        loadQbx()
+        loadQbx(built)
     elseif config.framework == "qb" then
-        loadQb()
+        loadQb(built)
     else
-        loadEsx()
+        loadEsx(built)
     end
+    return built
 end
 
 ---@param hash any model hash from props or a hash column
 ---@param nameHint? string spawn name column when the framework stores it
 ---@return number? hash, string model, string? label, string? brand
 function GarageModels.resolve(hash, nameHint)
-    ensure()
+    local idx = ensure()
     local info
     if type(nameHint) == "string" and nameHint ~= "" then
-        info = byName[nameHint:lower()]
+        info = idx.byName[nameHint:lower()]
         hash = hash or joaat(nameHint)
     end
     local signed = GarageUtil.hash(hash)
-    if not info and signed then info = byHash[signed] end
+    if not info and signed then info = idx.byHash[signed] end
     if info then return signed, info.model, info.label, info.brand end
     local model = type(nameHint) == "string" and nameHint or ""
     return signed, model, nil, nil
@@ -81,8 +88,7 @@ end
 
 ---@return string vehicleType
 function GarageModels.spawnType(hash)
-    ensure()
-    local info = byHash[GarageUtil.hash(hash) or 0]
+    local info = ensure().byHash[GarageUtil.hash(hash) or 0]
     return info and info.type or "automobile"
 end
 
@@ -99,8 +105,7 @@ end
 
 AddEventHandler("onResourceStart", function(resource)
     if resource == "qb-core" or resource == "qbx_core" or resource == "ai-core" or resource == (config.frameworkConfig and config.frameworkConfig.qbScriptName) then
-        ---@diagnostic disable-next-line: cast-local-type
-        byHash, byName = nil, nil
+        index = nil
     end
 end)
 -- built from models.tlua by cfx-lua-ls

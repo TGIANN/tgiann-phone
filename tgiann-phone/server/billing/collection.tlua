@@ -24,7 +24,10 @@ end
 ---Multiplies what is left once by the invoice's penalty multiplier.
 local function penalize(invoice: BillingInvoice, remaining: number, partId?: number, receiverNumber?: string)
     local add = math.floor(remaining * (invoice.penaltyMultiplier - 1))
-    if add <= 0 then return markOnly(invoice, remaining, receiverNumber) end
+    if add <= 0 then
+        markOnly(invoice, remaining, receiverNumber)
+        return
+    end
     BillingStore.addPenalty(invoice.id, add, partId)
     BillingStore.addEvent(invoice.id, "penalty", nil, add)
     notifyBoth(invoice, receiverNumber, t("BILLING_NOTIF_PENALTY", invoice.ref, FormatMoney(remaining), FormatMoney(remaining + add)))
@@ -45,8 +48,14 @@ end
 ---@param remaining number amount due of the invoice or the part
 local function applyRule(invoice: BillingInvoice, remaining, partId?: number, receiverNumber?: string)
     local mode = invoice.overdueMode
-    if mode == "debt" then return penalize(invoice, remaining, partId, receiverNumber) end
-    if mode ~= "partial" then return markOnly(invoice, remaining, receiverNumber) end
+    if mode == "debt" then
+        penalize(invoice, remaining, partId, receiverNumber)
+        return
+    end
+    if mode ~= "partial" then
+        markOnly(invoice, remaining, receiverNumber)
+        return
+    end
     local take = BillingMoney.collect(invoice, remaining)
     if take > 0 then
         BillingStore.addPaid(invoice.id, take)
@@ -54,7 +63,10 @@ local function applyRule(invoice: BillingInvoice, remaining, partId?: number, re
         BillingStore.addEvent(invoice.id, "collected", invoice.receiverCitizenid, take)
         notifyBoth(invoice, receiverNumber, t("BILLING_NOTIF_COLLECTED", FormatMoney(take), invoice.ref))
         remaining = remaining - take
-        if remaining <= 0 then return settle(invoice, partId) end
+        if remaining <= 0 then
+            settle(invoice, partId)
+            return
+        end
         if partId then BillingStore.reducePart(partId, take) end
     end
     penalize(invoice, remaining, partId, receiverNumber)

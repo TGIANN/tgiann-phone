@@ -32,6 +32,9 @@ local function voiceRunning()
     return GetResourceState(VOICE) == "started"
 end
 
+
+
+
 local settings = { interiorPenalty = 1, towers = {}, zones = {} }
 
 ---Ring radius where the bars drop below `bars`

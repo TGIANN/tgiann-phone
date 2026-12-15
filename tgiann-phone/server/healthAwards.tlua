@@ -41,7 +41,7 @@ local dayState: table<number, { day: string, got: table<string, boolean>, best: 
 ---@type table<number, number> last lifetime check per account
 local lifetimeAt = {}
 
-local function bitCount(mask: integer)
+local function bitCount(mask: integer): integer
     local count = 0
     for i = 0, 23 do
         if (mask >> i) & 1 == 1 then count = count + 1 end

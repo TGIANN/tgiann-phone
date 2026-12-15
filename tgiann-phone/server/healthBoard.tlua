@@ -60,7 +60,7 @@ local function board(range: string, metric: string): table[]
 end
 
 ---The caller's own value and rank on a board (rank nil when it has no value or hides itself).
-local function mine(accountId: number, range: string, metric: string)
+local function mine(accountId: number, range: string, metric: string): { value: number, rank?: integer }
     local where, params = rangeWhere(range)
     local column = METRICS[metric]
     local mineParams = { accountId }

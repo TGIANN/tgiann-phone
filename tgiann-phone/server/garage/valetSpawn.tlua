@@ -76,7 +76,7 @@ local function deliver(source: number, session: PhoneSession, plate: string): { 
         return { ok = false, error = "no_money" }
     end
 
-    local function fail(code: string)
+    local function fail(code: string): { ok: boolean, error: string }
         GarageValet.refund(citizenid, price)
         if price > 0 then GarageNotify.player(source, "valet", t("GARAGE_NOTIF_VALET_REFUND", name, FormatMoney(price))) end
         return { ok = false, error = code }

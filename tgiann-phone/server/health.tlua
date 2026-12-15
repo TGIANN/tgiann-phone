@@ -20,7 +20,7 @@ local today = {}
 ---@type table<number, { hour: number, seconds: number }> standing seconds of the current hour per account
 local standing = {}
 
-local function dayKey(offset: integer)
+local function dayKey(offset?: integer): string
     return os.date("%Y-%m-%d", os.time() + (offset or 0) * 86400)
 end
 
@@ -30,7 +30,7 @@ local function emptyHours()
     return hours
 end
 
-local function emptyRow(accountId: number, day: string)
+local function emptyRow(accountId: number, day: string): table
     return {
         account_id = accountId, day = day, steps = 0, walk_m = 0, cycle_m = 0, swim_m = 0, climb_m = 0, kcal = 0,
         exercise_s = 0, stand_hours = 0, hr_min = 0, hr_max = 0, hr_sum = 0, hr_count = 0, rest_sum = 0, rest_count = 0,
@@ -156,7 +156,7 @@ end
 PhoneHealth.loadProfile = loadProfile
 
 ---Day rows as the UI reads them (hours only for today).
-local function dayOut(row: table, withHours?: boolean)
+local function dayOut(row: table, withHours?: boolean): table
     return {
         day = row.day, steps = math.floor(row.steps), walk = math.floor(row.walk_m), cycle = math.floor(row.cycle_m), swim = math.floor(row.swim_m),
         climb = math.floor(row.climb_m), kcal = math.floor(row.kcal), exercise = math.floor(row.exercise_s / 60), standHours = row.stand_hours,
