@@ -98,7 +98,7 @@ end
 -- when they are installed, otherwise it returns 0. Add your own house script here
 function Editable.countHouses(citizenid: string): number
     if IsResourceStarted("esx_property") then
-        local properties = exports.esx_property:GetPlayerProperties(citizenid)
+        local properties: table? = exports.esx_property:GetPlayerProperties(citizenid)
         local count = 0
         for _ in pairs(properties or {}) do count = count + 1 end
         return count

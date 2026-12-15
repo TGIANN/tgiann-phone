@@ -72,7 +72,7 @@ lib.callback.register("tgiann-phone:smsMoneyAnswer", function(source, data: any)
     local session, number = sessionOf(source)
     if not session or not number or type(data) ~= "table" then return { ok = false } end
     local id = math.floor(tonumber(data.messageId) or 0)
-    local action = data.action
+    local action: any = data.action
     if answering[id] then return { ok = false } end
     -- Taken before the first database wait: a double tap on Pay must not pay twice
     answering[id] = true

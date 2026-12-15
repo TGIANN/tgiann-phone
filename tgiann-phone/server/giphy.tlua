@@ -9,7 +9,7 @@ local MAX_OFFSET = 1000
 local MIN_QUERY = 2
 local HOUR_MS = 60 * 60 * 1000
 local PURGE_DAYS = 30
-local KINDS = { gifs = true, stickers = true }
+local KINDS: table<string, true> = { gifs = true, stickers = true }
 
 ---@class GiphyCacheEntry
 ---@field at number fetched (os.time ms)
@@ -41,8 +41,8 @@ end
 
 ---@param item table GIPHY object
 local function toItem(item): table?
-    local images = type(item.images) == "table" and item.images or {}
-    local small = images.fixed_width or images.downsized or {}
+    local images: table<string, any> = type(item.images) == "table" and item.images or {}
+    local small: table<string, any> = images.fixed_width or images.downsized or {}
     local url = small.webp or small.url
     if type(url) ~= "string" or not url:match("^https://") then return nil end
     return { id = item.id, url = url }
@@ -71,12 +71,13 @@ local function fetch(url: string, offset: number): table?
     sent[#sent + 1] = now()
     local p = promise.new()
     PerformHttpRequest(url, function(status, body) p:resolve({ status, body }) end, "GET")
-    local response = Citizen.Await(p)
+    local response: { [1]: integer, [2]: string? } = Citizen.Await(p)
     if response[1] ~= 200 or not response[2] then return nil end
-    local decoded = json.decode(response[2])
+    local decoded: table<string, any>? = json.decode(response[2])
     if type(decoded) ~= "table" or type(decoded.data) ~= "table" then return nil end
+    local found: any[] = decoded.data
     local items = {}
-    for _, item in ipairs(decoded.data) do
+    for _, item in ipairs(found) do
         items[#items + 1] = toItem(item)
     end
     local total = tonumber(type(decoded.pagination) == "table" and decoded.pagination.total_count) or 0
@@ -107,7 +108,7 @@ lib.callback.register("tgiann-phone:giphySearch", function(source, data: any)
     if not Sessions.getReady(source) or type(data) ~= "table" then return { ok = false } end
     local key = config.giphy and config.giphy.apiKey or ""
     if key == "" then return { ok = false, error = "UI_GIF_DISABLED" } end
-    local kind = KINDS[data.kind] and data.kind or "gifs"
+    local kind: string = KINDS[data.kind] and data.kind or "gifs"
     -- One spelling per search: case and extra spaces do not make a new GIPHY request
     local query = type(data.query) == "string" and data.query:sub(1, 50):lower():gsub("%s+", " "):match("^%s*(.-)%s*$") or ""
     if #query < MIN_QUERY then query = "" end

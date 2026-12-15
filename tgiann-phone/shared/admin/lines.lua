@@ -22,6 +22,8 @@ PhoneAdmin.files.fixedLines = {
     },
 }
 
+
+
 local records = {}
 
 ---Rebuilt on every edit; sorted by number so the contacts pin keeps one order.
@@ -57,7 +59,8 @@ AdminPanel.Rule("fixedLines", function(record, key)
     if not record or record.messages == false then return true end
     local mine = {}
     for _, row in ipairs(record.jobs or {}) do mine[row.job] = true end
-    for number, other in pairs(AdminPanel.records.fixedLines) do
+    local lines = AdminPanel.records.fixedLines
+    for number, other in pairs(lines) do
         if number ~= key and other.messages ~= false then
             for _, row in ipairs(other.jobs or {}) do
                 if mine[row.job] then return false, "UI_ADMIN_LINES_ERR_ONE_MESSAGES" end

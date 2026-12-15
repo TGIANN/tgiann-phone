@@ -75,8 +75,9 @@ local function fetch(url, offset)
     if response[1] ~= 200 or not response[2] then return nil end
     local decoded = json.decode(response[2])
     if type(decoded) ~= "table" or type(decoded.data) ~= "table" then return nil end
+    local found = decoded.data
     local items = {}
-    for _, item in ipairs(decoded.data) do
+    for _, item in ipairs(found) do
         items[#items + 1] = toItem(item)
     end
     local total = tonumber(type(decoded.pagination) == "table" and decoded.pagination.total_count) or 0

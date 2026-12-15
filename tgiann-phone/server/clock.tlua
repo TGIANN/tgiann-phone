@@ -59,7 +59,7 @@ local function cleanList(list: any, max: number, clean: (fun(item: any): any)): 
     return out
 end
 
-local CLEANERS = {}
+local CLEANERS: table<string, fun(value: any): any> = {}
 
 function CLEANERS.alarms(value: any): table
     local sounds, seen = soundSet(), {}

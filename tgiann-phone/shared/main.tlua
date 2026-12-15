@@ -3,7 +3,7 @@ export function DebugLog(...: any)
     print(...)
 end
 
-local CURRENCY_SYMBOLS = { USD = "$", EUR = "€", GBP = "£", TRY = "₺", JPY = "¥", CNY = "¥", RUB = "₽", INR = "₹", KRW = "₩", BRL = "R$", PLN = "zł", CHF = "CHF", CAD = "$", AUD = "$" }
+local CURRENCY_SYMBOLS: table<string, string> = { USD = "$", EUR = "€", GBP = "£", TRY = "₺", JPY = "¥", CNY = "¥", RUB = "₽", INR = "₹", KRW = "₩", BRL = "R$", PLN = "zł", CHF = "CHF", CAD = "$", AUD = "$" }
 
 ---Money text for server-built messages, following tgiann-lib config.locale like the UI does:
 ---English locales put the symbol first with comma grouping ("$2,500"), others after with dot grouping ("2.500 €").

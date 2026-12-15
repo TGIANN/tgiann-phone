@@ -147,7 +147,7 @@ lib.callback.register("tgiann-phone:voiceRecordStop", function(source, data: any
     exports["tgiann-voice-lib"]:StoreVoiceCapture(source, ("memo_%s_%s"):format(accountId, os.time()), function(url: any, duration: any)
         p:resolve({ url = url, duration = duration })
     end)
-    local stored = Citizen.Await(p)
+    local stored: { url: any, duration: any } = Citizen.Await(p)
     if type(stored.url) ~= "string" then return { ok = false, error = "UI_VR_SAVE_FAILED" } end
     -- a capture started as a chat message skipped the memo limit, so it can not become a memo
     if data.save == false or not rec.memo then
@@ -164,7 +164,7 @@ end)
 lib.callback.register("tgiann-phone:voiceSave", function(source, data: any)
     local session = Sessions.getReady(source)
     if not session or type(data) ~= "table" then return nil end
-    local url = data.url
+    local url: any = data.url
     if type(url) ~= "string" or #url > MAX_URL then return nil end
     if not url:match("^https?://") and not url:match("^/tgiann%-voice%-lib/") then return nil end
 

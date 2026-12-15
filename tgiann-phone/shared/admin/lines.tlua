@@ -22,7 +22,9 @@ PhoneAdmin.files.fixedLines = {
     },
 }
 
-local records: table<string, table> = {}
+type FixedLineRecord = { jobs?: { job: string }[], messages?: boolean }
+
+local records: table<string, FixedLineRecord> = {}
 
 ---Rebuilt on every edit; sorted by number so the contacts pin keeps one order.
 local function rebuild()
@@ -53,11 +55,12 @@ AdminPanel.OnApply("fixedLines", function(key: string, record?: table)
 end)
 
 -- a job sits on one messages line only: the job's messages and its line inbox belong to exactly one number
-AdminPanel.Rule("fixedLines", function(record?: table, key: string)
+AdminPanel.Rule("fixedLines", function(record?: FixedLineRecord, key: string)
     if not record or record.messages == false then return true end
     local mine = {}
     for _, row in ipairs(record.jobs or {}) do mine[row.job] = true end
-    for number, other in pairs(AdminPanel.records.fixedLines) do
+    local lines: table<string, FixedLineRecord> = AdminPanel.records.fixedLines
+    for number, other in pairs(lines) do
         if number ~= key and other.messages ~= false then
             for _, row in ipairs(other.jobs or {}) do
                 if mine[row.job] then return false, "UI_ADMIN_LINES_ERR_ONE_MESSAGES" end

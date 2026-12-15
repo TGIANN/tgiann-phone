@@ -199,7 +199,7 @@ AdminLive.live("appSettings")
 
 -- your own map pictures need the {z} {x} {y} spots, else the map stays empty
 AdminPanel.Rule("appSettings", function(record?: table)
-    local url = record and record.maps and record.maps.tileUrl
+    local url: any = record and record.maps and record.maps.tileUrl
     if type(url) ~= "string" or url == "" then return true end
     if not url:match("^https?://") or not url:find("{z}", 1, true) or not url:find("{x}", 1, true) or not url:find("{y}", 1, true) then
         return false, "UI_ADMIN_APPSET_ERR_TILE_URL"
@@ -211,7 +211,7 @@ local function switch(path: string, label: string, hint?: string, showIf?: table
     return { widget = "switch", path = path, label = label, hint = hint, showIf = showIf }
 end
 
----@param extra? table unit, step, decimals, showIf
+---@param extra? table<string, any> unit, step, decimals, showIf
 local function number(path: string, min: number, max: number, label: string, hint?: string, extra): table
     local field = { widget = "number", path = path, min = min, max = max, integer = true, label = label, hint = hint }
     for k, v in pairs(extra or {}) do field[k] = v end

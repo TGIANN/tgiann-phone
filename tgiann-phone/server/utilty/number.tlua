@@ -192,7 +192,7 @@ end
 ---Read after the commit: their rows hold the new number now.
 ---@param accountId number the account that changed, its own phones got the new number already
 local function pushRename(old: string, new: string, accountId)
-    local numbers = {}
+    local numbers: table<string, true> = {}
     local rows = MySQL.query.await([[SELECT number FROM tgiann_phone_calls WHERE other_number = ?
         UNION SELECT number FROM tgiann_phone_blocked WHERE blocked = ?
         UNION SELECT number FROM tgiann_phone_voicemails WHERE from_number = ?]], { new, new, new }) or {}
@@ -268,7 +268,8 @@ local function moveAccountNumber(account: PhoneAccount, wanted: string?)
             return
         end
         if type(list) ~= "table" then return end
-        for _, q in ipairs(list) do
+        local added: any[] = list
+        for _, q in ipairs(added) do
             if type(q) == "table" and type(q.query) == "string" then queries[#queries + 1] = q end
         end
     end)

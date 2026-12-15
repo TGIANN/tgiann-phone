@@ -93,7 +93,7 @@ end
 
 ---Shared profile photos by number or email, "" for none.
 function ContactPhotos.profileMap(keys: string[]): table<string, string>
-    local numbers, emails, wanted = {}, {}, {}
+    local numbers: string[], emails: string[], wanted: { key: string, cache: string }[] = {}, {}, {}
     for i = 1, math.min(#keys, MAX_KEYS) do
         local key = keys[i]
         if type(key) == "string" then

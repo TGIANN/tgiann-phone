@@ -100,8 +100,9 @@ local MAX_LINE_COUNT = 50
 local function readCart(items)
     if type(items) ~= "table" then return nil, 0 end
     local lines, total = {}, 0
-    for i = 1, math.min(#items, 20) do
-        local line = items[i]
+    local list = items
+    for i = 1, math.min(#list, 20) do
+        local line = list[i]
         local count = type(line) == "table" and math.floor(tonumber(line.count) or 0) or 0
         if count < 1 or count > MAX_LINE_COUNT then return nil, 0 end
         if line.kind == "sim" then

@@ -15,7 +15,7 @@ local function getSimItems(xPlayer: table): { slot: number, number?: string, gen
     local items: table<any, any> = tgiLib.getPlayerItems(xPlayer) or {}
     for _, item in pairs(items) do
         if item and item.name == config.simCard.itemName and (item.amount or item.count or 0) > 0 and item.slot then
-            local info = item.info or item.metadata or {}
+            local info: table<string, any> = item.info or item.metadata or {}
             local number = info.number
             local generation = info.gen
             local disabled = false

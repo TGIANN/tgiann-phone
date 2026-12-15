@@ -101,7 +101,7 @@ lib.addCommand("phonefillsms", {
     params = {
         { name = "count", type = "number", help = "Conversation count (default 20)", optional = true },
     },
-}, function(source, args)
+}, function(source, args: { count?: number })
     local number = numberOf(source)
     if not number then
         tgiLib.notif(source, "Open your phone first (SIM required)", "error")

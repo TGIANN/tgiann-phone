@@ -268,7 +268,8 @@ local function moveAccountNumber(account, wanted)
             return
         end
         if type(list) ~= "table" then return end
-        for _, q in ipairs(list) do
+        local added = list
+        for _, q in ipairs(added) do
             if type(q) == "table" and type(q.query) == "string" then queries[#queries + 1] = q end
         end
     end)

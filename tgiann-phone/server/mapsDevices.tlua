@@ -116,7 +116,7 @@ end
 ---Source of the player whose ready phone runs the device and still carries it.
 ---@param includeLocked boolean? also match a phone showing the account-locked screen
 local function holderOf(deviceId: string, accountId: number, includeLocked): number?
-    local candidates = {}
+    local candidates: PhoneSession[] = {}
     for _, session in pairs(Sessions.bySource) do
         if (session.status == "ready" or (includeLocked and session.status == "locked")) and session.account and session.account.id == accountId and session:getDeviceId() == deviceId then
             candidates[#candidates + 1] = session
@@ -261,7 +261,7 @@ end)
 CreateThread(function()
     while true do
         Wait(TRACK_SAVE_MS)
-        local sources = {}
+        local sources: number[] = {}
         for source in pairs(tracked) do
             sources[#sources + 1] = source
         end

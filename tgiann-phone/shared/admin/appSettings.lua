@@ -211,7 +211,7 @@ local function switch(path, label, hint, showIf)
     return { widget = "switch", path = path, label = label, hint = hint, showIf = showIf }
 end
 
----@param extra? table unit, step, decimals, showIf
+---@param extra? table<string, any> unit, step, decimals, showIf
 local function number(path, min, max, label, hint, extra)
     local field = { widget = "number", path = path, min = min, max = max, integer = true, label = label, hint = hint }
     for k, v in pairs(extra or {}) do field[k] = v end

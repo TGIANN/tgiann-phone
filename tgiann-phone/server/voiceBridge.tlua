@@ -13,7 +13,7 @@ end
 
 ---@return number bars 0-4
 function PhoneVoice.bars(source: number)
-    local ok, bars = pcall(function() return exports[VOICE]:getPlayerSignal(source, "phone") end)
+    local ok: boolean, bars: any = pcall(function() return exports[VOICE]:getPlayerSignal(source, "phone") end)
     return ok and tonumber(bars) or 4
 end
 

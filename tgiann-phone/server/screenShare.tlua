@@ -60,7 +60,7 @@ local function refresh(owner: number, share: { viewers: table<number, true> })
             TriggerClientEvent("tgiann-phone:screenShareView", viewer, { owner = owner, on = false })
         end
     end
-    local name, frame
+    local name: string?, frame: string?
     for viewer in pairs(near) do
         if not share.viewers[viewer] then
             changed = true
@@ -128,7 +128,7 @@ end)
 -- turned off in the admin panel: every running share ends
 AdminPanel.OnApplied("phone", function(patch: AdminPanelPatch)
     if patch.section ~= "showPhoneNearby" or config.showPhoneNearby.active then return end
-    local owners = {}
+    local owners: number[] = {}
     for owner in pairs(shares) do owners[#owners + 1] = owner end
     for _, owner in ipairs(owners) do stop(owner) end
 end)
