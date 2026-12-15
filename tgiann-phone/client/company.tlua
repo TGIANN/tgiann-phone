@@ -53,7 +53,7 @@ Editable.onNotificationClicked = function(data: PhoneNotificationData)
     local buttons = type(company) == "table" and company.buttons or nil
     if type(buttons) ~= "table" or #buttons == 0 then return end
     local list = {}
-    for _, button in ipairs(buttons) do
+    for _, button in ipairs(buttons as any[]) do
         list[#list + 1] = {
             title = tostring(button.title),
             onSelect = function() TriggerEvent(button.event, button.data) end,

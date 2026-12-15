@@ -58,7 +58,7 @@ local function updateContact(number, data)
     local contact = getContact(number)
     if not contact then return false, "UI_CT_SAVE_FAILED" end
     local payload = {}
-    for key, value in pairs(contact) do
+    for key, value in pairs(contact as table<string, any>) do
         payload[key] = value
     end
     if optString(data.name) then payload.name = data.name end

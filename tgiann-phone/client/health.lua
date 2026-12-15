@@ -40,7 +40,7 @@ end
 
 local function targetHeartRate(ped, activity, speed)
     local model = config.health.heartRate
-    local target = model[activity] or model.rest
+    local target = (model)[activity] or model.rest
     if activity == "cycle" then target = model.cycleBase + speed * model.cyclePerMs end
     local fatigue = GetPlayerSprintStaminaRemaining(cache.playerId) / 100
     target = target + model.fatigue * fatigue

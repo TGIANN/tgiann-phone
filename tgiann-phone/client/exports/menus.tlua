@@ -38,7 +38,7 @@ end
 ---@return number? id nil when data is invalid
 local function showPhonePopUp(data: PhonePopUp)
     if type(data) ~= "table" then return nil end
-    local inputs = {}
+    local inputs: table<string, any>[] = {}
     if type(data.inputs) == "table" then
         for i = 1, math.min(#data.inputs, MAX_INPUTS) do
             if type(data.inputs[i]) == "table" then inputs[#inputs + 1] = data.inputs[i] end

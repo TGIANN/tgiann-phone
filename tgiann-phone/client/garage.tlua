@@ -26,7 +26,7 @@ for _, name in ipairs(CALLBACKS) do
     end)
 end
 
-function Garage.config(): table
+function Garage.config(): PhoneGarageConfig
     return config.garage or {}
 end
 
@@ -63,7 +63,7 @@ end
 function Garage.findSpawnPoint(minDist: number, maxDist: number): { x: number, y: number, z: number, h: number }?
     local origin = GetEntityCoords(cache.ped)
     local offset = math.random() * math.pi * 2
-    local fallback, roadFallback
+    local fallback: { x: number, y: number, z: number, h: number }?, roadFallback: { x: number, y: number, z: number, h: number }?
     for i = 0, SPAWN_SAMPLES - 1 do
         local angle = offset + i * (math.pi * 2 / SPAWN_SAMPLES)
         local dist = minDist + (maxDist - minDist) * ((i % 3) + 1) / 4
@@ -124,8 +124,9 @@ RegisterNuiCallback("garageLabels", function(data, cb)
     local hashes = type(data) == "table" and data.hashes
     local result = {}
     if type(hashes) == "table" then
-        for i = 1, math.min(#hashes, LABEL_LIMIT) do
-            local raw = hashes[i]
+        local list: any[] = hashes
+        for i = 1, math.min(#list, LABEL_LIMIT) do
+            local raw = list[i]
             local hash = tonumber(raw) and math.tointeger(tonumber(raw))
             if hash then
                 result[type(raw) == "string" and raw or tostring(hash)] = Garage.modelLabels(hash)

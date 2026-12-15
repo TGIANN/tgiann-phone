@@ -134,7 +134,7 @@ PhoneAdmin.files.billingLogos = {
 }
 
 -- a job / business row of the billing rules: own VAT, own overdue rule
-local function entryCards(extra?: table): table[]
+local function entryCards(extra?: table[]): table[]
     local fields = {
         { widget = "switch", path = "requireAccept", label = "UI_ADMIN_BILLING_JOB_ACCEPT", hint = "UI_ADMIN_BILLING_JOB_ACCEPT_HINT" },
         { widget = "switch", path = "vatRate", on = 10, clear = true, label = "UI_ADMIN_BILLING_ENTRY_VAT_CUSTOM", hint = "UI_ADMIN_BILLING_ENTRY_VAT_HINT" },

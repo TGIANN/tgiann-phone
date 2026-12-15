@@ -45,7 +45,7 @@ end
 local function iconColors(colors: any): { background: string[], accent?: string }?
     if type(colors) ~= "table" or type(colors.background) ~= "table" then return nil end
     local background = {}
-    for _, value in ipairs(colors.background) do
+    for _, value in ipairs(colors.background as any[]) do
         local color = hexColor(value)
         if color and #background < 4 then background[#background + 1] = color end
     end
@@ -56,7 +56,7 @@ end
 local function imageList(images: any): string[]?
     if type(images) ~= "table" then return nil end
     local list = {}
-    for _, image in ipairs(images) do
+    for _, image in ipairs(images as any[]) do
         if optString(image) then list[#list + 1] = toUrl(image) end
     end
     return #list > 0 and list or nil
@@ -65,7 +65,7 @@ end
 local function notifCategories(list: any): { id: string, label: string }[]?
     if type(list) ~= "table" then return nil end
     local out = {}
-    for _, item in ipairs(list) do
+    for _, item in ipairs(list as any[]) do
         local id = type(item) == "table" and optString(item.id)
         local label = type(item) == "table" and optString(item.label)
         if id and label and #id <= 24 then out[#out + 1] = { id = id, label = label:sub(1, 40) } end
@@ -143,7 +143,7 @@ end
 ---@return boolean ok, string? err
 function CustomApps.add(app: any, owner, source?: PhoneAppSource)
     if type(app) ~= "table" then return false, "missing identifier" end
-    local id = app.identifier
+    local id: any = app.identifier
     if type(id) ~= "string" or id == "" then return false, "missing identifier" end
     if #id > MAX_ID_LENGTH or not id:match("^[%w_%-%.]+$") then return false, "invalid identifier" end
     if type(app.name) ~= "string" or app.name == "" then return false, "missing name" end
@@ -236,7 +236,7 @@ RegisterNuiCallback("customAppLifecycle", function(data, cb)
     if type(data) ~= "table" or type(data.id) ~= "string" then return end
     local app = apps[data.id]
     if not app then return end
-    local action = data.action
+    local action: any = data.action
     if action == "open" then
         runHandlers(app, "onOpen", "onUse")
         if not app.entry.ui then useAppWithoutUi(data.id, app) end

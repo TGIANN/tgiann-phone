@@ -16,7 +16,7 @@ local YIELD_MS = 15000
 local POSTURE: table<PhoneAnimState, string> = { text = "text", typing = "text", speaker = "text", call = "call", selfie = "selfie", stick = "selfie", photo = "photo", landscape = "landscape" }
 
 ---Situation sets from the most specific to the plainest (config dicts keys).
-local CONTEXT_CHAIN = {
+local CONTEXT_CHAIN: table<string, string[]> = {
     driverFirstPerson = { "driverFirstPerson", "driver", "onFoot" },
     driver = { "driver", "onFoot" },
     passenger = { "passenger", "onFoot" },
@@ -489,7 +489,7 @@ local function ensureProp()
     local onStick = current.state == "stick"
     local hash = type(model) == "string" and joaat(model) or model --[[@as number]]
     if not IsModelInCdimage(hash) then return end
-    local stickHashes = {}
+    local stickHashes: number[] = {}
     if onStick then
         stickHashes[1] = joaat(STICK_HANDLE)
         for i, name in ipairs(STICK_PARTS) do stickHashes[i + 1] = joaat(name) end

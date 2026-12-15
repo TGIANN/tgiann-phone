@@ -124,8 +124,9 @@ RegisterNuiCallback("garageLabels", function(data, cb)
     local hashes = type(data) == "table" and data.hashes
     local result = {}
     if type(hashes) == "table" then
-        for i = 1, math.min(#hashes, LABEL_LIMIT) do
-            local raw = hashes[i]
+        local list = hashes
+        for i = 1, math.min(#list, LABEL_LIMIT) do
+            local raw = list[i]
             local hash = tonumber(raw) and math.tointeger(tonumber(raw))
             if hash then
                 result[type(raw) == "string" and raw or tostring(hash)] = Garage.modelLabels(hash)
