@@ -120,8 +120,9 @@ local VALID_PETS = { ginger = true, snow = true, smoke = true, buddy = true, gol
 ---Pulse pet: one of the pets (or none) and its name.
 local function sanitizePet(value)
     if type(value) ~= "table" then return nil end
-    local id = VALID_PETS[value.id] and value.id or ""
-    local name = type(value.name) == "string" and value.name:gsub("[%c]", ""):sub(1, 16) or ""
+    local pet = value
+    local id = VALID_PETS[pet.id] and pet.id or ""
+    local name = type(pet.name) == "string" and pet.name:gsub("[%c]", ""):sub(1, 16) or ""
     return { id = id, name = name }
 end
 
@@ -158,9 +159,10 @@ end
 
 local function sanitizeNotifPrefs(prefs)
     if type(prefs) ~= "table" then return nil end
+    local raw = prefs
     local sanitized = {}
     local count = 0
-    for appId, enabled in pairs(prefs) do
+    for appId, enabled in pairs(raw) do
         if type(appId) == "string" and #appId <= 40 then
             sanitized[appId] = enabled == true
             count += 1
@@ -173,18 +175,21 @@ end
 ---Per-app notification options: sound, badge and the muted notification types.
 local function sanitizeNotifOptions(options)
     if type(options) ~= "table" then return nil end
+    local raw = options
     local sanitized = {}
     local count = 0
-    for appId, value in pairs(options) do
+    for appId, value in pairs(raw) do
         if type(appId) == "string" and #appId <= 40 and type(value) == "table" then
+            local option = value
             local muted = {}
-            if type(value.muted) == "table" then
-                for _, category in ipairs(value.muted) do
+            if type(option.muted) == "table" then
+                local categories = option.muted
+                for _, category in ipairs(categories) do
                     if type(category) == "string" and #category <= 24 then muted[#muted + 1] = category end
                     if #muted >= 16 then break end
                 end
             end
-            sanitized[appId] = { sound = value.sound ~= false, badge = value.badge ~= false, muted = muted }
+            sanitized[appId] = { sound = option.sound ~= false, badge = option.badge ~= false, muted = muted }
             count += 1
             if count >= 64 then break end
         end
@@ -205,9 +210,10 @@ end
 
 local function sanitizeCategoryList(list)
     if type(list) ~= "table" then return nil end
+    local raw = list
     local sanitized = {}
-    for i = 1, math.min(#list, 20) do
-        local category = list[i]
+    for i = 1, math.min(#raw, 20) do
+        local category = raw[i]
         if type(category) == "string" and #category <= 24 and category:match("^[%w_]+$") then
             sanitized[#sanitized + 1] = category
         end
@@ -280,9 +286,10 @@ end
 ---Lock screens from the NUI: wallpaper, paired home screen, clock style and widget ids, nothing else.
 local function sanitizeLockScreens(value)
     if type(value) ~= "table" then return nil end
+    local raw = value
     local list = {}
-    for i = 1, math.min(#value, MAX_LOCK_SCREENS) do
-        local item = value[i]
+    for i = 1, math.min(#raw, MAX_LOCK_SCREENS) do
+        local item = raw[i]
         if type(item) == "table" then
             local wallpaper = type(item.wallpaper) == "table" and item.wallpaper or {}
             local home = type(item.home) == "table" and item.home or {}
@@ -324,8 +331,9 @@ end
 
 local function sameValue(a, b)
     if type(a) ~= "table" or type(b) ~= "table" then return a == b end
-    for k, v in pairs(a) do if not sameValue(v, b[k]) then return false end end
-    for k in pairs(b) do if a[k] == nil then return false end end
+    local ta, tb = a, b
+    for k, v in pairs(ta) do if not sameValue(v, tb[k]) then return false end end
+    for k in pairs(tb) do if ta[k] == nil then return false end end
     return true
 end
 
@@ -509,8 +517,9 @@ end)
 local function sanitizeHomeLayout(layout)
     local sanitized = {}
     if type(layout) ~= "table" then return sanitized end
-    for i = 1, math.min(#layout, 120) do
-        local item = layout[i]
+    local raw = layout
+    for i = 1, math.min(#raw, 120) do
+        local item = raw[i]
         if type(item) == "table" then
             local cell = type(item.cell) == "number" and math.floor(item.cell) or 0
             if cell < 0 or cell > 119 then cell = 0 end
@@ -562,12 +571,13 @@ end)
 lib.callback.register("tgiann-phone:updateSettings", function(source, data)
     local session = Sessions.getReady(source)
     if not session or type(data) ~= "table" then return false end
+    local fields = data
 
     -- Partial update: only whitelisted fields overwrite the stored settings
     local settings = session.account.settings
     local sharedBefore = __tlua['tgiann-phone/server/contactPhotos'].ContactPhotos.sharedUrlOf(settings)
-    local sanitized = sanitizeSettings(data)
-    for key, _ in pairs(data) do
+    local sanitized = sanitizeSettings(fields)
+    for key, _ in pairs(fields) do
         if sanitized[key] ~= nil then
             settings[key] = sanitized[key]
         end
