@@ -1,4 +1,6 @@
 ---Follow graph between social profiles; keeps the profile counters in sync.
+import { SocialProfiles } from './profiles'
+
 import { SocialBans } from './bans'
 import { SocialBlocks } from './blocks'
 

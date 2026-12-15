@@ -1,4 +1,6 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social/reports'] = __tlua_m; ---Reports on posts, profiles and direct messages. Social apps address DMs as "<app>:<profileId>".
+local SocialProfiles = __tlua['tgiann-phone-lib/server/social/profiles'].SocialProfiles;
+
 ;
 
 local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;

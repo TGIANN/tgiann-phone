@@ -1,4 +1,6 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social/posts'] = __tlua_m; ---Social posts: create, read, feeds, soft delete. Hashtags and mentions are indexed on create.
+local SocialProfiles = __tlua['tgiann-phone-lib/server/social/profiles'].SocialProfiles;
+
 ;
 ;
 ;

@@ -1,4 +1,6 @@
 ---Social posts: create, read, feeds, soft delete. Hashtags and mentions are indexed on create.
+import { SocialProfiles } from './profiles'
+
 import { SocialBans } from './bans'
 import { SocialBlocks } from './blocks'
 import { SocialPolls } from './polls'

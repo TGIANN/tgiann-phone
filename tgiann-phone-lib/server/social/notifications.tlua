@@ -1,4 +1,6 @@
 ---In-app social notifications (likes, replies, reposts, quotes, mentions, follows).
+import { SocialProfiles } from './profiles'
+
 import { SocialBans } from './bans'
 import { SocialBlocks } from './blocks'
 

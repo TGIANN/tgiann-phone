@@ -1,3 +1,6 @@
+local Messenger = __tlua['tgiann-phone-lib/server/messenger/messenger'].Messenger;
+local SocialProfiles = __tlua['tgiann-phone-lib/server/social/profiles'].SocialProfiles;
+
 local SocialBans = __tlua['tgiann-phone-lib/server/social/bans'].SocialBans;
 local SocialBlocks = __tlua['tgiann-phone-lib/server/social/blocks'].SocialBlocks;
 local SocialPlans = __tlua['tgiann-phone-lib/server/social/plans'].SocialPlans;

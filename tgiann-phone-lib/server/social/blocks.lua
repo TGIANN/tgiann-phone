@@ -1,4 +1,6 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social/blocks'] = __tlua_m; ---Blocks between social profiles. A block cuts the follows both ways and declines pending DM requests.
+local SocialProfiles = __tlua['tgiann-phone-lib/server/social/profiles'].SocialProfiles;
+
 local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
 local SocialFollows = __tlua['tgiann-phone-lib/server/social/follows'].SocialFollows;
 

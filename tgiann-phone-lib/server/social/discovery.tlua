@@ -1,4 +1,6 @@
 ---Post search, hashtag pages, trends and who-to-follow suggestions.
+import { SocialProfiles } from './profiles'
+
 import { SocialBans } from './bans'
 import { SocialBlocks } from './blocks'
 

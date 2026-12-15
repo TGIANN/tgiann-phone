@@ -1,4 +1,5 @@
 ---Group conversations of a Messenger instance: owner / admin / member roles, system lines for every change.
+local Messenger = __tlua['tgiann-phone-lib/server/messenger/messenger'].Messenger;
 
 local MAX_TITLE = 60
 local MAX_DESCRIPTION = 200

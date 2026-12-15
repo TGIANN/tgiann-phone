@@ -1,4 +1,4 @@
----App-agnostic messaging core. Every chat app (sms, kiwitter, whatsup...) creates its own instance:
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/messenger/messenger'] = __tlua_m; ---App-agnostic messaging core. Every chat app (sms, kiwitter, whatsup...) creates its own instance:
 ---conversations and messages share the same tables, separated by the `app` column. Addresses are
 ---app-specific identities (sms: raw phone number, a social app: "app:<profileId>").
 ---Direct chats are keyed by the two sorted addresses; groups get a generated key and member roles.
@@ -7,7 +7,7 @@
 ---@field hooks MessengerHooks
 ---@field events MessengerEvents
 ---@field owner string resource that created the instance
-Messenger = Class("Messenger")
+local Messenger = Class("Messenger") __tlua_m.Messenger = Messenger;
 
 ---@type table<string, Messenger>
 Messenger.instances = {}

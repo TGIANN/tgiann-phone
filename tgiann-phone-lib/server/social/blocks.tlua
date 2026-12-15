@@ -1,4 +1,6 @@
 ---Blocks between social profiles. A block cuts the follows both ways and declines pending DM requests.
+import { SocialProfiles } from './profiles'
+
 import { SocialApp } from './app'
 import { SocialFollows } from './follows'
 

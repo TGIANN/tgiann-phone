@@ -1,11 +1,11 @@
----Social profiles; a phone account may own several per app.
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social/profiles'] = __tlua_m; ---Social profiles; a phone account may own several per app.
 ;
 ;
 
 local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
 ;
 
-SocialProfiles = {}
+local SocialProfiles = {} __tlua_m.SocialProfiles = SocialProfiles;
 
 local SEARCH_LIMIT = 25
 local NAME_MAX = 40
@@ -319,10 +319,14 @@ end
 
 ---Removal lives in server/social/profileRemoval.lua; the profile API other resources get (exports.lua `profiles`)
 ---keeps it under these names.
+---@return boolean ok
+---@return number[] counterparts profiles whose follow counters changed
+---@return number[] affected posts whose counters changed (capped)
 function SocialProfiles.remove(app, id)
     return __tlua['tgiann-phone-lib/server/social/profileRemoval'].SocialProfileRemoval.remove(app, id)
 end
 
+---@return { id: number, kind: SocialPostKind, parent_id: number?, quote_id: number? }[] rows the deleted rows
 function SocialProfiles.purgePosts(app, id, max)
     return __tlua['tgiann-phone-lib/server/social/profileRemoval'].SocialProfileRemoval.purgePosts(app, id, max)
 end

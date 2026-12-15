@@ -5,7 +5,7 @@ import { SocialPlans } from './plans'
 import { SocialApp } from './app'
 import { SocialProfileRemoval } from './profileRemoval'
 
-SocialProfiles = {}
+export local SocialProfiles = {}
 
 local SEARCH_LIMIT = 25
 local NAME_MAX = 40
@@ -319,10 +319,14 @@ end
 
 ---Removal lives in server/social/profileRemoval.lua; the profile API other resources get (exports.lua `profiles`)
 ---keeps it under these names.
+---@return boolean ok
+---@return number[] counterparts profiles whose follow counters changed
+---@return number[] affected posts whose counters changed (capped)
 function SocialProfiles.remove(app: string, id: number)
     return SocialProfileRemoval.remove(app, id)
 end
 
+---@return { id: number, kind: SocialPostKind, parent_id: number?, quote_id: number? }[] rows the deleted rows
 function SocialProfiles.purgePosts(app: string, id: number, max: number)
     return SocialProfileRemoval.purgePosts(app, id, max)
 end

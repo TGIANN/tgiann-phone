@@ -1,3 +1,6 @@
+import { Messenger } from './messenger/messenger'
+import { SocialProfiles } from './social/profiles'
+
 import { SocialBans } from './social/bans'
 import { SocialBlocks } from './social/blocks'
 import { SocialPlans } from './social/plans'

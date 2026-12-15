@@ -1,5 +1,6 @@
 ---NUI entries of a Messenger instance: the consumer's callbacks hand the player source and the raw NUI data,
 ---the instance resolves the caller's address through its hooks and answers in one result shape.
+local Messenger = __tlua['tgiann-phone-lib/server/messenger/messenger'].Messenger;
 
 local function callerOf(self, source)
     return self:addressOf(source)

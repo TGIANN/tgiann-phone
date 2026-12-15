@@ -1,4 +1,6 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social/notifications'] = __tlua_m; ---In-app social notifications (likes, replies, reposts, quotes, mentions, follows).
+local SocialProfiles = __tlua['tgiann-phone-lib/server/social/profiles'].SocialProfiles;
+
 ;
 ;
 

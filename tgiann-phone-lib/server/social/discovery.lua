@@ -1,4 +1,6 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social/discovery'] = __tlua_m; ---Post search, hashtag pages, trends and who-to-follow suggestions.
+local SocialProfiles = __tlua['tgiann-phone-lib/server/social/profiles'].SocialProfiles;
+
 ;
 local SocialBlocks = __tlua['tgiann-phone-lib/server/social/blocks'].SocialBlocks;
 

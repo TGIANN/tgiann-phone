@@ -5,6 +5,8 @@
 ---of another resource returns, the panel reads the account again itself). The phone admin panel (tgiann-lib admin lib) shows it through the
 ---tabs adminPanel/social/*.lua builds inside tgiann-phone and tgiann-phone-apps, which read and act through the
 ---SocialAdmin* exports below. Every export trusts its caller: the panel checks the admin first.
+import { SocialProfiles } from '../social/profiles'
+
 import { SocialAutoModeration } from '../social/autoModeration'
 import { SocialBans } from '../social/bans'
 import { SocialPlans } from '../social/plans'
