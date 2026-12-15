@@ -3,7 +3,7 @@ import { Accounts } from './classes/accounts'
 import { SocialAccountMail } from './classes/social/accountMail'
 import { PhoneApps } from '../shared/apps'
 
-import * as KiwitterPresence from './kiwitterPresence'
+import { KiwitterPresence } from './kiwitterPresence'
 
 KiwitterService = {}
 

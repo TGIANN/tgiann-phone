@@ -3,7 +3,7 @@ local Accounts = __tlua['tgiann-phone/server/classes/accounts'].Accounts;
 local SocialAccountMail = __tlua['tgiann-phone/server/classes/social/accountMail'].SocialAccountMail;
 local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
 
-local KiwitterPresence = __tlua['tgiann-phone/server/kiwitterPresence'];
+local KiwitterPresence = __tlua['tgiann-phone/server/kiwitterPresence'].KiwitterPresence;
 
 KiwitterService = {}
 

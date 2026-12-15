@@ -1,4 +1,5 @@
 ---Kiwitter DM presence: a profile is online while a loaded phone is signed into it and it is not banned. Changes go to the loaded phones of its DM partners.
+export local KiwitterPresence = {}
 
 local APP = "kiwitter"
 
@@ -40,7 +41,7 @@ local function isOnline(profileId: number): boolean
 end
 
 ---Recomputes the profile's presence; only a change is pushed.
-export function refresh(profileId: number)
+function KiwitterPresence.refresh(profileId: number)
     local now = isOnline(profileId)
     if (online[profileId] == true) == now then return end
     online[profileId] = now or nil
@@ -53,15 +54,15 @@ export function refresh(profileId: number)
 end
 
 ---Binds a loaded phone to the profile of its snapshot (nil when the account has none).
-export function track(source: number, profileId: number?)
+function KiwitterPresence.track(source: number, profileId: number?)
     local previous = sourceProfile[source]
     sourceProfile[source] = profileId
-    if previous and previous ~= profileId then refresh(previous) end
-    if profileId then refresh(profileId) end
+    if previous and previous ~= profileId then KiwitterPresence.refresh(previous) end
+    if profileId then KiwitterPresence.refresh(profileId) end
 end
 
 ---Online DM partners of the viewer.
-export function onlineFor(viewerId: number): number[]
+function KiwitterPresence.onlineFor(viewerId: number): number[]
     local list = {}
     for _, id in ipairs(partnersOf(viewerId)) do
         if online[id] then list[#list + 1] = id end
@@ -72,5 +73,5 @@ end
 AddEventHandler("playerDropped", function()
     local profileId = sourceProfile[source]
     sourceProfile[source] = nil
-    if profileId then refresh(profileId) end
+    if profileId then KiwitterPresence.refresh(profileId) end
 end)

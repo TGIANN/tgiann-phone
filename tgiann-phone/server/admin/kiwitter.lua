@@ -3,7 +3,7 @@
 ---moderation come from tgiann-phone-lib (adminPanel/social).
 local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
 
-local KiwitterPresence = __tlua['tgiann-phone/server/kiwitterPresence'];
+local KiwitterPresence = __tlua['tgiann-phone/server/kiwitterPresence'].KiwitterPresence;
 
 local APP = "kiwitter"
 local GRANT_MODES = { permanent = true, revoke = true, days = true }

@@ -3,7 +3,7 @@
 ---moderation come from tgiann-phone-lib (adminPanel/social).
 import { PhoneApps } from '../../shared/apps'
 
-import * as KiwitterPresence from '../kiwitterPresence'
+import { KiwitterPresence } from '../kiwitterPresence'
 
 local APP = "kiwitter"
 local GRANT_MODES = { permanent = true, revoke = true, days = true }
