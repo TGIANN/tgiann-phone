@@ -1,0 +1,17 @@
+---Notification behaviour (configs/config.lua).
+---@class PhoneNotificationsConfig
+---@field peek { active: boolean, seconds: number } pocket peek: the phone lifts for the pulse on notifications and rings
+
+---@class PhoneNotificationData
+---@field id? number Database id (server-persisted) or UI-assigned negative id (transient)
+---@field app string App id (phone, messages, garage...)
+---@field title string
+---@field message? string
+---@field time? number Epoch ms, stamped on save/arrival when omitted
+---@field clickData? any Forwarded to Editable.onNotificationClicked; { customApp = { id, message } } opens that custom app and posts `message` to its page
+---@field actions? boolean Accept/decline buttons on the pulse banner — the choice arrives at Editable.onNotificationAction
+---@field avatarUrl? string Person picture for the banner's left slot ("" shows an initial); the app icon shrinks into a corner badge
+---@field detail? { title: string, subtitle?: string } Right-side preview card on actions banners (what is being shared)
+---@field category? string Notification type inside the app (message, call, like...): the player can turn each type off in Settings > Notifications. Actions banners are never muted
+---@field live? boolean Not stored, set by the server's AddLiveNotifications (new feed posts)
+-- built from notifications.tlua by cfx-lua-ls
