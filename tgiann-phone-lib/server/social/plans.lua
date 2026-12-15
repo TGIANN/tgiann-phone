@@ -196,10 +196,11 @@ function SocialPlans.adminSet(app, plan, profileId, mode, days, by)
     elseif mode == "revoke" then
         MySQL.update.await(("UPDATE tgiann_phone_social_profiles SET %s_admin = 0, %s_lifetime = 0, %s_until = NULL, %s_auto = 0 WHERE app = ? AND id = ?"):format(plan, plan, plan, plan), { app, profileId })
         SocialPlans.log(app, plan, profileId, "revoke", 0, by)
-    elseif days then
+    else
+        local extra = assert(days, "SocialPlans.adminSet: mode \"days\" needs days")
         MySQL.update.await(
             ("UPDATE tgiann_phone_social_profiles SET %s_until = GREATEST(COALESCE(%s_until, 0), ?) + ?, %s_admin = 0, %s_since = COALESCE(%s_since, ?) WHERE app = ? AND id = ?"):format(plan, plan, plan, plan, plan),
-            { now, days * DAY, now, app, profileId }
+            { now, extra * DAY, now, app, profileId }
         )
         SocialPlans.log(app, plan, profileId, "grant", 0, by)
     end

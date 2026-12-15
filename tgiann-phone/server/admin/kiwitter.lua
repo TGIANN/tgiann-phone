@@ -69,7 +69,7 @@ local actions = {
         local row = profileRow(value.id)
         if not row or not GRANT_MODES[value.mode] then return false, "UI_ADMIN_ERR_INVALID" end
         if value.mode == "days" and not isInt(value.days, 1, 365) then return false, "UI_ADMIN_ERR_INVALID" end
-        local ok, errKey = KiwitterService.setPlan(row.id, "premium", value.mode, value.mode == "days" and value.days or nil, tostring(by))
+        local ok, errKey = KiwitterService.setPlan(row.id, "premium", value.mode, value.mode == "days" and value.days or nil, by)
         if not ok then return false, errKey or "UI_ADMIN_ERR_INVALID" end
         return true
     end,
