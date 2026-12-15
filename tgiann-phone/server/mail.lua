@@ -298,8 +298,9 @@ local function sanitizeAttachments(list, strict)
         if strict then return nil, "UI_MAIL_ERR_ATTACHMENT" end
         return urls
     end
-    for i = 1, #list do
-        local raw = list[i]
+    local items = list
+    for i = 1, #items do
+        local raw = items[i]
         local url = type(raw) == "string" and #raw <= MAX_ATTACHMENT_URL and IsImageUrlAllowed(raw) or nil
         if url and url ~= "" then
             if #urls >= config.mail.maxAttachments then
@@ -317,8 +318,9 @@ end
 local function sanitizeActions(list)
     local actions = {}
     if type(list) ~= "table" then return actions end
-    for i = 1, #list do
-        local entry = list[i]
+    local entries = list
+    for i = 1, #entries do
+        local entry = entries[i]
         if type(entry) == "table" and type(entry.data) == "table" and type(entry.data.event) == "string" and entry.data.event ~= "" then
             local label = entry.label or entry.name
             label = (type(label) == "string" or type(label) == "number") and utf8Sub(tostring(label), MAX_ACTION_LABEL) or tostring(#actions + 1)

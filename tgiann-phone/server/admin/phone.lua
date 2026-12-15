@@ -1,6 +1,12 @@
 -- Checks of the Phone tab (data/phone.json) and of the item names of every panel feature.
 local UseableItemsFree = __tlua['tgiann-phone/server/utilty/useableItems'].UseableItemsFree;
 
+---The fields of data/phone.json these rules read.
+
+
+---The fields of data/billing.json these rules read.
+
+
 -- one key per phone action: two binds on one key would both fire
 AdminPanel.Rule("phone", function(record)
     if not record then return true end
@@ -20,8 +26,8 @@ end)
 
 AdminPanel.Rule("billing", function(record)
     if not record then return true end
-    local paper, pos = record.paperItem or {}, record.pos or {}
-    local wanted = { billingPaper = paper.active and paper.itemName or false, billingPos = pos.active and pos.itemName or false }
+    local paper, pos = record.paperItem, record.pos
+    local wanted = { billingPaper = paper and paper.active and paper.itemName or false, billingPos = pos and pos.active and pos.itemName or false }
     if not UseableItemsFree(wanted) then return false, "UI_ADMIN_ERR_ITEM_TAKEN" end
     return true
 end)

@@ -31,7 +31,8 @@ end
 ---Live settings of a plan (premium, verified) from the admin panel.
 export function GetKiwitterPlanSettings(plan: SocialPlan): PhoneAdminKiwitterPlan
     local all = settings()
-    return plan == "premium" and all.premium or all.verified
+    local plans: table<string, PhoneAdminKiwitterPlan> = { premium = all.premium, verified = all.verified }
+    return plans[plan]
 end
 
 ---Live app limits (post length, images, cooldown, polls, search...) from the admin panel.
@@ -44,7 +45,9 @@ export function GetKiwitterBadgeFeatures(badge: SocialBadge): SocialBadgeFeature
     local all = settings()
     if badge == "premium" then return all.premium.features end
     if badge == "verified" then return all.verified.features end
-    return badge == "government" and all.government or all.business
+    if badge == "government" then return all.government end
+    if badge == "business" then return all.business end
+    return nil
 end
 
 AdminPanel.OnApply("kiwitter", function(_: string, record?: table)

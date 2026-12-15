@@ -31,7 +31,8 @@ end __tlua_m.GetKiwitterSettings = GetKiwitterSettings;
 ---Live settings of a plan (premium, verified) from the admin panel.
 local function GetKiwitterPlanSettings(plan)
     local all = settings()
-    return plan == "premium" and all.premium or all.verified
+    local plans = { premium = all.premium, verified = all.verified }
+    return plans[plan]
 end __tlua_m.GetKiwitterPlanSettings = GetKiwitterPlanSettings;
 
 ---Live app limits (post length, images, cooldown, polls, search...) from the admin panel.
@@ -44,7 +45,9 @@ local function GetKiwitterBadgeFeatures(badge)
     local all = settings()
     if badge == "premium" then return all.premium.features end
     if badge == "verified" then return all.verified.features end
-    return badge == "government" and all.government or all.business
+    if badge == "government" then return all.government end
+    if badge == "business" then return all.business end
+    return nil
 end __tlua_m.GetKiwitterBadgeFeatures = GetKiwitterBadgeFeatures;
 
 AdminPanel.OnApply("kiwitter", function(_, record)

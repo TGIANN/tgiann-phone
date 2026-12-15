@@ -1,8 +1,14 @@
 -- Checks of the Phone tab (data/phone.json) and of the item names of every panel feature.
 import { UseableItemsFree } from '../utilty/useableItems'
 
+---The fields of data/phone.json these rules read.
+type PhoneAdminPhoneRecord = { openPhoneKey?: string, foldPhoneKey?: string, lookWhileOpen?: PhoneLookWhileOpenConfig, battery?: PhoneBatteryConfig }
+
+---The fields of data/billing.json these rules read.
+type PhoneAdminBillingRecord = { paperItem?: PhoneBillingPaperItem, pos?: PhoneBillingPos }
+
 -- one key per phone action: two binds on one key would both fire
-AdminPanel.Rule("phone", function(record?: table)
+AdminPanel.Rule("phone", function(record?: PhoneAdminPhoneRecord)
     if not record then return true end
     local look = record.lookWhileOpen
     local hold = look and look.active and look.holdToLook and look.holdToLook.active and look.holdToLook.key or nil
@@ -18,10 +24,10 @@ AdminPanel.Rule("phone", function(record?: table)
     return true
 end)
 
-AdminPanel.Rule("billing", function(record?: table)
+AdminPanel.Rule("billing", function(record?: PhoneAdminBillingRecord)
     if not record then return true end
-    local paper, pos = record.paperItem or {}, record.pos or {}
-    local wanted = { billingPaper = paper.active and paper.itemName or false, billingPos = pos.active and pos.itemName or false }
+    local paper, pos = record.paperItem, record.pos
+    local wanted = { billingPaper = paper and paper.active and paper.itemName or false, billingPos = pos and pos.active and pos.itemName or false }
     if not UseableItemsFree(wanted) then return false, "UI_ADMIN_ERR_ITEM_TAKEN" end
     return true
 end)

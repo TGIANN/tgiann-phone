@@ -158,7 +158,7 @@ end)
 lib.callback.register("tgiann-phone:callsWith", function(source, data: any)
     local number = numberOf(source)
     if not number or type(data) ~= "table" or type(data.number) ~= "string" then return { ok = false } end
-    local other = data.number:gsub("%D", "")
+    local other = (data.number as string):gsub("%D", "")
     local offset = tonumber(data.offset) or 0
     local rows = MySQL.query.await(
         "SELECT id, other_number, direction, started_at, duration, recording_url FROM tgiann_phone_calls WHERE number = ? AND other_number = ? ORDER BY id DESC LIMIT ? OFFSET ?",

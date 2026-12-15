@@ -48,7 +48,8 @@ local function applyEffect(id, fx)
         SetAudioSubmixEffectParamInt(id, 0, joaat("default"), 1)
         withFx[id] = true
     end
-    for param, value in pairs(on and fx or OPEN_BAND) do
+    local params = on and fx or OPEN_BAND
+    for param, value in pairs(params) do
         if RADIO_FX_PARAMS[param] and type(value) == "number" then
             SetAudioSubmixEffectParamFloat(id, 0, joaat(param), value + 0.0)
         end
@@ -70,7 +71,8 @@ local function speakerEffect()
     local settings = voice.speakerSettings
     if not base or base.active == false or settings.effect == false then return nil end
     local fx = {}
-    for param, value in pairs(base) do fx[param] = value end
+    local baseParams = base
+    for param, value in pairs(baseParams) do fx[param] = value end
     for param, value in pairs(settings.effectOverride or {}) do fx[param] = value end
     return fx
 end

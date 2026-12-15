@@ -62,7 +62,7 @@ local function placeholders(count: integer): string
     return string.rep("?,", count):sub(1, -2)
 end
 
-local function decodeList(value: any): table
+local function decodeList(value: any): any[]
     if type(value) ~= "string" then return {} end
     local decoded = json.decode(value)
     return type(decoded) == "table" and decoded or {}
@@ -117,7 +117,7 @@ end
 local function getLogins(accountId: number): MailLogins
     local cached = loginCache[accountId]
     if cached then return cached end
-    local rows = MySQL.query.await(
+    local rows: { address: string, active: number }[] = MySQL.query.await(
         "SELECT address, active FROM tgiann_phone_mail_logins WHERE account_id = ? ORDER BY created_at, address",
         { accountId }
     )
@@ -298,8 +298,9 @@ local function sanitizeAttachments(list: any, strict: boolean)
         if strict then return nil, "UI_MAIL_ERR_ATTACHMENT" end
         return urls
     end
-    for i = 1, #list do
-        local raw = list[i]
+    local items: any[] = list
+    for i = 1, #items do
+        local raw = items[i]
         local url = type(raw) == "string" and #raw <= MAX_ATTACHMENT_URL and IsImageUrlAllowed(raw) or nil
         if url and url ~= "" then
             if #urls >= config.mail.maxAttachments then
@@ -317,8 +318,9 @@ end
 local function sanitizeActions(list: any): MailAction[]
     local actions = {}
     if type(list) ~= "table" then return actions end
-    for i = 1, #list do
-        local entry = list[i]
+    local entries: table<string, any>[] = list
+    for i = 1, #entries do
+        local entry = entries[i]
         if type(entry) == "table" and type(entry.data) == "table" and type(entry.data.event) == "string" and entry.data.event ~= "" then
             local label = entry.label or entry.name
             label = (type(label) == "string" or type(label) == "number") and utf8Sub(tostring(label), MAX_ACTION_LABEL) or tostring(#actions + 1)
@@ -544,7 +546,7 @@ end
 function MailService.delete(id: any): boolean
     id = toId(id)
     if not id then return false end
-    local rows = MySQL.query.await("SELECT address FROM tgiann_phone_mail_boxes WHERE mail_id = ?", { id })
+    local rows: { address: string }[] = MySQL.query.await("SELECT address FROM tgiann_phone_mail_boxes WHERE mail_id = ?", { id })
     local affected = MySQL.update.await("DELETE FROM tgiann_phone_mails WHERE id = ?", { id })
     MySQL.update.await("DELETE FROM tgiann_phone_mail_boxes WHERE mail_id = ?", { id })
     for i = 1, #rows do
@@ -625,7 +627,7 @@ lib.callback.register("tgiann-phone:mailList", function(source, data: any)
     params[#params + 1] = PAGE_SIZE + 1
     params[#params + 1] = offset
 
-    local rows = MySQL.query.await(sql, params)
+    local rows: table<string, any>[] = MySQL.query.await(sql, params)
     local mails = {}
     for i = 1, math.min(#rows, PAGE_SIZE) do
         mails[i] = toSummary(rows[i])
@@ -741,7 +743,7 @@ lib.callback.register("tgiann-phone:mailAction", function(source, data: any): Ma
     local index = toId(data.index)
     if not address or not id or not index then return nil end
 
-    local stored = MySQL.scalar.await(
+    local stored: string? = MySQL.scalar.await(
         "SELECT m.actions FROM tgiann_phone_mail_boxes b JOIN tgiann_phone_mails m ON m.id = b.mail_id WHERE b.address = ? AND b.mail_id = ?",
         { address, id }
     )
