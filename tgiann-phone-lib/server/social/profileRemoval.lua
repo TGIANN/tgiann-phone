@@ -1,4 +1,4 @@
----Permanent removal of a social profile and everything that points at it.
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social/profileRemoval'] = __tlua_m; ---Permanent removal of a social profile and everything that points at it.
 local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
 
 local POSTS = "tgiann_phone_social_posts"
@@ -51,12 +51,14 @@ local function affectedPosts(app, id)
     return ids
 end
 
+local SocialProfileRemoval = {} __tlua_m.SocialProfileRemoval = SocialProfileRemoval;
+
 ---Soft deletes every post, drops follows (fixing the other side's counters), reactions, votes, blocks,
 ---DM requests, the ban, notifications, hashtag / mention rows, then the profile row. Conversations stay.
 ---@return boolean ok
 ---@return number[] counterparts profiles whose follow counters changed
 ---@return number[] affected posts whose counters changed (capped)
-function SocialProfiles.remove(app, id)
+function SocialProfileRemoval.remove(app, id)
     local counterparts = followCounterparts(app, id)
     local affected = affectedPosts(app, id)
     local byProfile = { app, id }
@@ -119,7 +121,7 @@ end
 ---Moderator purge: soft deletes the newest `max` live posts of the profile in one transaction,
 ---fixing the reply / quote / repost counters they fed and the profile's post count.
 ---@return { id: number, kind: SocialPostKind, parent_id: number?, quote_id: number? }[] rows the deleted rows
-function SocialProfiles.purgePosts(app, id, max)
+function SocialProfileRemoval.purgePosts(app, id, max)
     local rows = MySQL.query.await(
         ("SELECT id, kind, parent_id, quote_id FROM %s WHERE app = ? AND profile_id = ? AND deleted = 0 ORDER BY id DESC LIMIT %d"):format(POSTS, max),
         { app, id }

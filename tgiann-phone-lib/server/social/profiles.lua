@@ -3,6 +3,7 @@
 ;
 
 local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
+;
 
 SocialProfiles = {}
 
@@ -314,5 +315,15 @@ function SocialProfiles.setBadgePref(app, row, badge)
     if badge and SocialProfiles.primaryBadge(SocialProfiles.badgesOf(row), badge) ~= badge then return nil, "UI_SOCIAL_MSG_FAILED" end
     MySQL.update.await("UPDATE tgiann_phone_social_profiles SET badge_pref = ? WHERE app = ? AND id = ?", { badge, app, row.id })
     return SocialProfiles.getById(app, row.id)
+end
+
+---Removal lives in server/social/profileRemoval.lua; the profile API other resources get (exports.lua `profiles`)
+---keeps it under these names.
+function SocialProfiles.remove(app, id)
+    return __tlua['tgiann-phone-lib/server/social/profileRemoval'].SocialProfileRemoval.remove(app, id)
+end
+
+function SocialProfiles.purgePosts(app, id, max)
+    return __tlua['tgiann-phone-lib/server/social/profileRemoval'].SocialProfileRemoval.purgePosts(app, id, max)
 end
 -- built from profiles.tlua by cfx-lua-ls

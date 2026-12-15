@@ -3,6 +3,7 @@ import { SocialBans } from './bans'
 import { SocialPlans } from './plans'
 
 import { SocialApp } from './app'
+import { SocialProfileRemoval } from './profileRemoval'
 
 SocialProfiles = {}
 
@@ -314,4 +315,14 @@ function SocialProfiles.setBadgePref(app: string, row: SocialProfileRow, badge: 
     if badge and SocialProfiles.primaryBadge(SocialProfiles.badgesOf(row), badge) ~= badge then return nil, "UI_SOCIAL_MSG_FAILED" end
     MySQL.update.await("UPDATE tgiann_phone_social_profiles SET badge_pref = ? WHERE app = ? AND id = ?", { badge, app, row.id })
     return SocialProfiles.getById(app, row.id)
+end
+
+---Removal lives in server/social/profileRemoval.lua; the profile API other resources get (exports.lua `profiles`)
+---keeps it under these names.
+function SocialProfiles.remove(app: string, id: number)
+    return SocialProfileRemoval.remove(app, id)
+end
+
+function SocialProfiles.purgePosts(app: string, id: number, max: number)
+    return SocialProfileRemoval.purgePosts(app, id, max)
 end
