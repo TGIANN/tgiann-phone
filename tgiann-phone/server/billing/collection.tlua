@@ -96,7 +96,7 @@ end
 ---Runs one pass over the overdue invoices and parts, then pushes every changed invoice.
 function BillingCollection.sweep()
     local time = BillingStore.now()
-    local touched = {}
+    local touched: table<number, true> = {}
     for _, row in ipairs(BillingStore.overdueInvoices(time, BATCH)) do
         if processInvoice(row, time) then touched[row.id] = true end
     end

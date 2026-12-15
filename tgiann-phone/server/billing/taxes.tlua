@@ -88,7 +88,7 @@ end
 ---@return number sent
 local function runTax(key: string, tax: PhoneBillingTax, citizenids: string[])
     local rows = MySQL.query.await("SELECT citizenid, last_at FROM tgiann_phone_billing_tax_runs WHERE tax_key = ?", { key }) or {}
-    local runs = {}
+    local runs: table<string, number> = {}
     for i = 1, #rows do runs[rows[i].citizenid] = tonumber(rows[i].last_at) or 0 end
     local period = math.max(1, math.floor(tonumber(tax.periodDays) or 1)) * DAY
     local amount = math.floor(tonumber(tax.amount) or 0)

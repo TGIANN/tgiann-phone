@@ -26,7 +26,9 @@ local function onlineSources()
     return map
 end
 
-local function person(list: table<string, table>, citizenid: string?, name: string?): table?
+type AdminPersonEntry = { citizenid: string, name?: string, numbers: string[] }
+
+local function person(list: table<string, AdminPersonEntry>, citizenid: string?, name: string?): AdminPersonEntry?
     if not citizenid or citizenid == "" then return nil end
     local entry = list[citizenid]
     if not entry then
@@ -40,7 +42,7 @@ end
 
 ---@return table[] rows { key, record } for the panel list
 local function search(query: string)
-    local found = {}
+    local found: table<string, AdminPersonEntry> = {}
     local like = "%" .. query .. "%"
     local digits = query:gsub("%D", "")
     local handle = query:match("^@(.+)$")
@@ -100,7 +102,7 @@ end
 ---App accounts of several phone accounts in one query, as the lines the panel shows ("kiwitter @sam, Banned")
 ---@return table<number, string[]> account id -> its app accounts
 local function appsOf(accountIds: number[])
-    local byAccount = {}
+    local byAccount: table<number, string[]> = {}
     for _, row in ipairs(MySQL.query.await(
         "SELECT l.account_id, p.app, p.handle, l.active, (SELECT 1 FROM tgiann_phone_social_bans b WHERE b.app = p.app AND b.profile_id = p.id LIMIT 1) AS banned FROM tgiann_phone_social_logins l JOIN tgiann_phone_social_profiles p ON p.id = l.profile_id WHERE l.account_id IN (?) ORDER BY p.app",
         { accountIds }
@@ -146,7 +148,7 @@ local function detail(citizenid: string)
     if #numbers == 0 and #rows == 0 and not names[citizenid] then return nil end
     local ids = {}
     for i = 1, #rows do ids[i] = rows[i].id end
-    local mailsOf, apps = {}, {}
+    local mailsOf: table<number, string[]>, apps: table<number, string[]> = {}, {}
     if #ids > 0 then
         for _, mail in ipairs(MySQL.query.await("SELECT account_id, address FROM tgiann_phone_mail_logins WHERE account_id IN (?)", { ids }) or {}) do
             local list = mailsOf[mail.account_id] or {}
@@ -210,7 +212,7 @@ local function refresh(citizenid: any)
     if record then AdminPanel.Commit({ file = "people", action = "create", key = citizenid, value = record }) end
 end
 
-local ACTIONS = {
+local ACTIONS: table<string, fun(data: table): PhoneAdminPeopleResult> = {
     revealPassword = function(data: table)
         local id = accountIdOf(data)
         local password = id and MySQL.scalar.await("SELECT password FROM tgiann_phone_accounts WHERE id = ?", { id })

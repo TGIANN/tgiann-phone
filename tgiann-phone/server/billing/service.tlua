@@ -45,7 +45,7 @@ local COLLECTION_DEFAULTS: PhoneBillingCollection = {
 
 ---A collection setting from the admin panel, falling back to the defaults.
 function BillingService.setting(key: string): any
-    local collection = config.billing.collection
+    local collection: table<string, any>? = config.billing.collection
     local value = collection and collection[key]
     if value == nil then return COLLECTION_DEFAULTS[key] end
     return value
@@ -83,7 +83,7 @@ end
 function BillingService.push(invoice: BillingInvoice)
     BillingReads.dropReadCache(invoice)
     if invoice.refundedAmount > 0 and not invoice.refunds then invoice.refunds = BillingRefunds.refundsOf(invoice.id) end
-    local summary
+    local summary: BillingSummary?
     for source, session in pairs(audience(invoice)) do
         TriggerClientEvent("tgiann-phone:billingDelta", source, { type = "upsert", invoice = invoice })
         if session.citizenid == invoice.receiverCitizenid then
@@ -213,9 +213,10 @@ end
 ---@return number total
 local function cleanItems(raw: any)
     if type(raw) ~= "table" or #raw == 0 or #raw > config.billing.maxItems then return nil, 0 end
+    local list: any[] = raw
     local items, total = {}, 0
-    for i = 1, #raw do
-        local item = raw[i]
+    for i = 1, #list do
+        local item = list[i]
         if type(item) ~= "table" then return nil, 0 end
         local label = tostring(item.label or ""):gsub("^%s+", ""):gsub("%s+$", ""):sub(1, 40)
         local price = math.floor(tonumber(item.price) or 0)
@@ -257,14 +258,15 @@ local SIGNATURE_MAX_LENGTH, SIGNATURE_MAX_STROKES, SIGNATURE_MAX_POINTS = 12000,
 ---Shape: {"v":1,"w":300,"h":100,"s":[[x,y,x,y,...],...]}, integer coords inside the box.
 function BillingService.cleanSignature(raw: any): string?
     if type(raw) ~= "string" or raw == "" or #raw > SIGNATURE_MAX_LENGTH then return nil end
-    local decoded = json.decode(raw)
+    local decoded: table<string, any>? = json.decode(raw)
     if type(decoded) ~= "table" or decoded.v ~= 1 or decoded.w ~= SIGNATURE_W or decoded.h ~= SIGNATURE_H then return nil end
-    local list = decoded.s
-    if type(list) ~= "table" or #list < 1 or #list > SIGNATURE_MAX_STROKES then return nil end
+    if type(decoded.s) ~= "table" then return nil end
+    local list: any[] = decoded.s
+    if #list < 1 or #list > SIGNATURE_MAX_STROKES then return nil end
     local strokes, points = {}, 0
     for i = 1, #list do
-        local stroke = list[i]
-        if type(stroke) ~= "table" then return nil end
+        if type(list[i]) ~= "table" then return nil end
+        local stroke: any[] = list[i]
         local count = #stroke
         if count < 2 or count % 2 ~= 0 then return nil end
         points = points + count / 2
@@ -292,7 +294,7 @@ end
 ---@return { dueDays: number, installments?: { count: number, days: number }, requireSignature: boolean, photos: string[] }? terms
 ---@return string? errorKey
 ---@return any[]? params
-function BillingService.cleanTerms(input: table)
+function BillingService.cleanTerms(input: table<string, any>)
     local maxDueDays = math.floor(tonumber(BillingService.setting("maxDueDays")) or 0)
     local dueDays = input.dueDays == nil and 0 or wholeNumber(input.dueDays)
     if not dueDays or dueDays < 0 or dueDays > maxDueDays then return nil, "UI_BILLING_MSG_DUE_TOO_LONG", { maxDueDays } end
@@ -590,7 +592,8 @@ end
 ---Pays every open part of a split invoice with one charge.
 ---@return table result
 local function settleParts(session: PhoneSession, invoice: BillingInvoice, optionId: string?)
-    local parts, marked, amount = BillingStore.openParts(invoice.id), {}, 0
+    local parts = BillingStore.openParts(invoice.id)
+    local marked: number[], amount = {}, 0
     for _, part in ipairs(parts) do
         if BillingStore.payPart(part.id) then
             marked[#marked + 1] = part.id
@@ -640,7 +643,7 @@ end
 ---@return table result
 function BillingService.payAll(session: PhoneSession, ids, optionId: string?)
     if type(ids) ~= "table" or #ids == 0 then return { ok = false, error = "UI_BILLING_MSG_NOT_PAYABLE" } end
-    local plan, total = {}, 0
+    local plan: BillingInvoice[], total = {}, 0
     for i = 1, math.min(#ids, 200) do
         local invoice = ownInvoice(session, ids[i])
         if invoice and invoice.status == "unpaid" and not waitsForSignature(invoice) then

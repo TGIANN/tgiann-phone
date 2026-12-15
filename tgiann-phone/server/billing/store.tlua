@@ -16,7 +16,7 @@ local function truthy(value: any): boolean
     return value == true or value == 1
 end
 
-local function toInstallment(row: table): BillingInstallment
+local function toInstallment(row: table<string, any>): BillingInstallment
     return {
         seq = row.seq,
         amount = row.amount,
@@ -27,7 +27,7 @@ local function toInstallment(row: table): BillingInstallment
     }
 end
 
-local function photosOf(row: table): string[]
+local function photosOf(row: table<string, any>): string[]
     if row.photos then
         local list = json.decode(row.photos)
         if type(list) == "table" then return list end
@@ -36,7 +36,7 @@ local function photosOf(row: table): string[]
     return {}
 end
 
-local function disputeOf(row: table): BillingDispute?
+local function disputeOf(row: table<string, any>): BillingDispute?
     if not row.dispute_reason then return nil end
     return {
         reason = row.dispute_reason,
@@ -48,7 +48,7 @@ local function disputeOf(row: table): BillingDispute?
     }
 end
 
-local function toInvoice(row: table, items?: table[], parts?: BillingInstallment[]): BillingInvoice
+local function toInvoice(row: table<string, any>, items?: table[], parts?: BillingInstallment[]): BillingInvoice
     parts = parts or {}
     local dueAt = row.due_at
     for i = 1, #parts do
@@ -98,9 +98,9 @@ local function toInvoice(row: table, items?: table[], parts?: BillingInstallment
     }
 end
 
-function BillingStore.hydrate(rows: table[]): BillingInvoice[]
+function BillingStore.hydrate(rows: table<string, any>[]): BillingInvoice[]
     if not rows or #rows == 0 then return {} end
-    local ids, byId, splitIds, partsById = {}, {}, {}, {}
+    local ids: number[], byId: table<number, { label: string, price: number, quantity: number }[]>, splitIds: number[], partsById: table<number, BillingInstallment[]> = {}, {}, {}, {}
     for i = 1, #rows do
         local row = rows[i]
         ids[i] = row.id
@@ -327,7 +327,7 @@ function BillingStore.listSent(citizenid: string, senders: BillingSender[], offs
     return BillingStore.hydrate(rows), hasMore
 end
 
-local BUSINESS_FILTERS = {
+local BUSINESS_FILTERS: table<string, string> = {
     open = "status IN ('pending', 'unpaid', 'disputed')",
     paid = "status = 'paid'",
     closed = "status IN ('declined', 'cancelled', 'refunded')",
@@ -365,7 +365,7 @@ function BillingStore.listBusiness(senderType: string, senderId: string, filter:
     }
 end
 
-function BillingStore.summary(citizenid: string): { unpaidCount: number, unpaidTotal: number, pendingCount: number, overdueCount: number, disputedCount: number }
+function BillingStore.summary(citizenid: string): BillingSummary
     local time = now()
     local row = MySQL.single.await([[
         SELECT

@@ -246,9 +246,10 @@ end
 function savers.prices(senderType, senderId, value)
     if foodMenu(senderType, senderId) then return false, "UI_BILLING_MSG_INVALID" end
     if type(value) ~= "table" or #value > config.billing.maxPriceItems then return false, "UI_BILLING_MSG_INVALID" end
+    local rows = value
     local list = {}
-    for i = 1, #value do
-        local item = value[i]
+    for i = 1, #rows do
+        local item = rows[i]
         local label = type(item) == "table" and tostring(item.label or ""):gsub("^%s+", ""):gsub("%s+$", ""):sub(1, 40) or ""
         local price = type(item) == "table" and math.floor(tonumber(item.price) or 0) or 0
         if label == "" or price < 1 or price > config.billing.maxAmount then return false, "UI_BILLING_MSG_INVALID" end
@@ -285,8 +286,9 @@ end
 ---@return string? errorKey
 function savers.roles(senderType, senderId, value)
     if type(value) ~= "table" then return false, "UI_BILLING_MSG_INVALID" end
+    local entries = value
     local roles, count = {}, 0
-    for key, entry in pairs(value) do
+    for key, entry in pairs(entries) do
         count = count + 1
         if count > MAX_ROLES or type(key) ~= "string" or #key == 0 or #key > 64 or type(entry) ~= "table" then return false, "UI_BILLING_MSG_INVALID" end
         if not isOptionalBool(entry.create) or not isOptionalBool(entry.cancelAny) or not isOptionalBool(entry.viewAll) or not isOptionalBool(entry.customCommission) then return false, "UI_BILLING_MSG_INVALID" end
@@ -328,11 +330,12 @@ end
 ---@return string? errorKey
 function savers.brand(senderType, senderId, value)
     if type(value) ~= "table" then return false, "UI_BILLING_MSG_INVALID" end
-    local color = value.color
+    local brand = value
+    local color = brand.color
     if color ~= nil and color ~= "" and (type(color) ~= "string" or not color:match("^#%x%x%x%x%x%x$")) then return false, "UI_BILLING_MSG_INVALID" end
     local settings = BillingBusiness.settings(senderType, senderId)
     settings.color = color ~= "" and color or nil
-    local logo = value.logo
+    local logo = brand.logo
     if logo == "" then
         settings.logo, settings.logoPending, settings.logoRejected = nil, nil, false
     elseif logo ~= nil and logo ~= settings.logo and logo ~= settings.logoPending then

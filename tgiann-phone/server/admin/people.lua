@@ -26,6 +26,8 @@ local function onlineSources()
     return map
 end
 
+
+
 local function person(list, citizenid, name)
     if not citizenid or citizenid == "" then return nil end
     local entry = list[citizenid]

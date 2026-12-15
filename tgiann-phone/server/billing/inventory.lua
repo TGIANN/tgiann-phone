@@ -25,7 +25,8 @@ end
 local function packageOf(name, info, prices)
     local jobKey = name:match("^packet(.+)$")
     local items = {}
-    for _, entry in ipairs(info.items) do
+    local entries = info.items
+    for _, entry in ipairs(entries) do
         if type(entry) == "table" and type(entry.name) == "string" then
             items[#items + 1] = {
                 name = entry.name,
@@ -43,7 +44,8 @@ end
 function BillingInventory.list(xPlayer)
     local prices = {}
     local list, byName = {}, {}
-    for _, item in pairs(tgiLib.getPlayerItems(xPlayer) or {}) do
+    local inventory = tgiLib.getPlayerItems(xPlayer) or {}
+    for _, item in pairs(inventory) do
         local name = type(item) == "table" and item.name
         local count = name and math.floor(tonumber(item.amount or item.count) or 0) or 0
         if name and count > 0 and item.type ~= "weapon" then

@@ -134,7 +134,7 @@ Export("GetReceivedInvoices", function(citizenid, offset)
 end)
 
 ---@param citizenid string
----@return { unpaidCount: number, unpaidTotal: number, pendingCount: number, overdueCount: number, disputedCount: number }
+---@return BillingSummary
 Export("GetBillingSummary", function(citizenid)
     return BillingStore.summary(citizenid)
 end)

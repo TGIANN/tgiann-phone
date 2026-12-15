@@ -213,9 +213,10 @@ end
 ---@return number total
 local function cleanItems(raw)
     if type(raw) ~= "table" or #raw == 0 or #raw > config.billing.maxItems then return nil, 0 end
+    local list = raw
     local items, total = {}, 0
-    for i = 1, #raw do
-        local item = raw[i]
+    for i = 1, #list do
+        local item = list[i]
         if type(item) ~= "table" then return nil, 0 end
         local label = tostring(item.label or ""):gsub("^%s+", ""):gsub("%s+$", ""):sub(1, 40)
         local price = math.floor(tonumber(item.price) or 0)
@@ -259,12 +260,13 @@ function BillingService.cleanSignature(raw)
     if type(raw) ~= "string" or raw == "" or #raw > SIGNATURE_MAX_LENGTH then return nil end
     local decoded = json.decode(raw)
     if type(decoded) ~= "table" or decoded.v ~= 1 or decoded.w ~= SIGNATURE_W or decoded.h ~= SIGNATURE_H then return nil end
+    if type(decoded.s) ~= "table" then return nil end
     local list = decoded.s
-    if type(list) ~= "table" or #list < 1 or #list > SIGNATURE_MAX_STROKES then return nil end
+    if #list < 1 or #list > SIGNATURE_MAX_STROKES then return nil end
     local strokes, points = {}, 0
     for i = 1, #list do
+        if type(list[i]) ~= "table" then return nil end
         local stroke = list[i]
-        if type(stroke) ~= "table" then return nil end
         local count = #stroke
         if count < 2 or count % 2 ~= 0 then return nil end
         points = points + count / 2
@@ -590,7 +592,8 @@ end
 ---Pays every open part of a split invoice with one charge.
 ---@return table result
 local function settleParts(session, invoice, optionId)
-    local parts, marked, amount = BillingStore.openParts(invoice.id), {}, 0
+    local parts = BillingStore.openParts(invoice.id)
+    local marked, amount = {}, 0
     for _, part in ipairs(parts) do
         if BillingStore.payPart(part.id) then
             marked[#marked + 1] = part.id
