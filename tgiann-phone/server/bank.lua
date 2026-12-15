@@ -114,7 +114,8 @@ local function ledgerHistory(session, period)
         limit = HISTORY_LIMIT,
     })
     local history = {}
-    for i, row in ipairs(page.rows or {}) do
+    local rows = page.rows or {}
+    for i, row in ipairs(rows) do
         history[i] = ledgerRow(row.amount, row.reason, row.balance, row.at, row.id, LEDGER_ACCOUNT_ID, row.actor)
     end
     return history

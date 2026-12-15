@@ -20,7 +20,7 @@ end
 
 local MEDIA_LIB = "tgiann-media-lib"
 ---Hosts of the uploads each storage gives, before this server stored anything there
-local PROVIDER_HOSTS = {
+local PROVIDER_HOSTS: table<string, string[]> = {
     discord = { "cdn.discordapp.com", "media.discordapp.net" },
     fivemanage = { "fivemanage.com" },
 }
@@ -89,7 +89,7 @@ Export("SaveGalleryImage", saveGalleryImage)
 lib.callback.register("tgiann-phone:savePhoto", function(source, data: any): PhoneGalleryItem?
     local session = Sessions.getReady(source)
     if not session or type(data) ~= "table" then return nil end
-    local url = data.url
+    local url: any = data.url
     if type(url) ~= "string" or not url:match("^https://") or #url > MAX_URL then return nil end
 
     local orientation = sanitizeOrientation(data.orientation)
@@ -104,7 +104,7 @@ end)
 lib.callback.register("tgiann-phone:saveVideo", function(source, data: any): PhoneGalleryItem?
     local session = Sessions.getReady(source)
     if not session or type(data) ~= "table" then return nil end
-    local url = data.url
+    local url: any = data.url
     if type(url) ~= "string" or not url:match("^https://") or #url > MAX_URL then return nil end
 
     local orientation = sanitizeOrientation(data.orientation)

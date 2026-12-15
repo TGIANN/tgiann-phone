@@ -133,7 +133,8 @@ end
 ---The UI consumes one flat settings object; layout columns are merged in here.
 function PhoneAccount:toUiPayload()
     local settings = {}
-    for key, value in pairs(self.settings) do
+    local stored = self.settings
+    for key, value in pairs(stored) do
         settings[key] = value
     end
     settings.motionLevel = settings.motionLevel or config.displayDefaults.motionLevel

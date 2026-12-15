@@ -115,7 +115,7 @@ AdminPanel.OnApplied("phone", function(patch: AdminPanelPatch)
     wasActive = config.battery.active
     if not turnedOn then return end
     -- just turned on: every phone in use gets its level once (one query), its client starts draining from there
-    local targets, missing = {}, {}
+    local targets: { source: number, deviceId: string }[], missing: string[] = {}, {}
     for source in pairs(Sessions.bySource) do
         local deviceId = currentDevice(source)
         if deviceId then

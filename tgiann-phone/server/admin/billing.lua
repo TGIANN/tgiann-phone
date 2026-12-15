@@ -25,7 +25,7 @@ local function byKey(list, field)
     return map
 end
 
----@param s table the settings record
+---@param s table<string, any> the settings record
 local function build(s)
     local b = config.billing
     local limits = s.limits

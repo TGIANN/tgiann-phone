@@ -80,11 +80,11 @@ end
 
 ---Stores a notification for every account: online ones get it live, offline ones on their next load.
 function Notifications.addToEveryAccount(data: PhoneNotificationData)
-    local online = {}
+    local online: table<number, PhoneAccount> = {}
     for _, session in pairs(Sessions.bySource) do
         if session.status == "ready" and session.account then online[session.account.id] = session.account end
     end
-    local ids = {}
+    local ids: number[] = {}
     for id, account in pairs(online) do
         ids[#ids + 1] = id
         Notifications.add(account, table.clone(data))

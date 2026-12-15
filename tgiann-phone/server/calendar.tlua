@@ -81,7 +81,7 @@ end
 
 local function sanitizeCoords(value: any): CalendarCoords?
     if type(value) ~= "table" then return nil end
-    local x, y, z = value.x, value.y, value.z
+    local x, y, z = (value.x as any), (value.y as any), (value.z as any)
     if not isFiniteNumber(x) or not isFiniteNumber(y) or not isFiniteNumber(z) then return nil end
     if math.abs(x) > 100000 or math.abs(y) > 100000 or math.abs(z) > 100000 then return nil end
     return { x = x + 0.0, y = y + 0.0, z = z + 0.0 }
@@ -438,7 +438,7 @@ lib.callback.register("tgiann-phone:calendarBrowse", function(source, data: any)
     if not session or type(data) ~= "table" or not eventsEnabled() then return { events = {} } end
 
     local nowSec = os.time()
-    local mode = data.filter
+    local mode: any = data.filter
     if mode == "pending" and not isEventAdmin(source) then return { events = {} } end
     local filter: TgiannEventFilter = {}
     if mode == "today" then

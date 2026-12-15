@@ -370,7 +370,7 @@ function PhoneCall:accept(source: number): boolean
     if p.line then
         p.answeredBy = session:getNumber()
     end
-    local others = {}
+    local others: number[] = {}
     for _, s in ipairs(p.sources) do
         if s ~= source then others[#others + 1] = s end
     end
@@ -545,7 +545,7 @@ end
 
 ---Missed-call notification for the phone(s) of a number.
 function PhoneCall:notifyMissed(p: PhoneCallParticipant)
-    local numbers = {}
+    local numbers: string[] = {}
     if p.line then
         for _, s in ipairs(p.sources) do
             local session = Sessions.get(s)
@@ -610,7 +610,7 @@ end
 
 ---One log row per real phone number in the call.
 function PhoneCall:writeLogs()
-    local rows = {}
+    local rows: any[][] = {}
     local ownerP = self.participants[self.owner]
     local ownerTalked = talkSeconds(ownerP)
     local ownerAnswered = false

@@ -42,7 +42,8 @@ end
 ---Phone items in the inventory, lowest slot first.
 local function listPhoneItems(xPlayer: table): PhoneItemRef[]
     local list = {}
-    for _, item in pairs(tgiLib.getPlayerItems(xPlayer) or {}) do
+    local inventory: table<any, any> = tgiLib.getPlayerItems(xPlayer) or {}
+    for _, item in pairs(inventory) do
         if type(item) == "table" and phoneItemSet[item.name] and (item.amount or item.count or 0) > 0 then
             list[#list + 1] = { name = item.name, slot = item.slot, info = item.info or item.metadata or {} }
         end

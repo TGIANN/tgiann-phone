@@ -81,7 +81,7 @@ end
 
 local function sanitizeCoords(value)
     if type(value) ~= "table" then return nil end
-    local x, y, z = value.x, value.y, value.z
+    local x, y, z = (value.x), (value.y), (value.z)
     if not isFiniteNumber(x) or not isFiniteNumber(y) or not isFiniteNumber(z) then return nil end
     if math.abs(x) > 100000 or math.abs(y) > 100000 or math.abs(z) > 100000 then return nil end
     return { x = x + 0.0, y = y + 0.0, z = z + 0.0 }

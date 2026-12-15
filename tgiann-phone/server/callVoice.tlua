@@ -83,7 +83,7 @@ end
 ---Recomputes the bystanders of every speaker phone.
 ---@return table<number, boolean> ids of the calls whose bystanders changed
 local function assign(phones: { callId: number, source: number, coords: vector3, bucket: number }[])
-    local fresh = {}
+    local fresh: table<number, table<number, number>> = {}
     if #phones > 0 then
         local busy = callSources()
         local radius = config.calls.voice.speakerRadius
@@ -143,7 +143,7 @@ end
 function CallVoice.payloads(call: PhoneCall): table<number, { send: number[], hear: table<number, PhoneVoiceHear> }>
     local voice = config.calls.voice
     local seats = seatsOf(call)
-    local payloads = {}
+    local payloads: table<number, { send: number[], hear: table<number, PhoneVoiceHear> }> = {}
     for _, seat in ipairs(seats) do
         for _, ear in ipairs(seat.ears) do payloads[ear] = { send = {}, hear = {} } end
     end

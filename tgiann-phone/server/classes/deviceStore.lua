@@ -47,7 +47,8 @@ local function writeItemKeys(session, values, keys)
         return false
     end
     local metadata = {}
-    for key, value in pairs(session.itemInfo or {}) do
+    local info = session.itemInfo or {}
+    for key, value in pairs(info) do
         metadata[key] = value
     end
     for _, key in ipairs(keys) do

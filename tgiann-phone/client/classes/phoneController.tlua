@@ -244,7 +244,7 @@ function PhoneController:watchPeek()
     end)
 end
 
----@param patch table settings the player just changed
+---@param patch table<string, any> settings the player just changed
 function PhoneController:applySettings(patch)
     for key, value in pairs(patch) do
         self.settings[key] = value

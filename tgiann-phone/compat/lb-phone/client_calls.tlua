@@ -56,7 +56,7 @@ local function awaitCallback(event: string, ...: any): ...
         pending[requestId] = nil
         p:resolve({ n = 0 })
     end)
-    local result = Citizen.Await(p)
+    local result: { n: integer, [integer]: any } = Citizen.Await(p)
     return table.unpack(result, 1, result.n)
 end
 

@@ -17,7 +17,7 @@ import { BillingTaxes } from '../billing/taxes'
 config.billing = {}
 
 ---@return table<string, table> rows by that field
-local function byKey(list: table[]|nil, field: string)
+local function byKey(list: table<string, any>[]|nil, field: string)
     local map = {}
     for _, row in ipairs(list or {}) do
         if type(row[field]) == "string" and row[field] ~= "" then map[row[field]] = row end
@@ -25,7 +25,7 @@ local function byKey(list: table[]|nil, field: string)
     return map
 end
 
----@param s table the settings record
+---@param s table<string, any> the settings record
 local function build(s)
     local b = config.billing
     local limits = s.limits

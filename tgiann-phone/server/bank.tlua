@@ -90,7 +90,7 @@ local AI_CORE = config.framework == "aicore"
 local HISTORY_LIMIT = 200
 -- the simple bank's one account (simpleAccount's id)
 local LEDGER_ACCOUNT_ID = 1
-local PERIOD_SECONDS = { day = 86400, week = 604800, month = 2592000 }
+local PERIOD_SECONDS: table<string, number> = { day = 86400, week = 604800, month = 2592000 }
 
 ---@param timestamp number epoch seconds
 local function ledgerRow(amount: number, reason: string, balance: number, timestamp, id: number, accountId: number, actor?: string): table
@@ -114,7 +114,8 @@ local function ledgerHistory(session: PhoneSession, period: string): table[]
         limit = HISTORY_LIMIT,
     })
     local history = {}
-    for i, row in ipairs(page.rows or {}) do
+    local rows: table<string, any>[] = page.rows or {}
+    for i, row in ipairs(rows) do
         history[i] = ledgerRow(row.amount, row.reason, row.balance, row.at, row.id, LEDGER_ACCOUNT_ID, row.actor)
     end
     return history
@@ -325,7 +326,7 @@ local function money(amount: number): string
     return "$" .. formatted
 end
 
-local HISTORY_NOTIF = {
+local HISTORY_NOTIF: table<string, fun(h: table): string> = {
     income = function(h: table) return t("BANK_NOTIF_INCOME", money(h.amount), h.name or h.targetIban or "") end,
     outcome = function(h: table) return t("BANK_NOTIF_OUTCOME", money(h.amount), h.targetIban or "") end,
     deposit = function(h: table) return t("BANK_NOTIF_DEPOSIT", money(h.amount)) end,

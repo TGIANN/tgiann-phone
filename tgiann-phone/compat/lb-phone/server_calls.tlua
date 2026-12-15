@@ -66,7 +66,7 @@ local function clearCallBags(source: number)
 end
 
 local function syncCallBags(info: PhoneCallInfo)
-    local joined = {}
+    local joined: PhoneCallInfoParticipant[] = {}
     for _, p in ipairs(info.participants) do
         if p.state == "joined" and p.source then joined[#joined + 1] = p end
     end

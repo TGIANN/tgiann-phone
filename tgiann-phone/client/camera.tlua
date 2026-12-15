@@ -205,7 +205,7 @@ RegisterNuiCallback("camLog", function(data, cb)
 end)
 
 -- Photos and videos: the NUI streams the file up in base64 chunks, the server stores it with tgiann-media-lib
-local serverUpload = {
+local serverUpload: { chunks: string[], promises: table<number, promise>, counter: number } = {
     chunks = {},
     promises = {},
     counter = 0,
@@ -226,7 +226,7 @@ RegisterNuiCallback("serverUploadFinish", function(data, cb)
     serverUpload.promises[id] = p
 
     tgiLib.TriggerLatentServerEvent("tgiann-phone:serverUpload", id, data.kind, data.filename, base64)
-    local url = Citizen.Await(p)
+    local url: string? = Citizen.Await(p)
     serverUpload.promises[id] = nil
     cb({ url = url })
 end)

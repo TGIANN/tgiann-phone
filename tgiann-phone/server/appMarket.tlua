@@ -132,7 +132,7 @@ end
 function AppMarket.getInstalls(accountId: number): table<string, boolean>
     local rows = MySQL.query.await("SELECT app_id, installed FROM tgiann_phone_app_installs WHERE account_id = ?", { accountId }) or {}
     local map = {}
-    local purchased
+    local purchased: table<string, boolean>?
     for i = 1, #rows do
         local id, installed = rows[i].app_id, isTrue(rows[i].installed)
         if installed and isPaid(id) then
@@ -225,7 +225,7 @@ local function ratingOf(total: any, sum: any)
 end
 
 function AppMarket.getStats(): table<string, PhoneAppMarketStats>
-    local stats = {}
+    local stats: table<string, PhoneAppMarketStats> = {}
     local function entryOf(id: string): { downloads: number, rating: number, ratingCount: number }
         local entry = stats[id]
         if not entry then
