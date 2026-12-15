@@ -1,4 +1,4 @@
-local CustomApps = __tlua['tgiann-phone/client/customApps'].CustomApps;
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/exports/customApps'] = __tlua_m; local CustomApps = __tlua['tgiann-phone/client/customApps'].CustomApps;
 
 local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
 
@@ -59,12 +59,14 @@ local function getPhoneApps()
     return list
 end
 
-PhoneExports.addPhoneApp = addPhoneApp
-PhoneExports.removePhoneApp = removePhoneApp
-PhoneExports.sendPhoneAppMessage = sendPhoneAppMessage
-PhoneExports.setPhoneAppInstalled = setPhoneAppInstalled
-PhoneExports.isPhoneAppInstalled = isPhoneAppInstalled
-PhoneExports.getPhoneApps = getPhoneApps
+local CustomAppExports = {} __tlua_m.CustomAppExports = CustomAppExports;
+
+CustomAppExports.addPhoneApp = addPhoneApp
+CustomAppExports.removePhoneApp = removePhoneApp
+CustomAppExports.sendPhoneAppMessage = sendPhoneAppMessage
+CustomAppExports.setPhoneAppInstalled = setPhoneAppInstalled
+CustomAppExports.isPhoneAppInstalled = isPhoneAppInstalled
+CustomAppExports.getPhoneApps = getPhoneApps
 
 Export("AddPhoneApp", function(app)
     return addPhoneApp(app, GetInvokingResource())

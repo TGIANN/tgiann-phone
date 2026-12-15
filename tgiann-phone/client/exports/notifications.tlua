@@ -8,6 +8,8 @@ local function dismissNotification(id)
     return true
 end
 
-PhoneExports.dismissNotification = dismissNotification
+export local NotificationExports = {}
+
+NotificationExports.dismissNotification = dismissNotification
 
 Export("DismissNotification", dismissNotification)

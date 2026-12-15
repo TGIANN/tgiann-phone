@@ -5,6 +5,7 @@ local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/signal'] =
 local JammerServer = __tlua['tgiann-phone/server/jammer'].JammerServer;
 local PhoneVoice = __tlua['tgiann-phone/server/voiceBridge'].PhoneVoice;
 local JammerShared = __tlua['tgiann-phone/shared/jammer'].JammerShared;
+local CallActions = __tlua['tgiann-phone/server/calls'].CallActions;
 
 local TOWERS, ZONES = "signalTowers", "signalZones"
 local LABEL_MAX = 40
@@ -50,7 +51,7 @@ end)
 -- A phone that loses its signal leaves its call here too: the hang-up its own client sends is not trusted.
 -- tgiann-voice measures the bars while it runs (its jammers included) and raises this on the server for every change.
 AddEventHandler("tgiann-voice:signalChanged", function(source, kind, bars)
-    if kind == "phone" and bars == 0 then Calls.leave(source, true) end
+    if kind == "phone" and bars == 0 then CallActions.leave(source, true) end
 end)
 
 -- Without tgiann-voice the phone's own jammers are checked at the players' server positions, once a second and only
@@ -67,7 +68,7 @@ CreateThread(function()
                     end
                 end
             end
-            for i = 1, #jammed do Calls.leave(jammed[i], true) end
+            for i = 1, #jammed do CallActions.leave(jammed[i], true) end
         end
     end
 end)

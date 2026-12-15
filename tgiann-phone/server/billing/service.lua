@@ -6,6 +6,7 @@ local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
 
 local BillingAuth = __tlua['tgiann-phone/server/billing/auth'].BillingAuth;
 local BillingMoney = __tlua['tgiann-phone/server/billing/money'].BillingMoney;
+;
 
 BillingService = {}
 
@@ -71,8 +72,8 @@ local function audience(invoice)
 end
 
 function BillingService.push(invoice)
-    BillingService.dropReadCache(invoice)
-    if invoice.refundedAmount > 0 and not invoice.refunds then invoice.refunds = BillingStore.refundsOf(invoice.id) end
+    __tlua['tgiann-phone/server/billing/clientReads'].BillingReads.dropReadCache(invoice)
+    if invoice.refundedAmount > 0 and not invoice.refunds then invoice.refunds = __tlua['tgiann-phone/server/billing/refunds'].BillingRefunds.refundsOf(invoice.id) end
     local summary
     for source, session in pairs(audience(invoice)) do
         TriggerClientEvent("tgiann-phone:billingDelta", source, { type = "upsert", invoice = invoice })

@@ -17,5 +17,7 @@ local function addContact(phoneNumber: string|number, data: PhoneContactInput)
     if not id then return false, "UI_CT_SAVE_FAILED" end
     return true, id
 end
-PhoneExports.addContact = addContact
+export local ContactExports = {}
+
+ContactExports.addContact = addContact
 Export("AddContact", addContact)

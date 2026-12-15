@@ -2,8 +2,16 @@
 -- context menus, contacts, Birdy (Kiwitter) posts and gallery saves.
 -- Each one maps lb-phone arguments onto tgiann-phone's own client exports (PhoneExports).
 local CustomApps = __tlua['tgiann-phone/client/customApps'].CustomApps;
+local LbPhoneClient = __tlua['tgiann-phone/compat/lb-phone/client'].LbPhoneClient;
+local AppExports = __tlua['tgiann-phone/client/exports/apps'].AppExports;
+local CameraExports = __tlua['tgiann-phone/client/exports/camera'].CameraExports;
+local ContactExports = __tlua['tgiann-phone/client/exports/contacts'].ContactExports;
+local CustomAppExports = __tlua['tgiann-phone/client/exports/customApps'].CustomAppExports;
+local KiwitterExports = __tlua['tgiann-phone/client/exports/kiwitter'].KiwitterExports;
+local MenuExports = __tlua['tgiann-phone/client/exports/menus'].MenuExports;
+local NotificationExports = __tlua['tgiann-phone/client/exports/notifications'].NotificationExports;
 
-local export = LbPhoneCompat.export
+local export = LbPhoneClient.export
 
 ---@return string digits only, "" when empty
 local function digits(value)
@@ -52,26 +60,26 @@ export("SendNotification", sendNotification)
 -- lb-phone's internal client event does the same as SendNotification
 if LbPhoneCompat.active then AddEventHandler("phone:sendNotification", sendNotification) end
 
-export("DeleteNotification", PhoneExports.dismissNotification)
+export("DeleteNotification", NotificationExports.dismissNotification)
 
 export("OpenApp", function(app)
     local appId = resolveApp(app)
     if not appId then
-        LbPhoneCompat.warn("OpenApp", ("app \"%s\" does not exist in tgiann-phone"):format(tostring(app)))
+        LbPhoneClient.warn("OpenApp", ("app \"%s\" does not exist in tgiann-phone"):format(tostring(app)))
         return
     end
-    PhoneExports.openPhoneApp(appId)
+    AppExports.openPhoneApp(appId)
 end)
 
 export("CloseApp", function(options)
     options = type(options) == "table" and options or {}
-    PhoneExports.closePhoneApp(options.app and resolveApp(options.app) or nil, options.closeCompletely == true)
+    AppExports.closePhoneApp(options.app and resolveApp(options.app) or nil, options.closeCompletely == true)
 end)
 
 local function setAppHidden(app, hidden)
     local appId = resolveApp(app)
     if not appId then return end
-    PhoneExports.setPhoneAppHidden(appId, hidden)
+    AppExports.setPhoneAppHidden(appId, hidden)
 end
 
 export("SetAppHidden", function(app, hidden)
@@ -81,23 +89,23 @@ end)
 export("SetAppInstalled", function(app, installed)
     local appId = resolveApp(app)
     if not appId then return end
-    if not PhoneExports.setPhoneAppInstalled(appId, installed ~= false) then setAppHidden(app, installed == false) end
+    if not CustomAppExports.setPhoneAppInstalled(appId, installed ~= false) then setAppHidden(app, installed == false) end
 end)
 
 -- Custom apps (AddCustomApp) run on tgiann-phone's own app system: the calling resource owns the app
 -- and it is removed when that resource stops, like lb-phone apps expect.
 export("AddCustomApp", function(appData)
-    return PhoneExports.addPhoneApp(appData, GetInvokingResource())
+    return CustomAppExports.addPhoneApp(appData, GetInvokingResource())
 end)
 
 export("RemoveCustomApp", function(identifier)
-    return PhoneExports.removePhoneApp(identifier, GetInvokingResource())
+    return CustomAppExports.removePhoneApp(identifier, GetInvokingResource())
 end)
 
-export("SendCustomAppMessage", PhoneExports.sendPhoneAppMessage)
+export("SendCustomAppMessage", CustomAppExports.sendPhoneAppMessage)
 
-export("EnableWalkableCam", PhoneExports.openPhoneCamera)
-export("DisableWalkableCam", PhoneExports.closePhoneCamera)
+export("EnableWalkableCam", CameraExports.openPhoneCamera)
+export("DisableWalkableCam", CameraExports.closePhoneCamera)
 
 ---lb-phone buttons ({ title, color, disabled, bold, cb }) as tgiann-phone menu buttons.
 local function menuButtons(buttons)
@@ -120,10 +128,10 @@ end
 ---@param data LbCompatPopUp|false
 export("SetPopUp", function(data)
     if type(data) ~= "table" then
-        PhoneExports.closePhonePopUp()
+        MenuExports.closePhonePopUp()
         return
     end
-    PhoneExports.showPhonePopUp({
+    MenuExports.showPhonePopUp({
         title = data.title,
         description = data.description,
         vertical = data.vertical,
@@ -134,10 +142,10 @@ end)
 
 local function setContextMenu(data)
     if type(data) ~= "table" then
-        PhoneExports.closePhoneContextMenu()
+        MenuExports.closePhoneContextMenu()
         return
     end
-    PhoneExports.showPhoneContextMenu({ title = data.title, buttons = menuButtons(data.buttons) })
+    MenuExports.showPhoneContextMenu({ title = data.title, buttons = menuButtons(data.buttons) })
 end
 
 export("SetContextMenu", setContextMenu)
@@ -163,12 +171,12 @@ function Editable.onNotificationClicked(data)
                             TriggerEvent(button.event, button.data)
                         end
                     end
-                    if button.remove then PhoneExports.dismissNotification(data.id) end
+                    if button.remove then NotificationExports.dismissNotification(data.id) end
                 end,
             }
         end
     end
-    if #list > 0 then PhoneExports.showPhoneContextMenu({ title = data.title, buttons = list }) end
+    if #list > 0 then MenuExports.showPhoneContextMenu({ title = data.title, buttons = list }) end
 end
 
 ---lb-phone contact name: "firstname lastname", the number when both are empty.
@@ -181,7 +189,7 @@ end
 
 export("AddContact", function(data)
     if type(data) ~= "table" or digits(data.number) == "" then return false end
-    local ok = PhoneExports.addContact({
+    local ok = ContactExports.addContact({
         name = contactName(data),
         number = digits(data.number),
         email = optString(data.email),
@@ -192,7 +200,7 @@ end)
 
 export("UpdateContact", function(data)
     if type(data) ~= "table" or digits(data.number) == "" then return false end
-    local ok = PhoneExports.updateContact(data.oldNumber or data.number, {
+    local ok = ContactExports.updateContact(data.oldNumber or data.number, {
         name = contactName(data),
         number = digits(data.number),
         email = optString(data.email),
@@ -200,7 +208,7 @@ export("UpdateContact", function(data)
     return ok
 end)
 
-export("RemoveContact", PhoneExports.removeContact)
+export("RemoveContact", ContactExports.removeContact)
 
 -- Birdy posts go to Kiwitter, tgiann-phone's Twitter-like app
 export("PostBirdy", function(data)
@@ -213,7 +221,7 @@ export("PostBirdy", function(data)
             end
         end
     end
-    local ok = PhoneExports.createKiwitterPost({
+    local ok = KiwitterExports.createKiwitterPost({
         body = body,
         media = type(data.attachments) == "table" and data.attachments or nil,
         parentId = data.replyTo,
@@ -221,5 +229,5 @@ export("PostBirdy", function(data)
     return ok
 end)
 
-export("SaveToGallery", PhoneExports.saveToPhoneGallery)
+export("SaveToGallery", CameraExports.saveToPhoneGallery)
 -- built from client_ui.tlua by cfx-lua-ls

@@ -2,6 +2,7 @@
 -- (lb-phone:newCall, lb-phone:callAnswered, lb-phone:callEnded) and the call state bags
 -- (onCallWith, callAnswered, mutedCall, otherMutedCall, speakerphone).
 local LbServer = __tlua['tgiann-phone/compat/lb-phone/server'].LbServer;
+local CallExports = __tlua['tgiann-phone/server/exports/calls'].CallExports;
 
 ---tgiann-phone call info as lb-phone CallData.
 local function toCallData(info)
@@ -20,7 +21,7 @@ end
 LbServer.export("CreateCall", function(caller, callee, options)
     if type(caller) ~= "table" then return nil end
     options = type(options) == "table" and options or {}
-    local ok, callId = PhoneExports.startCall(caller.source, callee, {
+    local ok, callId = CallExports.startCall(caller.source, callee, {
         callerNumber = caller.phoneNumber,
         hideNumber = options.hideNumber == true,
         requirePhone = options.requirePhone,
@@ -30,20 +31,20 @@ LbServer.export("CreateCall", function(caller, callee, options)
 end)
 
 LbServer.export("GetCall", function(callId)
-    local info = PhoneExports.getCall(callId)
+    local info = CallExports.getCall(callId)
     return info and toCallData(info) or nil
 end)
 
 LbServer.export("EndCall", function(source, cb)
-    local ok = PhoneExports.endCall(source) == true
+    local ok = CallExports.endCall(source) == true
     LbServer.callback(cb, ok)
     return ok
 end)
 
 LbServer.export("IsInCall", function(source)
-    local inCall, callId = PhoneExports.isInCall(source)
+    local inCall, callId = CallExports.isInCall(source)
     if not inCall or not callId then return false end
-    local info = PhoneExports.getCall(callId)
+    local info = CallExports.getCall(callId)
     return true, callId, info and toCallData(info) or nil
 end)
 
@@ -90,22 +91,22 @@ local function syncCallBags(info)
 end
 
 AddEventHandler("tgiann-phone:hook:callUpdated", function(callId)
-    local info = PhoneExports.getCall(callId)
+    local info = CallExports.getCall(callId)
     if info and info.status ~= "ended" then syncCallBags(info) end
 end)
 
 AddEventHandler("tgiann-phone:hook:callStarted", function(callId)
-    local info = PhoneExports.getCall(callId)
+    local info = CallExports.getCall(callId)
     if info then LbServer.event("newCall", nil, toCallData(info)) end
 end)
 
 AddEventHandler("tgiann-phone:hook:callAnswered", function(callId, _)
-    local info = PhoneExports.getCall(callId)
+    local info = CallExports.getCall(callId)
     if info then LbServer.event("callAnswered", nil, toCallData(info)) end
 end)
 
 AddEventHandler("tgiann-phone:hook:callEnded", function(callId, leaver)
-    local info = PhoneExports.getCall(callId)
+    local info = CallExports.getCall(callId)
     for source, id in pairs(bagCall) do
         if id == callId then clearCallBags(source) end
     end
@@ -155,7 +156,7 @@ LbServer.export("ForwardCall", function(source, options)
 
     customCalls[source] = nil
     TriggerClientEvent("tgiann-phone:lbCustomForward", source)
-    local ok, result = PhoneExports.startCall(source, target, { hideNumber = options.hideNumber == true, line = line and line.label or nil })
+    local ok, result = CallExports.startCall(source, target, { hideNumber = options.hideNumber == true, line = line and line.label or nil })
     if not ok then return nil, FORWARD_ERRORS[result] or "target_unavailable" end
     return result
 end)

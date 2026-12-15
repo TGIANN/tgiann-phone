@@ -86,7 +86,9 @@ local function CreateInvoice(data: { sender: BillingSender, issuer?: number|stri
     return invoice
 end
 Export("CreateInvoice", CreateInvoice)
-BillingService.createInvoice = CreateInvoice
+export local BillingApi = {}
+
+BillingApi.createInvoice = CreateInvoice
 
 ---Short form: one line item, issued by a player as his job (when he can bill for it) or as himself.
 ---@param src number issuing player
@@ -142,7 +144,7 @@ end)
 
 ---True when what the citizen still owes on unpaid invoices (penalties included, paid parts left out) is above `amount`.
 ---@param amount any invalid or negative counts as 0
-function BillingService.unpaidTotalOver(citizenid: string, amount): boolean
+function BillingApi.unpaidTotalOver(citizenid: string, amount): boolean
     local limit = tonumber(amount) or 0
     if limit ~= limit or limit < 0 then limit = 0 end
     return BillingStore.summary(citizenid).unpaidTotal > limit
@@ -154,7 +156,7 @@ end
 Export("HasUnpaidInvoicesOver", function(citizenid, amount)
     if type(citizenid) == "number" then citizenid = playerOf(citizenid) end
     if type(citizenid) ~= "string" then return false end
-    return BillingService.unpaidTotalOver(citizenid, amount)
+    return BillingApi.unpaidTotalOver(citizenid, amount)
 end)
 
 ---Open invoices of a citizen (pending, unpaid, disputed), newest first. `label` is the first line item, `amount` what is still owed.
@@ -186,14 +188,14 @@ local function GetUnpaidInvoices(citizenid: string): BillingOpenInvoice[]
     return list
 end
 Export("GetUnpaidInvoices", GetUnpaidInvoices)
-BillingService.unpaidInvoices = GetUnpaidInvoices
+BillingApi.unpaidInvoices = GetUnpaidInvoices
 
 ---@param id number|string invoice id or ref
 local function findInvoice(id): BillingInvoice?
     if type(id) == "string" and id:find("^INV%-") then return BillingStore.getByRef(id) end
     return BillingStore.get(tonumber(id) or 0)
 end
-BillingService.findInvoice = findInvoice
+BillingApi.findInvoice = findInvoice
 
 ---Money already paid on an unpaid invoice goes back to the receiver first.
 ---@param id number|string invoice id or ref

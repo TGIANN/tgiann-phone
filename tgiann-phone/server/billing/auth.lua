@@ -1,5 +1,6 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/billing/auth'] = __tlua_m; ---Who may issue invoices and in whose name: the player himself, a job, or an ownable business.
 ;
+;
 
 local BillingAuth = {} __tlua_m.BillingAuth = BillingAuth;
 
@@ -110,7 +111,7 @@ end
 ---a city official for city invoices, or a player who used the printed paper of it a short while ago.
 function BillingAuth.canView(session, invoice)
     if invoice.receiverCitizenid == session.citizenid or invoice.issuerCitizenid == session.citizenid then return true end
-    if BillingService.viewGranted(session.citizenid, invoice.id) then return true end
+    if __tlua['tgiann-phone/server/billing/items'].BillingItems.viewGranted(session.citizenid, invoice.id) then return true end
     if (invoice.status == "disputed" or invoice.dispute) and BillingAuth.isResolver(session) then return true end
     if invoice.senderType == "player" then return invoice.senderId == session.citizenid end
     if invoice.senderType == "city" then return BillingAuth.isOfficial(session) end

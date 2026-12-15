@@ -1,4 +1,6 @@
 ---Business side of billing for jobs and ownable businesses: brand, price list, employee roles, VAT and stats.
+import { BillingHooks } from './hooks'
+
 export local BillingBusiness = {}
 
 local MAX_ROLES = 100
@@ -440,6 +442,6 @@ function BillingBusiness.reviewLogo(senderType: string, senderId: string, approv
     settings.logoPending, settings.logoRejected = nil, not approve
     persist(senderType, senderId, settings)
     BillingService.pushBusinessSenders(senderType, senderId)
-    BillingService.pushBusiness(senderType, senderId, approve and "BILLING_NOTIF_LOGO_APPROVED" or "BILLING_NOTIF_LOGO_REJECTED")
+    BillingHooks.pushBusiness(senderType, senderId, approve and "BILLING_NOTIF_LOGO_APPROVED" or "BILLING_NOTIF_LOGO_REJECTED")
     return true
 end

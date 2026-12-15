@@ -1,6 +1,7 @@
 -- Settings of the built-in apps in the admin panel (data/appSettings.json, every player reads it): Camera, Voice
 -- Recorder, Calendar, Mail, Maps, Clock, Health, money transfers, App Market, Garage and the e-mail codes of social
 -- app accounts. The sections are config.<app> (shared/admin/live.lua), read where they are used.
+local AdminLive = __tlua['tgiann-phone/shared/admin/live'].AdminLive;
 
 local BOOL = { type = "bool" }
 local VOLUME = { type = "number", min = 0, max = 1 }
@@ -192,7 +193,7 @@ PhoneAdmin.files.appSettings = {
     },
 }
 
-PhoneAdmin.live("appSettings")
+AdminLive.live("appSettings")
 
 -- your own map pictures need the {z} {x} {y} spots, else the map stays empty
 AdminPanel.Rule("appSettings", function(record)

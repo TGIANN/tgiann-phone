@@ -2,6 +2,8 @@
 -- InstaPic, Trendy and DarkChat are tgiann-phone-apps apps (InstaFrame, Tiktak, Shade): LbServer.apps forwards them.
 local LbServer = __tlua['tgiann-phone/compat/lb-phone/server'].LbServer;
 local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
+local KiwitterExports = __tlua['tgiann-phone/server/exports/kiwitter'].KiwitterExports;
+local MailExports = __tlua['tgiann-phone/server/exports/mail'].MailExports;
 
 local KIWITTER = "kiwitter"
 
@@ -32,7 +34,7 @@ end
 
 LbServer.export("PostBirdy", function(username, content, attachments, replyTo, hashtags, source)
     if not PhoneApps.isEnabled("kiwitter") then return false end
-    local profile = handleOf(username) and PhoneExports.getKiwitterProfile(username)
+    local profile = handleOf(username) and KiwitterExports.getKiwitterProfile(username)
     if not profile then return false end
     source = tonumber(source)
     if source and not LbServer.runChecks("postBirdy", source, profile.handle, content, attachments) then return false end
@@ -47,7 +49,7 @@ LbServer.export("PostBirdy", function(username, content, attachments, replyTo, h
         end
     end
 
-    local ok, postId = PhoneExports.createKiwitterPost(profile.id, {
+    local ok, postId = KiwitterExports.createKiwitterPost(profile.id, {
         body = body,
         media = attachments,
         parentId = replyTo,
@@ -57,13 +59,13 @@ LbServer.export("PostBirdy", function(username, content, attachments, replyTo, h
 end)
 
 LbServer.export("GetBirdyPost", function(id)
-    local post = PhoneExports.getKiwitterPost(id)
+    local post = KiwitterExports.getKiwitterPost(id)
     return post and toBirdyPost(post) or nil
 end)
 
 LbServer.export("DeleteBirdyAccount", function(username)
     if not handleOf(username) then return false end
-    return (PhoneExports.deleteKiwitterProfile(username)) == true
+    return (KiwitterExports.deleteKiwitterProfile(username)) == true
 end)
 
 ---Result of tgiann-phone-apps for a non-Birdy app, `fallback` without it.
@@ -77,27 +79,27 @@ end
 LbServer.export("ToggleVerified", function(app, username, verified)
     if LbPhoneCompat.toSocialApp(app) ~= KIWITTER then return appsResult("ToggleVerified", false, app, username, verified) == true end
     if not handleOf(username) then return false end
-    return (PhoneExports.setKiwitterVerified(username, verified == true)) == true
+    return (KiwitterExports.setKiwitterVerified(username, verified == true)) == true
 end)
 
 LbServer.export("IsVerified", function(app, username)
     if LbPhoneCompat.toSocialApp(app) ~= KIWITTER then return appsResult("IsVerified", false, app, username) == true end
     if not handleOf(username) then return false end
-    return PhoneExports.isKiwitterVerified(username)
+    return KiwitterExports.isKiwitterVerified(username)
 end)
 
 LbServer.export("GetSocialMediaUsername", function(phoneNumber, app)
-    if type(app) == "string" and app:lower() == "mail" then return PhoneExports.getMailAddress(phoneNumber) end
+    if type(app) == "string" and app:lower() == "mail" then return MailExports.getMailAddress(phoneNumber) end
     if LbPhoneCompat.toSocialApp(app) ~= KIWITTER then return appsResult("GetSocialMediaUsername", false, phoneNumber, app) end
-    return PhoneExports.getKiwitterHandle(phoneNumber) or false
+    return KiwitterExports.getKiwitterHandle(phoneNumber) or false
 end)
 
 LbServer.export("ChangePassword", function(app, username, password, dontLogOut)
     if type(app) == "string" and app:lower() == "mail" then
-        return PhoneExports.changeMailPassword(username, password, dontLogOut)
+        return MailExports.changeMailPassword(username, password, dontLogOut)
     end
     if LbPhoneCompat.toSocialApp(app) == KIWITTER then
-        return (PhoneExports.setKiwitterPassword(handleOf(username) or "", password)) == true
+        return (KiwitterExports.setKiwitterPassword(handleOf(username) or "", password)) == true
     end
     return appsResult("ChangePassword", false, app, username, password, dontLogOut) == true
 end)

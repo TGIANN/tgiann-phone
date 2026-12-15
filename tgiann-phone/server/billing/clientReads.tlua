@@ -2,6 +2,7 @@
 ---Over the call limit a read answers from the player's last real result for the same arguments, or waits for the next window.
 import { BillingAuth } from './auth'
 import { PhoneApps } from '../../shared/apps'
+import { BillingApi } from './exports'
 
 local MAX_CALLS_PER_SECOND = 10
 local MAX_WAIT_MS = 1000
@@ -70,8 +71,10 @@ local function remember(cache: BillingReadCache, key: string, result)
     if #cache.keys > CACHE_SIZE then cache.values[table.remove(cache.keys, 1)] = nil end
 end
 
+export local BillingReads = {}
+
 ---Drops what the reads remember about an invoice: every read of its receiver, and the invoice itself for everyone else.
-function BillingService.dropReadCache(invoice: BillingInvoice)
+function BillingReads.dropReadCache(invoice: BillingInvoice)
     local byId, byRef = INVOICE_CALLBACK .. "|" .. tostring(invoice.id), INVOICE_CALLBACK .. "|" .. tostring(invoice.ref)
     for source, cache in pairs(caches) do
         if cache.citizenid == invoice.receiverCitizenid then
@@ -132,11 +135,11 @@ register("tgiann-phone:billingReadHasUnpaidInvoices", none, noArg, function(view
 end)
 
 register("tgiann-phone:billingReadHasUnpaidInvoicesOver", none, cleanAmount, function(viewer, amount)
-    return BillingService.unpaidTotalOver(viewer.citizenid, amount)
+    return BillingApi.unpaidTotalOver(viewer.citizenid, amount)
 end)
 
 register("tgiann-phone:billingReadUnpaidInvoices", emptyList, noArg, function(viewer)
-    return BillingService.unpaidInvoices(viewer.citizenid)
+    return BillingApi.unpaidInvoices(viewer.citizenid)
 end)
 
 register("tgiann-phone:billingReadReceivedInvoices", emptyList, cleanOffset, function(viewer, offset)
@@ -149,7 +152,7 @@ end)
 
 register(INVOICE_CALLBACK, nothing, cleanId, function(viewer, id)
     if not id then return nil end
-    local invoice = BillingService.findInvoice(id)
+    local invoice = BillingApi.findInvoice(id)
     if not invoice or not BillingAuth.canView(viewer --[[@as PhoneSession]], invoice) then return nil end
     return invoice
 end)

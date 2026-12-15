@@ -1,4 +1,4 @@
-local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/exports/flashlight'] = __tlua_m; local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 
 local HAND_BONE = 57005
 local DRAW_RANGE = 60.0
@@ -80,8 +80,10 @@ OnPlayerLogout(function()
     setPhoneFlashlight(false)
 end)
 
-PhoneExports.setPhoneFlashlight = setPhoneFlashlight
-PhoneExports.isPhoneFlashlightOn = isPhoneFlashlightOn
+local FlashlightExports = {} __tlua_m.FlashlightExports = FlashlightExports;
+
+FlashlightExports.setPhoneFlashlight = setPhoneFlashlight
+FlashlightExports.isPhoneFlashlightOn = isPhoneFlashlightOn
 
 Export("SetPhoneFlashlight", setPhoneFlashlight)
 Export("IsPhoneFlashlightOn", isPhoneFlashlightOn)

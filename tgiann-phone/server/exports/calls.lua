@@ -1,4 +1,4 @@
-local Voicemail = __tlua['tgiann-phone/server/voicemail'].Voicemail;
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/exports/calls'] = __tlua_m; local Voicemail = __tlua['tgiann-phone/server/voicemail'].Voicemail;
 
 local function fixedLineOf(name)
     name = name:lower()
@@ -79,7 +79,9 @@ local function startCall(playerId, target, options)
     if not call then return false, err or "UI_CALL_ERR_UNAVAILABLE" end
     return true, call.id
 end
-PhoneExports.startCall = startCall
+local CallExports = {} __tlua_m.CallExports = CallExports;
+
+CallExports.startCall = startCall
 Export("StartCall", startCall)
 
 ---Live call by id.
@@ -87,7 +89,7 @@ local function getCall(callId)
     local call = Calls.byId[tonumber(callId) or 0]
     return call and toCallInfo(call) or nil
 end
-PhoneExports.getCall = getCall
+CallExports.getCall = getCall
 Export("GetCall", getCall)
 
 ---Whether the player is in a call (ringing included).
@@ -97,7 +99,7 @@ local function isInCall(source)
     if not call then return false end
     return true, call.id
 end
-PhoneExports.isInCall = isInCall
+CallExports.isInCall = isInCall
 Export("IsInCall", isInCall)
 
 ---Ends the player's call like the red button: declines, cancels or hangs up.
@@ -119,6 +121,6 @@ local function endCall(playerId)
     end
     return true
 end
-PhoneExports.endCall = endCall
+CallExports.endCall = endCall
 Export("EndCall", endCall)
 -- built from calls.tlua by cfx-lua-ls

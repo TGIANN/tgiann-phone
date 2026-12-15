@@ -21,7 +21,9 @@ local KEY_SYSTEMS = {
     end,
 }
 
-function Garage.resolveKeySystem(setting?: string): string?
+export local GarageKeySystem = {}
+
+function GarageKeySystem.resolveKeySystem(setting?: string): string?
     setting = setting or "auto"
     if setting == "none" then return nil end
     if setting ~= "auto" then
@@ -35,7 +37,7 @@ function Garage.resolveKeySystem(setting?: string): string?
 end
 
 local function giveKeys(vehicle: number, netId: number)
-    local system = Garage.resolveKeySystem(Garage.config().keys)
+    local system = GarageKeySystem.resolveKeySystem(Garage.config().keys)
     if not system then return end
     local plate = GetVehicleNumberPlateText(vehicle):gsub("^%s+", ""):gsub("%s+$", "")
     KEY_SYSTEMS[system](vehicle, plate, netId)

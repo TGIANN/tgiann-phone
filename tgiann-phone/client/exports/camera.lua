@@ -1,6 +1,7 @@
-local PhoneCamera = __tlua['tgiann-phone/client/camera'].PhoneCamera;
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/exports/camera'] = __tlua_m; local PhoneCamera = __tlua['tgiann-phone/client/camera'].PhoneCamera;
 
 local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
+local AppExports = __tlua['tgiann-phone/client/exports/apps'].AppExports;
 
 ---@return boolean open the phone camera is in use
 local function isPhoneCameraOpen()
@@ -22,7 +23,7 @@ end
 
 ---Leaves the Camera app when it is on screen.
 local function closePhoneCamera()
-    PhoneExports.closePhoneApp("camera", false)
+    AppExports.closePhoneApp("camera", false)
 end
 
 ---Camera of another resource's video call (tgiann-phone-apps calls): the phone's own lens, prop and poses.
@@ -48,12 +49,14 @@ local function saveToPhoneGallery(url)
     return saved ~= nil
 end
 
-PhoneExports.isPhoneCameraOpen = isPhoneCameraOpen
-PhoneExports.isPhoneSelfieCam = isPhoneSelfieCam
-PhoneExports.openPhoneCamera = openPhoneCamera
-PhoneExports.closePhoneCamera = closePhoneCamera
-PhoneExports.saveToPhoneGallery = saveToPhoneGallery
-PhoneExports.setVideoCamera = setVideoCamera
+local CameraExports = {} __tlua_m.CameraExports = CameraExports;
+
+CameraExports.isPhoneCameraOpen = isPhoneCameraOpen
+CameraExports.isPhoneSelfieCam = isPhoneSelfieCam
+CameraExports.openPhoneCamera = openPhoneCamera
+CameraExports.closePhoneCamera = closePhoneCamera
+CameraExports.saveToPhoneGallery = saveToPhoneGallery
+CameraExports.setVideoCamera = setVideoCamera
 
 Export("IsPhoneCameraOpen", isPhoneCameraOpen)
 Export("IsPhoneSelfieCam", isPhoneSelfieCam)

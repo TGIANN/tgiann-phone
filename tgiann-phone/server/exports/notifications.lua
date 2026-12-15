@@ -1,4 +1,4 @@
----Notification for every phone: save = stored for every account (offline ones see it later), otherwise a live banner for online players only.
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/exports/notifications'] = __tlua_m; ---Notification for every phone: save = stored for every account (offline ones see it later), otherwise a live banner for online players only.
 local Notifications = __tlua['tgiann-phone/server/classes/notifications'].Notifications;
 local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
 
@@ -19,6 +19,8 @@ local function addNotificationToEveryone(data, save)
     end
     return true
 end
-PhoneExports.addNotificationToEveryone = addNotificationToEveryone
+local NotificationExports = {} __tlua_m.NotificationExports = NotificationExports;
+
+NotificationExports.addNotificationToEveryone = addNotificationToEveryone
 Export("AddNotificationToEveryone", addNotificationToEveryone)
 -- built from notifications.tlua by cfx-lua-ls

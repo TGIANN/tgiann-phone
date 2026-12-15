@@ -1,4 +1,4 @@
-local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/exports/contacts'] = __tlua_m; local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 
 local digits = PhoneExports.digits
 
@@ -75,10 +75,12 @@ local function removeContact(number)
     return type(result) == "table" and result.ok == true
 end
 
-PhoneExports.getContact = getContact
-PhoneExports.addContact = addContact
-PhoneExports.updateContact = updateContact
-PhoneExports.removeContact = removeContact
+local ContactExports = {} __tlua_m.ContactExports = ContactExports;
+
+ContactExports.getContact = getContact
+ContactExports.addContact = addContact
+ContactExports.updateContact = updateContact
+ContactExports.removeContact = removeContact
 
 Export("GetContact", getContact)
 Export("AddContact", addContact)

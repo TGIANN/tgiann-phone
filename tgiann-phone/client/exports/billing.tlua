@@ -44,12 +44,6 @@ local function getBillingSummary(): BillingSummary
     return { unpaidCount = 0, unpaidTotal = 0, pendingCount = 0, overdueCount = 0, disputedCount = 0 }
 end
 
-PhoneExports.hasUnpaidInvoices = hasUnpaidInvoices
-PhoneExports.hasUnpaidInvoicesOver = hasUnpaidInvoicesOver
-PhoneExports.getUnpaidInvoices = getUnpaidInvoices
-PhoneExports.getReceivedInvoices = getReceivedInvoices
-PhoneExports.getInvoice = getInvoice
-PhoneExports.getBillingSummary = getBillingSummary
 
 Export("HasUnpaidInvoices", hasUnpaidInvoices)
 Export("HasUnpaidInvoicesOver", hasUnpaidInvoicesOver)

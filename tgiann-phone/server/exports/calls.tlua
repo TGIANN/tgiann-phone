@@ -79,7 +79,9 @@ local function startCall(playerId: number|string, target: string|number, options
     if not call then return false, err or "UI_CALL_ERR_UNAVAILABLE" end
     return true, call.id
 end
-PhoneExports.startCall = startCall
+export local CallExports = {}
+
+CallExports.startCall = startCall
 Export("StartCall", startCall)
 
 ---Live call by id.
@@ -87,7 +89,7 @@ local function getCall(callId: number|string): PhoneCallInfo?
     local call = Calls.byId[tonumber(callId) or 0]
     return call and toCallInfo(call) or nil
 end
-PhoneExports.getCall = getCall
+CallExports.getCall = getCall
 Export("GetCall", getCall)
 
 ---Whether the player is in a call (ringing included).
@@ -97,7 +99,7 @@ local function isInCall(source: number)
     if not call then return false end
     return true, call.id
 end
-PhoneExports.isInCall = isInCall
+CallExports.isInCall = isInCall
 Export("IsInCall", isInCall)
 
 ---Ends the player's call like the red button: declines, cancels or hangs up.
@@ -119,5 +121,5 @@ local function endCall(playerId: number|string)
     end
     return true
 end
-PhoneExports.endCall = endCall
+CallExports.endCall = endCall
 Export("EndCall", endCall)

@@ -2,39 +2,41 @@
 -- break: each one returns a safe value and prints one warning per export when config.debug is on.
 -- Replace a stub with a real body here when the matching feature is added to tgiann-phone.
 import { PhoneBattery } from '../../client/battery'
+import { LbPhoneClient } from './client'
+import { CompanyExports } from '../../client/company'
 
-local stub = LbPhoneCompat.stub
+local stub = LbPhoneClient.stub
 
-LbPhoneCompat.export("GetCellTowers", LbPhoneCompat.cellTowers)
+LbPhoneClient.export("GetCellTowers", LbPhoneCompat.cellTowers)
 stub("IsLive", function() return false end)
 
 -- Battery (client/battery.lua, config.battery): with the battery off the phone is always full and never dies
-LbPhoneCompat.export("IsPhoneDead", PhoneBattery.isDead)
-LbPhoneCompat.export("GetBattery", function() return config.battery.active and math.floor(PhoneBattery.level + 0.5) or 100 end)
-LbPhoneCompat.export("IsCharging", function() return PhoneBattery.charging end)
-LbPhoneCompat.export("SetBattery", function(battery: any)
+LbPhoneClient.export("IsPhoneDead", PhoneBattery.isDead)
+LbPhoneClient.export("GetBattery", function() return config.battery.active and math.floor(PhoneBattery.level + 0.5) or 100 end)
+LbPhoneClient.export("IsCharging", function() return PhoneBattery.charging end)
+LbPhoneClient.export("SetBattery", function(battery: any)
     if tonumber(battery) then PhoneBattery.set(tonumber(battery) --[[@as number]], true) end
 end)
-LbPhoneCompat.export("ToggleCharging", function(charging: any) PhoneBattery.setCharging(charging == true) end)
+LbPhoneClient.export("ToggleCharging", function(charging: any) PhoneBattery.setCharging(charging == true) end)
 
 AddEventHandler("tgiann-phone:phoneDied", function()
     if LbPhoneCompat.active then TriggerEvent("lb-phone:phoneDied") end
 end)
 
 -- Companies: fixed lines of configCalls.lua (client/company.lua)
-LbPhoneCompat.export("SendCompanyMessage", PhoneExports.sendCompanyMessage)
-LbPhoneCompat.export("SendCompanyCoords", PhoneExports.sendCompanyCoords)
-LbPhoneCompat.export("GetCompanyCallsStatus", PhoneExports.getCompanyCallsStatus)
-LbPhoneCompat.export("ToggleCompanyCalls", PhoneExports.setCompanyCalls)
+LbPhoneClient.export("SendCompanyMessage", CompanyExports.sendCompanyMessage)
+LbPhoneClient.export("SendCompanyCoords", CompanyExports.sendCompanyCoords)
+LbPhoneClient.export("GetCompanyCallsStatus", CompanyExports.getCompanyCallsStatus)
+LbPhoneClient.export("ToggleCompanyCalls", CompanyExports.setCompanyCalls)
 
 -- Crypto: tgiann-phone-apps Moonshot (coin = its ticker)
-LbPhoneCompat.export("GetCoinValue", function(coin: any)
+LbPhoneClient.export("GetCoinValue", function(coin: any)
     return lib.callback.await("tgiann-phone:lbCrypto", false, "GetCoinValue", coin)
 end)
-LbPhoneCompat.export("GetCryptoWallet", function()
+LbPhoneClient.export("GetCryptoWallet", function()
     return lib.callback.await("tgiann-phone:lbCrypto", false, "GetCryptoWallet") or {}
 end)
-LbPhoneCompat.export("GetOwnedCoin", function(coin: any)
+LbPhoneClient.export("GetOwnedCoin", function(coin: any)
     return lib.callback.await("tgiann-phone:lbCrypto", false, "GetOwnedCoin", coin) or nil
 end)
 

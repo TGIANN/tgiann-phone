@@ -1,4 +1,4 @@
----NUI callbacks of the call system + recents/blocked lists.
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/calls'] = __tlua_m; ---NUI callbacks of the call system + recents/blocked lists.
 local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
 ;
 
@@ -38,10 +38,12 @@ lib.callback.register("tgiann-phone:callDecline", function(source)
     return true
 end)
 
+local CallActions = {} __tlua_m.CallActions = CallActions;
+
 ---The player's phone leaves its call: hang-up button, or the server finding it without signal (server/signal.lua)
 ---@param joinedOnly? boolean leave a phone that is still ringing alone
 ---@return boolean left
-function Calls.leave(source, joinedOnly)
+function CallActions.leave(source, joinedOnly)
     local call = Calls.bySource(source)
     if not call then return false end
     local p = call:participantOf(source)
@@ -64,7 +66,7 @@ function Calls.leave(source, joinedOnly)
 end
 
 lib.callback.register("tgiann-phone:callHangup", function(source)
-    return Calls.leave(source)
+    return CallActions.leave(source)
 end)
 
 lib.callback.register("tgiann-phone:callInvite", function(source, data)

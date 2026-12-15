@@ -1,4 +1,4 @@
----Install state of every app on the player's phone (built-ins, registered custom apps and explicit choices).
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/exports/apps'] = __tlua_m; ---Install state of every app on the player's phone (built-ins, registered custom apps and explicit choices).
 local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
 
 local function getPhoneAppInstalls(source)
@@ -6,7 +6,9 @@ local function getPhoneAppInstalls(source)
     if not session then return {} end
     return AppMarket.getEffectiveInstalls(session.account.id)
 end
-PhoneExports.getPhoneAppInstalls = getPhoneAppInstalls
+local AppExports = {} __tlua_m.AppExports = AppExports;
+
+AppExports.getPhoneAppInstalls = getPhoneAppInstalls
 Export("GetPhoneAppInstalls", getPhoneAppInstalls)
 
 -- App Market entry of an app the calling script adds: its price and whether every phone has it (defaultApp). The
@@ -24,7 +26,7 @@ local function isPhoneAppInstalled(source, appId)
     if not session then return false end
     return AppMarket.isInstalled(session.account.id, id --[[@as string]])
 end
-PhoneExports.isPhoneAppInstalled = isPhoneAppInstalled
+AppExports.isPhoneAppInstalled = isPhoneAppInstalled
 Export("IsPhoneAppInstalled", isPhoneAppInstalled)
 
 ---Installs or removes an app on the player's phone for free (core and non-removable apps can not be removed).
@@ -37,13 +39,13 @@ local function setPhoneAppInstalled(source, appId, installed)
     local ok, err = AppMarket.setInstalled(session.account.id, id, installed == true)
     return ok, err
 end
-PhoneExports.setPhoneAppInstalled = setPhoneAppInstalled
+AppExports.setPhoneAppInstalled = setPhoneAppInstalled
 Export("SetPhoneAppInstalled", setPhoneAppInstalled)
 
 ---Whether the server has the app turned on (admin panel, Apps tab). Custom app ids are always on.
 local function isPhoneAppEnabled(appId)
     return type(appId) == "string" and PhoneApps.isEnabled(appId)
 end
-PhoneExports.isPhoneAppEnabled = isPhoneAppEnabled
+AppExports.isPhoneAppEnabled = isPhoneAppEnabled
 Export("IsPhoneAppEnabled", isPhoneAppEnabled)
 -- built from apps.tlua by cfx-lua-ls

@@ -1,4 +1,6 @@
 ---Company messages and the player's company calls switch (server/company.lua).
+import { CallExports } from './exports/calls'
+import { MenuExports } from './exports/menus'
 
 local companyCalls = true
 
@@ -21,18 +23,20 @@ local function setCompanyCalls(enabled: boolean)
     return companyCalls
 end
 
-PhoneExports.sendCompanyMessage = sendCompanyMessage
-PhoneExports.sendCompanyCoords = sendCompanyCoords
-PhoneExports.setCompanyCalls = setCompanyCalls
-PhoneExports.getCompanyCallsStatus = function() return companyCalls end
+export local CompanyExports = {}
+
+CompanyExports.sendCompanyMessage = sendCompanyMessage
+CompanyExports.sendCompanyCoords = sendCompanyCoords
+CompanyExports.setCompanyCalls = setCompanyCalls
+CompanyExports.getCompanyCallsStatus = function() return companyCalls end
 
 Export("SendCompanyMessage", sendCompanyMessage)
 Export("SendCompanyCoords", sendCompanyCoords)
 Export("ToggleCompanyCalls", setCompanyCalls)
-Export("GetCompanyCallsStatus", PhoneExports.getCompanyCallsStatus)
+Export("GetCompanyCallsStatus", CompanyExports.getCompanyCallsStatus)
 
 AddEventHandler("tgiann-phone:companyCallBack", function(number)
-    if type(number) == "string" then CreateThread(function() PhoneExports.startCall(number) end) end
+    if type(number) == "string" then CreateThread(function() CallExports.startCall(number) end) end
 end)
 
 AddEventHandler("tgiann-phone:companyWaypoint", function(point)
@@ -56,5 +60,5 @@ function Editable.onNotificationClicked(data: PhoneNotificationData)
             onSelect = function() TriggerEvent(button.event, button.data) end,
         }
     end
-    PhoneExports.showPhoneContextMenu({ title = data.title, buttons = list })
+    MenuExports.showPhoneContextMenu({ title = data.title, buttons = list })
 end

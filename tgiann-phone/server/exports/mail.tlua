@@ -33,7 +33,9 @@ local function sendMail(data: PhoneMailInput)
         actions = actions,
     })
 end
-PhoneExports.sendMail = sendMail
+export local MailExports = {}
+
+MailExports.sendMail = sendMail
 Export("SendMail", sendMail)
 
 ---Creates an extra mail account (address or local part, the mail domain is added).
@@ -41,7 +43,7 @@ Export("SendMail", sendMail)
 local function createMailAccount(address: string, password: string)
     return MailService.createAccount(address, password)
 end
-PhoneExports.createMailAccount = createMailAccount
+MailExports.createMailAccount = createMailAccount
 Export("CreateMailAccount", createMailAccount)
 
 ---Mail address the phone behind a number uses (the active one while the phone is online).
@@ -53,7 +55,7 @@ local function getMailAddress(phoneNumber: string|number)
     local address = source and MailService.getAccountForSource(source)
     return address or MailService.getAddressByNumber(number)
 end
-PhoneExports.getMailAddress = getMailAddress
+MailExports.getMailAddress = getMailAddress
 Export("GetMailAddress", getMailAddress)
 
 ---Mail addresses signed in on the phone a player holds, its own phone address first (empty while the phone is off).
@@ -63,7 +65,7 @@ local function getMailAddresses(source: number)
     local session = Sessions.getReady(source)
     return session and MailService.addressesOf(session.account) or {}
 end
-PhoneExports.getMailAddresses = getMailAddresses
+MailExports.getMailAddresses = getMailAddresses
 Export("GetMailAddresses", getMailAddresses)
 
 ---Whether a mailbox with this address exists.
@@ -71,7 +73,7 @@ local function mailAddressExists(address: string): boolean
     local normalized = MailService.normalizeAddress(address)
     return normalized ~= nil and MailService.addressExists(normalized) == true
 end
-PhoneExports.mailAddressExists = mailAddressExists
+MailExports.mailAddressExists = mailAddressExists
 Export("MailAddressExists", mailAddressExists)
 
 ---Deletes a mail from every mailbox.
@@ -81,7 +83,7 @@ local function deleteMail(mailId: number|string)
     if not id then return false end
     return MailService.delete(id) == true
 end
-PhoneExports.deleteMail = deleteMail
+MailExports.deleteMail = deleteMail
 Export("DeleteMail", deleteMail)
 
 ---Changes a mail account password; other phones are signed out unless keepSignedIn.
@@ -89,5 +91,5 @@ Export("DeleteMail", deleteMail)
 local function changeMailPassword(address: string, password: string, keepSignedIn?: boolean)
     return MailService.changePassword(address, password, keepSignedIn) == true
 end
-PhoneExports.changeMailPassword = changeMailPassword
+MailExports.changeMailPassword = changeMailPassword
 Export("ChangeMailPassword", changeMailPassword)

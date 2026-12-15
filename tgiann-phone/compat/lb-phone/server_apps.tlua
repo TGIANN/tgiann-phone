@@ -1,6 +1,11 @@
 -- lb-phone compatibility (server): phone & user, notifications, contacts, wallet, security, mail and messages.
 -- Every export here only translates lb-phone arguments and return values to tgiann-phone's own exports.
 import { LbServer } from './server'
+import { ContactExports } from '../../server/exports/contacts'
+import { MailExports } from '../../server/exports/mail'
+import { MessageExports } from '../../server/exports/messages'
+import { NotificationExports } from '../../server/exports/notifications'
+import { SecurityExports } from '../../server/exports/security'
 
 -- Text of the message SentMoney writes into the Messages app (%s = amount)
 local TEXTS = {
@@ -156,7 +161,7 @@ end)
 
 LbServer.export("NotifyEveryone", function(notify: any, data: any)
     if type(data) ~= "table" then return end
-    PhoneExports.addNotificationToEveryone(toNotification(data), notify == "all")
+    NotificationExports.addNotificationToEveryone(toNotification(data), notify == "all")
 end)
 
 LbServer.export("EmergencyNotification", function(source: any, data: any)
@@ -176,7 +181,7 @@ end)
 LbServer.export("AddContact", function(phoneNumber: any, data: any)
     if type(data) ~= "table" then return false end
     local name = ("%s %s"):format(data.firstname or "", data.lastname or "")
-    local ok = PhoneExports.addContact(phoneNumber, {
+    local ok = ContactExports.addContact(phoneNumber, {
         name = name,
         number = data.number,
         avatarUrl = data.avatar,
@@ -205,11 +210,11 @@ end)
 -- Security
 
 LbServer.export("GetPin", function(phoneNumber: any)
-    return PhoneExports.getPhonePin(phoneNumber)
+    return SecurityExports.getPhonePin(phoneNumber)
 end)
 
 LbServer.export("ResetSecurity", function(phoneNumber: any)
-    PhoneExports.resetPhoneSecurity(phoneNumber)
+    SecurityExports.resetPhoneSecurity(phoneNumber)
 end)
 
 -- Mail
@@ -225,7 +230,7 @@ LbServer.export("SendMail", function(data: any)
             end
         end
     end
-    return PhoneExports.sendMail({
+    return MailExports.sendMail({
         to = data.to,
         from = data.sender,
         subject = data.subject,
@@ -236,17 +241,17 @@ LbServer.export("SendMail", function(data: any)
 end)
 
 LbServer.export("CreateMailAccount", function(address: any, password: any, cb: any)
-    local ok, reason = PhoneExports.createMailAccount(address, password)
+    local ok, reason = MailExports.createMailAccount(address, password)
     LbServer.callback(cb, ok, reason)
     return ok, reason
 end)
 
 LbServer.export("GetEmailAddress", function(phoneNumber: any)
-    return PhoneExports.getMailAddress(phoneNumber)
+    return MailExports.getMailAddress(phoneNumber)
 end)
 
 LbServer.export("DeleteMail", function(id: any)
-    return PhoneExports.deleteMail(id)
+    return MailExports.deleteMail(id)
 end)
 
 AddEventHandler("tgiann-phone:hook:mailSent", function(mail)
@@ -272,7 +277,7 @@ end)
 -- Messages
 
 local function sendMessage(from: any, to: any, message: any, attachments: any, channelId: any): { channelId: number, messageId: number }?
-    local ok, result = PhoneExports.sendSms(from, to, { body = message, media = attachments, conversationId = channelId })
+    local ok, result = MessageExports.sendSms(from, to, { body = message, media = attachments, conversationId = channelId })
     if not ok or type(result) ~= "table" then return nil end
     local sent = result --[[@as PhoneSmsResult]]
     return { channelId = sent.conversationId, messageId = sent.messageId }
@@ -293,7 +298,7 @@ LbServer.export("SendCoords", function(from: any, to: any, coords: any)
     local x = tonumber(coords.x or coords[1])
     local y = tonumber(coords.y or coords[2])
     if not x or not y then return end
-    PhoneExports.sendLocationMessage(from, to, x, y)
+    MessageExports.sendLocationMessage(from, to, x, y)
 end)
 
 AddEventHandler("tgiann-phone:hook:messageSent", function(app, fromAddress, toAddress, message)

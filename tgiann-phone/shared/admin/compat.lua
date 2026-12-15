@@ -1,5 +1,6 @@
 -- Settings for scripts made for other phones (data/compat.json): read only by the server, so players never download
 -- them (the blocked word list stays private).
+local AdminLive = __tlua['tgiann-phone/shared/admin/live'].AdminLive;
 
 PhoneAdmin.files.compat = {
     kind = "settings",
@@ -13,7 +14,7 @@ PhoneAdmin.files.compat = {
     },
 }
 
-PhoneAdmin.live("compat")
+AdminLive.live("compat")
 
 PhoneAdmin.tab(90, {
     id = "compat",

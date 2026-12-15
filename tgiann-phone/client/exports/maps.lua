@@ -20,9 +20,6 @@ local function removeMapPin(id, resource)
     return Maps.removePin(id, resource or cache.resource)
 end
 
-PhoneExports.addMapPin = addMapPin
-PhoneExports.updateMapPin = updateMapPin
-PhoneExports.removeMapPin = removeMapPin
 
 Export("AddMapPin", function(id, data)
     return addMapPin(id, data, GetInvokingResource())

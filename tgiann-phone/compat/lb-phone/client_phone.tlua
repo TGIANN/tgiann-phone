@@ -4,8 +4,10 @@ import { PhoneAnimations } from '../../client/animations'
 import { PhoneCamera } from '../../client/camera'
 
 import { UiUtility } from '../../client/utilty/ui'
+import { LbPhoneClient } from './client'
+import { CameraExports } from '../../client/exports/camera'
 
-local export = LbPhoneCompat.export
+local export = LbPhoneClient.export
 
 export("SetPhonePartiallyVisible", function(amount: any)
     amount = tonumber(amount) or 25
@@ -38,7 +40,7 @@ export("ToggleSelfieCam", function(selfieMode: any)
 end)
 
 export("EnableWalkableCam", function(selfieMode: any)
-    PhoneExports.openPhoneCamera()
+    CameraExports.openPhoneCamera()
     if selfieMode == nil then return end
     CreateThread(function()
         local started = pcall(lib.waitFor, function() return PhoneCamera.active or nil end, nil, 5000)

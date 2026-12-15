@@ -1,4 +1,4 @@
-local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/exports/apps'] = __tlua_m; local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 
 ---@param appId string app id of this phone ("messages", "kiwitter", "gallery"...)
 local function openPhoneApp(appId)
@@ -21,9 +21,11 @@ local function setPhoneAppHidden(appId, hidden)
     UiUtility.sendNuiMessageAsync("lbSetAppHidden", { app = appId, hidden = hidden == true })
 end
 
-PhoneExports.openPhoneApp = openPhoneApp
-PhoneExports.closePhoneApp = closePhoneApp
-PhoneExports.setPhoneAppHidden = setPhoneAppHidden
+local AppExports = {} __tlua_m.AppExports = AppExports;
+
+AppExports.openPhoneApp = openPhoneApp
+AppExports.closePhoneApp = closePhoneApp
+AppExports.setPhoneAppHidden = setPhoneAppHidden
 
 Export("OpenPhoneApp", openPhoneApp)
 Export("ClosePhoneApp", closePhoneApp)

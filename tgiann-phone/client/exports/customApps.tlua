@@ -59,12 +59,14 @@ local function getPhoneApps(): PhoneAppListItem[]
     return list
 end
 
-PhoneExports.addPhoneApp = addPhoneApp
-PhoneExports.removePhoneApp = removePhoneApp
-PhoneExports.sendPhoneAppMessage = sendPhoneAppMessage
-PhoneExports.setPhoneAppInstalled = setPhoneAppInstalled
-PhoneExports.isPhoneAppInstalled = isPhoneAppInstalled
-PhoneExports.getPhoneApps = getPhoneApps
+export local CustomAppExports = {}
+
+CustomAppExports.addPhoneApp = addPhoneApp
+CustomAppExports.removePhoneApp = removePhoneApp
+CustomAppExports.sendPhoneAppMessage = sendPhoneAppMessage
+CustomAppExports.setPhoneAppInstalled = setPhoneAppInstalled
+CustomAppExports.isPhoneAppInstalled = isPhoneAppInstalled
+CustomAppExports.getPhoneApps = getPhoneApps
 
 Export("AddPhoneApp", function(app: any)
     return addPhoneApp(app, GetInvokingResource())

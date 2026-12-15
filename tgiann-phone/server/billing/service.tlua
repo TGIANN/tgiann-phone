@@ -6,6 +6,7 @@ import { Sessions } from '../classes/session'
 
 import { BillingAuth } from './auth'
 import { BillingMoney } from './money'
+import { BillingReads } from './clientReads'
 
 BillingService = {}
 
@@ -71,8 +72,8 @@ local function audience(invoice: BillingInvoice): table<number, PhoneSession>
 end
 
 function BillingService.push(invoice: BillingInvoice)
-    BillingService.dropReadCache(invoice)
-    if invoice.refundedAmount > 0 and not invoice.refunds then invoice.refunds = BillingStore.refundsOf(invoice.id) end
+    BillingReads.dropReadCache(invoice)
+    if invoice.refundedAmount > 0 and not invoice.refunds then invoice.refunds = BillingRefunds.refundsOf(invoice.id) end
     local summary
     for source, session in pairs(audience(invoice)) do
         TriggerClientEvent("tgiann-phone:billingDelta", source, { type = "upsert", invoice = invoice })

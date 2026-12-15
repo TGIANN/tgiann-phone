@@ -1,4 +1,4 @@
----Kiwitter profile by id or handle ("@name" or "name").
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/exports/kiwitter'] = __tlua_m; ---Kiwitter profile by id or handle ("@name" or "name").
 local KiwitterService = __tlua['tgiann-phone/server/kiwitter'].KiwitterService;
 
 ---@param profile number|string profile id or handle
@@ -17,7 +17,9 @@ local function getKiwitterProfile(profile)
         badge = summary.badge,
     }
 end
-PhoneExports.getKiwitterProfile = getKiwitterProfile
+local KiwitterExports = {} __tlua_m.KiwitterExports = KiwitterExports;
+
+KiwitterExports.getKiwitterProfile = getKiwitterProfile
 Export("GetKiwitterProfile", getKiwitterProfile)
 
 ---Posts (or replies, with parentId) as a Kiwitter profile with the same rules as the app.
@@ -41,14 +43,14 @@ local function createKiwitterPost(profile, data)
         quoteId = quoteId,
     })
 end
-PhoneExports.createKiwitterPost = createKiwitterPost
+KiwitterExports.createKiwitterPost = createKiwitterPost
 Export("CreateKiwitterPost", createKiwitterPost)
 
 ---Kiwitter post by id.
 local function getKiwitterPost(postId)
     return SocialPosts.get("kiwitter", tonumber(postId) or 0, nil)
 end
-PhoneExports.getKiwitterPost = getKiwitterPost
+KiwitterExports.getKiwitterPost = getKiwitterPost
 Export("GetKiwitterPost", getKiwitterPost)
 
 ---Deletes a Kiwitter profile like the in-app "Delete account".
@@ -57,7 +59,7 @@ Export("GetKiwitterPost", getKiwitterPost)
 local function deleteKiwitterProfile(profile)
     return KiwitterService.deleteProfile(profile)
 end
-PhoneExports.deleteKiwitterProfile = deleteKiwitterProfile
+KiwitterExports.deleteKiwitterProfile = deleteKiwitterProfile
 Export("DeleteKiwitterProfile", deleteKiwitterProfile)
 
 ---Sets or clears the verified badge of a Kiwitter profile.
@@ -66,7 +68,7 @@ Export("DeleteKiwitterProfile", deleteKiwitterProfile)
 local function setKiwitterVerified(profile, verified)
     return KiwitterService.setVerified(profile, verified == true)
 end
-PhoneExports.setKiwitterVerified = setKiwitterVerified
+KiwitterExports.setKiwitterVerified = setKiwitterVerified
 Export("SetKiwitterVerified", setKiwitterVerified)
 
 ---Whether a Kiwitter profile has the verified badge.
@@ -75,7 +77,7 @@ local function isKiwitterVerified(profile)
     local row = KiwitterService.getProfile(profile)
     return row ~= nil and SocialApp.bool(row.verified)
 end
-PhoneExports.isKiwitterVerified = isKiwitterVerified
+KiwitterExports.isKiwitterVerified = isKiwitterVerified
 Export("IsKiwitterVerified", isKiwitterVerified)
 
 ---Grants a Kiwitter plan for good or for extra days, or takes it back (a bought plan included). Never charged.
@@ -85,7 +87,7 @@ Export("IsKiwitterVerified", isKiwitterVerified)
 local function setKiwitterPlan(profile, plan, mode, days)
     return KiwitterService.setPlan(profile, plan, mode, days)
 end
-PhoneExports.setKiwitterPlan = setKiwitterPlan
+KiwitterExports.setKiwitterPlan = setKiwitterPlan
 Export("SetKiwitterPlan", setKiwitterPlan)
 
 ---State of a Kiwitter plan: held, granted by an admin, bought for good, renewing, end date, grace. nil = unknown profile or plan.
@@ -93,7 +95,7 @@ Export("SetKiwitterPlan", setKiwitterPlan)
 local function getKiwitterPlan(profile, plan)
     return KiwitterService.getPlan(profile, plan)
 end
-PhoneExports.getKiwitterPlan = getKiwitterPlan
+KiwitterExports.getKiwitterPlan = getKiwitterPlan
 Export("GetKiwitterPlan", getKiwitterPlan)
 
 ---Whether a Kiwitter profile holds a plan right now (grace days included).
@@ -102,7 +104,7 @@ local function hasKiwitterPlan(profile, plan)
     local status = KiwitterService.getPlan(profile, plan)
     return status ~= nil and status.on
 end
-PhoneExports.hasKiwitterPlan = hasKiwitterPlan
+KiwitterExports.hasKiwitterPlan = hasKiwitterPlan
 Export("HasKiwitterPlan", hasKiwitterPlan)
 
 ---Grants Kiwitter Premium for good or for extra days, or takes it back. Same as SetKiwitterPlan(profile, "premium", ...).
@@ -111,7 +113,7 @@ Export("HasKiwitterPlan", hasKiwitterPlan)
 local function setKiwitterPremium(profile, mode, days)
     return KiwitterService.setPlan(profile, "premium", mode, days)
 end
-PhoneExports.setKiwitterPremium = setKiwitterPremium
+KiwitterExports.setKiwitterPremium = setKiwitterPremium
 Export("SetKiwitterPremium", setKiwitterPremium)
 
 ---Whether a Kiwitter profile has Premium right now.
@@ -119,7 +121,7 @@ Export("SetKiwitterPremium", setKiwitterPremium)
 local function isKiwitterPremium(profile)
     return hasKiwitterPlan(profile, "premium")
 end
-PhoneExports.isKiwitterPremium = isKiwitterPremium
+KiwitterExports.isKiwitterPremium = isKiwitterPremium
 Export("IsKiwitterPremium", isKiwitterPremium)
 
 ---Turns one badge on or off: "government" and "business" are plain badges, "verified" and "premium" grant or revoke that plan for good.
@@ -131,7 +133,7 @@ local function setKiwitterBadge(profile, badge, on)
     if badge == "verified" or badge == "premium" then return KiwitterService.setPlan(profile, badge, on and "permanent" or "revoke") end
     return false, "UI_SOCIAL_MSG_FAILED"
 end
-PhoneExports.setKiwitterBadge = setKiwitterBadge
+KiwitterExports.setKiwitterBadge = setKiwitterBadge
 Export("SetKiwitterBadge", setKiwitterBadge)
 
 ---Badges a Kiwitter profile holds (government > business > verified > premium) and the one shown next to its name.
@@ -142,7 +144,7 @@ local function getKiwitterBadges(profile)
     local summary = SocialProfiles.toSummary(row)
     return { badges = summary.badges, badge = summary.badge }
 end
-PhoneExports.getKiwitterBadges = getKiwitterBadges
+KiwitterExports.getKiwitterBadges = getKiwitterBadges
 Export("GetKiwitterBadges", getKiwitterBadges)
 
 ---Whether a Kiwitter profile holds one badge.
@@ -155,7 +157,7 @@ local function hasKiwitterBadge(profile, badge)
     end
     return false
 end
-PhoneExports.hasKiwitterBadge = hasKiwitterBadge
+KiwitterExports.hasKiwitterBadge = hasKiwitterBadge
 Export("HasKiwitterBadge", hasKiwitterBadge)
 
 ---What the profile's badges unlock right now: edit window (minutes), post length and images per post (nil = the
@@ -166,7 +168,7 @@ local function getKiwitterPerks(profile)
     if not row then return nil end
     return SocialProfiles.perksOf(row)
 end
-PhoneExports.getKiwitterPerks = getKiwitterPerks
+KiwitterExports.getKiwitterPerks = getKiwitterPerks
 Export("GetKiwitterPerks", getKiwitterPerks)
 
 ---Handle of the Kiwitter profile the phone behind a number is signed into.
@@ -176,7 +178,7 @@ local function getKiwitterHandle(phoneNumber)
     if not number then return nil end
     return KiwitterService.getHandleByNumber(number)
 end
-PhoneExports.getKiwitterHandle = getKiwitterHandle
+KiwitterExports.getKiwitterHandle = getKiwitterHandle
 Export("GetKiwitterHandle", getKiwitterHandle)
 
 ---Sets or clears (nil or "") a Kiwitter profile password; every other phone is signed out of it.
@@ -185,6 +187,6 @@ Export("GetKiwitterHandle", getKiwitterHandle)
 local function setKiwitterPassword(profile, password)
     return KiwitterService.setPassword(profile, password)
 end
-PhoneExports.setKiwitterPassword = setKiwitterPassword
+KiwitterExports.setKiwitterPassword = setKiwitterPassword
 Export("SetKiwitterPassword", setKiwitterPassword)
 -- built from kiwitter.tlua by cfx-lua-ls

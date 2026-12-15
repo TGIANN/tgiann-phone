@@ -1,4 +1,4 @@
----Sends a Messages app text from one number to another (works while either side is offline).
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/exports/messages'] = __tlua_m; ---Sends a Messages app text from one number to another (works while either side is offline).
 ---@return boolean ok, PhoneSmsResult|string resultOrError
 local function sendSms(fromNumber, toNumber, data)
     local from, to = PhoneExports.digits(fromNumber), PhoneExports.digits(toNumber)
@@ -12,7 +12,9 @@ local function sendSms(fromNumber, toNumber, data)
     SmsMessenger.deliver(from, sent)
     return true, { conversationId = sent.conversationId, messageId = sent.id }
 end
-PhoneExports.sendSms = sendSms
+local MessageExports = {} __tlua_m.MessageExports = MessageExports;
+
+MessageExports.sendSms = sendSms
 Export("SendSms", sendSms)
 
 ---Sends a location card (opens in Maps) as a Messages app text (works while either side is offline).
@@ -29,6 +31,6 @@ local function sendLocationMessage(fromNumber, toNumber, x, y, label)
     SmsMessenger.deliver(from, sent)
     return true, { conversationId = sent.conversationId, messageId = sent.id }
 end
-PhoneExports.sendLocationMessage = sendLocationMessage
+MessageExports.sendLocationMessage = sendLocationMessage
 Export("SendLocationMessage", sendLocationMessage)
 -- built from messages.tlua by cfx-lua-ls

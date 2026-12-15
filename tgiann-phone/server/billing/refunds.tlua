@@ -4,7 +4,7 @@ import { BillingMoney } from './money'
 
 export local BillingRefunds = {}
 
-function BillingStore.addRefund(id: number, amount: number, actor: { citizenid?: string, name: string }, reason?: string)
+function BillingRefunds.addRefund(id: number, amount: number, actor: { citizenid?: string, name: string }, reason?: string)
     local time = BillingStore.now()
     MySQL.insert.await("INSERT INTO tgiann_phone_invoice_refunds (invoice_id, amount, actor_citizenid, actor_name, reason, created_at) VALUES (?, ?, NULLIF(?, ''), ?, NULLIF(?, ''), ?)", {
         id, amount, actor.citizenid or "", (actor.name or ""):sub(1, 64), reason or "", time,
@@ -16,7 +16,7 @@ function BillingStore.addRefund(id: number, amount: number, actor: { citizenid?:
     if row.refunded_amount >= paid then BillingStore.transition(id, "refunded", { "paid" }) end
 end
 
-function BillingStore.refundsOf(id: number): BillingRefund[]
+function BillingRefunds.refundsOf(id: number): BillingRefund[]
     local rows = MySQL.query.await("SELECT id, amount, actor_name, reason, created_at FROM tgiann_phone_invoice_refunds WHERE invoice_id = ? ORDER BY created_at, id", { id }) or {}
     local list = {}
     for i = 1, #rows do
@@ -43,7 +43,7 @@ end
 function BillingRefunds.apply(invoice: BillingInvoice, amount: number, actor: { citizenid?: string, name: string }, reason?: string)
     local ok, err = BillingMoney.refund(invoice, amount)
     if not ok then return false, err end
-    BillingStore.addRefund(invoice.id, amount, actor, reason)
+    BillingRefunds.addRefund(invoice.id, amount, actor, reason)
     BillingStore.addEvent(invoice.id, "refunded", actor.citizenid, amount, reason)
     return true
 end
@@ -85,7 +85,7 @@ function BillingRefunds.run(invoiceId: number, amount?: number, actor: { citizen
 end
 
 ---@return table result
-function BillingService.refund(session: PhoneSession, id: any, amount: any, reason: any)
+function BillingRefunds.refund(session: PhoneSession, id: any, amount: any, reason: any)
     local settings = config.billing.refunds
     if not settings or not settings.active then return { ok = false, error = "UI_BILLING_UNAVAILABLE" } end
     local invoice = BillingStore.get(tonumber(id) or 0)

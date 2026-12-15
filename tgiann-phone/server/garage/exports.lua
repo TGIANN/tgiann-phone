@@ -8,7 +8,6 @@ local function getPhoneVehicles(source)
     if not session then return {} end
     return GarageData.toPayload(GarageData.list(session))
 end
-PhoneExports.getPhoneVehicles = getPhoneVehicles
 Export("GetPhoneVehicles", getPhoneVehicles)
 
 ---Where one of the player's vehicles is: live position when it is out, else its garage or impound.
@@ -17,6 +16,5 @@ local function locatePhoneVehicle(source, plate)
     if not normalised or not PhoneExports.sessionOf(source) then return { ok = false, error = "not_found" } end
     return GarageServer.locate(source, normalised)
 end
-PhoneExports.locatePhoneVehicle = locatePhoneVehicle
 Export("LocatePhoneVehicle", locatePhoneVehicle)
 -- built from exports.tlua by cfx-lua-ls

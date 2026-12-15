@@ -4,8 +4,10 @@ local PhoneAnimations = __tlua['tgiann-phone/client/animations'].PhoneAnimations
 local PhoneCamera = __tlua['tgiann-phone/client/camera'].PhoneCamera;
 
 local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
+local LbPhoneClient = __tlua['tgiann-phone/compat/lb-phone/client'].LbPhoneClient;
+local CameraExports = __tlua['tgiann-phone/client/exports/camera'].CameraExports;
 
-local export = LbPhoneCompat.export
+local export = LbPhoneClient.export
 
 export("SetPhonePartiallyVisible", function(amount)
     amount = tonumber(amount) or 25
@@ -38,7 +40,7 @@ export("ToggleSelfieCam", function(selfieMode)
 end)
 
 export("EnableWalkableCam", function(selfieMode)
-    PhoneExports.openPhoneCamera()
+    CameraExports.openPhoneCamera()
     if selfieMode == nil then return end
     CreateThread(function()
         local started = pcall(lib.waitFor, function() return PhoneCamera.active or nil end, nil, 5000)

@@ -3,9 +3,11 @@ import { BillingBusiness } from './business'
 
 import { BillingAuth } from './auth'
 
+export local BillingHooks = {}
+
 ---Sends the Business tab data of one business to every loaded phone that manages it.
 ---@param notifyKey? string lang key sent as a notification to those managers, gets the business label
-function BillingService.pushBusiness(senderType: BillingSenderType, senderId: string, notifyKey)
+function BillingHooks.pushBusiness(senderType: BillingSenderType, senderId: string, notifyKey)
     if senderType == "player" then return end
     local notified = {}
     for source in pairs(BillingService.loaded) do

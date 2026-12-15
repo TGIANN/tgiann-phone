@@ -18,8 +18,10 @@ local function startCall(number, options?: { video?: boolean })
     return true
 end
 
-PhoneExports.isInCall = isInCall
-PhoneExports.startCall = startCall
+export local CallExports = {}
+
+CallExports.isInCall = isInCall
+CallExports.startCall = startCall
 
 Export("IsInCall", isInCall)
 Export("StartCall", startCall)

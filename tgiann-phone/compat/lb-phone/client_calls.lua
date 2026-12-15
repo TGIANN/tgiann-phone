@@ -1,7 +1,9 @@
 -- lb-phone calls (on tgiann-phone's StartCall), callbacks (same wire protocol as lb-phone: "lb-phone:cb:<event>" + "lb-phone:cb:response"),
 -- keybinds and the ox_inventory phone item hook.
+local LbPhoneClient = __tlua['tgiann-phone/compat/lb-phone/client'].LbPhoneClient;
+local CallExports = __tlua['tgiann-phone/client/exports/calls'].CallExports;
 
-local export = LbPhoneCompat.export
+local export = LbPhoneClient.export
 
 local CALLBACK_TIMEOUT_MS = 120000
 
@@ -11,7 +13,7 @@ export("CreateCall", function(options)
     if options.company then
         local line = LbPhoneCompat.fixedLine(options.company)
         if not line then
-            LbPhoneCompat.warn("CreateCall", ("company \"%s\" is not in config.calls.fixedLines"):format(tostring(options.company)))
+            LbPhoneClient.warn("CreateCall", ("company \"%s\" is not in config.calls.fixedLines"):format(tostring(options.company)))
             return
         end
         number = line.number
@@ -20,7 +22,7 @@ export("CreateCall", function(options)
     end
     if not number then return end
     CreateThread(function()
-        PhoneExports.startCall(number, { video = options.videoCall == true })
+        CallExports.startCall(number, { video = options.videoCall == true })
     end)
 end)
 

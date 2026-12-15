@@ -1,6 +1,7 @@
 import { PhoneCamera } from '../camera'
 
 import { UiUtility } from '../utilty/ui'
+import { AppExports } from './apps'
 
 ---@return boolean open the phone camera is in use
 local function isPhoneCameraOpen()
@@ -22,7 +23,7 @@ end
 
 ---Leaves the Camera app when it is on screen.
 local function closePhoneCamera()
-    PhoneExports.closePhoneApp("camera", false)
+    AppExports.closePhoneApp("camera", false)
 end
 
 ---Camera of another resource's video call (tgiann-phone-apps calls): the phone's own lens, prop and poses.
@@ -48,12 +49,14 @@ local function saveToPhoneGallery(url)
     return saved ~= nil
 end
 
-PhoneExports.isPhoneCameraOpen = isPhoneCameraOpen
-PhoneExports.isPhoneSelfieCam = isPhoneSelfieCam
-PhoneExports.openPhoneCamera = openPhoneCamera
-PhoneExports.closePhoneCamera = closePhoneCamera
-PhoneExports.saveToPhoneGallery = saveToPhoneGallery
-PhoneExports.setVideoCamera = setVideoCamera
+export local CameraExports = {}
+
+CameraExports.isPhoneCameraOpen = isPhoneCameraOpen
+CameraExports.isPhoneSelfieCam = isPhoneSelfieCam
+CameraExports.openPhoneCamera = openPhoneCamera
+CameraExports.closePhoneCamera = closePhoneCamera
+CameraExports.saveToPhoneGallery = saveToPhoneGallery
+CameraExports.setVideoCamera = setVideoCamera
 
 Export("IsPhoneCameraOpen", isPhoneCameraOpen)
 Export("IsPhoneSelfieCam", isPhoneSelfieCam)

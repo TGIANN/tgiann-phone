@@ -1,4 +1,6 @@
 -- the panel switch (Billing > Invoices) is read when an esx_billing event arrives, so turning it on or off needs no restart
+local BillingApi = __tlua['tgiann-phone/server/billing/exports'].BillingApi;
+
 if GetResourceState("esx_billing") ~= "missing" then
     print("[tgiann-phone] esx_billing is installed, the billing bridge stays off")
     return
@@ -27,7 +29,7 @@ end
 local function create(sender, issuer, target, label, amount, vat)
     local price = math.floor(tonumber(amount) or 0)
     if price < 1 then return nil end
-    local invoice = BillingService.createInvoice({
+    local invoice = BillingApi.createInvoice({
         sender = sender,
         issuer = issuer,
         target = target,

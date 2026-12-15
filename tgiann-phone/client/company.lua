@@ -1,4 +1,6 @@
----Company messages and the player's company calls switch (server/company.lua).
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/company'] = __tlua_m; ---Company messages and the player's company calls switch (server/company.lua).
+local CallExports = __tlua['tgiann-phone/client/exports/calls'].CallExports;
+local MenuExports = __tlua['tgiann-phone/client/exports/menus'].MenuExports;
 
 local companyCalls = true
 
@@ -21,18 +23,20 @@ local function setCompanyCalls(enabled)
     return companyCalls
 end
 
-PhoneExports.sendCompanyMessage = sendCompanyMessage
-PhoneExports.sendCompanyCoords = sendCompanyCoords
-PhoneExports.setCompanyCalls = setCompanyCalls
-PhoneExports.getCompanyCallsStatus = function() return companyCalls end
+local CompanyExports = {} __tlua_m.CompanyExports = CompanyExports;
+
+CompanyExports.sendCompanyMessage = sendCompanyMessage
+CompanyExports.sendCompanyCoords = sendCompanyCoords
+CompanyExports.setCompanyCalls = setCompanyCalls
+CompanyExports.getCompanyCallsStatus = function() return companyCalls end
 
 Export("SendCompanyMessage", sendCompanyMessage)
 Export("SendCompanyCoords", sendCompanyCoords)
 Export("ToggleCompanyCalls", setCompanyCalls)
-Export("GetCompanyCallsStatus", PhoneExports.getCompanyCallsStatus)
+Export("GetCompanyCallsStatus", CompanyExports.getCompanyCallsStatus)
 
 AddEventHandler("tgiann-phone:companyCallBack", function(number)
-    if type(number) == "string" then CreateThread(function() PhoneExports.startCall(number) end) end
+    if type(number) == "string" then CreateThread(function() CallExports.startCall(number) end) end
 end)
 
 AddEventHandler("tgiann-phone:companyWaypoint", function(point)
@@ -56,6 +60,6 @@ function Editable.onNotificationClicked(data)
             onSelect = function() TriggerEvent(button.event, button.data) end,
         }
     end
-    PhoneExports.showPhoneContextMenu({ title = data.title, buttons = list })
+    MenuExports.showPhoneContextMenu({ title = data.title, buttons = list })
 end
 -- built from company.tlua by cfx-lua-ls

@@ -1,11 +1,13 @@
----Live refreshes that come from outside the app: ownable membership changes and admin logo reviews.
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/billing/hooks'] = __tlua_m; ---Live refreshes that come from outside the app: ownable membership changes and admin logo reviews.
 local BillingBusiness = __tlua['tgiann-phone/server/billing/business'].BillingBusiness;
 
 local BillingAuth = __tlua['tgiann-phone/server/billing/auth'].BillingAuth;
 
+local BillingHooks = {} __tlua_m.BillingHooks = BillingHooks;
+
 ---Sends the Business tab data of one business to every loaded phone that manages it.
 ---@param notifyKey? string lang key sent as a notification to those managers, gets the business label
-function BillingService.pushBusiness(senderType, senderId, notifyKey)
+function BillingHooks.pushBusiness(senderType, senderId, notifyKey)
     if senderType == "player" then return end
     local notified = {}
     for source in pairs(BillingService.loaded) do

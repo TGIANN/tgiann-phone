@@ -1,4 +1,6 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/billing/business'] = __tlua_m; ---Business side of billing for jobs and ownable businesses: brand, price list, employee roles, VAT and stats.
+;
+
 local BillingBusiness = {} __tlua_m.BillingBusiness = BillingBusiness;
 
 local MAX_ROLES = 100
@@ -440,7 +442,7 @@ function BillingBusiness.reviewLogo(senderType, senderId, approve)
     settings.logoPending, settings.logoRejected = nil, not approve
     persist(senderType, senderId, settings)
     BillingService.pushBusinessSenders(senderType, senderId)
-    BillingService.pushBusiness(senderType, senderId, approve and "BILLING_NOTIF_LOGO_APPROVED" or "BILLING_NOTIF_LOGO_REJECTED")
+    __tlua['tgiann-phone/server/billing/hooks'].BillingHooks.pushBusiness(senderType, senderId, approve and "BILLING_NOTIF_LOGO_APPROVED" or "BILLING_NOTIF_LOGO_REJECTED")
     return true
 end
 -- built from business.tlua by cfx-lua-ls

@@ -19,5 +19,7 @@ local function addNotificationToEveryone(data: PhoneNotificationData, save?: boo
     end
     return true
 end
-PhoneExports.addNotificationToEveryone = addNotificationToEveryone
+export local NotificationExports = {}
+
+NotificationExports.addNotificationToEveryone = addNotificationToEveryone
 Export("AddNotificationToEveryone", addNotificationToEveryone)

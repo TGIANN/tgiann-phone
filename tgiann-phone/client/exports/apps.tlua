@@ -21,9 +21,11 @@ local function setPhoneAppHidden(appId: string, hidden)
     UiUtility.sendNuiMessageAsync("lbSetAppHidden", { app = appId, hidden = hidden == true })
 end
 
-PhoneExports.openPhoneApp = openPhoneApp
-PhoneExports.closePhoneApp = closePhoneApp
-PhoneExports.setPhoneAppHidden = setPhoneAppHidden
+export local AppExports = {}
+
+AppExports.openPhoneApp = openPhoneApp
+AppExports.closePhoneApp = closePhoneApp
+AppExports.setPhoneAppHidden = setPhoneAppHidden
 
 Export("OpenPhoneApp", openPhoneApp)
 Export("ClosePhoneApp", closePhoneApp)

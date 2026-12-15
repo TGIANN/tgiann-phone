@@ -80,8 +80,10 @@ OnPlayerLogout(function()
     setPhoneFlashlight(false)
 end)
 
-PhoneExports.setPhoneFlashlight = setPhoneFlashlight
-PhoneExports.isPhoneFlashlightOn = isPhoneFlashlightOn
+export local FlashlightExports = {}
+
+FlashlightExports.setPhoneFlashlight = setPhoneFlashlight
+FlashlightExports.isPhoneFlashlightOn = isPhoneFlashlightOn
 
 Export("SetPhoneFlashlight", setPhoneFlashlight)
 Export("IsPhoneFlashlightOn", isPhoneFlashlightOn)

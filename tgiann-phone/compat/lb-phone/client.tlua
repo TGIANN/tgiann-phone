@@ -7,12 +7,16 @@
 -- Other files in this folder: flashlight, UI exports (notifications, apps, popups, contacts),
 -- calls and callbacks, and safe stubs for features tgiann-phone does not have.
 import { ClientState } from '../../client/main'
+import { CallExports } from '../../client/exports/calls'
+import { CameraExports } from '../../client/exports/camera'
 
 -- LbPhoneCompat comes from shared.lua (app id map, digits); the client state lives on it too (see LbCompatClientState)
-LbPhoneCompat.lbSettingsJson = nil
-LbPhoneCompat.open = false
-LbPhoneCompat.onScreen = false
-LbPhoneCompat.camera = false
+export local LbPhoneClient = {}
+
+LbPhoneClient.lbSettingsJson = nil
+LbPhoneClient.open = false
+LbPhoneClient.onScreen = false
+LbPhoneClient.camera = false
 
 -- Names this phone already exports with its own arguments: only exports["lb-phone"] gets the lb-phone version
 local OWN_EXPORTS = {
@@ -21,7 +25,7 @@ local OWN_EXPORTS = {
 }
 
 ---Registers exports["tgiann-phone"]:<Name>, and exports["lb-phone"]:<Name> (and the camelCase spelling) with the layer on.
-function LbPhoneCompat.export(name: string, fn: function)
+function LbPhoneClient.export(name: string, fn: function)
     if not OWN_EXPORTS[name] then Export(name, fn) end
     if not LbPhoneCompat.active then return end
     local camelName = ("%s%s"):format(name:sub(1, 1):lower(), name:sub(2))
@@ -35,22 +39,22 @@ end
 local warned = {}
 
 ---Prints once per export (config.debug only) when a script uses something tgiann-phone does not have.
-function LbPhoneCompat.warn(name: string, reason?: string)
+function LbPhoneClient.warn(name: string, reason?: string)
     if not config.debug or warned[name] then return end
     warned[name] = true
     print(("^3[tgiann-phone] lb-phone export \"%s\" called by %s: %s^7"):format(name, GetInvokingResource() or "unknown", reason or "not supported by tgiann-phone, safe default returned"))
 end
 
 ---Registers an export that only returns a safe value and warns once.
-function LbPhoneCompat.stub(name: string, fn: function)
-    LbPhoneCompat.export(name, function(...)
-        LbPhoneCompat.warn(name)
+function LbPhoneClient.stub(name: string, fn: function)
+    LbPhoneClient.export(name, function(...)
+        LbPhoneClient.warn(name)
         return fn(...)
     end)
 end
 
 ---Fires "tgiann-phone:<name>" and, with the layer on, "lb-phone:<lbName or name>".
-function LbPhoneCompat.event(name: string, lbName?: string, ...: any)
+function LbPhoneClient.event(name: string, lbName?: string, ...: any)
     TriggerEvent(("tgiann-phone:%s"):format(name), ...)
     if LbPhoneCompat.active then TriggerEvent(("lb-phone:%s"):format(lbName or name), ...) end
 end
@@ -59,7 +63,7 @@ end
 local sentStates = {}
 
 ---Replicated player state bag value lb-phone keeps on the player's own bag, set by the server (compat/lb-phone/server.lua), only with the layer on. Never writes nil.
-function LbPhoneCompat.setState(key: "phoneOpen" | "instapicIsLive" | "phoneLandscape" | "lbPhoneVariation", value: any)
+function LbPhoneClient.setState(key: "phoneOpen" | "instapicIsLive" | "phoneLandscape" | "lbPhoneVariation", value: any)
     if not LbPhoneCompat.active then return end
     if value == nil then value = false end
     local current = sentStates[key]
@@ -69,7 +73,7 @@ function LbPhoneCompat.setState(key: "phoneOpen" | "instapicIsLive" | "phoneLand
     TriggerServerEvent("tgiann-phone:lbCompat:setState", key, value)
 end
 
-local setState = LbPhoneCompat.setState
+local setState = LbPhoneClient.setState
 
 -- AddCheck / RemoveCheck: client checks are "openPhone" and "playNativePhoneSound".
 -- Handlers run in registration order; only an explicit false blocks.
@@ -77,7 +81,7 @@ local checks: LbCompatCheck[] = {}
 local checkSeq = 0
 
 ---@return boolean allowed
-function LbPhoneCompat.runChecks(event: string, ...: any)
+function LbPhoneClient.runChecks(event: string, ...: any)
     for i = 1, #checks do
         local check = checks[i]
         if check.event == event and check.handler(...) == false then return false end
@@ -85,14 +89,14 @@ function LbPhoneCompat.runChecks(event: string, ...: any)
     return true
 end
 
-LbPhoneCompat.export("AddCheck", function(event: any, handler: any)
+LbPhoneClient.export("AddCheck", function(event: any, handler: any)
     if type(event) ~= "string" or not handler then return nil end
     checkSeq += 1
     checks[#checks + 1] = { id = checkSeq, event = event, handler = handler, resource = GetInvokingResource() or cache.resource }
     return checkSeq
 end)
 
-LbPhoneCompat.export("RemoveCheck", function(id: any)
+LbPhoneClient.export("RemoveCheck", function(id: any)
     for i = 1, #checks do
         if checks[i].id == id then
             table.remove(checks, i)
@@ -106,7 +110,7 @@ local baseCanOpenPhone = Editable.canOpenPhone
 
 -- "openPhone" checks block opening on top of Editable.canOpenPhone
 function Editable.canOpenPhone()
-    if not LbPhoneCompat.runChecks("openPhone") then return false end
+    if not LbPhoneClient.runChecks("openPhone") then return false end
     return baseCanOpenPhone()
 end
 
@@ -124,17 +128,17 @@ local function activeLockWallpaper(s): string
 end
 
 ---@param s table settings
-function LbPhoneCompat.streamerMode(s): boolean
+function LbPhoneClient.streamerMode(s): boolean
     return type(s.streamerMode) == "table" and s.streamerMode.on == true
 end
 
 ---tgiann-phone settings in the shape lb-phone scripts read (GetSettings, lb-phone:settingsUpdated).
-function LbPhoneCompat.buildSettings(): table
+function LbPhoneClient.buildSettings(): table
     local s = PhoneExports.getPhoneSettings()
     local volumes = type(s.volumes) == "table" and s.volumes or {}
     return {
         airplaneMode = s.flightMode == true,
-        streamerMode = LbPhoneCompat.streamerMode(s),
+        streamerMode = LbPhoneClient.streamerMode(s),
         doNotDisturb = s.doNotDisturb == true,
         locale = s.language or config.lang,
         name = s.profileName or "",
@@ -168,11 +172,11 @@ function LbPhoneCompat.buildSettings(): table
 end
 
 local function publishSettings()
-    local lbSettings = LbPhoneCompat.buildSettings()
+    local lbSettings = LbPhoneClient.buildSettings()
     local encoded = json.encode(lbSettings)
-    if encoded == LbPhoneCompat.lbSettingsJson then return end
-    LbPhoneCompat.lbSettingsJson = encoded
-    LbPhoneCompat.event("settingsUpdated", nil, lbSettings)
+    if encoded == LbPhoneClient.lbSettingsJson then return end
+    LbPhoneClient.lbSettingsJson = encoded
+    LbPhoneClient.event("settingsUpdated", nil, lbSettings)
 end
 
 AddEventHandler("tgiann-phone:hook:phoneState", function(payload)
@@ -186,22 +190,22 @@ AddEventHandler("tgiann-phone:hook:settingsUpdated", function(patch)
 end)
 
 AddEventHandler("tgiann-phone:hook:visibility", function(isOpen, onScreen)
-    if isOpen ~= LbPhoneCompat.open then
-        LbPhoneCompat.open = isOpen
+    if isOpen ~= LbPhoneClient.open then
+        LbPhoneClient.open = isOpen
         setState("phoneOpen", isOpen)
-        LbPhoneCompat.event("phoneToggled", nil, isOpen)
+        LbPhoneClient.event("phoneToggled", nil, isOpen)
     end
-    if onScreen ~= LbPhoneCompat.onScreen then
-        LbPhoneCompat.onScreen = onScreen
-        LbPhoneCompat.event("setOnScreen", nil, onScreen)
+    if onScreen ~= LbPhoneClient.onScreen then
+        LbPhoneClient.onScreen = onScreen
+        LbPhoneClient.event("setOnScreen", nil, onScreen)
     end
 end)
 
 -- lb-phone hides the game HUD while the camera is up so it does not end up in photos
 AddEventHandler("tgiann-phone:hook:cameraToggled", function(active)
-    if active == LbPhoneCompat.camera then return end
-    LbPhoneCompat.camera = active
-    LbPhoneCompat.event("toggleHud", nil, active)
+    if active == LbPhoneClient.camera then return end
+    LbPhoneClient.camera = active
+    LbPhoneClient.event("toggleHud", nil, active)
 end)
 
 local STATE_KEYS = { "phoneOpen", "instapicIsLive", "phoneLandscape" }
@@ -241,7 +245,7 @@ if LbPhoneCompat.active then
     end)
 end
 
-LbPhoneCompat.export("GetConfig", function()
+LbPhoneClient.export("GetConfig", function()
     return {
         Framework = config.framework,
         EmailDomain = config.emailDomain,
@@ -255,31 +259,31 @@ LbPhoneCompat.export("GetConfig", function()
     }
 end)
 
-LbPhoneCompat.export("FormatNumber", FormatPhoneNumber)
-LbPhoneCompat.export("HasPhoneItem", PhoneExports.hasPhone)
+LbPhoneClient.export("FormatNumber", FormatPhoneNumber)
+LbPhoneClient.export("HasPhoneItem", PhoneExports.hasPhone)
 
-LbPhoneCompat.export("GetEquippedPhoneNumber", function()
+LbPhoneClient.export("GetEquippedPhoneNumber", function()
     return LocalPlayer.state.phoneNumber or PhoneExports.getPhoneNumber()
 end)
 
-LbPhoneCompat.export("ToggleOpen", function(open: any)
+LbPhoneClient.export("ToggleOpen", function(open: any)
     PhoneExports.togglePhone(open)
 end)
 
-LbPhoneCompat.export("IsOpen", PhoneExports.isPhoneOpen)
-LbPhoneCompat.export("IsPhoneOnScreen", PhoneExports.isPhoneOnScreen)
-LbPhoneCompat.export("IsDisabled", PhoneExports.isPhoneDisabled)
-LbPhoneCompat.export("ToggleDisabled", PhoneExports.setPhoneDisabled)
-LbPhoneCompat.export("ReloadPhone", PhoneExports.reloadPhone)
+LbPhoneClient.export("IsOpen", PhoneExports.isPhoneOpen)
+LbPhoneClient.export("IsPhoneOnScreen", PhoneExports.isPhoneOnScreen)
+LbPhoneClient.export("IsDisabled", PhoneExports.isPhoneDisabled)
+LbPhoneClient.export("ToggleDisabled", PhoneExports.setPhoneDisabled)
+LbPhoneClient.export("ReloadPhone", PhoneExports.reloadPhone)
 
 -- tgiann-phone has one phone model: the variation is only stored on the state bag like lb-phone does
-LbPhoneCompat.export("SetPhoneVariation", function(variation: any)
-    LbPhoneCompat.warn("SetPhoneVariation", "phone prop variations are not used by tgiann-phone, only the lbPhoneVariation state bag is set")
+LbPhoneClient.export("SetPhoneVariation", function(variation: any)
+    LbPhoneClient.warn("SetPhoneVariation", "phone prop variations are not used by tgiann-phone, only the lbPhoneVariation state bag is set")
     setState("lbPhoneVariation", tonumber(variation))
 end)
 
-LbPhoneCompat.export("ToggleLandscape", function(landscape: any)
-    LbPhoneCompat.warn("ToggleLandscape", "the phone only turns sideways in the Camera app, only the phoneLandscape state bag is set")
+LbPhoneClient.export("ToggleLandscape", function(landscape: any)
+    LbPhoneClient.warn("ToggleLandscape", "the phone only turns sideways in the Camera app, only the phoneLandscape state bag is set")
     setState("phoneLandscape", landscape == true)
 end)
 
@@ -287,15 +291,15 @@ AddEventHandler("tgiann-phone:hook:landscape", function(landscape)
     setState("phoneLandscape", landscape == true)
 end)
 
-LbPhoneCompat.export("IsCameraOpen", PhoneExports.isPhoneCameraOpen)
-LbPhoneCompat.export("IsWalkingCamEnabled", PhoneExports.isPhoneCameraOpen)
-LbPhoneCompat.export("IsSelfieCam", PhoneExports.isPhoneSelfieCam)
+LbPhoneClient.export("IsCameraOpen", CameraExports.isPhoneCameraOpen)
+LbPhoneClient.export("IsWalkingCamEnabled", CameraExports.isPhoneCameraOpen)
+LbPhoneClient.export("IsSelfieCam", CameraExports.isPhoneSelfieCam)
 
-LbPhoneCompat.export("GetSettings", LbPhoneCompat.buildSettings)
-LbPhoneCompat.export("GetAirplaneMode", PhoneExports.isFlightModeOn)
+LbPhoneClient.export("GetSettings", LbPhoneClient.buildSettings)
+LbPhoneClient.export("GetAirplaneMode", PhoneExports.isFlightModeOn)
 
-LbPhoneCompat.export("GetStreamerMode", function()
-    return LbPhoneCompat.streamerMode(PhoneExports.getPhoneSettings())
+LbPhoneClient.export("GetStreamerMode", function()
+    return LbPhoneClient.streamerMode(PhoneExports.getPhoneSettings())
 end)
 
-LbPhoneCompat.export("IsInCall", PhoneExports.isInCall)
+LbPhoneClient.export("IsInCall", CallExports.isInCall)

@@ -5,6 +5,8 @@ local BillingItems = __tlua['tgiann-phone/server/billing/items'].BillingItems;
 local BillingAuth = __tlua['tgiann-phone/server/billing/auth'].BillingAuth;
 local BillingMoney = __tlua['tgiann-phone/server/billing/money'].BillingMoney;
 local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
+local BillingDisputes = __tlua['tgiann-phone/server/billing/disputes'].BillingDisputes;
+local BillingRefunds = __tlua['tgiann-phone/server/billing/refunds'].BillingRefunds;
 
 local function withSession(source, cb)
     if not PhoneApps.isEnabled("billing") then return { ok = false, error = "UI_BILLING_UNAVAILABLE" } end
@@ -66,7 +68,7 @@ lib.callback.register("tgiann-phone:billingInvoice", function(source, data)
     return withSession(source, function(session)
         local invoice = type(data) == "table" and BillingService.visible(session, data.id) or nil
         if not invoice then return { ok = false, error = "UI_BILLING_MSG_NOT_FOUND" } end
-        invoice.refunds = BillingStore.refundsOf(invoice.id)
+        invoice.refunds = BillingRefunds.refundsOf(invoice.id)
         return { ok = true, invoice = invoice }
     end)
 end)
@@ -182,27 +184,27 @@ end)
 lib.callback.register("tgiann-phone:billingRefund", function(source, data)
     return withSession(source, function(session)
         if type(data) ~= "table" then return { ok = false } end
-        return BillingService.refund(session, data.id, data.amount, data.reason)
+        return BillingRefunds.refund(session, data.id, data.amount, data.reason)
     end)
 end)
 
 lib.callback.register("tgiann-phone:billingDispute", function(source, data)
     return withSession(source, function(session)
         if type(data) ~= "table" then return { ok = false } end
-        return BillingService.dispute(session, data.id, data.reason)
+        return BillingDisputes.dispute(session, data.id, data.reason)
     end)
 end)
 
 lib.callback.register("tgiann-phone:billingResolve", function(source, data)
     return withSession(source, function(session)
         if type(data) ~= "table" then return { ok = false } end
-        return BillingService.resolveDispute(session, data.id, data.resolution, data.note, data.newTotal)
+        return BillingDisputes.resolveDispute(session, data.id, data.resolution, data.note, data.newTotal)
     end)
 end)
 
 lib.callback.register("tgiann-phone:billingDisputes", function(source)
     return withSession(source, function(session)
-        return BillingService.disputes(session)
+        return BillingDisputes.disputes(session)
     end)
 end)
 
@@ -223,7 +225,7 @@ lib.callback.register("tgiann-phone:billingCitizenDebts", function(source, data)
         local citizenid = type(data) == "table" and type(data.citizenid) == "string" and data.citizenid:sub(1, 64) or ""
         if citizenid == "" then return { ok = false, error = "UI_BILLING_MSG_NOT_FOUND" } end
         local invoices = BillingStore.listOpen(citizenid, 50)
-        for i = 1, #invoices do BillingService.grantView(session.citizenid, invoices[i].id, 10) end
+        for i = 1, #invoices do BillingItems.grantView(session.citizenid, invoices[i].id, 10) end
         return { ok = true, summary = BillingStore.summary(citizenid), invoices = invoices }
     end)
 end)

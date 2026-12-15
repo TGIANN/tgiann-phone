@@ -1,4 +1,4 @@
----Sends a mail from a script or an address. `to` can also be a phone number (goes to that phone's email).
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/exports/mail'] = __tlua_m; ---Sends a mail from a script or an address. `to` can also be a phone number (goes to that phone's email).
 local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
 local MailService = __tlua['tgiann-phone/server/mail'].MailService;
 
@@ -33,7 +33,9 @@ local function sendMail(data)
         actions = actions,
     })
 end
-PhoneExports.sendMail = sendMail
+local MailExports = {} __tlua_m.MailExports = MailExports;
+
+MailExports.sendMail = sendMail
 Export("SendMail", sendMail)
 
 ---Creates an extra mail account (address or local part, the mail domain is added).
@@ -41,7 +43,7 @@ Export("SendMail", sendMail)
 local function createMailAccount(address, password)
     return MailService.createAccount(address, password)
 end
-PhoneExports.createMailAccount = createMailAccount
+MailExports.createMailAccount = createMailAccount
 Export("CreateMailAccount", createMailAccount)
 
 ---Mail address the phone behind a number uses (the active one while the phone is online).
@@ -53,7 +55,7 @@ local function getMailAddress(phoneNumber)
     local address = source and MailService.getAccountForSource(source)
     return address or MailService.getAddressByNumber(number)
 end
-PhoneExports.getMailAddress = getMailAddress
+MailExports.getMailAddress = getMailAddress
 Export("GetMailAddress", getMailAddress)
 
 ---Mail addresses signed in on the phone a player holds, its own phone address first (empty while the phone is off).
@@ -63,7 +65,7 @@ local function getMailAddresses(source)
     local session = Sessions.getReady(source)
     return session and MailService.addressesOf(session.account) or {}
 end
-PhoneExports.getMailAddresses = getMailAddresses
+MailExports.getMailAddresses = getMailAddresses
 Export("GetMailAddresses", getMailAddresses)
 
 ---Whether a mailbox with this address exists.
@@ -71,7 +73,7 @@ local function mailAddressExists(address)
     local normalized = MailService.normalizeAddress(address)
     return normalized ~= nil and MailService.addressExists(normalized) == true
 end
-PhoneExports.mailAddressExists = mailAddressExists
+MailExports.mailAddressExists = mailAddressExists
 Export("MailAddressExists", mailAddressExists)
 
 ---Deletes a mail from every mailbox.
@@ -81,7 +83,7 @@ local function deleteMail(mailId)
     if not id then return false end
     return MailService.delete(id) == true
 end
-PhoneExports.deleteMail = deleteMail
+MailExports.deleteMail = deleteMail
 Export("DeleteMail", deleteMail)
 
 ---Changes a mail account password; other phones are signed out unless keepSignedIn.
@@ -89,6 +91,6 @@ Export("DeleteMail", deleteMail)
 local function changeMailPassword(address, password, keepSignedIn)
     return MailService.changePassword(address, password, keepSignedIn) == true
 end
-PhoneExports.changeMailPassword = changeMailPassword
+MailExports.changeMailPassword = changeMailPassword
 Export("ChangeMailPassword", changeMailPassword)
 -- built from mail.tlua by cfx-lua-ls

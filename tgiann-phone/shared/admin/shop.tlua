@@ -1,6 +1,7 @@
 -- Phone store (NPC shop): prices, phones sold, prompt distances and the blip in data/shop.json (config.shop), every
 -- store a record of data/shopLocations.json (config.shopLocations: its name and clerk ped). Read where used, the
 -- clerks and blips are rebuilt on every edit (client/shop.lua).
+import { AdminLive } from './live'
 
 local MONEY = { type = "number", min = 0, max = 10000000, integer = true }
 
@@ -46,7 +47,7 @@ PhoneAdmin.files.shop = {
     },
 }
 
-PhoneAdmin.live("shop")
+AdminLive.live("shop")
 
 PhoneAdmin.files.shopLocations = {
     path = "data/shopLocations.json",

@@ -4,7 +4,7 @@ local BillingMoney = __tlua['tgiann-phone/server/billing/money'].BillingMoney;
 
 local BillingRefunds = {} __tlua_m.BillingRefunds = BillingRefunds;
 
-function BillingStore.addRefund(id, amount, actor, reason)
+function BillingRefunds.addRefund(id, amount, actor, reason)
     local time = BillingStore.now()
     MySQL.insert.await("INSERT INTO tgiann_phone_invoice_refunds (invoice_id, amount, actor_citizenid, actor_name, reason, created_at) VALUES (?, ?, NULLIF(?, ''), ?, NULLIF(?, ''), ?)", {
         id, amount, actor.citizenid or "", (actor.name or ""):sub(1, 64), reason or "", time,
@@ -16,7 +16,7 @@ function BillingStore.addRefund(id, amount, actor, reason)
     if row.refunded_amount >= paid then BillingStore.transition(id, "refunded", { "paid" }) end
 end
 
-function BillingStore.refundsOf(id)
+function BillingRefunds.refundsOf(id)
     local rows = MySQL.query.await("SELECT id, amount, actor_name, reason, created_at FROM tgiann_phone_invoice_refunds WHERE invoice_id = ? ORDER BY created_at, id", { id }) or {}
     local list = {}
     for i = 1, #rows do
@@ -43,7 +43,7 @@ end
 function BillingRefunds.apply(invoice, amount, actor, reason)
     local ok, err = BillingMoney.refund(invoice, amount)
     if not ok then return false, err end
-    BillingStore.addRefund(invoice.id, amount, actor, reason)
+    BillingRefunds.addRefund(invoice.id, amount, actor, reason)
     BillingStore.addEvent(invoice.id, "refunded", actor.citizenid, amount, reason)
     return true
 end
@@ -85,7 +85,7 @@ function BillingRefunds.run(invoiceId, amount, actor, reason)
 end
 
 ---@return table result
-function BillingService.refund(session, id, amount, reason)
+function BillingRefunds.refund(session, id, amount, reason)
     local settings = config.billing.refunds
     if not settings or not settings.active then return { ok = false, error = "UI_BILLING_UNAVAILABLE" } end
     local invoice = BillingStore.get(tonumber(id) or 0)

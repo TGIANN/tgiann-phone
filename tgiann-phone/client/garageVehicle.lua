@@ -1,4 +1,4 @@
----Garage: valet vehicle setup (props, fuel, keys) and remote effects on the entity owner.
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/garageVehicle'] = __tlua_m; ---Garage: valet vehicle setup (props, fuel, keys) and remote effects on the entity owner.
 
 local ENTITY_TIMEOUT = 10000
 local CONTROL_TIMEOUT = 5000
@@ -21,7 +21,9 @@ local KEY_SYSTEMS = {
     end,
 }
 
-function Garage.resolveKeySystem(setting)
+local GarageKeySystem = {} __tlua_m.GarageKeySystem = GarageKeySystem;
+
+function GarageKeySystem.resolveKeySystem(setting)
     setting = setting or "auto"
     if setting == "none" then return nil end
     if setting ~= "auto" then
@@ -35,7 +37,7 @@ function Garage.resolveKeySystem(setting)
 end
 
 local function giveKeys(vehicle, netId)
-    local system = Garage.resolveKeySystem(Garage.config().keys)
+    local system = GarageKeySystem.resolveKeySystem(Garage.config().keys)
     if not system then return end
     local plate = GetVehicleNumberPlateText(vehicle):gsub("^%s+", ""):gsub("%s+$", "")
     KEY_SYSTEMS[system](vehicle, plate, netId)

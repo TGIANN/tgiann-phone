@@ -1,4 +1,4 @@
----Disputes: the receiver pauses an unpaid invoice, the issuer, a business manager or a resolver job settles it.
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/billing/disputes'] = __tlua_m; ---Disputes: the receiver pauses an unpaid invoice, the issuer, a business manager or a resolver job settles it.
 local BillingRefunds = __tlua['tgiann-phone/server/billing/refunds'].BillingRefunds;
 
 local BillingAuth = __tlua['tgiann-phone/server/billing/auth'].BillingAuth;
@@ -7,14 +7,16 @@ local RESOLUTIONS = { rejected = true, reduced = true, cancelled = true }
 local NOTE_MAX = 200
 local LIST_MAX = 50
 
-function BillingStore.openDispute(id, reason)
+local BillingDisputes = {} __tlua_m.BillingDisputes = BillingDisputes;
+
+function BillingDisputes.openDispute(id, reason)
     local time = BillingStore.now()
     return (MySQL.update.await("UPDATE tgiann_phone_invoices SET status = 'disputed', dispute_reason = ?, disputed_at = ?, updated_at = ? WHERE id = ? AND status = 'unpaid' AND dispute_reason IS NULL", {
         reason, time, time, id,
     }) or 0) == 1
 end
 
-function BillingStore.closeDispute(id, resolution, note, resolverCitizenid, resolverName)
+function BillingDisputes.closeDispute(id, resolution, note, resolverCitizenid, resolverName)
     local time = BillingStore.now()
     MySQL.update.await("UPDATE tgiann_phone_invoices SET dispute_resolution = ?, dispute_note = NULLIF(?, ''), dispute_resolved_at = ?, dispute_resolver_citizenid = ?, dispute_resolver_name = ?, updated_at = ? WHERE id = ?", {
         resolution, note or "", time, resolverCitizenid, resolverName:sub(1, 64), time, id,
@@ -22,7 +24,7 @@ function BillingStore.closeDispute(id, resolution, note, resolverCitizenid, reso
 end
 
 ---Lowers the total of an invoice, VAT and commission scale with it; open parts shrink from the last one.
-function BillingStore.reduceTotal(invoice, newTotal)
+function BillingDisputes.reduceTotal(invoice, newTotal)
     local total = invoice.total
     local vat = total > 0 and math.floor(invoice.vat * newTotal / total) or 0
     local commission = total > 0 and math.floor(invoice.commission * newTotal / total) or 0
@@ -45,13 +47,13 @@ function BillingStore.reduceTotal(invoice, newTotal)
     end
 end
 
-function BillingStore.openDisputes()
+function BillingDisputes.openDisputes()
     local rows = MySQL.query.await("SELECT * FROM tgiann_phone_invoices WHERE status = 'disputed' ORDER BY disputed_at DESC LIMIT ?", { LIST_MAX }) or {}
     return BillingStore.hydrate(rows)
 end
 
 ---@return table result
-function BillingService.dispute(session, id, reason)
+function BillingDisputes.dispute(session, id, reason)
     local settings = config.billing.disputes
     if not settings or not settings.active then return { ok = false, error = "UI_BILLING_UNAVAILABLE" } end
     local text = BillingRefunds.cleanText(reason, settings.reasonMax or NOTE_MAX)
@@ -63,7 +65,7 @@ function BillingService.dispute(session, id, reason)
         BillingService.unlock(invoiceId)
         return { ok = false, error = "UI_BILLING_MSG_NOT_FOUND" }
     end
-    local opened = invoice.status == "unpaid" and not invoice.dispute and BillingStore.openDispute(invoiceId, text)
+    local opened = invoice.status == "unpaid" and not invoice.dispute and BillingDisputes.openDispute(invoiceId, text)
     BillingService.unlock(invoiceId)
     if not opened then return { ok = false, error = "UI_BILLING_MSG_NOT_DISPUTABLE" } end
     BillingStore.addEvent(invoiceId, "disputed", session.citizenid, nil, text)
@@ -89,7 +91,7 @@ local function settle(session, invoice, resolution, newTotal)
     if resolution == "reduced" then
         local paid = invoice.paidAmount
         if not newTotal or newTotal < paid or newTotal >= invoice.total then return false, "UI_BILLING_MSG_RESOLVE_INVALID" end
-        BillingStore.reduceTotal(invoice, newTotal)
+        BillingDisputes.reduceTotal(invoice, newTotal)
         if newTotal + invoice.penalty <= paid then
             if BillingStore.transition(invoice.id, "paid", { "disputed" }) then
                 local fresh = BillingStore.get(invoice.id)
@@ -111,7 +113,7 @@ local function settle(session, invoice, resolution, newTotal)
 end
 
 ---@return table result
-function BillingService.resolveDispute(session, id, resolution, note, newTotal)
+function BillingDisputes.resolveDispute(session, id, resolution, note, newTotal)
     if not RESOLUTIONS[resolution] then return { ok = false, error = "UI_BILLING_MSG_RESOLVE_INVALID" } end
     local total = tonumber(newTotal)
     if resolution == "reduced" and (not total or total ~= math.floor(total)) then return { ok = false, error = "UI_BILLING_MSG_RESOLVE_INVALID" } end
@@ -129,7 +131,7 @@ function BillingService.resolveDispute(session, id, resolution, note, newTotal)
         return { ok = false, error = "UI_BILLING_MSG_NOT_PENDING" }
     end
     local ok, err = settle(session, invoice, resolution, total and math.floor(total) or nil)
-    if ok then BillingStore.closeDispute(invoiceId, resolution, cleanNote, session.citizenid, tgiLib.getCharacterName(session.xPlayer)) end
+    if ok then BillingDisputes.closeDispute(invoiceId, resolution, cleanNote, session.citizenid, tgiLib.getCharacterName(session.xPlayer)) end
     BillingService.unlock(invoiceId)
     if not ok then return { ok = false, error = err } end
     BillingStore.addEvent(invoiceId, "resolved", session.citizenid, resolution == "reduced" and total or nil, resolution)
@@ -147,8 +149,8 @@ function BillingService.resolveDispute(session, id, resolution, note, newTotal)
 end
 
 ---@return table result
-function BillingService.disputes(session)
+function BillingDisputes.disputes(session)
     if not BillingAuth.isResolver(session) then return { ok = false, error = "UI_BILLING_MSG_NOT_ALLOWED" } end
-    return { ok = true, invoices = BillingStore.openDisputes() }
+    return { ok = true, invoices = BillingDisputes.openDisputes() }
 end
 -- built from disputes.tlua by cfx-lua-ls

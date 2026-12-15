@@ -1,5 +1,6 @@
 ---Who may issue invoices and in whose name: the player himself, a job, or an ownable business.
 import { BillingBusiness } from './business'
+import { BillingItems } from './items'
 
 export local BillingAuth = {}
 
@@ -110,7 +111,7 @@ end
 ---a city official for city invoices, or a player who used the printed paper of it a short while ago.
 function BillingAuth.canView(session: PhoneSession, invoice: BillingInvoice): boolean
     if invoice.receiverCitizenid == session.citizenid or invoice.issuerCitizenid == session.citizenid then return true end
-    if BillingService.viewGranted(session.citizenid, invoice.id) then return true end
+    if BillingItems.viewGranted(session.citizenid, invoice.id) then return true end
     if (invoice.status == "disputed" or invoice.dispute) and BillingAuth.isResolver(session) then return true end
     if invoice.senderType == "player" then return invoice.senderId == session.citizenid end
     if invoice.senderType == "city" then return BillingAuth.isOfficial(session) end

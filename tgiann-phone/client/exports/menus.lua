@@ -1,4 +1,4 @@
-local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/exports/menus'] = __tlua_m; local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 
 local MAX_BUTTONS = 8
 local MAX_INPUTS = 3
@@ -120,10 +120,12 @@ RegisterNuiCallback("lbContextMenuResult", function(data, cb)
     pressButton(current.buttons, data.index)
 end)
 
-PhoneExports.showPhonePopUp = showPhonePopUp
-PhoneExports.closePhonePopUp = closePhonePopUp
-PhoneExports.showPhoneContextMenu = showPhoneContextMenu
-PhoneExports.closePhoneContextMenu = closePhoneContextMenu
+local MenuExports = {} __tlua_m.MenuExports = MenuExports;
+
+MenuExports.showPhonePopUp = showPhonePopUp
+MenuExports.closePhonePopUp = closePhonePopUp
+MenuExports.showPhoneContextMenu = showPhoneContextMenu
+MenuExports.closePhoneContextMenu = closePhoneContextMenu
 
 Export("ShowPhonePopUp", showPhonePopUp)
 Export("ClosePhonePopUp", closePhonePopUp)

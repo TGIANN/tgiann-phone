@@ -1,7 +1,8 @@
----Read-only billing data about the calling player for the client exports. The identity always comes from the source.
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/billing/clientReads'] = __tlua_m; ---Read-only billing data about the calling player for the client exports. The identity always comes from the source.
 ---Over the call limit a read answers from the player's last real result for the same arguments, or waits for the next window.
 local BillingAuth = __tlua['tgiann-phone/server/billing/auth'].BillingAuth;
 local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
+;
 
 local MAX_CALLS_PER_SECOND = 10
 local MAX_WAIT_MS = 1000
@@ -70,8 +71,10 @@ local function remember(cache, key, result)
     if #cache.keys > CACHE_SIZE then cache.values[table.remove(cache.keys, 1)] = nil end
 end
 
+local BillingReads = {} __tlua_m.BillingReads = BillingReads;
+
 ---Drops what the reads remember about an invoice: every read of its receiver, and the invoice itself for everyone else.
-function BillingService.dropReadCache(invoice)
+function BillingReads.dropReadCache(invoice)
     local byId, byRef = INVOICE_CALLBACK .. "|" .. tostring(invoice.id), INVOICE_CALLBACK .. "|" .. tostring(invoice.ref)
     for source, cache in pairs(caches) do
         if cache.citizenid == invoice.receiverCitizenid then
@@ -132,11 +135,11 @@ register("tgiann-phone:billingReadHasUnpaidInvoices", none, noArg, function(view
 end)
 
 register("tgiann-phone:billingReadHasUnpaidInvoicesOver", none, cleanAmount, function(viewer, amount)
-    return BillingService.unpaidTotalOver(viewer.citizenid, amount)
+    return __tlua['tgiann-phone/server/billing/exports'].BillingApi.unpaidTotalOver(viewer.citizenid, amount)
 end)
 
 register("tgiann-phone:billingReadUnpaidInvoices", emptyList, noArg, function(viewer)
-    return BillingService.unpaidInvoices(viewer.citizenid)
+    return __tlua['tgiann-phone/server/billing/exports'].BillingApi.unpaidInvoices(viewer.citizenid)
 end)
 
 register("tgiann-phone:billingReadReceivedInvoices", emptyList, cleanOffset, function(viewer, offset)
@@ -149,7 +152,7 @@ end)
 
 register(INVOICE_CALLBACK, nothing, cleanId, function(viewer, id)
     if not id then return nil end
-    local invoice = BillingService.findInvoice(id)
+    local invoice = __tlua['tgiann-phone/server/billing/exports'].BillingApi.findInvoice(id)
     if not invoice or not BillingAuth.canView(viewer --[[@as PhoneSession]], invoice) then return nil end
     return invoice
 end)
