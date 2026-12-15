@@ -29,7 +29,7 @@ local function startTalkThread()
     CreateThread(function()
         local last = false
         while currentCall and currentCall.status == "active" do
-            local talking = NetworkIsPlayerTalking(cache.playerId)
+            local talking = NetworkIsPlayerTalking(cache.playerId) == 1
             if talking ~= last then
                 last = talking
                 TriggerServerEvent("tgiann-phone:callTalking", talking)
