@@ -6,6 +6,8 @@
 -- This file: shared helpers, lb-phone events and state bags, phone/settings exports.
 -- Other files in this folder: flashlight, UI exports (notifications, apps, popups, contacts),
 -- calls and callbacks, and safe stubs for features tgiann-phone does not have.
+import { LbPhoneCompat } from './shared'
+
 import { ClientState } from '../../client/main'
 import { CallExports } from '../../client/exports/calls'
 import { CameraExports } from '../../client/exports/camera'

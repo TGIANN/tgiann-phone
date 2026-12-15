@@ -4,6 +4,8 @@ local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/callVoice'
 ---extra ears of its seat (they hear the remote side) and, with
 ---speakerBidirectional, extra voices of it (the remote side hears them).
 ---Every bystander belongs to at most one speaker phone: the nearest one.
+local Calls = __tlua['tgiann-phone/server/classes/call'].Calls;
+
 local CallVoice = {} __tlua_m.CallVoice = CallVoice;
 
 local TICK_MS = 500

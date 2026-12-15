@@ -1,5 +1,5 @@
----Garage: NUI bridge to the garage callbacks, valet spawn point and model labels.
-Garage = {}
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/garage'] = __tlua_m; ---Garage: NUI bridge to the garage callbacks, valet spawn point and model labels.
+local Garage = {} __tlua_m.Garage = Garage;
 
 local CALLBACKS = {
     "garageList", "garageLocate", "garageValetQuote", "garageValet", "garageRemote",

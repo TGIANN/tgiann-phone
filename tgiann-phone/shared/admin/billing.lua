@@ -1,6 +1,7 @@
 -- Billing in the phone admin panel: who may send invoices, VAT, due dates and collection, disputes, city taxes,
 -- invoice limits and the paper / POS items (data/billing.json, server only), and the business logos waiting for an
 -- admin (database rows, billingLogos). server/admin/billing.lua turns the file into config.billing.
+local PhoneAdmin = __tlua['tgiann-phone/shared/admin/main'].PhoneAdmin;
 
 local JOB = { type = "name", max = 40, pattern = "^[%w_%-]+$", err = "UI_ADMIN_BILLING_ERR_JOB" }
 local VAT = { type = "number", min = 0, max = 100, optional = true }

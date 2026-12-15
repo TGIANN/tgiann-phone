@@ -1,4 +1,6 @@
 ---NUI callbacks of the call system + recents/blocked lists.
+import { Calls } from './classes/call'
+
 import { Sessions } from './classes/session'
 import { Voicemail } from './voicemail'
 

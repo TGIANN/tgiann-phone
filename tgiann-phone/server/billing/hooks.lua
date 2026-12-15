@@ -1,4 +1,6 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/billing/hooks'] = __tlua_m; ---Live refreshes that come from outside the app: ownable membership changes and admin logo reviews.
+local BillingService = __tlua['tgiann-phone/server/billing/service'].BillingService;
+
 local BillingBusiness = __tlua['tgiann-phone/server/billing/business'].BillingBusiness;
 
 local BillingAuth = __tlua['tgiann-phone/server/billing/auth'].BillingAuth;

@@ -1,5 +1,8 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/billing/pos'] = __tlua_m; ---POS terminal: business staff pick a nearby player to charge, the customer confirms on a phone banner.
 ---The invoice is created unpaid first, so a declined or ignored request still leaves it on the customer's phone.
+local BillingService = __tlua['tgiann-phone/server/billing/service'].BillingService;
+local BillingStore = __tlua['tgiann-phone/server/billing/store'].BillingStore;
+
 local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
 
 local BillingAuth = __tlua['tgiann-phone/server/billing/auth'].BillingAuth;

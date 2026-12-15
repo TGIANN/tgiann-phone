@@ -1,5 +1,7 @@
 ---The phone's native Messages app: a Messenger instance addressed by phone
 ---numbers. Live messages reach every open phone answering to the number.
+import { Calls } from './classes/call'
+
 import { Sessions } from './classes/session'
 import { LineInbox } from './lineInbox'
 import { PhoneMoney } from './payments'

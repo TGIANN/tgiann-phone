@@ -1,4 +1,5 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/shared/admin/live'] = __tlua_m; -- The Phone resource's settings files that stand in for config tables (@tgiann-phone-lib/adminPanel/live.lua).
+local PhoneAdmin = __tlua['tgiann-phone/shared/admin/main'].PhoneAdmin;
 
 local AdminLive = {} __tlua_m.AdminLive = AdminLive;
 

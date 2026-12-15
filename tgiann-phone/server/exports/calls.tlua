@@ -1,3 +1,5 @@
+import { Calls } from '../classes/call'
+
 import { Voicemail } from '../voicemail'
 
 local function fixedLineOf(name: string): PhoneFixedLine?

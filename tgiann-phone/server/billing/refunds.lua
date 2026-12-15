@@ -1,4 +1,7 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/billing/refunds'] = __tlua_m; ---Refunds: money of a paid invoice sent back to the receiver, in full or in parts.
+local BillingService = __tlua['tgiann-phone/server/billing/service'].BillingService;
+local BillingStore = __tlua['tgiann-phone/server/billing/store'].BillingStore;
+
 local BillingAuth = __tlua['tgiann-phone/server/billing/auth'].BillingAuth;
 local BillingMoney = __tlua['tgiann-phone/server/billing/money'].BillingMoney;
 

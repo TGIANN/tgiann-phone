@@ -1,5 +1,8 @@
 ---Billing settings of the phone admin panel (data/billing.json) turned into config.billing, which the billing code reads
 ---at every use. Built from the shipped defaults at load, so code running before the data file is read sees real values.
+import { BillingStore } from '../billing/store'
+import { PhoneAdmin } from '../../shared/admin/main'
+
 import { BillingBusiness } from '../billing/business'
 import { BillingItems } from '../billing/items'
 import { BillingPos } from '../billing/pos'

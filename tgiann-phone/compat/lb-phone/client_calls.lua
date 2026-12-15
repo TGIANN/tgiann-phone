@@ -1,5 +1,7 @@
 -- lb-phone calls (on tgiann-phone's StartCall), callbacks (same wire protocol as lb-phone: "lb-phone:cb:<event>" + "lb-phone:cb:response"),
 -- keybinds and the ox_inventory phone item hook.
+local LbPhoneCompat = __tlua['tgiann-phone/compat/lb-phone/shared'].LbPhoneCompat;
+
 local LbPhoneClient = __tlua['tgiann-phone/compat/lb-phone/client'].LbPhoneClient;
 local CallExports = __tlua['tgiann-phone/client/exports/calls'].CallExports;
 

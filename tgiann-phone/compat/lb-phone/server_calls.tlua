@@ -1,6 +1,8 @@
 -- lb-phone compatibility (server): calls. CreateCall / GetCall / EndCall / IsInCall, the call events
 -- (lb-phone:newCall, lb-phone:callAnswered, lb-phone:callEnded) and the call state bags
 -- (onCallWith, callAnswered, mutedCall, otherMutedCall, speakerphone).
+import { LbPhoneCompat } from './shared'
+
 import { LbServer } from './server'
 import { CallExports } from '../../server/exports/calls'
 

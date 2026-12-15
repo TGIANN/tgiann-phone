@@ -1,6 +1,8 @@
 -- lb-phone exports that show something on the phone: notifications, apps, popups,
 -- context menus, contacts, Birdy (Kiwitter) posts and gallery saves.
 -- Each one maps lb-phone arguments onto tgiann-phone's own client exports (PhoneExports).
+local LbPhoneCompat = __tlua['tgiann-phone/compat/lb-phone/shared'].LbPhoneCompat;
+
 local CustomApps = __tlua['tgiann-phone/client/customApps'].CustomApps;
 local LbPhoneClient = __tlua['tgiann-phone/compat/lb-phone/client'].LbPhoneClient;
 local AppExports = __tlua['tgiann-phone/client/exports/apps'].AppExports;

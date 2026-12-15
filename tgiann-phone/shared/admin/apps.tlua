@@ -1,5 +1,7 @@
 -- Built-in apps (data/apps.json): which ones the server turns off and which ones new phones do not get on the home
 -- screen. Read where an app is used (PhoneApps.isEnabled), so an edit works at once; the UI gets the new lists.
+import { PhoneAdmin } from './main'
+
 import { PhoneApps } from '../apps'
 import { AdminLive } from './live'
 

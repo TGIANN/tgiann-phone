@@ -1,11 +1,11 @@
--- Phone admin panel (/phoneadmin, tgiann-lib admin lib). Each topic file adds its data files and tabs here, then
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/shared/admin/main'] = __tlua_m; -- Phone admin panel (/phoneadmin, tgiann-lib admin lib). Each topic file adds its data files and tabs here, then
 -- shared/admin/define.lua hands them to AdminPanel.Define. tgiann-phone-apps and tgiann-phone-lib show their tabs in
 -- the same panel (their schema has host = "tgiann-phone").
 ---@class PhoneAdminSchemaParts
 ---@field files table<string, table>
 ---@field tabs { order: number, tab: table }[]
 ---@field options table<string, { value: any, label: string }[]> option lists of checklist fields (source "options:<key>")
-PhoneAdmin = { files = {}, tabs = {}, options = {} }
+local PhoneAdmin = { files = {}, tabs = {}, options = {} } __tlua_m.PhoneAdmin = PhoneAdmin;
 
 ---@param order number place in the sidebar, smaller first
 function PhoneAdmin.tab(order, tab)

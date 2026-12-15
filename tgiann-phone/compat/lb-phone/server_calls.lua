@@ -1,6 +1,8 @@
 -- lb-phone compatibility (server): calls. CreateCall / GetCall / EndCall / IsInCall, the call events
 -- (lb-phone:newCall, lb-phone:callAnswered, lb-phone:callEnded) and the call state bags
 -- (onCallWith, callAnswered, mutedCall, otherMutedCall, speakerphone).
+local LbPhoneCompat = __tlua['tgiann-phone/compat/lb-phone/shared'].LbPhoneCompat;
+
 local LbServer = __tlua['tgiann-phone/compat/lb-phone/server'].LbServer;
 local CallExports = __tlua['tgiann-phone/server/exports/calls'].CallExports;
 

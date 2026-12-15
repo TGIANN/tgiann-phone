@@ -11,7 +11,10 @@ OnLanguageChange(function(lang)
 end)
 
 local ClientState = {
-    uiLoaded = false
+    uiLoaded = false,
+    -- an invoice paper / POS screen is open (client/billingItems.lua)
+    paperOpen = false,
+    posOpen = false,
 } __tlua_m.ClientState = ClientState;
 
 ---Every job line (its label names the number in calls and messages); pinned ones lead the contacts list.

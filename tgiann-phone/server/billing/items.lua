@@ -1,4 +1,6 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/billing/items'] = __tlua_m; ---Printed invoices: issuers hand out a paper item, whoever uses it may open the invoice on the phone for a while.
+local BillingStore = __tlua['tgiann-phone/server/billing/store'].BillingStore;
+
 local BillingAuth = __tlua['tgiann-phone/server/billing/auth'].BillingAuth;
 local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
 ;

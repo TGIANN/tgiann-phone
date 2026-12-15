@@ -1,5 +1,7 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/billing/clientReads'] = __tlua_m; ---Read-only billing data about the calling player for the client exports. The identity always comes from the source.
 ---Over the call limit a read answers from the player's last real result for the same arguments, or waits for the next window.
+local BillingStore = __tlua['tgiann-phone/server/billing/store'].BillingStore;
+
 local BillingAuth = __tlua['tgiann-phone/server/billing/auth'].BillingAuth;
 local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
 ;

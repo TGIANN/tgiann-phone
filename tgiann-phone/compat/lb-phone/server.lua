@@ -4,6 +4,7 @@ local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/compat/lb-phone/s
 -- server_apps.lua (phone, notifications, contacts, messages, mail), server_calls.lua (calls),
 -- server_social.lua (Birdy = Kiwitter), server_stubs.lua (apps this phone does not have yet).
 -- Turn it off with config.compat.lbPhone = false (configs/config.lua).
+local LbPhoneCompat = __tlua['tgiann-phone/compat/lb-phone/shared'].LbPhoneCompat;
 
 -- tgiann-phone-apps fires lb-phone events for its apps only while this is true
 Export("LbCompatActive", function()

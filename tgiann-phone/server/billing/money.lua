@@ -1,4 +1,6 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/billing/money'] = __tlua_m; ---Invoice money: tgiann-bank accounts while the bank runs, framework money otherwise.
+local BillingStore = __tlua['tgiann-phone/server/billing/store'].BillingStore;
+
 local BillingMoney = {} __tlua_m.BillingMoney = BillingMoney;
 
 local BANK = "tgiann-bank"

@@ -1,8 +1,8 @@
--- lb-phone named API: every lb-phone export and event also exists on this phone (exports["tgiann-phone"]:Name,
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/compat/lb-phone/shared'] = __tlua_m; -- lb-phone named API: every lb-phone export and event also exists on this phone (exports["tgiann-phone"]:Name,
 -- "tgiann-phone:<event>"). With config.compat.lbPhone on, the same calls answer as exports["lb-phone"] too and the
 -- lb-phone events and state bags fire as well.
 
-LbPhoneCompat = {}
+local LbPhoneCompat = {} __tlua_m.LbPhoneCompat = LbPhoneCompat;
 LbPhoneCompat.active = config.compat ~= nil and config.compat.lbPhone == true
 
 -- lb-phone app ids (lowercased) -> this phone's app ids. Apps missing here keep their lowercased lb-phone id.

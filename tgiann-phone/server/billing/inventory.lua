@@ -1,5 +1,7 @@
 ---Billing item picker: the player's inventory with labels, images and tgiann-food-jobs packet contents.
 ---Labels and images come from tgiann-lib (tgiLib.itemName, shared/items.lua), so every inventory works the same.
+;
+
 local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
 
 local BillingInventory = {}
@@ -66,7 +68,7 @@ end
 
 lib.callback.register("tgiann-phone:billingInventory", function(source)
     if not PhoneApps.isEnabled("billing") then return {} end
-    local session = BillingService.readySession(source)
+    local session = __tlua['tgiann-phone/server/billing/service'].BillingService.readySession(source)
     if not session then return {} end
     return BillingInventory.list(session.xPlayer)
 end)

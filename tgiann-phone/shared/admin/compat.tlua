@@ -1,5 +1,7 @@
 -- Settings for scripts made for other phones (data/compat.json): read only by the server, so players never download
 -- them (the blocked word list stays private).
+import { PhoneAdmin } from './main'
+
 import { AdminLive } from './live'
 
 PhoneAdmin.files.compat = {

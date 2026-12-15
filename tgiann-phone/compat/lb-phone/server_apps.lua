@@ -1,5 +1,7 @@
 -- lb-phone compatibility (server): phone & user, notifications, contacts, wallet, security, mail and messages.
 -- Every export here only translates lb-phone arguments and return values to tgiann-phone's own exports.
+local LbPhoneCompat = __tlua['tgiann-phone/compat/lb-phone/shared'].LbPhoneCompat;
+
 local LbServer = __tlua['tgiann-phone/compat/lb-phone/server'].LbServer;
 local ContactExports = __tlua['tgiann-phone/server/exports/contacts'].ContactExports;
 local MailExports = __tlua['tgiann-phone/server/exports/mail'].MailExports;

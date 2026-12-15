@@ -1,4 +1,6 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/kiwitter'] = __tlua_m; ---Kiwitter social app on the social core. The snapshot is sent once per session, deltas keep it fresh.
+local BillingStore = __tlua['tgiann-phone/server/billing/store'].BillingStore;
+
 local Notifications = __tlua['tgiann-phone/server/classes/notifications'].Notifications;
 local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
 

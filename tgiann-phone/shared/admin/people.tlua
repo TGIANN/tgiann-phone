@@ -1,6 +1,7 @@
 -- People in the phone admin panel: find a character by name, citizen id, phone number, account e-mail or @handle and
 -- manage their numbers and phone accounts. Database rows read one page at a time (store = "remote",
 -- server/admin/people.lua); nothing here is edited by hand, every change is a button.
+import { PhoneAdmin } from './main'
 
 PhoneAdmin.files.people = {
     store = "remote",

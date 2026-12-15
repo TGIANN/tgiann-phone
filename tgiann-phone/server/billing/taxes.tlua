@@ -1,4 +1,7 @@
 ---City taxes: every active tax bills each phone owner once per period, multiplied by what he owns.
+import { BillingService } from './service'
+import { BillingStore } from './store'
+
 import { PhoneApps } from '../../shared/apps'
 
 config.billing.city = config.billing.city or { label = "City Hall", officials = {}, taxes = {} }

@@ -32,7 +32,7 @@ import { NumberUtility } from '../utilty/number'
 PhoneCall = Class("PhoneCall")
 
 ---Registry of live calls.
-Calls = {
+export local Calls = {
     ---@type table<number, PhoneCall>
     byId = {},
     ---@type table<string, number> number → call id (a number sits in one call at a time)

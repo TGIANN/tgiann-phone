@@ -1,4 +1,7 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/billing/exports'] = __tlua_m; ---Billing exports for other scripts. Script calls skip the in-app permission checks: the caller decides.
+local BillingService = __tlua['tgiann-phone/server/billing/service'].BillingService;
+local BillingStore = __tlua['tgiann-phone/server/billing/store'].BillingStore;
+
 local BillingBusiness = __tlua['tgiann-phone/server/billing/business'].BillingBusiness;
 local BillingRefunds = __tlua['tgiann-phone/server/billing/refunds'].BillingRefunds;
 local BillingTaxes = __tlua['tgiann-phone/server/billing/taxes'].BillingTaxes;

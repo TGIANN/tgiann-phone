@@ -1,5 +1,7 @@
----Invoice lifecycle: create, accept, decline, pay, cancel. Every change is pushed to the phones
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/billing/service'] = __tlua_m; ---Invoice lifecycle: create, accept, decline, pay, cancel. Every change is pushed to the phones
 ---involved as a delta and announced with a phone notification.
+local BillingStore = __tlua['tgiann-phone/server/billing/store'].BillingStore;
+
 local BillingBusiness = __tlua['tgiann-phone/server/billing/business'].BillingBusiness;
 ;
 local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
@@ -8,7 +10,7 @@ local BillingAuth = __tlua['tgiann-phone/server/billing/auth'].BillingAuth;
 local BillingMoney = __tlua['tgiann-phone/server/billing/money'].BillingMoney;
 ;
 
-BillingService = {}
+local BillingService = {} __tlua_m.BillingService = BillingService;
 
 ---@type table<number, boolean> sources that loaded the billing snapshot
 local loaded = {}

@@ -1,5 +1,8 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/billing/business'] = __tlua_m; ---Business side of billing for jobs and ownable businesses: brand, price list, employee roles, VAT and stats.
 ;
+local BillingStore = __tlua['tgiann-phone/server/billing/store'].BillingStore;
+
+;
 
 local BillingBusiness = {} __tlua_m.BillingBusiness = BillingBusiness;
 
@@ -441,7 +444,7 @@ function BillingBusiness.reviewLogo(senderType, senderId, approve)
     if approve then settings.logo = settings.logoPending end
     settings.logoPending, settings.logoRejected = nil, not approve
     persist(senderType, senderId, settings)
-    BillingService.pushBusinessSenders(senderType, senderId)
+    __tlua['tgiann-phone/server/billing/service'].BillingService.pushBusinessSenders(senderType, senderId)
     __tlua['tgiann-phone/server/billing/hooks'].BillingHooks.pushBusiness(senderType, senderId, approve and "BILLING_NOTIF_LOGO_APPROVED" or "BILLING_NOTIF_LOGO_REJECTED")
     return true
 end

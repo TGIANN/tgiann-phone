@@ -1,6 +1,8 @@
 -- Settings of the built-in apps in the admin panel (data/appSettings.json, every player reads it): Camera, Voice
 -- Recorder, Calendar, Mail, Maps, Clock, Health, money transfers, App Market, Garage and the e-mail codes of social
 -- app accounts. The sections are config.<app> (shared/admin/live.lua), read where they are used.
+local PhoneAdmin = __tlua['tgiann-phone/shared/admin/main'].PhoneAdmin;
+
 local AdminLive = __tlua['tgiann-phone/shared/admin/live'].AdminLive;
 
 local BOOL = { type = "bool" }

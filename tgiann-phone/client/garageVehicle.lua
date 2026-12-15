@@ -1,4 +1,5 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/garageVehicle'] = __tlua_m; ---Garage: valet vehicle setup (props, fuel, keys) and remote effects on the entity owner.
+local Garage = __tlua['tgiann-phone/client/garage'].Garage;
 
 local ENTITY_TIMEOUT = 10000
 local CONTROL_TIMEOUT = 5000

@@ -1,3 +1,5 @@
+import { Calls } from './classes/call'
+
 import { Sessions } from './classes/session'
 
 local MAX_GALLERY_ITEMS = 200

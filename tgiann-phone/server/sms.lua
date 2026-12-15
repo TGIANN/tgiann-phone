@@ -1,5 +1,7 @@
 ---The phone's native Messages app: a Messenger instance addressed by phone
 ---numbers. Live messages reach every open phone answering to the number.
+local Calls = __tlua['tgiann-phone/server/classes/call'].Calls;
+
 local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
 ;
 local PhoneMoney = __tlua['tgiann-phone/server/payments'].PhoneMoney;

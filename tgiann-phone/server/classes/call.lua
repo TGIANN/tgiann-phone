@@ -1,4 +1,4 @@
----One phone call: 1-on-1 or group, addressed by phone numbers. Audio is the
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/classes/call'] = __tlua_m; ---One phone call: 1-on-1 or group, addressed by phone numbers. Audio is the
 ---phone's own (server/callVoice.lua + client/voice.lua on the Mumble
 ---natives): every state change rebuilds who hears whom. Fixed lines
 ---(config.calls.fixedLines) ring every online phone of a job, the first
@@ -32,13 +32,13 @@ local NumberUtility = __tlua['tgiann-phone/server/utilty/number'].NumberUtility;
 PhoneCall = Class("PhoneCall")
 
 ---Registry of live calls.
-Calls = {
+local Calls = {
     ---@type table<number, PhoneCall>
     byId = {},
     ---@type table<string, number> number → call id (a number sits in one call at a time)
     byNumber = {},
     nextId = 0,
-}
+} __tlua_m.Calls = Calls;
 
 local function now() return os.time() * 1000 end
 

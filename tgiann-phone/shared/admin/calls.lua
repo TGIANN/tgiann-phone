@@ -1,6 +1,8 @@
 -- Calls in the admin panel (data/calls.json, every player reads it): ringing, call sounds, call audio, voicemail,
 -- call recording and video calls. The sections are config.calls / config.videoCalls (shared/admin/live.lua);
 -- config.calls.keys stays in configs/apps/configCalls.lua (key binds are registered once at start).
+local PhoneAdmin = __tlua['tgiann-phone/shared/admin/main'].PhoneAdmin;
+
 local AdminLive = __tlua['tgiann-phone/shared/admin/live'].AdminLive;
 
 local BOOL = { type = "bool" }

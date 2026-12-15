@@ -2,6 +2,8 @@ local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/lineInbox'
 ---address. Job members read and answer those chats in the Messages app's line tab ("smsline"), acting as the
 ---line: every reply goes out from the line number. The caller is masked by the line's revealName / revealNumber:
 ---members only ever see a label, replies go by conversation id.
+local Calls = __tlua['tgiann-phone/server/classes/call'].Calls;
+
 local Notifications = __tlua['tgiann-phone/server/classes/notifications'].Notifications;
 local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
 local SignalStore = __tlua['tgiann-phone/server/signal'].SignalStore;

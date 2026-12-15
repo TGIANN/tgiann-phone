@@ -1,4 +1,6 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/calls'] = __tlua_m; ---NUI callbacks of the call system + recents/blocked lists.
+local Calls = __tlua['tgiann-phone/server/classes/call'].Calls;
+
 local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
 ;
 

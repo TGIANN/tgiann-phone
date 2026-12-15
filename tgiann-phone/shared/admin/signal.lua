@@ -2,6 +2,7 @@
 -- every player as snapshot + deltas and client/signal.lua measures the bars from them. The map editor is a page of
 -- this resource's UI (ui ?adminEmbed=signal) inside the tab; it edits through the "signal" action
 -- (client/signal.lua -> server/signal.lua), never through panel patches. The settings are plain panel fields.
+local PhoneAdmin = __tlua['tgiann-phone/shared/admin/main'].PhoneAdmin;
 
 local COORD = { type = "number", min = -20000, max = 20000 }
 local HEIGHT = { type = "number", min = -1000, max = 3000 }

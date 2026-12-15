@@ -2,6 +2,7 @@
 -- bind off and registers a new one named after the key: its default key applies to every player, a player's own key
 -- from the GTA settings stays with the old bind. The shipped key (the panel's default) keeps the bind's old name, so
 -- while the panel keeps it, players keep the key they picked. Binds are made once the panel's values are loaded.
+local PhoneAdmin = __tlua['tgiann-phone/shared/admin/main'].PhoneAdmin;
 
 ---@type table<string, CKeybind> id -> the bind in use
 local binds = {}

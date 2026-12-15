@@ -1,6 +1,8 @@
 -- lb-phone features tgiann-phone does not have. Every export still exists so calling scripts never
 -- break: each one returns a safe value and prints one warning per export when config.debug is on.
 -- Replace a stub with a real body here when the matching feature is added to tgiann-phone.
+import { LbPhoneCompat } from './shared'
+
 import { PhoneBattery } from '../../client/battery'
 import { LbPhoneClient } from './client'
 import { CompanyExports } from '../../client/company'

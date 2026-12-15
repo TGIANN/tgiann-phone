@@ -5,7 +5,7 @@
 ---@field files table<string, table>
 ---@field tabs { order: number, tab: table }[]
 ---@field options table<string, { value: any, label: string }[]> option lists of checklist fields (source "options:<key>")
-PhoneAdmin = { files = {}, tabs = {}, options = {} }
+export local PhoneAdmin = { files = {}, tabs = {}, options = {} }
 
 ---@param order number place in the sidebar, smaller first
 function PhoneAdmin.tab(order, tab: table)

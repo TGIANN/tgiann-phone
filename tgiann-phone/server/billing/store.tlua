@@ -1,5 +1,5 @@
 ---Billing persistence: invoices, their line items, the event log and offline payouts.
-BillingStore = {}
+export local BillingStore = {}
 
 local PAGE_SIZE = 30
 BillingStore.PAGE_SIZE = PAGE_SIZE

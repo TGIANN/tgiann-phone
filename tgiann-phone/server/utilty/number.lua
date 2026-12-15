@@ -1,4 +1,6 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/utilty/number'] = __tlua_m; ;
+
+;
 ;
 ;
 
@@ -14,7 +16,7 @@ end
 ---Whether digits can be a phone number: a job line (911...) of any length, else from the admin panel's shortest
 ---number length up to 15 digits
 function NumberUtility.isNumber(digits)
-    return (#digits >= config.numberMinLength and #digits <= MAX_LENGTH) or Calls.fixedLine(digits) ~= nil
+    return (#digits >= config.numberMinLength and #digits <= MAX_LENGTH) or __tlua['tgiann-phone/server/classes/call'].Calls.fixedLine(digits) ~= nil
 end
 
 local function fromRow(row)
@@ -144,13 +146,13 @@ local RANDOM_TRIES = 5
 
 ---A call or a voicemail recording still uses the number
 local function numberInUse(account, number)
-    if Calls.byNumber[number] then return true end
-    for _, call in pairs(Calls.byId) do
+    if __tlua['tgiann-phone/server/classes/call'].Calls.byNumber[number] then return true end
+    for _, call in pairs(__tlua['tgiann-phone/server/classes/call'].Calls.byId) do
         if call.voicemail and call.voicemail["for"] == number then return true end
     end
     local inCall = false
     __tlua['tgiann-phone/server/classes/session'].Sessions.forEachOfAccount(account.id, function(session)
-        if Calls.bySource(session.source) then inCall = true end
+        if __tlua['tgiann-phone/server/classes/call'].Calls.bySource(session.source) then inCall = true end
     end)
     return inCall
 end
@@ -162,7 +164,7 @@ local function claimNumber(old, wanted)
         if not wanted:match("^%d+$") or not NumberUtility.isNumber(wanted) then return nil, "UI_ADMIN_PEOPLE_ERR_NUMBER_FORMAT" end
         if wanted == old then return nil, "UI_ADMIN_PEOPLE_ERR_NUMBER_SAME" end
         -- a job line, an account or any chat already answers to it
-        if Calls.fixedLine(wanted) or SmsMessenger.hasAddress(wanted)
+        if __tlua['tgiann-phone/server/classes/call'].Calls.fixedLine(wanted) or SmsMessenger.hasAddress(wanted)
             or MySQL.scalar.await("SELECT 1 FROM tgiann_phone_accounts WHERE phone_number = ? OR sim_number = ? LIMIT 1", { wanted, wanted }) then
             return nil, "UI_ADMIN_PEOPLE_ERR_NUMBER_TAKEN"
         end

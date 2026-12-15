@@ -6,6 +6,8 @@ local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/compat/lb-phone/c
 -- This file: shared helpers, lb-phone events and state bags, phone/settings exports.
 -- Other files in this folder: flashlight, UI exports (notifications, apps, popups, contacts),
 -- calls and callbacks, and safe stubs for features tgiann-phone does not have.
+local LbPhoneCompat = __tlua['tgiann-phone/compat/lb-phone/shared'].LbPhoneCompat;
+
 local ClientState = __tlua['tgiann-phone/client/main'].ClientState;
 local CallExports = __tlua['tgiann-phone/client/exports/calls'].CallExports;
 local CameraExports = __tlua['tgiann-phone/client/exports/camera'].CameraExports;

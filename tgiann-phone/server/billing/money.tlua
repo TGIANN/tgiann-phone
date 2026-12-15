@@ -1,4 +1,6 @@
 ---Invoice money: tgiann-bank accounts while the bank runs, framework money otherwise.
+import { BillingStore } from './store'
+
 export local BillingMoney = {}
 
 local BANK = "tgiann-bank"

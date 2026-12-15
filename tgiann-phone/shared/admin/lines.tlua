@@ -1,5 +1,6 @@
 -- Job lines (911, 311...): every record of data/fixedLines.json is one line, its key the dialed number. They fill
 -- config.calls.fixedLines (read where used: call routing, the contacts pin, company and line messages, lb-phone compat).
+import { PhoneAdmin } from './main'
 
 local JOB = { type = "name", max = 40, pattern = "^[%w_%-]+$", err = "UI_ADMIN_LINES_ERR_JOB" }
 

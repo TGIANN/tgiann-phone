@@ -1,6 +1,7 @@
 -- Kiwitter in the phone admin panel: app limits, the Premium and verified badge sale, what every badge unlocks
 -- (data/kiwitter.json, server only, server/admin/kiwitter.lua) and the moderation tabs of tgiann-phone-lib (reports,
 -- closed reports, accounts with Premium and badges).
+local PhoneAdmin = __tlua['tgiann-phone/shared/admin/main'].PhoneAdmin;
 
 local function int(min, max) return { type = "number", min = min, max = max, integer = true } end
 

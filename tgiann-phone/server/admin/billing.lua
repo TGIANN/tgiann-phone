@@ -1,6 +1,9 @@
 ---Billing settings of the phone admin panel (data/billing.json) turned into config.billing, which the billing code reads
 ---at every use. Built from the shipped defaults at load, so code running before the data file is read sees real values.
 ;
+local PhoneAdmin = __tlua['tgiann-phone/shared/admin/main'].PhoneAdmin;
+
+;
 ;
 ;
 ;
@@ -94,9 +97,9 @@ end
 
 ---@return table<string, table> notice lines of the Treasury card
 local function treasuryNotices()
-    local totals = BillingStore.ledgerTotals()
+    local totals = __tlua['tgiann-phone/server/billing/store'].BillingStore.ledgerTotals()
     return {
-        balance = { text = "UI_ADMIN_BILLING_TREASURY_BALANCE", args = { moneyText(BillingStore.treasuryBalance()) }, tone = "info" },
+        balance = { text = "UI_ADMIN_BILLING_TREASURY_BALANCE", args = { moneyText(__tlua['tgiann-phone/server/billing/store'].BillingStore.treasuryBalance()) }, tone = "info" },
         vat = { text = "UI_ADMIN_BILLING_TREASURY_VAT_LINE", args = { moneyText(totals.vat) }, tone = "info" },
         tax = { text = "UI_ADMIN_BILLING_TREASURY_TAX_LINE", args = { moneyText(totals.tax) }, tone = "info" },
         commission = { text = "UI_ADMIN_BILLING_TREASURY_COMMISSION_LINE", args = { moneyText(totals.commission) }, tone = "info" },

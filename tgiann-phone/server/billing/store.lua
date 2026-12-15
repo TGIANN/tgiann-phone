@@ -1,5 +1,5 @@
----Billing persistence: invoices, their line items, the event log and offline payouts.
-BillingStore = {}
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/billing/store'] = __tlua_m; ---Billing persistence: invoices, their line items, the event log and offline payouts.
+local BillingStore = {} __tlua_m.BillingStore = BillingStore;
 
 local PAGE_SIZE = 30
 BillingStore.PAGE_SIZE = PAGE_SIZE

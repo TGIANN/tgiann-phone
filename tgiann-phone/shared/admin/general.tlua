@@ -1,5 +1,7 @@
 -- Phone settings in the admin panel (data/phone.json, every player reads it): each section is the config table of
 -- the same name (shared/admin/live.lua), so the code reads config.tDrop etc. as before.
+import { PhoneAdmin } from './main'
+
 import { AdminLive } from './live'
 
 local KEY = { type = "name", max = 24, pattern = "^[%w_]+$", err = "UI_ADMIN_ERR_KEY" }

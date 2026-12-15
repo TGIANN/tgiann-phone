@@ -1,6 +1,8 @@
 -- Phone in hand in the admin panel (data/animations.json, every player reads it): the phone prop, the GTA
 -- "cellphone@" animation sets, the poses of every phone state and when the phone leaves the hand. The section is
 -- config.animations (shared/admin/live.lua), read by client/animations.lua.
+local PhoneAdmin = __tlua['tgiann-phone/shared/admin/main'].PhoneAdmin;
+
 local AdminLive = __tlua['tgiann-phone/shared/admin/live'].AdminLive;
 
 local BOOL = { type = "bool" }

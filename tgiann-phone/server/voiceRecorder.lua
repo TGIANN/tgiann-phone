@@ -1,6 +1,8 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/voiceRecorder'] = __tlua_m; ---Voice Recorder app: a Mumble tap through tgiann-voice-lib captures the phone
 ---owner and everyone around them; the file lands on the recording client for
 ---the upload and the hosted url is kept per account.
+local Calls = __tlua['tgiann-phone/server/classes/call'].Calls;
+
 local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
 
 local PAGE_SIZE = 40

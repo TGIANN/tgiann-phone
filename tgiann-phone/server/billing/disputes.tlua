@@ -1,4 +1,7 @@
 ---Disputes: the receiver pauses an unpaid invoice, the issuer, a business manager or a resolver job settles it.
+import { BillingService } from './service'
+import { BillingStore } from './store'
+
 import { BillingRefunds } from './refunds'
 
 import { BillingAuth } from './auth'
