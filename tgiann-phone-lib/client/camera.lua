@@ -1,4 +1,4 @@
-local MIN_FOV, MAX_FOV, DEFAULT_FOV = 25.0, 70.0, 55.0
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/client/camera'] = __tlua_m; local MIN_FOV, MAX_FOV, DEFAULT_FOV = 25.0, 70.0, 55.0
 local MIN_PITCH, MAX_PITCH = -70.0, 70.0
 local LOOK_HEADING_PER_PX, LOOK_PITCH_PER_PX = 0.25, 0.3
 local FRONT_AIM_SCALE = 0.3
@@ -496,10 +496,10 @@ exports("CameraAnchor", function(entity)
 end)
 
 ---The lens tool of the admin panel holds its preview phone as the anchor (false lets go).
-function PhoneLibCameraLockAnchor(entity)
+local function PhoneLibCameraLockAnchor(entity)
     lockedAnchor = entity
     cam.anchor = entity
-end
+end __tlua_m.PhoneLibCameraLockAnchor = PhoneLibCameraLockAnchor;
 
 ---@param on boolean
 exports("CameraMouseLook", function(on)

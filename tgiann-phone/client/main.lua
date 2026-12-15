@@ -1,4 +1,7 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/main'] = __tlua_m; ;
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/main'] = __tlua_m; local OnPhoneKeybinds, SetPhoneKeybind, ShippedPhoneKey = __tlua['tgiann-phone/client/utilty/keybinds'].OnPhoneKeybinds, __tlua['tgiann-phone/client/utilty/keybinds'].SetPhoneKeybind, __tlua['tgiann-phone/client/utilty/keybinds'].ShippedPhoneKey;
+local DebugLog = __tlua['tgiann-phone/shared/main'].DebugLog;
+
+;
 
 local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;

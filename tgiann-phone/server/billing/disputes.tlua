@@ -1,4 +1,6 @@
 ---Disputes: the receiver pauses an unpaid invoice, the issuer, a business manager or a resolver job settles it.
+import { FormatMoney } from '../../shared/main'
+
 import { BillingService } from './service'
 import { BillingStore } from './store'
 

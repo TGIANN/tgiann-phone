@@ -1,5 +1,11 @@
 -- lb-phone compatibility (server): phone & user, notifications, contacts, wallet, security, mail and messages.
 -- Every export here only translates lb-phone arguments and return values to tgiann-phone's own exports.
+import { IsImageUrlAllowed } from '../../server/main'
+import { AddPhoneNotificationToNumber } from '../../server/notification'
+import { TDropSend } from '../../server/tdrop'
+import { FormatMoney } from '../../shared/main'
+import { FormatPhoneNumber } from '../../shared/number'
+
 import { LbPhoneCompat } from './shared'
 
 import { LbServer } from './server'
@@ -9,6 +15,7 @@ import { MessageExports } from '../../server/exports/messages'
 import { NotificationExports } from '../../server/exports/notifications'
 import { SecurityExports } from '../../server/exports/security'
 import { PhoneExports } from '../../server/exports/phone'
+import { AddPhoneNotification } from '../../server/notification'
 
 -- Text of the message SentMoney writes into the Messages app (%s = amount)
 local TEXTS = {

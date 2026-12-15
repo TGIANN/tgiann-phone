@@ -1,4 +1,6 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/utilty/number'] = __tlua_m; ;
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/utilty/number'] = __tlua_m; local DebugLog = __tlua['tgiann-phone/shared/main'].DebugLog;
+
+;
 
 ;
 ;

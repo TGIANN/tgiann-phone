@@ -1,6 +1,8 @@
----Kiwitter in the phone admin panel (shared/admin/kiwitter.lua): app limits, the Premium and verified badge sale and
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/admin/kiwitter'] = __tlua_m; ---Kiwitter in the phone admin panel (shared/admin/kiwitter.lua): app limits, the Premium and verified badge sale and
 ---what every badge unlocks from data/kiwitter.json, Premium grants and badges on accounts. Reports and account
 ---moderation come from tgiann-phone-lib (adminPanel/social).
+local AdminTexts, RegisterPhoneSocialAdminModule = __tlua['tgiann-phone/server/adminPanel/main'].AdminTexts, __tlua['tgiann-phone/server/adminPanel/main'].RegisterPhoneSocialAdminModule;
+
 local PhoneAdmin = __tlua['tgiann-phone/shared/admin/main'].PhoneAdmin;
 
 local KiwitterService = __tlua['tgiann-phone/server/kiwitter'].KiwitterService;
@@ -20,26 +22,26 @@ local function settings()
 end
 
 ---Every Kiwitter setting of the admin panel (posting, extra perk lines, Discord feed...).
-function GetKiwitterSettings()
+local function GetKiwitterSettings()
     return settings()
-end
+end __tlua_m.GetKiwitterSettings = GetKiwitterSettings;
 
 ---Live settings of a plan (premium, verified) from the admin panel.
-function GetKiwitterPlanSettings(plan)
+local function GetKiwitterPlanSettings(plan)
     return settings()[plan]
-end
+end __tlua_m.GetKiwitterPlanSettings = GetKiwitterPlanSettings;
 
 ---Live app limits (post length, images, cooldown, polls, search...) from the admin panel.
-function GetKiwitterLimits()
+local function GetKiwitterLimits()
     return settings().limits
-end
+end __tlua_m.GetKiwitterLimits = GetKiwitterLimits;
 
 ---What holding a badge unlocks: the plan features for premium / verified, the badge's own for government / business.
-function GetKiwitterBadgeFeatures(badge)
+local function GetKiwitterBadgeFeatures(badge)
     local entry = settings()[badge]
     if badge == "premium" or badge == "verified" then return entry.features end
     return entry
-end
+end __tlua_m.GetKiwitterBadgeFeatures = GetKiwitterBadgeFeatures;
 
 AdminPanel.OnApply("kiwitter", function(_, record)
     if record then data = record end

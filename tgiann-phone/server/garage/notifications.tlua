@@ -2,6 +2,7 @@
 import { GarageMeta } from './meta'
 import { GarageUtil } from './util'
 import { PhoneApps } from '../../shared/apps'
+import { AddPhoneNotification } from '../notification'
 
 export local GarageNotify = {}
 

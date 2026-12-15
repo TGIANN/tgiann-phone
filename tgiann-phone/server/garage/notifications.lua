@@ -2,6 +2,7 @@ local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/garage/not
 local GarageMeta = __tlua['tgiann-phone/server/garage/meta'].GarageMeta;
 local GarageUtil = __tlua['tgiann-phone/server/garage/util'].GarageUtil;
 local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
+local AddPhoneNotification = __tlua['tgiann-phone/server/notification'].AddPhoneNotification;
 
 local GarageNotify = {} __tlua_m.GarageNotify = GarageNotify;
 

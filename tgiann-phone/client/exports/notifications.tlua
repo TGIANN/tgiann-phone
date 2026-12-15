@@ -1,3 +1,5 @@
+import { RemovePhoneNotification } from '../notification'
+
 ---@param id number|string notification id; saved notifications (positive ids) are deleted from the account too
 ---@return boolean removed
 local function dismissNotification(id)

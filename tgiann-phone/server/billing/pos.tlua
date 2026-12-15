@@ -1,5 +1,8 @@
 ---POS terminal: business staff pick a nearby player to charge, the customer confirms on a phone banner.
 ---The invoice is created unpaid first, so a declined or ignored request still leaves it on the customer's phone.
+import { SetUseableItem } from '../utilty/useableItems'
+import { FormatMoney } from '../../shared/main'
+
 import { BillingService } from './service'
 import { BillingStore } from './store'
 
@@ -8,6 +11,7 @@ import { Sessions } from '../classes/session'
 import { BillingAuth } from './auth'
 import { BillingMoney } from './money'
 import { PhoneApps } from '../../shared/apps'
+import { AddPhoneNotification } from '../notification'
 
 ---@class BillingPosRequest
 ---@field invoiceId number
@@ -125,7 +129,7 @@ lib.callback.register("tgiann-phone:posCharge", function(source, data: any)
 end)
 
 ---Shows the open payment request again on a phone that was just opened.
-function BillingPosResend(source: number)
+export function BillingPosResend(source: number)
     for _, request in pairs(pending) do
         if request.target == source and request.banner then TriggerClientEvent("tgiann-phone:addNotification", source, request.banner) end
     end

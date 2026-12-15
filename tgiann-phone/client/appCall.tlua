@@ -5,7 +5,7 @@ import { UiUtility } from './utilty/ui'
 
 local appCall: PhoneAppCall? = nil
 
-function SetAppCall(call: PhoneAppCall?)
+export function SetAppCall(call: PhoneAppCall?)
     if type(call) ~= "table" or type(call.app) ~= "string" or call.id == nil then
         local had = appCall ~= nil
         appCall = nil
@@ -39,7 +39,7 @@ end
 
 ---Answer / decline keys of the phone for an app call (the phone's own call comes first).
 ---@return boolean handled
-function AppCallKey(key: "accept"|"decline")
+export function AppCallKey(key: "accept"|"decline")
     if not appCall then return false end
     local ringing = appCall.status == "ringing" and appCall.direction == "incoming"
     local action

@@ -1,4 +1,10 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/kiwitter'] = __tlua_m; ---Kiwitter social app on the social core. The snapshot is sent once per session, deltas keep it fresh.
+;
+local IsImageUrlAllowed = __tlua['tgiann-phone/server/main'].IsImageUrlAllowed;
+local CreatePhoneMessenger = __tlua['tgiann-phone/server/phoneLib'].CreatePhoneMessenger;
+local NotificationTextOf = __tlua['tgiann-phone/server/sms'].NotificationTextOf;
+local FormatMoney = __tlua['tgiann-phone/shared/main'].FormatMoney;
+
 local BillingStore = __tlua['tgiann-phone/server/billing/store'].BillingStore;
 
 local Notifications = __tlua['tgiann-phone/server/classes/notifications'].Notifications;
@@ -123,7 +129,7 @@ end
 ---Player setting "posts from everyone": unset follows the panel's Kiwitter > Posting setting.
 local function wantsAllPosts(account)
     local value = account.settings.kiwitterAllPosts
-    if value == nil then return GetKiwitterSettings().posting.notifyAllPosts == true end
+    if value == nil then return __tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterSettings().posting.notifyAllPosts == true end
     return value == true
 end
 
@@ -185,7 +191,7 @@ end
 
 ---Price the phone and notifications show: a custom currency gets its own sign, bank and cash the money format.
 local function planMoney(plan, amount)
-    local settings = GetKiwitterPlanSettings(plan)
+    local settings = __tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterPlanSettings(plan)
     if settings.moneyType == "custom" and type(settings.currencySymbol) == "string" and settings.currencySymbol ~= "" then
         return ("%s%d"):format(settings.currencySymbol, math.floor(amount))
     end
@@ -210,7 +216,7 @@ end
 
 local kiwitterHooks = {
     limits = function()
-        local limits = GetKiwitterLimits()
+        local limits = __tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterLimits()
         return {
             bodyMax = limits.bodyMax,
             mediaMax = limits.mediaMax,
@@ -223,14 +229,14 @@ local kiwitterHooks = {
         }
     end,
     badgeFeatures = function(badge)
-        return GetKiwitterBadgeFeatures(badge)
+        return __tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterBadgeFeatures(badge)
     end,
     notify = notify,
     reportReasons = function()
-        return GetKiwitterSettings().posting.reportReasons
+        return __tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterSettings().posting.reportReasons
     end,
     plan = function(plan)
-        local settings = GetKiwitterPlanSettings(plan)
+        local settings = __tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterPlanSettings(plan)
         if type(settings) ~= "table" then return nil end
         return {
             plan = plan,
@@ -536,13 +542,13 @@ end
 
 ---Sign the phone shows next to a plan price: only a custom currency has one, bank and cash use the money format.
 local function planCurrencySymbol(plan)
-    local settings = GetKiwitterPlanSettings(plan)
+    local settings = __tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterPlanSettings(plan)
     if settings.moneyType ~= "custom" or type(settings.currencySymbol) ~= "string" or settings.currencySymbol == "" then return nil end
     return settings.currencySymbol
 end
 
 local function planConfig(plan)
-    local settings = GetKiwitterPlanSettings(plan)
+    local settings = __tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterPlanSettings(plan)
     return {
         active = settings.active == true,
         price = tonumber(settings.price) or 0,
@@ -560,10 +566,10 @@ end
 ---What every badge unlocks, for the phone's editor limits, edit menu and reply highlight.
 local function badgeFeatures()
     return {
-        premium = GetKiwitterBadgeFeatures("premium") --[[@as SocialBadgeFeatures]],
-        verified = GetKiwitterBadgeFeatures("verified") --[[@as SocialBadgeFeatures]],
-        government = GetKiwitterBadgeFeatures("government") --[[@as SocialBadgeFeatures]],
-        business = GetKiwitterBadgeFeatures("business") --[[@as SocialBadgeFeatures]],
+        premium = __tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterBadgeFeatures("premium") --[[@as SocialBadgeFeatures]],
+        verified = __tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterBadgeFeatures("verified") --[[@as SocialBadgeFeatures]],
+        government = __tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterBadgeFeatures("government") --[[@as SocialBadgeFeatures]],
+        business = __tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterBadgeFeatures("business") --[[@as SocialBadgeFeatures]],
     }
 end
 
@@ -586,7 +592,7 @@ end
 
 ---Most profiles one phone account may create.
 local function profileLimit()
-    return math.max(math.floor(tonumber(GetKiwitterLimits().maxProfilesPerAccount) or 1), 1)
+    return math.max(math.floor(tonumber(__tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterLimits().maxProfilesPerAccount) or 1), 1)
 end
 
 local function ownsBannedProfile(accountId)
@@ -1269,7 +1275,7 @@ lib.callback.register("tgiann-phone:kiwitterSearchPosts", function(source, data)
         local query = SocialApp.trim(field(data, "query")) or ""
         local length = SocialApp.length(query) or 0
         if length < SEARCH_MIN then return { ok = false, error = "UI_SOCIAL_MSG_SEARCH_SHORT" } end
-        if length > GetKiwitterLimits().searchMax then return { ok = false, error = "UI_SOCIAL_MSG_TOO_LONG" } end
+        if length > __tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterLimits().searchMax then return { ok = false, error = "UI_SOCIAL_MSG_TOO_LONG" } end
         local viewerId = viewer and viewer.id or nil
         if query:sub(1, 1) == "#" then
             local tag = SocialDiscovery.cleanTag(query)
@@ -1293,7 +1299,7 @@ lib.callback.register("tgiann-phone:kiwitterExplore", function(source)
     return withSession(source, function(_, _, viewer)
         local now = GetGameTimer()
         if not trendsCache or now - trendsCache.at > TRENDS_TTL then
-            trendsCache = { at = now, list = SocialDiscovery.trends(APP, GetKiwitterLimits().trendDays) }
+            trendsCache = { at = now, list = SocialDiscovery.trends(APP, __tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterLimits().trendDays) }
         end
         return { ok = true, trends = trendsCache.list, suggestions = SocialDiscovery.suggestions(APP, viewer and viewer.id or nil) }
     end)
@@ -1449,7 +1455,7 @@ KiwitterMessenger = CreatePhoneMessenger(APP, {
         if own and own ~= "accepted" then
             setDmStatus(fromId, toId, message.conversationId, "accepted")
         end
-        if not isFirst or not GetKiwitterLimits().dmRequests or own then return end
+        if not isFirst or not __tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterLimits().dmRequests or own then return end
         if dmStatus(toId, fromId) or SocialFollows.isFollowing(APP, toId, fromId) then return end
         MySQL.update.await(
             "INSERT IGNORE INTO tgiann_phone_social_dm_requests (app, owner_id, other_id, conversation_id, status, created_at) VALUES (?, ?, ?, ?, 'pending', ?)",
@@ -1499,7 +1505,7 @@ end)
 ---Extra perk lines of a plan from the admin panel, every language kept so the phone picks its own.
 local function planExtraPerks(plan)
     local list = {}
-    for _, entry in ipairs(GetKiwitterSettings().extraPerks[plan] or {}) do
+    for _, entry in ipairs(__tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterSettings().extraPerks[plan] or {}) do
         if type(entry.text) == "table" then list[#list + 1] = entry.text end
     end
     return list
@@ -1522,7 +1528,7 @@ lib.callback.register("tgiann-phone:kiwitterPlanInfo", function(source, data)
             price = offer.price,
             mode = offer.mode,
             periodDays = offer.periodDays,
-            graceDays = tonumber(GetKiwitterPlanSettings(plan).graceDays) or 0,
+            graceDays = tonumber(__tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterPlanSettings(plan).graceDays) or 0,
             features = offer.features,
             extraPerks = planExtraPerks(plan),
             currencySymbol = offer.currencySymbol,

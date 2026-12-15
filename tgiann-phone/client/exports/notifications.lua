@@ -1,4 +1,6 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/exports/notifications'] = __tlua_m; ---@param id number|string notification id; saved notifications (positive ids) are deleted from the account too
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/exports/notifications'] = __tlua_m; local RemovePhoneNotification = __tlua['tgiann-phone/client/notification'].RemovePhoneNotification;
+
+---@param id number|string notification id; saved notifications (positive ids) are deleted from the account too
 ---@return boolean removed
 local function dismissNotification(id)
     local notificationId = tonumber(id)

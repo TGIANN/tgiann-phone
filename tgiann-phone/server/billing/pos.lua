@@ -1,5 +1,8 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/billing/pos'] = __tlua_m; ---POS terminal: business staff pick a nearby player to charge, the customer confirms on a phone banner.
 ---The invoice is created unpaid first, so a declined or ignored request still leaves it on the customer's phone.
+local SetUseableItem = __tlua['tgiann-phone/server/utilty/useableItems'].SetUseableItem;
+local FormatMoney = __tlua['tgiann-phone/shared/main'].FormatMoney;
+
 local BillingService = __tlua['tgiann-phone/server/billing/service'].BillingService;
 local BillingStore = __tlua['tgiann-phone/server/billing/store'].BillingStore;
 
@@ -8,6 +11,7 @@ local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
 local BillingAuth = __tlua['tgiann-phone/server/billing/auth'].BillingAuth;
 local BillingMoney = __tlua['tgiann-phone/server/billing/money'].BillingMoney;
 local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
+local AddPhoneNotification = __tlua['tgiann-phone/server/notification'].AddPhoneNotification;
 
 ---@class BillingPosRequest
 ---@field invoiceId number
@@ -125,11 +129,11 @@ lib.callback.register("tgiann-phone:posCharge", function(source, data)
 end)
 
 ---Shows the open payment request again on a phone that was just opened.
-function BillingPosResend(source)
+local function BillingPosResend(source)
     for _, request in pairs(pending) do
         if request.target == source and request.banner then TriggerClientEvent("tgiann-phone:addNotification", source, request.banner) end
     end
-end
+end __tlua_m.BillingPosResend = BillingPosResend;
 
 lib.callback.register("tgiann-phone:posRespond", function(source, data)
     if type(data) ~= "table" then return { ok = false } end

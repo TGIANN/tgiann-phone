@@ -1,6 +1,9 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/voicemail'] = __tlua_m; ---Voicemail: a caller nobody answered (missed, declined, phone off) hears the
 ---greeting and records a message through tgiann-voice-lib; the message lands
 ---in the callee's Voicemail list with a notification.
+local AddPhoneNotificationToNumber = __tlua['tgiann-phone/server/notification'].AddPhoneNotificationToNumber;
+local FormatPhoneNumber = __tlua['tgiann-phone/shared/number'].FormatPhoneNumber;
+
 local Calls = __tlua['tgiann-phone/server/classes/call'].Calls;
 
 local CallVoice = __tlua['tgiann-phone/server/callVoice'].CallVoice;

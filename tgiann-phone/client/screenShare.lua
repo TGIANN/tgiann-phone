@@ -1,5 +1,7 @@
 ---Show phone nearby bridge: the phone page's recorded screen changes go to the server, which hands them to the
 ---players standing close; their phone page rebuilds the screen.
+local DebugLog = __tlua['tgiann-phone/shared/main'].DebugLog;
+
 local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 
 local LATENT_FROM = 8000

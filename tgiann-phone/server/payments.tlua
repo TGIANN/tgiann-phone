@@ -1,9 +1,13 @@
 ---Person to person money of the phone (bank app without tgiann-bank, money cards in Messages).
 ---tgiann-bank moves it between main accounts while it runs; otherwise the framework bank money is used and an
 ---offline receiver gets it when their phone next opens.
+import { AddPhoneNotificationToNumber } from './notification'
+import { FormatPhoneNumber } from '../shared/number'
+
 import { Sessions } from './classes/session'
 
 import { NumberUtility } from './utilty/number'
+import { AddPhoneNotification } from './notification'
 
 export local PhoneMoney = {}
 

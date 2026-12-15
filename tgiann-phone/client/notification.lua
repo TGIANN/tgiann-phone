@@ -1,9 +1,9 @@
----Client-side notification: TRANSIENT only (not saved to the account).
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/notification'] = __tlua_m; ---Client-side notification: TRANSIENT only (not saved to the account).
 ---For persistent notifications use the SERVER exports AddNotification /
 ---AddNotificationToNumber — they store to the database and survive restarts.
 local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 
-function AddPhoneNotification(data)
+local function AddPhoneNotification(data)
     -- Pocketed phone: lift it for the pulse banner first, so the UI is there to show it
     if not Phone.isOpen then
         local holdMs = (data.actions and math.max(15, config.notifications.peek.seconds) or config.notifications.peek.seconds) * 1000
@@ -18,19 +18,19 @@ function AddPhoneNotification(data)
         return
     end
     UiUtility.sendNuiMessage("addNotification", data)
-end
+end __tlua_m.AddPhoneNotification = AddPhoneNotification;
 
-function RemovePhoneNotification(id)
+local function RemovePhoneNotification(id)
     UiUtility.sendNuiMessage("removeNotification", id)
-end
+end __tlua_m.RemovePhoneNotification = RemovePhoneNotification;
 
-function SetPhoneNotifications(list)
+local function setPhoneNotifications(list)
     UiUtility.sendNuiMessage("setNotifications", list)
 end
 
 Export("AddNotification", AddPhoneNotification)
 Export("RemoveNotification", RemovePhoneNotification)
-Export("SetNotifications", SetPhoneNotifications)
+Export("SetNotifications", setPhoneNotifications)
 
 RegisterNetEvent("tgiann-phone:addNotification")
 AddEventHandler("tgiann-phone:addNotification", AddPhoneNotification)

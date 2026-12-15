@@ -1,5 +1,9 @@
----The phone's native Messages app: a Messenger instance addressed by phone
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/sms'] = __tlua_m; ---The phone's native Messages app: a Messenger instance addressed by phone
 ---numbers. Live messages reach every open phone answering to the number.
+local AddPhoneNotificationToNumber = __tlua['tgiann-phone/server/notification'].AddPhoneNotificationToNumber;
+local CreatePhoneMessenger = __tlua['tgiann-phone/server/phoneLib'].CreatePhoneMessenger;
+local FormatPhoneNumber = __tlua['tgiann-phone/shared/number'].FormatPhoneNumber;
+
 local Calls = __tlua['tgiann-phone/server/classes/call'].Calls;
 
 local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
@@ -17,7 +21,7 @@ local function numberOf(source)
 end
 
 ---Preview line of a message without text: photo count or the shared card.
-function NotificationTextOf(message)
+local function NotificationTextOf(message)
     if message.body then return message.body end
     local attachment = message.attachment
     if attachment then
@@ -35,7 +39,7 @@ function NotificationTextOf(message)
     end
     if message.media and #message.media > 1 then return t("SMS_MEDIA_NOTIF_MULTI", #message.media) end
     return t("SMS_MEDIA_NOTIF")
-end
+end __tlua_m.NotificationTextOf = NotificationTextOf;
 
 ---Next time a phone may text a job line (GetGameTimer ms).
 local lineTextAt = {}

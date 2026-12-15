@@ -1,5 +1,7 @@
 ---Kiwitter showcase feed: public posts mirrored to a Discord channel through a webhook, kept in sync on edit and delete.
 ---One request at a time, Discord rate limits respected.
+;
+local IsImageUrlAllowed = __tlua['tgiann-phone/server/main'].IsImageUrlAllowed;
 
 local APP = "kiwitter"
 local DEFAULT_COLOR = 0x1D9BF0
@@ -36,7 +38,7 @@ local pumping = false
 local fullWarned = false
 
 local function settings()
-    return GetKiwitterSettings().discordFeed
+    return __tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterSettings().discordFeed
 end
 
 ---"#1D9BF0" -> 0x1D9BF0

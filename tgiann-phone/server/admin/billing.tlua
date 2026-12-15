@@ -1,5 +1,7 @@
 ---Billing settings of the phone admin panel (data/billing.json) turned into config.billing, which the billing code reads
 ---at every use. Built from the shipped defaults at load, so code running before the data file is read sees real values.
+import { FormatMoney } from '../../shared/main'
+
 import { BillingStore } from '../billing/store'
 import { PhoneAdmin } from '../../shared/admin/main'
 
@@ -167,7 +169,7 @@ AdminPanel.Lookup("phoneBadges", function()
 end)
 
 ---A logo request came in or was answered: open panels see the list and the count change.
-function BillingAdminLogosChanged()
+export function BillingAdminLogosChanged()
     if not AdminPanel.ready then return end
     local now, old = logoRecords(), AdminPanel.All("billingLogos")
     for key in pairs(old) do

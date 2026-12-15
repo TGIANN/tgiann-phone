@@ -1,4 +1,6 @@
 ---Phone store: clerk peds with a press-E prompt, the store panel lives in the phone NUI.
+import { FormatPhoneNumber } from '../shared/number'
+
 import { UiUtility } from './utilty/ui'
 
 export local Shop = {

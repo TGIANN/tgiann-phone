@@ -3,6 +3,7 @@
 ---until the player drops.
 local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
 local PhoneMoney = __tlua['tgiann-phone/server/payments'].PhoneMoney;
+local AddPhoneNotification = __tlua['tgiann-phone/server/notification'].AddPhoneNotification;
 
 local BANK = "tgiann-bank"
 

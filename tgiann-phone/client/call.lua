@@ -1,5 +1,10 @@
 ---Call bridge: server state pushes into the NUI and NUI actions to the server.
 ---Audio (who hears whom) is handled in client/voice.lua.
+;
+-- Calls that run on this client only (lb-phone custom numbers): StartLocalCall takes a dialed number
+-- (true = handled), LocalCallAction answers the call screen.
+;
+
 local PhoneCamera = __tlua['tgiann-phone/client/camera'].PhoneCamera;
 
 local ClockRing = __tlua['tgiann-phone/client/clock'].ClockRing;
@@ -9,17 +14,10 @@ local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 local currentCall = nil
 local talkThread = false
 
----Calls that run on this client only (compat/lb-phone custom numbers). Set by that layer:
----StartLocalCall(data) takes a dialed number (true = handled), LocalCallAction(action, data) answers the call screen.
----@type (fun(data: table): boolean)?
-StartLocalCall = nil
----@type (fun(action: string, data: any): any)?
-LocalCallAction = nil
-
 ---@return boolean handled, any result
 local function localAction(action, data)
-    if not (currentCall and currentCall.localCall and LocalCallAction) then return false end
-    return true, LocalCallAction(action, data)
+    if not (currentCall and currentCall.localCall and __tlua['tgiann-phone/compat/lb-phone/client_numbers'].LocalCallAction) then return false end
+    return true, __tlua['tgiann-phone/compat/lb-phone/client_numbers'].LocalCallAction(action, data)
 end
 
 ---While a call is active, the others learn when this player talks (video speaker highlight).
@@ -71,7 +69,7 @@ end)
 local function acceptCall()
     local view = currentCall
     if not view or view.status ~= "ringing" or view.direction ~= "incoming" then
-        if AppCallKey("accept") then return end
+        if __tlua['tgiann-phone/client/appCall'].AppCallKey("accept") then return end
         ClockRing.key("accept")
         return
     end
@@ -88,7 +86,7 @@ local function declineCall()
     local incoming = view and view.status == "ringing" and view.direction == "incoming"
     if not incoming and ClockRing.key("decline") then return end
     if not view or view.status == "ended" then
-        AppCallKey("decline")
+        __tlua['tgiann-phone/client/appCall'].AppCallKey("decline")
         return
     end
     if localAction("hangup") then return end
@@ -151,7 +149,7 @@ AddEventHandler("tgiann-phone:callRecordingNotice", function(byNumber)
 end)
 
 RegisterNuiCallback("callStart", function(data, cb)
-    if StartLocalCall and type(data) == "table" and StartLocalCall(data) then return cb({ ok = true }) end
+    if __tlua['tgiann-phone/compat/lb-phone/client_numbers'].StartLocalCall and type(data) == "table" and __tlua['tgiann-phone/compat/lb-phone/client_numbers'].StartLocalCall(data) then return cb({ ok = true }) end
     cb(lib.callback.await("tgiann-phone:callStart", false, data))
 end)
 

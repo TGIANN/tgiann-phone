@@ -12,6 +12,7 @@ local CustomAppExports = __tlua['tgiann-phone/client/exports/customApps'].Custom
 local KiwitterExports = __tlua['tgiann-phone/client/exports/kiwitter'].KiwitterExports;
 local MenuExports = __tlua['tgiann-phone/client/exports/menus'].MenuExports;
 local NotificationExports = __tlua['tgiann-phone/client/exports/notifications'].NotificationExports;
+local AddPhoneNotification = __tlua['tgiann-phone/client/notification'].AddPhoneNotification;
 
 local export = LbPhoneClient.export
 

@@ -1,5 +1,8 @@
 ---Money cards in Messages: send money that lands at once, or ask for money that the other side pays with one tap.
 ---Cards are written by the server only (trusted attachments); their state lives in the card itself.
+import { AddPhoneNotificationToNumber } from './notification'
+import { FormatPhoneNumber } from '../shared/number'
+
 import { Sessions } from './classes/session'
 import { PhoneMoney } from './payments'
 

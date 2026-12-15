@@ -1,4 +1,4 @@
-local Calls = __tlua['tgiann-phone/server/classes/call'].Calls;
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/camera'] = __tlua_m; local Calls = __tlua['tgiann-phone/server/classes/call'].Calls;
 
 local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
 
@@ -47,7 +47,7 @@ local function storeMedia(name, base64, contentType)
 end
 
 ---Pictures the phone stored itself are trusted, whatever the blacklist says.
-function IsPhoneUpload(url)
+local function IsPhoneUpload(url)
     local host = url:match("^https?://([^/?#]+)")
     if not host then return false end
     host = host:lower()
@@ -57,7 +57,7 @@ function IsPhoneUpload(url)
         if host == own or host:sub(-(#own + 1)) == "." .. own then return true end
     end
     return false
-end
+end __tlua_m.IsPhoneUpload = IsPhoneUpload;
 
 ---Base64 media shipped from the recording client (latent event), stored with tgiann-media-lib, result pushed back
 ---by upload id.

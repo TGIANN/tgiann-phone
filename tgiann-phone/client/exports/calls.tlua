@@ -1,3 +1,6 @@
+import { SetAppCall } from '../appCall'
+import { StartLocalCall } from '../../compat/lb-phone/client_numbers'
+
 import { PhoneExports } from './phone'
 
 ---@return boolean inCall a call is ringing, active or on voicemail on this phone

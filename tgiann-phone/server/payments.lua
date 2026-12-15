@@ -1,9 +1,13 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/payments'] = __tlua_m; ---Person to person money of the phone (bank app without tgiann-bank, money cards in Messages).
 ---tgiann-bank moves it between main accounts while it runs; otherwise the framework bank money is used and an
 ---offline receiver gets it when their phone next opens.
+local AddPhoneNotificationToNumber = __tlua['tgiann-phone/server/notification'].AddPhoneNotificationToNumber;
+local FormatPhoneNumber = __tlua['tgiann-phone/shared/number'].FormatPhoneNumber;
+
 local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
 
 local NumberUtility = __tlua['tgiann-phone/server/utilty/number'].NumberUtility;
+local AddPhoneNotification = __tlua['tgiann-phone/server/notification'].AddPhoneNotification;
 
 local PhoneMoney = {} __tlua_m.PhoneMoney = PhoneMoney;
 

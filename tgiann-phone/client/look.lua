@@ -1,3 +1,5 @@
+local OnPhoneKeybinds, PhoneKeybindName, SetPhoneKeybind, ShippedPhoneKey = __tlua['tgiann-phone/client/utilty/keybinds'].OnPhoneKeybinds, __tlua['tgiann-phone/client/utilty/keybinds'].PhoneKeybindName, __tlua['tgiann-phone/client/utilty/keybinds'].SetPhoneKeybind, __tlua['tgiann-phone/client/utilty/keybinds'].ShippedPhoneKey;
+
 local PhoneCamera = __tlua['tgiann-phone/client/camera'].PhoneCamera;
 
 local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;

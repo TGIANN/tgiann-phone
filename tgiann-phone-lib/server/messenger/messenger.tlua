@@ -99,7 +99,7 @@ local MAX_COORD = 20000
 local MAX_LOCATION_LABEL = 60
 
 ---Cuts a string to a number of characters without splitting a UTF-8 sequence.
-function ClipText(text: string, max: number): string
+export function ClipText(text: string, max: number): string
     local length = utf8.len(text)
     if not length then return text:sub(1, max) end
     if length <= max then return text end
@@ -113,7 +113,7 @@ local function mapCoord(value: any): number?
 end
 
 ---Map point shared in a chat message or over TDrop: finite x/y inside the map, optional short label.
-function SanitizeMapLocation(data: any): { x: number, y: number, label?: string }?
+export function SanitizeMapLocation(data: any): { x: number, y: number, label?: string }?
     if type(data) ~= "table" then return nil end
     local x, y = mapCoord(data.x), mapCoord(data.y)
     if not x or not y then return nil end

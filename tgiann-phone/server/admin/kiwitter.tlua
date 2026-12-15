@@ -1,6 +1,8 @@
 ---Kiwitter in the phone admin panel (shared/admin/kiwitter.lua): app limits, the Premium and verified badge sale and
 ---what every badge unlocks from data/kiwitter.json, Premium grants and badges on accounts. Reports and account
 ---moderation come from tgiann-phone-lib (adminPanel/social).
+import { AdminTexts, RegisterPhoneSocialAdminModule } from '../adminPanel/main'
+
 import { PhoneAdmin } from '../../shared/admin/main'
 
 import { KiwitterService } from '../kiwitter'
@@ -20,22 +22,22 @@ local function settings(): table
 end
 
 ---Every Kiwitter setting of the admin panel (posting, extra perk lines, Discord feed...).
-function GetKiwitterSettings(): KiwitterSettings
+export function GetKiwitterSettings(): KiwitterSettings
     return settings()
 end
 
 ---Live settings of a plan (premium, verified) from the admin panel.
-function GetKiwitterPlanSettings(plan: SocialPlan): PhoneAdminKiwitterPlan
+export function GetKiwitterPlanSettings(plan: SocialPlan): PhoneAdminKiwitterPlan
     return settings()[plan]
 end
 
 ---Live app limits (post length, images, cooldown, polls, search...) from the admin panel.
-function GetKiwitterLimits(): PhoneAdminKiwitterLimits
+export function GetKiwitterLimits(): PhoneAdminKiwitterLimits
     return settings().limits
 end
 
 ---What holding a badge unlocks: the plan features for premium / verified, the badge's own for government / business.
-function GetKiwitterBadgeFeatures(badge: SocialBadge): SocialBadgeFeatures?
+export function GetKiwitterBadgeFeatures(badge: SocialBadge): SocialBadgeFeatures?
     local entry = settings()[badge]
     if badge == "premium" or badge == "verified" then return entry.features end
     return entry

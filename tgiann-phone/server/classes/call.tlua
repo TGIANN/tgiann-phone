@@ -3,6 +3,9 @@
 ---natives): every state change rebuilds who hears whom. Fixed lines
 ---(config.calls.fixedLines) ring every online phone of a job, the first
 ---one to answer takes the call.
+import { AddPhoneNotificationToNumber } from '../notification'
+import { FormatPhoneNumber } from '../../shared/number'
+
 import { BatteryStore } from '../battery'
 import { CallRecording } from '../callRecording'
 import { CallVoice } from '../callVoice'

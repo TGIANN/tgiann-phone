@@ -1,4 +1,6 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/billing/disputes'] = __tlua_m; ---Disputes: the receiver pauses an unpaid invoice, the issuer, a business manager or a resolver job settles it.
+local FormatMoney = __tlua['tgiann-phone/shared/main'].FormatMoney;
+
 local BillingService = __tlua['tgiann-phone/server/billing/service'].BillingService;
 local BillingStore = __tlua['tgiann-phone/server/billing/store'].BillingStore;
 

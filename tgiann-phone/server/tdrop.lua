@@ -1,4 +1,4 @@
----TDrop: share a phone number, a note, a map location or a gallery photo / video with nearby
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/tdrop'] = __tlua_m; ---TDrop: share a phone number, a note, a map location or a gallery photo / video with nearby
 ---players (Nearby share). Requests are transient (never stored): every receiver gets an actions
 ---banner, accepting saves the payload server-side (contact into their phone store, note into their
 ---notebook, media into their gallery) or hands the location to the UI (opens Maps). Each request has its own timer.
@@ -7,6 +7,7 @@ local ContactPhotos = __tlua['tgiann-phone/server/contactPhotos'].ContactPhotos;
 local Contacts = __tlua['tgiann-phone/server/contacts'].Contacts;
 
 local NumberUtility = __tlua['tgiann-phone/server/utilty/number'].NumberUtility;
+local AddPhoneNotification = __tlua['tgiann-phone/server/notification'].AddPhoneNotification;
 
 ---@class TDropRequest
 ---@field kind "number"|"note"|"location"|"media"|"app"
@@ -90,7 +91,7 @@ end)
 ---Sends a share request to one player, who gets an actions banner. A script share (scripted) skips the range
 ---and the receiver's TDrop switch, and may send a note's text directly (title + body).
 ---@return table result { ok, requestId?, timeout?, error? }
-function TDropSend(source, data, scripted)
+local function TDropSend(source, data, scripted)
     if not config.tDrop.active or type(data) ~= "table" then return { ok = false } end
     local sender = Sessions.getReady(source)
     if not sender then return { ok = false } end
@@ -194,7 +195,7 @@ function TDropSend(source, data, scripted)
         end
     end)
     return { ok = true, requestId = requestId, timeout = config.tDrop.requestTimeout }
-end
+end __tlua_m.TDropSend = TDropSend;
 
 lib.callback.register("tgiann-phone:tdropSend", function(source, data)
     return TDropSend(source, data)

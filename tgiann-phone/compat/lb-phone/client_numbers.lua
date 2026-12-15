@@ -1,4 +1,4 @@
--- lb-phone custom numbers: a script answers calls to a number on this client (taxi lines, hotlines...).
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/compat/lb-phone/client_numbers'] = __tlua_m; -- lb-phone custom numbers: a script answers calls to a number on this client (taxi lines, hotlines...).
 -- The call runs on this phone only with the normal call screen; the script accepts, renames or ends it,
 -- the server's ForwardCall turns it into a real call (compat/lb-phone/server_calls.lua).
 local LbPhoneCompat = __tlua['tgiann-phone/compat/lb-phone/shared'].LbPhoneCompat;
@@ -51,7 +51,7 @@ end
 ---A dialed number: a custom number starts its call on this client.
 ---@param data table { number, video? }
 ---@return boolean handled
-function StartLocalCall(data)
+local function StartLocalCall(data)
     local number = LbPhoneCompat.digits(data.number) or (type(data.number) == "string" and data.number) or nil
     local entry = number and entryOf(number)
     if not number or not entry then return false end
@@ -112,10 +112,10 @@ function StartLocalCall(data)
         handler(call, "onCall", incoming)
     end)
     return true
-end
+end __tlua_m.StartLocalCall = StartLocalCall;
 
 ---The call screen of a local call: hang up, mute, speaker and the keypad.
-function LocalCallAction(action, data)
+local function LocalCallAction(action, data)
     local call = active
     if not call then return false end
     if action == "hangup" then
@@ -139,7 +139,7 @@ function LocalCallAction(action, data)
         return true
     end
     return false
-end
+end __tlua_m.LocalCallAction = LocalCallAction;
 
 -- ForwardCall: the server starts the real call, the local one steps aside without onEnd
 RegisterNetEvent("tgiann-phone:lbCustomForward", function()

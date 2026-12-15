@@ -1,3 +1,5 @@
+import { ClipText, SanitizeMapLocation } from './messenger/messenger'
+
 import { Messenger } from './messenger/messenger'
 import { SocialProfiles } from './social/profiles'
 

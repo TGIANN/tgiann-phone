@@ -3,7 +3,7 @@
 ---AddNotificationToNumber — they store to the database and survive restarts.
 import { UiUtility } from './utilty/ui'
 
-function AddPhoneNotification(data: PhoneNotificationData)
+export function AddPhoneNotification(data: PhoneNotificationData)
     -- Pocketed phone: lift it for the pulse banner first, so the UI is there to show it
     if not Phone.isOpen then
         local holdMs = (data.actions and math.max(15, config.notifications.peek.seconds) or config.notifications.peek.seconds) * 1000
@@ -20,17 +20,17 @@ function AddPhoneNotification(data: PhoneNotificationData)
     UiUtility.sendNuiMessage("addNotification", data)
 end
 
-function RemovePhoneNotification(id: number)
+export function RemovePhoneNotification(id: number)
     UiUtility.sendNuiMessage("removeNotification", id)
 end
 
-function SetPhoneNotifications(list: PhoneNotificationData[])
+local function setPhoneNotifications(list: PhoneNotificationData[])
     UiUtility.sendNuiMessage("setNotifications", list)
 end
 
 Export("AddNotification", AddPhoneNotification)
 Export("RemoveNotification", RemovePhoneNotification)
-Export("SetNotifications", SetPhoneNotifications)
+Export("SetNotifications", setPhoneNotifications)
 
 RegisterNetEvent("tgiann-phone:addNotification")
 AddEventHandler("tgiann-phone:addNotification", AddPhoneNotification)

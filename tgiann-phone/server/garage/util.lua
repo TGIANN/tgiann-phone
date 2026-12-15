@@ -1,8 +1,11 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/garage/util'] = __tlua_m; ---Shared helpers of the Garage (garage) server files.
+local AddPhoneNotificationToNumber = __tlua['tgiann-phone/server/notification'].AddPhoneNotificationToNumber;
+
 local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
 
 local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
 local PhoneExports = __tlua['tgiann-phone/server/exports/phone'].PhoneExports;
+local AddPhoneNotification = __tlua['tgiann-phone/server/notification'].AddPhoneNotification;
 
 local GarageUtil = {} __tlua_m.GarageUtil = GarageUtil;
 

@@ -1,5 +1,8 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/contacts'] = __tlua_m; ---Contacts live in one of three stores: the inserted SIM (follow the number),
 ---the physical phone (item uid / character) or the phone account (email login).
+local IsImageUrlAllowed = __tlua['tgiann-phone/server/main'].IsImageUrlAllowed;
+local DebugLog = __tlua['tgiann-phone/shared/main'].DebugLog;
+
 local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
 local ContactPhotos = __tlua['tgiann-phone/server/contactPhotos'].ContactPhotos;
 

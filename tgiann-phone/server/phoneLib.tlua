@@ -43,7 +43,7 @@ export local PHONE_CHAT_EVENTS = {
 export local PhoneMessengers = {}
 
 ---@return table api bound Messenger functions (call with a dot, no self)
-function CreatePhoneMessenger(app: string, hooks: MessengerHooks)
+export function CreatePhoneMessenger(app: string, hooks: MessengerHooks)
     local api = PhoneLib:CreateMessenger(app, hooks, PHONE_CHAT_EVENTS)
     PhoneMessengers[app] = api
     return api

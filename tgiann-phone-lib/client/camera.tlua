@@ -496,7 +496,7 @@ exports("CameraAnchor", function(entity)
 end)
 
 ---The lens tool of the admin panel holds its preview phone as the anchor (false lets go).
-function PhoneLibCameraLockAnchor(entity: number|false)
+export function PhoneLibCameraLockAnchor(entity: number|false)
     lockedAnchor = entity
     cam.anchor = entity
 end

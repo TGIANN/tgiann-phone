@@ -6,7 +6,7 @@ import { Sessions } from './classes/session'
 import { Accounts } from './classes/accounts'
 
 ---@return number? id nil when the player has no ready phone session/account
-function AddPhoneNotification(src: number, data: PhoneNotificationData)
+export function AddPhoneNotification(src: number, data: PhoneNotificationData)
     local session = Sessions.get(src)
     if session and session.account then
         return Notifications.add(session.account, data)
@@ -22,7 +22,7 @@ end
 ---owners too (they see it the next time their phone loads).
 ---@param phoneNumber string raw 10-digit number
 ---@return number? id nil when the number has no account
-function AddPhoneNotificationToNumber(phoneNumber, data: PhoneNotificationData)
+export function AddPhoneNotificationToNumber(phoneNumber, data: PhoneNotificationData)
     local account = Accounts.getByNumber(phoneNumber)
     if not account then return nil end
     return Notifications.add(account, data)

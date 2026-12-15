@@ -1,5 +1,11 @@
 -- lb-phone compatibility (server): phone & user, notifications, contacts, wallet, security, mail and messages.
 -- Every export here only translates lb-phone arguments and return values to tgiann-phone's own exports.
+local IsImageUrlAllowed = __tlua['tgiann-phone/server/main'].IsImageUrlAllowed;
+local AddPhoneNotificationToNumber = __tlua['tgiann-phone/server/notification'].AddPhoneNotificationToNumber;
+local TDropSend = __tlua['tgiann-phone/server/tdrop'].TDropSend;
+local FormatMoney = __tlua['tgiann-phone/shared/main'].FormatMoney;
+local FormatPhoneNumber = __tlua['tgiann-phone/shared/number'].FormatPhoneNumber;
+
 local LbPhoneCompat = __tlua['tgiann-phone/compat/lb-phone/shared'].LbPhoneCompat;
 
 local LbServer = __tlua['tgiann-phone/compat/lb-phone/server'].LbServer;
@@ -9,6 +15,7 @@ local MessageExports = __tlua['tgiann-phone/server/exports/messages'].MessageExp
 local NotificationExports = __tlua['tgiann-phone/server/exports/notifications'].NotificationExports;
 local SecurityExports = __tlua['tgiann-phone/server/exports/security'].SecurityExports;
 local PhoneExports = __tlua['tgiann-phone/server/exports/phone'].PhoneExports;
+local AddPhoneNotification = __tlua['tgiann-phone/server/notification'].AddPhoneNotification;
 
 -- Text of the message SentMoney writes into the Messages app (%s = amount)
 local TEXTS = {

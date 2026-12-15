@@ -1,4 +1,7 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/main'] = __tlua_m; local Notifications = __tlua['tgiann-phone/server/classes/notifications'].Notifications;
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/main'] = __tlua_m; ;
+;
+
+local Notifications = __tlua['tgiann-phone/server/classes/notifications'].Notifications;
 local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
 ;
 ;
@@ -123,26 +126,26 @@ local function sanitizePet(value)
 end
 
 ---TGI Avatar avatar code ("avatar:1:" and dot separated parts) that the phones draw themselves.
-function IsTgiAvatarCode(value)
+local function isTgiAvatarCode(value)
     return #value <= 120 and value:match("^avatar:1:[%w%.%-]+$") ~= nil
 end
 
 ---Image URL check shared by avatars and billing pictures: http(s) only (or a TGI Avatar code), and pasted links are
 ---held against config.avatarUrlBlacklist. Links produced by the phone's own upload skip the blacklist.
 ---@return string? url "" clears, nil means refused
-function IsImageUrlAllowed(url)
+local function IsImageUrlAllowed(url)
     if type(url) ~= "string" then return nil end
     if url == "" then return "" end
     url = url:sub(1, 255)
-    if IsTgiAvatarCode(url) then return url end
+    if isTgiAvatarCode(url) then return url end
     if not url:match("^https?://") then return nil end
-    if IsPhoneUpload(url) then return url end
+    if __tlua['tgiann-phone/server/camera'].IsPhoneUpload(url) then return url end
     local lower = url:lower()
     for _, blocked in ipairs(config.avatarUrlBlacklist) do
         if blocked ~= "" and lower:find(blocked:lower(), 1, true) then return nil end
     end
     return url
-end
+end __tlua_m.IsImageUrlAllowed = IsImageUrlAllowed;
 
 local function sanitizeVolumes(volumes)
     if type(volumes) ~= "table" then return nil end
@@ -260,7 +263,7 @@ end
 ---A wallpaper photo: https link or a TGI Avatar code.
 local function wallpaperPhoto(value)
     if type(value) ~= "string" or #value > 500 then return nil end
-    if value:match("^https://[^%s]+$") or IsTgiAvatarCode(value) then return value end
+    if value:match("^https://[^%s]+$") or isTgiAvatarCode(value) then return value end
     return nil
 end
 
@@ -372,7 +375,7 @@ local function sanitizeSettings(data)
         showAppLabels = boolOrNil(data.showAppLabels),
         profileName = type(data.profileName) == "string" and data.profileName:sub(1, 40) or nil,
         avatarUrl = IsImageUrlAllowed(data.avatarUrl),
-        tgiAvatar = type(data.tgiAvatar) == "string" and (data.tgiAvatar == "" or IsTgiAvatarCode(data.tgiAvatar)) and data.tgiAvatar or nil,
+        tgiAvatar = type(data.tgiAvatar) == "string" and (data.tgiAvatar == "" or isTgiAvatarCode(data.tgiAvatar)) and data.tgiAvatar or nil,
         photoSharing = VALID_PHOTO_SHARING[data.photoSharing] and data.photoSharing or nil,
         contactStore = VALID_CONTACT_STORE[data.contactStore] and data.contactStore or nil,
         mapsShowPlaces = boolOrNil(data.mapsShowPlaces),
@@ -402,7 +405,7 @@ lib.callback.register("tgiann-phone:requestOpen", function(source, silent)
         __tlua['tgiann-phone/server/contactPhotos'].ContactPhotos.sync(session)
         __tlua['tgiann-phone/server/payments'].PhoneMoney.claim(session)
     end
-    if BillingPosResend then SetTimeout(600, function() BillingPosResend(source) end) end
+    if __tlua['tgiann-phone/server/billing/pos'].BillingPosResend then SetTimeout(600, function() __tlua['tgiann-phone/server/billing/pos'].BillingPosResend(source) end) end
     return session:buildUiPayload()
 end)
 

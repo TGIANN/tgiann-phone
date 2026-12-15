@@ -2,6 +2,8 @@ local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/callRecord
 ---every other participant; the lib stores the file (config.storage of the lib),
 ---the url lands on the recorder's log row and the recording shows up in their
 ---Voice Recorder app. Everyone in the call is told (config.calls.recording.notifyOthers).
+local FormatPhoneNumber = __tlua['tgiann-phone/shared/number'].FormatPhoneNumber;
+
 local Calls = __tlua['tgiann-phone/server/classes/call'].Calls;
 
 local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;

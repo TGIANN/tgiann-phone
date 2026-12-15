@@ -51,7 +51,7 @@ end
 ---A dialed number: a custom number starts its call on this client.
 ---@param data table { number, video? }
 ---@return boolean handled
-function StartLocalCall(data)
+export function StartLocalCall(data)
     local number = LbPhoneCompat.digits(data.number) or (type(data.number) == "string" and data.number) or nil
     local entry = number and entryOf(number)
     if not number or not entry then return false end
@@ -115,7 +115,7 @@ function StartLocalCall(data)
 end
 
 ---The call screen of a local call: hang up, mute, speaker and the keypad.
-function LocalCallAction(action: string, data: any): any
+export function LocalCallAction(action: string, data: any): any
     local call = active
     if not call then return false end
     if action == "hangup" then

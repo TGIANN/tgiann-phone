@@ -7,6 +7,7 @@ import { ContactPhotos } from './contactPhotos'
 import { Contacts } from './contacts'
 
 import { NumberUtility } from './utilty/number'
+import { AddPhoneNotification } from './notification'
 
 ---@class TDropRequest
 ---@field kind "number"|"note"|"location"|"media"|"app"
@@ -90,7 +91,7 @@ end)
 ---Sends a share request to one player, who gets an actions banner. A script share (scripted) skips the range
 ---and the receiver's TDrop switch, and may send a note's text directly (title + body).
 ---@return table result { ok, requestId?, timeout?, error? }
-function TDropSend(source: number, data: table, scripted?: boolean)
+export function TDropSend(source: number, data: table, scripted?: boolean)
     if not config.tDrop.active or type(data) ~= "table" then return { ok = false } end
     local sender = Sessions.getReady(source)
     if not sender then return { ok = false } end

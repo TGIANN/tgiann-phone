@@ -1,4 +1,5 @@
 -- Checks of the Phone tab (data/phone.json) and of the item names of every panel feature.
+local UseableItemsFree = __tlua['tgiann-phone/server/utilty/useableItems'].UseableItemsFree;
 
 -- one key per phone action: two binds on one key would both fire
 AdminPanel.Rule("phone", function(record)

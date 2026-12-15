@@ -1,5 +1,10 @@
 ---Call bridge: server state pushes into the NUI and NUI actions to the server.
 ---Audio (who hears whom) is handled in client/voice.lua.
+import { AppCallKey } from './appCall'
+-- Calls that run on this client only (lb-phone custom numbers): StartLocalCall takes a dialed number
+-- (true = handled), LocalCallAction answers the call screen.
+import { LocalCallAction, StartLocalCall } from '../compat/lb-phone/client_numbers'
+
 import { PhoneCamera } from './camera'
 
 import { ClockRing } from './clock'
@@ -8,13 +13,6 @@ import { UiUtility } from './utilty/ui'
 ---Last call state of this phone (keybinds act on it).
 local currentCall: PhoneCallView? = nil
 local talkThread = false
-
----Calls that run on this client only (compat/lb-phone custom numbers). Set by that layer:
----StartLocalCall(data) takes a dialed number (true = handled), LocalCallAction(action, data) answers the call screen.
----@type (fun(data: table): boolean)?
-StartLocalCall = nil
----@type (fun(action: string, data: any): any)?
-LocalCallAction = nil
 
 ---@return boolean handled, any result
 local function localAction(action: string, data: any)

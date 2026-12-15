@@ -1,4 +1,6 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/mail'] = __tlua_m; local Notifications = __tlua['tgiann-phone/server/classes/notifications'].Notifications;
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/mail'] = __tlua_m; local IsImageUrlAllowed = __tlua['tgiann-phone/server/main'].IsImageUrlAllowed;
+
+local Notifications = __tlua['tgiann-phone/server/classes/notifications'].Notifications;
 local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
 
 local Accounts = __tlua['tgiann-phone/server/classes/accounts'].Accounts;

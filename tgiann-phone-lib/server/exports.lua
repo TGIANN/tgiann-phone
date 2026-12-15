@@ -1,3 +1,5 @@
+local ClipText, SanitizeMapLocation = __tlua['tgiann-phone-lib/server/messenger/messenger'].ClipText, __tlua['tgiann-phone-lib/server/messenger/messenger'].SanitizeMapLocation;
+
 local Messenger = __tlua['tgiann-phone-lib/server/messenger/messenger'].Messenger;
 local SocialProfiles = __tlua['tgiann-phone-lib/server/social/profiles'].SocialProfiles;
 

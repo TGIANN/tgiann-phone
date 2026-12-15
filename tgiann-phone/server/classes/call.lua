@@ -4,6 +4,9 @@ local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/classes/ca
 ---(config.calls.fixedLines) ring every online phone of a job, the first
 ---one to answer takes the call.
 ;
+local FormatPhoneNumber = __tlua['tgiann-phone/shared/number'].FormatPhoneNumber;
+
+;
 ;
 ;
 local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
@@ -556,7 +559,7 @@ function PhoneCall:notifyMissed(p)
     local title = FormatPhoneNumber(caller)
     if p.line then title, caller = self:lineShows(p.line.number, caller) end
     for _, number in ipairs(numbers) do
-        AddPhoneNotificationToNumber(number, {
+        __tlua['tgiann-phone/server/notification'].AddPhoneNotificationToNumber(number, {
             app = "phone",
             category = "missed_call",
             title = title,
@@ -656,7 +659,7 @@ function PhoneCall:notifySummary()
             local other = otherOf(self, number)
             local title = FormatPhoneNumber(other)
             if p.line then title, other = self:lineShows(number, other) end
-            AddPhoneNotificationToNumber(p.answeredBy or number, {
+            __tlua['tgiann-phone/server/notification'].AddPhoneNotificationToNumber(p.answeredBy or number, {
                 app = "phone",
                 category = "call_summary",
                 title = title,

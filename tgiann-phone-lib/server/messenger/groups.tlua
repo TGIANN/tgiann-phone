@@ -1,4 +1,6 @@
 ---Group conversations of a Messenger instance: owner / admin / member roles, system lines for every change.
+import { ClipText } from './messenger'
+
 import { Messenger } from './messenger'
 
 local MAX_TITLE = 60

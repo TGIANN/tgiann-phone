@@ -1,4 +1,4 @@
-function DebugLog(...: any)
+export function DebugLog(...: any)
     if not config.debug then return end
     print(...)
 end
@@ -7,7 +7,7 @@ local CURRENCY_SYMBOLS = { USD = "$", EUR = "€", GBP = "£", TRY = "₺", JPY 
 
 ---Money text for server-built messages, following tgiann-lib config.locale like the UI does:
 ---English locales put the symbol first with comma grouping ("$2,500"), others after with dot grouping ("2.500 €").
-function FormatMoney(amount: number): string
+export function FormatMoney(amount: number): string
     local locale = config.locale and config.locale.moneyLocale or "en-US"
     local code = config.locale and config.locale.moneyCurrency or "USD"
     local symbol = CURRENCY_SYMBOLS[code] or code

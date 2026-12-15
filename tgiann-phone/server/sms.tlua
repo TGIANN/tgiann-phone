@@ -1,5 +1,9 @@
 ---The phone's native Messages app: a Messenger instance addressed by phone
 ---numbers. Live messages reach every open phone answering to the number.
+import { AddPhoneNotificationToNumber } from './notification'
+import { CreatePhoneMessenger } from './phoneLib'
+import { FormatPhoneNumber } from '../shared/number'
+
 import { Calls } from './classes/call'
 
 import { Sessions } from './classes/session'
@@ -17,7 +21,7 @@ local function numberOf(source: number)
 end
 
 ---Preview line of a message without text: photo count or the shared card.
-function NotificationTextOf(message: PhoneMessage): string
+export function NotificationTextOf(message: PhoneMessage): string
     if message.body then return message.body end
     local attachment = message.attachment
     if attachment then

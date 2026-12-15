@@ -1,11 +1,11 @@
----Calls of other resources' phone apps (tgiann-phone-apps WhatsUp...): the TGI Pulse shows them like the phone's own
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/appCall'] = __tlua_m; ---Calls of other resources' phone apps (tgiann-phone-apps WhatsUp...): the TGI Pulse shows them like the phone's own
 ---calls and putting the phone away keeps them in the peek. The owning resource sets the state with the SetAppCall
 ---export and does the work when the pulse fires the local event tgiann-phone:appCallAction(app, id, action, on).
 local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 
 local appCall = nil
 
-function SetAppCall(call)
+local function SetAppCall(call)
     if type(call) ~= "table" or type(call.app) ~= "string" or call.id == nil then
         local had = appCall ~= nil
         appCall = nil
@@ -35,11 +35,11 @@ function SetAppCall(call)
         Phone:holdPeek(nil)
     end
     UiUtility.sendNuiMessageAsync("appCall", appCall)
-end
+end __tlua_m.SetAppCall = SetAppCall;
 
 ---Answer / decline keys of the phone for an app call (the phone's own call comes first).
 ---@return boolean handled
-function AppCallKey(key)
+local function AppCallKey(key)
     if not appCall then return false end
     local ringing = appCall.status == "ringing" and appCall.direction == "incoming"
     local action
@@ -55,7 +55,7 @@ function AppCallKey(key)
     end
     TriggerEvent("tgiann-phone:appCallAction", appCall.app, appCall.id, action, false)
     return true
-end
+end __tlua_m.AppCallKey = AppCallKey;
 
 RegisterNuiCallback("appCallAction", function(data, cb)
     cb(true)

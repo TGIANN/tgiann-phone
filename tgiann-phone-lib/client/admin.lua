@@ -1,4 +1,6 @@
 ---World tools of the phone admin panel's camera tab (shared/admin/settings.lua) and the "waiting work" notice trigger.
+;
+
 local PhoneLibPanel = __tlua['tgiann-phone-lib/shared/admin/settings'].PhoneLibPanel;
 
 local LEFT, RIGHT, UP, DOWN = 174, 175, 172, 173
@@ -137,7 +139,7 @@ local function editLens(lensName, data)
             prop = CreateObject(hash, coords.x, coords.y, coords.z, false, false, false)
             SetModelAsNoLongerNeeded(hash)
             AttachEntityToEntity(prop, cache.ped, GetPedBoneIndex(cache.ped, HAND_BONE), 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, true, true, false, true, 1, true)
-            PhoneLibCameraLockAnchor(prop)
+            __tlua['tgiann-phone-lib/client/camera'].PhoneLibCameraLockAnchor(prop)
         end
         exports[cache.resource]:CameraStart({ selfieAnim = lensName == "front" })
         if lensName == "back" then exports[cache.resource]:CameraFlip() end
@@ -149,7 +151,7 @@ local function editLens(lensName, data)
 
     exports[cache.resource]:CameraMouseLook(false)
     exports[cache.resource]:CameraStop()
-    PhoneLibCameraLockAnchor(false)
+    __tlua['tgiann-phone-lib/client/camera'].PhoneLibCameraLockAnchor(false)
     if prop and DoesEntityExist(prop) then DeleteEntity(prop) end
     -- the saved value comes back from the server as a panel edit; until then the old one stays
     for key, n in pairs(saved) do

@@ -1,4 +1,6 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/exports/phone'] = __tlua_m; local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/exports/phone'] = __tlua_m; local FormatPhoneNumber = __tlua['tgiann-phone/shared/number'].FormatPhoneNumber;
+
+local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
 
 local Accounts = __tlua['tgiann-phone/server/classes/accounts'].Accounts;
 

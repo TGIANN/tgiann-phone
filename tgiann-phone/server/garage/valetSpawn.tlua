@@ -1,4 +1,6 @@
 ---Garage valet delivery: charge, spawn point from the client, server-side spawn, garage state, refund on failure.
+import { FormatMoney } from '../../shared/main'
+
 import { GarageValet } from './valet'
 
 import { GarageServer } from './callbacks'

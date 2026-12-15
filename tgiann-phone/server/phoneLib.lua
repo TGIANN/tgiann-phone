@@ -43,9 +43,9 @@ local PHONE_CHAT_EVENTS = {
 local PhoneMessengers = {} __tlua_m.PhoneMessengers = PhoneMessengers;
 
 ---@return table api bound Messenger functions (call with a dot, no self)
-function CreatePhoneMessenger(app, hooks)
+local function CreatePhoneMessenger(app, hooks)
     local api = PhoneLib:CreateMessenger(app, hooks, PHONE_CHAT_EVENTS)
     PhoneMessengers[app] = api
     return api
-end
+end __tlua_m.CreatePhoneMessenger = CreatePhoneMessenger;
 -- built from phoneLib.tlua by cfx-lua-ls

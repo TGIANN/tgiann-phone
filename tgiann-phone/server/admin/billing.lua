@@ -1,5 +1,7 @@
----Billing settings of the phone admin panel (data/billing.json) turned into config.billing, which the billing code reads
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/admin/billing'] = __tlua_m; ---Billing settings of the phone admin panel (data/billing.json) turned into config.billing, which the billing code reads
 ---at every use. Built from the shipped defaults at load, so code running before the data file is read sees real values.
+local FormatMoney = __tlua['tgiann-phone/shared/main'].FormatMoney;
+
 ;
 local PhoneAdmin = __tlua['tgiann-phone/shared/admin/main'].PhoneAdmin;
 
@@ -167,7 +169,7 @@ AdminPanel.Lookup("phoneBadges", function()
 end)
 
 ---A logo request came in or was answered: open panels see the list and the count change.
-function BillingAdminLogosChanged()
+local function BillingAdminLogosChanged()
     if not AdminPanel.ready then return end
     local now, old = logoRecords(), AdminPanel.All("billingLogos")
     for key in pairs(old) do
@@ -183,7 +185,7 @@ function BillingAdminLogosChanged()
         end
     end
     AdminPanel.SetLookup("phoneBadges", "billingLogos", PhoneAdminBadges.billingLogos())
-end
+end __tlua_m.BillingAdminLogosChanged = BillingAdminLogosChanged;
 
 AdminPanel.OnReady(function()
     AdminPanel.Load("billingLogos", logoRecords())

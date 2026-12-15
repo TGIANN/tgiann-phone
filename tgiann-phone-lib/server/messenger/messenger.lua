@@ -99,12 +99,12 @@ local MAX_COORD = 20000
 local MAX_LOCATION_LABEL = 60
 
 ---Cuts a string to a number of characters without splitting a UTF-8 sequence.
-function ClipText(text, max)
+local function ClipText(text, max)
     local length = utf8.len(text)
     if not length then return text:sub(1, max) end
     if length <= max then return text end
     return text:sub(1, utf8.offset(text, max + 1) - 1)
-end
+end __tlua_m.ClipText = ClipText;
 
 local function mapCoord(value)
     value = tonumber(value)
@@ -113,14 +113,14 @@ local function mapCoord(value)
 end
 
 ---Map point shared in a chat message or over TDrop: finite x/y inside the map, optional short label.
-function SanitizeMapLocation(data)
+local function SanitizeMapLocation(data)
     if type(data) ~= "table" then return nil end
     local x, y = mapCoord(data.x), mapCoord(data.y)
     if not x or not y then return nil end
     local label = type(data.label) == "string" and ClipText(data.label:gsub("%c", ""):match("^%s*(.-)%s*$"), MAX_LOCATION_LABEL) or nil
     if label == "" then label = nil end
     return { x = x, y = y, label = label }
-end
+end __tlua_m.SanitizeMapLocation = SanitizeMapLocation;
 
 local MONEY_MODES = { send = true, request = true }
 local MONEY_STATUS = { paid = true, pending = true, declined = true, cancelled = true }

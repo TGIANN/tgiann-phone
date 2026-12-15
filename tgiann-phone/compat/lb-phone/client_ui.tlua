@@ -12,6 +12,7 @@ import { CustomAppExports } from '../../client/exports/customApps'
 import { KiwitterExports } from '../../client/exports/kiwitter'
 import { MenuExports } from '../../client/exports/menus'
 import { NotificationExports } from '../../client/exports/notifications'
+import { AddPhoneNotification } from '../../client/notification'
 
 local export = LbPhoneClient.export
 

@@ -2,7 +2,7 @@
 ---the lib, with this resource's texts.
 
 ---Module texts of every language: the lang keys starting with one of the prefixes.
-function AdminTexts(...: string): table<string, table<string, string>>
+export function AdminTexts(...: string): table<string, table<string, string>>
     return PhoneLib:Utils().adminTexts(config.langs, { ... })
 end
 
@@ -10,7 +10,7 @@ local definitions: table<string, { export: string, build: fun(): table }> = {}
 
 ---Registers a social app's moderation now and again whenever tgiann-phone-lib (re)starts: the lib adds the report
 ---queue and account moderation to it.
-function RegisterPhoneSocialAdminModule(name: string, build: (fun(): PhoneSocialAdminModule))
+export function RegisterPhoneSocialAdminModule(name: string, build: (fun(): PhoneSocialAdminModule))
     definitions[name] = { export = "RegisterSocialAdminModule", build = build }
     PhoneLib:RegisterSocialAdminModule(name, build())
 end

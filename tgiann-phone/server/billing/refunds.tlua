@@ -1,4 +1,6 @@
 ---Refunds: money of a paid invoice sent back to the receiver, in full or in parts.
+import { FormatMoney } from '../../shared/main'
+
 import { BillingService } from './service'
 import { BillingStore } from './store'
 

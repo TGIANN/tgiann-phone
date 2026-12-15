@@ -1,8 +1,11 @@
 ---Company messages: a player writes to a company (a fixed line of configCalls.lua, by job or label), every reachable
 ---phone of that line gets it as a notification with call back / waypoint buttons. Workers can turn the line's calls off.
+local FormatPhoneNumber = __tlua['tgiann-phone/shared/number'].FormatPhoneNumber;
+
 local Calls = __tlua['tgiann-phone/server/classes/call'].Calls;
 
 local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
+local AddPhoneNotification = __tlua['tgiann-phone/server/notification'].AddPhoneNotification;
 
 local nextMessageId = 0
 
