@@ -1,4 +1,4 @@
-local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/notes'] = __tlua_m; local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
 local CleanText, ClipText = __tlua['tgiann-phone/server/phoneLib'].CleanText, __tlua['tgiann-phone/server/phoneLib'].ClipText;
 
 local MAX_NOTES = 300
@@ -9,6 +9,18 @@ local MAX_FOLDERS = 50
 local PAGE_SIZE = 40
 --- the most ids one delete or move takes
 local MAX_IDS = 64
+
+---Adds a note unless the account already holds MAX_NOTES; the cap is in the statement, so two saves at once
+---cannot both pass a count read before them.
+---@return integer? id nil when the account is full or the insert failed
+local function InsertNote(accountId, folderId, title, body, favorite, locked, now)
+    local id = MySQL.insert.await(
+        "INSERT INTO tgiann_phone_notes (account_id, folder_id, title, body, favorite, locked, created_at, updated_at) SELECT ?, ?, ?, ?, ?, ?, ?, ? FROM DUAL WHERE (SELECT COUNT(*) FROM tgiann_phone_notes WHERE account_id = ?) < ?",
+        { accountId, folderId, title, body, favorite and 1 or 0, locked and 1 or 0, now, now, accountId, MAX_NOTES }
+    )
+    if not id or id == 0 then return nil end
+    return id
+end __tlua_m.InsertNote = InsertNote;
 
 local function toNote(row)
     return {
@@ -113,12 +125,8 @@ lib.callback.register("tgiann-phone:noteSave", function(source, raw)
         return row and toNote(row) or nil
     end
 
-    -- capped in the statement: no count read between, insert id 0 = the account is full
-    local id = MySQL.insert.await(
-        "INSERT INTO tgiann_phone_notes (account_id, folder_id, title, body, favorite, locked, created_at, updated_at) SELECT ?, ?, ?, ?, ?, ?, ?, ? FROM DUAL WHERE (SELECT COUNT(*) FROM tgiann_phone_notes WHERE account_id = ?) < ?",
-        { session.account.id, input.folderId, input.title, input.body, input.favorite and 1 or 0, input.locked and 1 or 0, now, now, session.account.id, MAX_NOTES }
-    )
-    if not id or id == 0 then return nil end
+    local id = InsertNote(session.account.id, input.folderId, input.title, input.body, input.favorite, input.locked, now)
+    if not id then return nil end
     return { id = id, title = input.title, body = input.body, folderId = input.folderId, favorite = input.favorite, locked = input.locked, createdAt = now, updatedAt = now }
 end)
 

@@ -2,7 +2,8 @@ local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/tdrop'] = 
 ---players (Nearby share). Requests are transient (never stored): every receiver gets an actions
 ---banner, accepting saves the payload server-side (contact into their phone store, note into their
 ---notebook, media into their gallery) or hands the location to the UI (opens Maps). Each request has its own timer.
-local SanitizeMapLocation = __tlua['tgiann-phone/server/phoneLib'].SanitizeMapLocation;
+local ClipText, SanitizeMapLocation = __tlua['tgiann-phone/server/phoneLib'].ClipText, __tlua['tgiann-phone/server/phoneLib'].SanitizeMapLocation;
+;
 
 local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
 local ContactPhotos = __tlua['tgiann-phone/server/contactPhotos'].ContactPhotos;
@@ -30,7 +31,6 @@ local pending = {}
 -- Offset keeps the banner id (-requestId) clear of UI fallback ids and POS request ids
 local nextRequestId = 2000000
 -- Keep in sync with server/notes.lua
-local MAX_NOTES = 300
 local MAX_CANCEL_BATCH = 32
 -- Keep in sync with server/camera.lua
 local MAX_MEDIA_URL = 500
@@ -104,9 +104,9 @@ local function TDropSend(source, data, scripted)
     local request
     local message, detail
     if data.kind == "note" and scripted and type(data.body) == "string" then
-        local title = type(data.title) == "string" and data.title:sub(1, 80) or ""
+        local title = type(data.title) == "string" and ClipText(data.title, 80) or ""
         if title == "" then title = t("TDROP_NOTE") end
-        request = { kind = "note", from = source, fromAccountId = sender.account.id, target = target, noteBody = data.body:sub(1, 20000), name = title }
+        request = { kind = "note", from = source, fromAccountId = sender.account.id, target = target, noteBody = ClipText(data.body, 10000), name = title }
         message = t("TDROP_NOTE_MSG", title)
         detail = { title = title, subtitle = t("TDROP_NOTE") }
     elseif data.kind == "note" then
@@ -132,8 +132,8 @@ local function TDropSend(source, data, scripted)
         detail = { title = name, subtitle = t("TDROP_MEDIA") }
     elseif data.kind == "app" then
         local app = type(data.app) == "string" and data.app or ""
-        local title = type(data.title) == "string" and data.title:sub(1, 80) or ""
-        local appName = type(data.appName) == "string" and data.appName:sub(1, 40) or app
+        local title = type(data.title) == "string" and ClipText(data.title, 80) or ""
+        local appName = type(data.appName) == "string" and ClipText(data.appName, 40) or app
         if title == "" or #app > 64 or not app:match("^[%w_%-]+$") then return { ok = false } end
         if data.message ~= nil and #json.encode(data.message) > MAX_APP_MESSAGE then return { ok = false } end
         request = { kind = "app", from = source, fromAccountId = sender.account.id, target = target, name = title, app = { id = app, message = data.message } }
@@ -149,7 +149,7 @@ local function TDropSend(source, data, scripted)
         detail = { title = name, subtitle = t("TDROP_LOCATION") }
     else
         local number = type(data.number) == "string" and data.number:gsub("%D", "") or ""
-        local name = type(data.name) == "string" and data.name:sub(1, 80) or ""
+        local name = type(data.name) == "string" and ClipText(data.name, 80) or ""
         if not NumberUtility.isNumber(number) or name == "" then return { ok = false } end
         request = { kind = "number", from = source, fromAccountId = sender.account.id, target = target, number = number, name = name }
         message = t("TDROP_NOTIF_MSG", name)
@@ -256,18 +256,8 @@ lib.callback.register("tgiann-phone:tdropRespond", function(source, data)
             "SELECT title, body FROM tgiann_phone_notes WHERE account_id = ? AND id = ?",
             { request.fromAccountId, request.noteId }
         )
-        local count = MySQL.scalar.await("SELECT COUNT(*) FROM tgiann_phone_notes WHERE account_id = ?", { session.account.id })
-        if not note or count >= MAX_NOTES then
-            report(requestId, request, "declined", true)
-            notifyReceiver(source, t("TDROP_NOTE_FAIL"))
-            return { ok = true }
-        end
-
         local now = os.time() * 1000
-        local id = MySQL.insert.await(
-            "INSERT INTO tgiann_phone_notes (account_id, folder_id, title, body, favorite, locked, created_at, updated_at) VALUES (?, NULL, ?, ?, 0, 0, ?, ?)",
-            { session.account.id, note.title, note.body, now, now }
-        )
+        local id = note and __tlua['tgiann-phone/server/notes'].InsertNote(session.account.id, nil, note.title, note.body, false, false, now)
         if not id then
             report(requestId, request, "declined", true)
             notifyReceiver(source, t("TDROP_NOTE_FAIL"))
