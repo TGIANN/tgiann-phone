@@ -22,8 +22,8 @@ export local KiwitterService = {}
 
 local APP = "kiwitter"
 local HANDLE_MIN, HANDLE_MAX = 3, 20
-local FEED_MODES = { foryou = true, following = true }
-local CREATE_KINDS = { post = true, reply = true, quote = true }
+local FEED_MODES: table<string, true> = { foryou = true, following = true }
+local CREATE_KINDS: table<string, true> = { post = true, reply = true, quote = true }
 -- Kinds that reach the phone as a notification, with the notification type the player can mute
 local PUSH_KINDS = { reply = "reply", quote = "reply", mention = "mention", follow = "follow" }
 local VIEW_IDS_MAX = 50
@@ -33,9 +33,9 @@ local REPOST_COOLDOWN = 1000
 local SEARCH_MIN = 2
 local PROFILES_MAX = 50
 local TRENDS_TTL = 60000
-local DM_ACTIONS = { accept = "accepted", decline = "declined" }
+local DM_ACTIONS: table<string, "accepted"|"declined"> = { accept = "accepted", decline = "declined" }
 local PURGE_MAX = 500
-local PLAN_NOTIFS = { renewed = "RENEWED", failed = "FAILED", expired = "EXPIRED", ended = "EXPIRED" }
+local PLAN_NOTIFS: table<SocialPlanEvent, string> = { renewed = "RENEWED", failed = "FAILED", expired = "EXPIRED", ended = "EXPIRED" }
 local LOGIN_FAILS_MAX = 5
 local LOGIN_COOLDOWN = 60000
 
@@ -139,7 +139,7 @@ end
 ---phone asked for every post. Live only: one query, one packed event, nothing stored per receiver.
 ---@param skip table<number, true> profiles already notified about this post (quoted author, mentions)
 local function notifyNewPost(author: SocialProfileRow, post: SocialPost, skip)
-    local accounts, sources, accountIds = {}, {}, {}
+    local accounts: table<number, PhoneAccount>, sources: table<number, number[]>, accountIds: number[] = {}, {}, {}
     for source, session in pairs(Sessions.bySource) do
         local account = session.status == "ready" and session.account
         if account then
@@ -378,7 +378,7 @@ end
 function KiwitterService.pushProfile(profileId: number)
     local row = SocialProfiles.getById(APP, profileId)
     if not row then return end
-    local owner, other
+    local owner: SocialDelta?, other: SocialDelta?
     for source in pairs(loaded) do
         if profileOfSource(source) == profileId then
             if accountOfSource(source) == row.account_id then
@@ -999,7 +999,7 @@ end)
 lib.callback.register("tgiann-phone:kiwitterFeed", function(source, data: any)
     return withSession(source, function(_, _, viewer)
         if type(data) ~= "table" then return { ok = false, error = "UI_SOCIAL_MSG_FAILED" } end
-        local mode = FEED_MODES[data.mode] and data.mode or "foryou"
+        local mode: "foryou"|"following" = FEED_MODES[data.mode] and data.mode or "foryou"
         local items, hasMore = SocialPosts.feed(APP, viewer and viewer.id or nil, mode, data.before)
         return { ok = true, items = items, hasMore = hasMore }
     end)
@@ -1031,7 +1031,7 @@ end)
 ---@return SocialPost? post
 ---@return string? error lang key
 local function createPostAs(source, profile: SocialProfileRow, data)
-    local kind = CREATE_KINDS[data.kind] and data.kind or "post"
+    local kind: SocialPostKind = CREATE_KINDS[data.kind] and data.kind or "post"
     TriggerEvent("tgiann-phone:hook:socialPostCheck", APP, source, profile.handle, data.body, data.media)
     if WasEventCanceled() then return nil, "UI_SOCIAL_MSG_FAILED" end
     local post, err = SocialPosts.create(APP, profile.id, {
@@ -1207,8 +1207,9 @@ lib.callback.register("tgiann-phone:kiwitterViewed", function(source, data: any)
         if lastViewed[source] and time - lastViewed[source] < VIEW_RATE then return { ok = false, error = "UI_SOCIAL_MSG_COOLDOWN" } end
         if type(data) ~= "table" or type(data.ids) ~= "table" then return { ok = false, error = "UI_SOCIAL_MSG_FAILED" } end
         lastViewed[source] = time
-        local ids, seen = {}, {}
-        for _, value in ipairs(data.ids) do
+        local ids: integer[], seen: table<integer, true> = {}, {}
+        local rawIds: any[] = data.ids
+        for _, value in ipairs(rawIds) do
             local id = SocialPosts.cursor(value)
             if id and not seen[id] then
                 seen[id] = true
@@ -1329,8 +1330,9 @@ lib.callback.register("tgiann-phone:kiwitterProfiles", function(source, data: an
     return withSession(source, function()
         local raw = field(data, "ids")
         if type(raw) ~= "table" then return { ok = false, error = "UI_SOCIAL_MSG_FAILED" } end
-        local ids, seen = {}, {}
-        for _, value in ipairs(raw) do
+        local rawIds: any[] = raw
+        local ids: integer[], seen: table<integer, true> = {}, {}
+        for _, value in ipairs(rawIds) do
             local id = SocialPosts.cursor(value)
             if id and not seen[id] then
                 seen[id] = true

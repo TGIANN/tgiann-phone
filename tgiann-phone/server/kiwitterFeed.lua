@@ -59,7 +59,8 @@ end
 local function endpoint(messageId)
     local url = webhookUrl()
     if not url then return nil end
-    local base = (url:match("^[^?#]+"):gsub("/+$", ""))
+    local path = url:match("^[^?#]+")
+    local base = path:gsub("/+$", "")
     local query = url:match("%?([^#]*)") or ""
     if messageId then return base .. "/messages/" .. messageId .. (query ~= "" and "?" .. query or "") end
     return base .. "?wait=true" .. (query ~= "" and "&" .. query or "")
@@ -97,17 +98,20 @@ end
 ---Discord markdown escaped; links, @handles and #hashtags stay readable.
 local function escapeMarkdown(text)
     local parts, last = {}, 1
-    for start, link, finish in text:gmatch("()(https?://[^%s<>]+)()") do
+    while true do
+        local start, finish = text:find("https?://[^%s<>]+", last)
+        if not start then break end
         parts[#parts + 1] = escapePlain(text:sub(last, start - 1))
-        parts[#parts + 1] = link
-        last = finish
+        parts[#parts + 1] = text:sub(start, finish)
+        last = finish + 1
     end
     parts[#parts + 1] = escapePlain(text:sub(last))
     return escapeLineStarts(table.concat(parts))
 end
 
 local function isVideo(url)
-    local extension = url:match("^[^?#]*"):match("%.(%w+)$")
+    local path = url:match("^[^?#]*")
+    local extension = path:match("%.(%w+)$")
     return extension ~= nil and VIDEO_EXTENSIONS[extension:lower()] == true
 end
 

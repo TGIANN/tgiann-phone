@@ -1208,7 +1208,8 @@ lib.callback.register("tgiann-phone:kiwitterViewed", function(source, data)
         if type(data) ~= "table" or type(data.ids) ~= "table" then return { ok = false, error = "UI_SOCIAL_MSG_FAILED" } end
         lastViewed[source] = time
         local ids, seen = {}, {}
-        for _, value in ipairs(data.ids) do
+        local rawIds = data.ids
+        for _, value in ipairs(rawIds) do
             local id = SocialPosts.cursor(value)
             if id and not seen[id] then
                 seen[id] = true
@@ -1329,8 +1330,9 @@ lib.callback.register("tgiann-phone:kiwitterProfiles", function(source, data)
     return withSession(source, function()
         local raw = field(data, "ids")
         if type(raw) ~= "table" then return { ok = false, error = "UI_SOCIAL_MSG_FAILED" } end
+        local rawIds = raw
         local ids, seen = {}, {}
-        for _, value in ipairs(raw) do
+        for _, value in ipairs(rawIds) do
             local id = SocialPosts.cursor(value)
             if id and not seen[id] then
                 seen[id] = true

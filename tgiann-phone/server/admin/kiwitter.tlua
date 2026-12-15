@@ -16,10 +16,10 @@ import { KiwitterPresence } from '../kiwitterPresence'
 local APP = "kiwitter"
 local GRANT_MODES = { permanent = true, revoke = true, days = true }
 
----@type table? the settings record once the panel loaded data/kiwitter.json
-local data
+---The settings record once the panel loaded data/kiwitter.json.
+local data: PhoneAdminKiwitterData?
 
-local function settings(): table
+local function settings(): PhoneAdminKiwitterData
     return data or PhoneAdmin.files.kiwitter.defaults
 end
 
@@ -30,7 +30,8 @@ end
 
 ---Live settings of a plan (premium, verified) from the admin panel.
 export function GetKiwitterPlanSettings(plan: SocialPlan): PhoneAdminKiwitterPlan
-    return settings()[plan]
+    local all = settings()
+    return plan == "premium" and all.premium or all.verified
 end
 
 ---Live app limits (post length, images, cooldown, polls, search...) from the admin panel.
@@ -40,9 +41,10 @@ end
 
 ---What holding a badge unlocks: the plan features for premium / verified, the badge's own for government / business.
 export function GetKiwitterBadgeFeatures(badge: SocialBadge): SocialBadgeFeatures?
-    local entry = settings()[badge]
-    if badge == "premium" or badge == "verified" then return entry.features end
-    return entry
+    local all = settings()
+    if badge == "premium" then return all.premium.features end
+    if badge == "verified" then return all.verified.features end
+    return badge == "government" and all.government or all.business
 end
 
 AdminPanel.OnApply("kiwitter", function(_: string, record?: table)

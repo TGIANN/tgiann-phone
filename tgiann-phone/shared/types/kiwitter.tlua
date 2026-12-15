@@ -2,7 +2,7 @@
 ---have their own getters.
 ---@class KiwitterSettings
 ---@field posting { reportReasons: string[], notifyAllPosts: boolean } report reasons (UI_SOCIAL_REPORT_<REASON> lang keys) and the default of the player setting "posts from everyone" (followed profiles always notify)
----@field extraPerks { premium: { text: table<string, string> }[], verified: { text: table<string, string> }[] } extra perk lines per plan, text per language code
+---@field extraPerks table<SocialPlan, { text: table<string, string> }[]> extra perk lines per plan, text per language code
 ---@field discordFeed KiwitterDiscordFeedConfig public Discord showcase feed look (the webhook is config.webhooks.kiwitterFeed)
 
 ---@class KiwitterDiscordFeedConfig
@@ -34,11 +34,12 @@ type KiwitterFeedJobKind = "create"|"edit"|"delete"
 ---@field headers table
 ---@field error? string
 
----@class PhoneAdminKiwitterData data/kiwitter.json
+---@class PhoneAdminKiwitterData : KiwitterSettings data/kiwitter.json
 ---@field limits PhoneAdminKiwitterLimits
 ---@field premium PhoneAdminKiwitterPlan
 ---@field verified PhoneAdminKiwitterPlan
----@field badges { government: { features: SocialBadgeFeatures }, business: { features: SocialBadgeFeatures } }
+---@field government SocialBadgeFeatures
+---@field business SocialBadgeFeatures
 
 ---@class PhoneAdminKiwitterPlan
 ---@field active boolean

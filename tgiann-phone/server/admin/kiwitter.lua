@@ -16,7 +16,7 @@ local KiwitterPresence = __tlua['tgiann-phone/server/kiwitterPresence'].Kiwitter
 local APP = "kiwitter"
 local GRANT_MODES = { permanent = true, revoke = true, days = true }
 
----@type table? the settings record once the panel loaded data/kiwitter.json
+---The settings record once the panel loaded data/kiwitter.json.
 local data
 
 local function settings()
@@ -30,7 +30,8 @@ end __tlua_m.GetKiwitterSettings = GetKiwitterSettings;
 
 ---Live settings of a plan (premium, verified) from the admin panel.
 local function GetKiwitterPlanSettings(plan)
-    return settings()[plan]
+    local all = settings()
+    return plan == "premium" and all.premium or all.verified
 end __tlua_m.GetKiwitterPlanSettings = GetKiwitterPlanSettings;
 
 ---Live app limits (post length, images, cooldown, polls, search...) from the admin panel.
@@ -40,9 +41,10 @@ end __tlua_m.GetKiwitterLimits = GetKiwitterLimits;
 
 ---What holding a badge unlocks: the plan features for premium / verified, the badge's own for government / business.
 local function GetKiwitterBadgeFeatures(badge)
-    local entry = settings()[badge]
-    if badge == "premium" or badge == "verified" then return entry.features end
-    return entry
+    local all = settings()
+    if badge == "premium" then return all.premium.features end
+    if badge == "verified" then return all.verified.features end
+    return badge == "government" and all.government or all.business
 end __tlua_m.GetKiwitterBadgeFeatures = GetKiwitterBadgeFeatures;
 
 AdminPanel.OnApply("kiwitter", function(_, record)

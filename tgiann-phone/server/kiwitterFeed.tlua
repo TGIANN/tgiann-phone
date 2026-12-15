@@ -59,7 +59,8 @@ end
 local function endpoint(messageId?: string): string?
     local url = webhookUrl()
     if not url then return nil end
-    local base = (url:match("^[^?#]+"):gsub("/+$", ""))
+    local path: string = url:match("^[^?#]+")
+    local base = path:gsub("/+$", "")
     local query = url:match("%?([^#]*)") or ""
     if messageId then return base .. "/messages/" .. messageId .. (query ~= "" and "?" .. query or "") end
     return base .. "?wait=true" .. (query ~= "" and "&" .. query or "")
@@ -96,18 +97,21 @@ end
 
 ---Discord markdown escaped; links, @handles and #hashtags stay readable.
 local function escapeMarkdown(text: string): string
-    local parts, last = {}, 1
-    for start, link, finish in text:gmatch("()(https?://[^%s<>]+)()") do
+    local parts: string[], last = {}, 1
+    while true do
+        local start, finish = text:find("https?://[^%s<>]+", last)
+        if not start then break end
         parts[#parts + 1] = escapePlain(text:sub(last, start - 1))
-        parts[#parts + 1] = link
-        last = finish
+        parts[#parts + 1] = text:sub(start, finish)
+        last = finish + 1
     end
     parts[#parts + 1] = escapePlain(text:sub(last))
     return escapeLineStarts(table.concat(parts))
 end
 
 local function isVideo(url: string): boolean
-    local extension = url:match("^[^?#]*"):match("%.(%w+)$")
+    local path: string = url:match("^[^?#]*")
+    local extension: string? = path:match("%.(%w+)$")
     return extension ~= nil and VIDEO_EXTENSIONS[extension:lower()] == true
 end
 
@@ -236,7 +240,7 @@ local function forget(postId: number)
 end
 
 ---@param name string lowercase header name
-local function headerOf(headers: table, name): number?
+local function headerOf(headers: table<any, any>, name): number?
     for key, value in pairs(headers) do
         if type(key) == "string" and key:lower() == name then return tonumber(value) end
     end
