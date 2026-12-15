@@ -312,6 +312,6 @@ type BillingOverdueMode = "partial"|"debt"|"none"
 
 interface BillingPosChargeResult extends PhoneOkResult {
     requestId?: integer
-    invoiceId?: integer
+    invoiceId?: number
     ref?: string
 }

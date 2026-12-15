@@ -45,6 +45,16 @@
 
 
 
+---One hour of today: steps, kcal and the heart rate min / max / sum / sample count.
+
+
+
+
+
+
+
+
+
 
 
 

@@ -150,7 +150,7 @@ interface PhoneAppMarketBoot {
     stats: table<string, PhoneAppMarketStats>
     installed: table<string, boolean>
     purchased: string[]
-    myReviews: table<string, { stars: integer, text: string }>
+    myReviews: table<string, { stars: integer, text?: string }>
     config?: { reviewsEnabled: boolean, reviewMaxLength: number }
 }
 

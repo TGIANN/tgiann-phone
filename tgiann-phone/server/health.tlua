@@ -24,7 +24,7 @@ local function dayKey(offset?: integer): string
     return os.date("%Y-%m-%d", os.time() + (offset or 0) * 86400)
 end
 
-local function emptyHours()
+local function emptyHours(): PhoneHealthHour[]
     local hours = {}
     for i = 1, 24 do hours[i] = { s = 0, k = 0, n = 0, x = 0, a = 0, c = 0 } end
     return hours

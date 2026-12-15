@@ -42,7 +42,17 @@ interface PhoneHealthDay {
     hrMax: integer
     hrAvg: integer
     hrRest: integer
-    hours?: integer[]
+    hours?: PhoneHealthHour[]
+}
+
+---One hour of today: steps, kcal and the heart rate min / max / sum / sample count.
+interface PhoneHealthHour {
+    s: number
+    k: number
+    n: number
+    x: number
+    a: number
+    c: number
 }
 
 interface PhoneHealthProfile {
