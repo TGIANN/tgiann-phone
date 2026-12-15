@@ -35,7 +35,7 @@ local function isHidden(x, y, z)
     local cam = GetFinalRenderedCamCoord()
     local handle = StartExpensiveSynchronousShapeTestLosProbe(cam.x, cam.y, cam.z, x, y, z + 1.0, 17, cache.ped, 7)
     local _, hit = GetShapeTestResult(handle)
-    return hit == 1 or hit == true
+    return hit == 1
 end
 
 local function toPoint(pos, heading)
