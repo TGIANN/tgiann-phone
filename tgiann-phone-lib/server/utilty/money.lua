@@ -1,4 +1,5 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/utilty/money'] = __tlua_m; local MoneyUtility = {} __tlua_m.MoneyUtility = MoneyUtility;
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/utilty/money'] = __tlua_m; ---@class MoneyUtility
+local MoneyUtility = {} __tlua_m.MoneyUtility = MoneyUtility;
 
 local BANK = "tgiann-bank"
 

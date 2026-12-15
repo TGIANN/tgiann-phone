@@ -2,6 +2,7 @@
 import { SocialApp } from './app'
 import { SocialPosts } from './posts'
 
+---@class SocialReactions
 export local SocialReactions = {}
 
 local COLUMNS = { like = "like_count", bookmark = "bookmark_count" }

@@ -2,6 +2,7 @@
 ---server, the player only sees them inside the mail. A new code kills the older ones of the same purpose.
 import { SocialApp } from './app'
 
+---@class SocialAuthCodes
 export local SocialAuthCodes = {}
 
 local CODES = "tgiann_phone_social_codes"

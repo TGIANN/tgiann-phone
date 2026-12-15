@@ -5,6 +5,7 @@
 import { SocialApp } from './app'
 import { MoneyUtility } from '../utilty/money'
 
+---@class SocialPlans
 export local SocialPlans = {}
 
 local DAY = 86400000

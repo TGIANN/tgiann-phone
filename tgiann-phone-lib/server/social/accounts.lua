@@ -8,6 +8,7 @@ local SocialBans = __tlua['tgiann-phone-lib/server/social/bans'].SocialBans;
 local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
 local SocialLogins = __tlua['tgiann-phone-lib/server/social/logins'].SocialLogins;
 
+---@class SocialAccounts
 local SocialAccounts = {} __tlua_m.SocialAccounts = SocialAccounts;
 
 local FAIL_MAX = 5

@@ -7,6 +7,7 @@ import { SocialPolls } from './polls'
 
 import { SocialApp } from './app'
 
+---@class SocialPosts
 export local SocialPosts = {}
 
 local PAGE_SIZE = 20

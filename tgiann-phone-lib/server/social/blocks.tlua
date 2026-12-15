@@ -4,6 +4,7 @@ import { SocialProfiles } from './profiles'
 import { SocialApp } from './app'
 import { SocialFollows } from './follows'
 
+---@class SocialBlocks
 export local SocialBlocks = {}
 
 local LIST_LIMIT = 200

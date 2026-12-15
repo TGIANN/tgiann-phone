@@ -5,6 +5,7 @@ import { SocialPlans } from './plans'
 import { SocialApp } from './app'
 import { SocialProfileRemoval } from './profileRemoval'
 
+---@class SocialProfiles
 export local SocialProfiles = {}
 
 local SEARCH_LIMIT = 25

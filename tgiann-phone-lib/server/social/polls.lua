@@ -2,6 +2,7 @@ local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social
 local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
 local SocialPosts = __tlua['tgiann-phone-lib/server/social/posts'].SocialPosts;
 
+---@class SocialPolls
 local SocialPolls = {} __tlua_m.SocialPolls = SocialPolls;
 
 local OPTION_MAX = 25

@@ -7,6 +7,7 @@ import { SocialBlocks } from './blocks'
 import { SocialApp } from './app'
 import { SocialPosts } from './posts'
 
+---@class SocialDiscovery
 export local SocialDiscovery = {}
 
 local TAG_MAX = 40

@@ -6,6 +6,7 @@ import { SocialBlocks } from './blocks'
 
 import { SocialApp } from './app'
 
+---@class SocialFollows
 export local SocialFollows = {}
 
 local PAGE_SIZE = 25

@@ -121,7 +121,49 @@ exports("RegisterSocialApp", function(app, hooks)
     return true
 end)
 
-local socialApi = {
+---The `app` part of Social(): SocialApp's static helpers.
+interface PhoneLibSocialAppApi {
+    now: (fun(): number)
+    bool: (fun(value: any): boolean)
+    trim: (fun(value: any): string?)
+    length: (fun(value: string): integer?)
+    placeholders: (fun(count: integer): string)
+    limitsOf: (fun(app: string): SocialLimits)
+    notify: (fun(app: string, receiverId: number, kind: SocialNotificationKind, actor: SocialProfileRow, post?: { id: number }))
+}
+
+---What Social() returns: every social core module (all take the app id first).
+interface PhoneLibSocialApi {
+    app: PhoneLibSocialAppApi
+    profiles: SocialProfiles
+    follows: SocialFollows
+    posts: SocialPosts
+    reactions: SocialReactions
+    polls: SocialPolls
+    notifications: SocialNotifications
+    blocks: SocialBlocks
+    reports: SocialReports
+    discovery: SocialDiscovery
+    plans: SocialPlans
+    bans: SocialBans
+    logins: SocialLogins
+    authCodes: SocialAuthCodes
+    accounts: SocialAccounts
+}
+
+---What Utils() returns.
+interface PhoneLibUtilsApi {
+    clipText: (fun(text: string, max: number): string)
+    sanitizeMapLocation: (fun(data: any): { x: number, y: number, label?: string }?)
+    searchCharacters: (fun(query: string): { id: string, name: string }[])
+    getCharacterNames: (fun(ids: string[]): table<string, string>)
+    getJobList: (fun(): { name: string, label: string }[])
+    ownableBusinesses: (fun(): { keyName: string, label: string, resource: string? }[])
+    ownableRuleMatches: (fun(rule: string, keyName: string, ownerResource?: string): boolean)
+    adminTexts: (fun(langs: table<string, table<string, string>>, prefixes: string[]): table<string, table<string, string>>)
+}
+
+local socialApi: PhoneLibSocialApi = {
     app = {
         now = SocialApp.now,
         bool = SocialApp.bool,
@@ -148,20 +190,20 @@ local socialApi = {
 }
 
 ---Every social core module as a function table (all take the app id first).
-exports("Social", function()
+exports("Social", function(): PhoneLibSocialApi
     return socialApi
 end)
 
 ---Shared e-mail account flow (sign up code, reset, e-mail change); the app registers its adapter first.
-exports("AuthFlow", function()
+exports("AuthFlow", function(): SocialAuthFlow
     return SocialAuthFlow
 end)
 
-exports("Money", function()
+exports("Money", function(): MoneyUtility
     return MoneyUtility
 end)
 
-exports("Utils", function()
+exports("Utils", function(): PhoneLibUtilsApi
     return {
         clipText = ClipText,
         sanitizeMapLocation = SanitizeMapLocation,

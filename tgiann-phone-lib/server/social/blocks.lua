@@ -4,6 +4,7 @@ local SocialProfiles = __tlua['tgiann-phone-lib/server/social/profiles'].SocialP
 local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
 local SocialFollows = __tlua['tgiann-phone-lib/server/social/follows'].SocialFollows;
 
+---@class SocialBlocks
 local SocialBlocks = {} __tlua_m.SocialBlocks = SocialBlocks;
 
 local LIST_LIMIT = 200

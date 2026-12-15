@@ -2,6 +2,7 @@
 import { SocialApp } from './app'
 import { SocialPosts } from './posts'
 
+---@class SocialPolls
 export local SocialPolls = {}
 
 local OPTION_MAX = 25

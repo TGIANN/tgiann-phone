@@ -3,6 +3,7 @@
 ---gets one by logging in with the profile password.
 import { SocialApp } from './app'
 
+---@class SocialLogins
 export local SocialLogins = {}
 
 local LOGINS = "tgiann_phone_social_logins"

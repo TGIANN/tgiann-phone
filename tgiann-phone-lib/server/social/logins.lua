@@ -3,6 +3,7 @@ local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social
 ---gets one by logging in with the profile password.
 local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
 
+---@class SocialLogins
 local SocialLogins = {} __tlua_m.SocialLogins = SocialLogins;
 
 local LOGINS = "tgiann_phone_social_logins"

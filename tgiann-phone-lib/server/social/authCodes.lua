@@ -2,6 +2,7 @@ local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social
 ---server, the player only sees them inside the mail. A new code kills the older ones of the same purpose.
 local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
 
+---@class SocialAuthCodes
 local SocialAuthCodes = {} __tlua_m.SocialAuthCodes = SocialAuthCodes;
 
 local CODES = "tgiann_phone_social_codes"

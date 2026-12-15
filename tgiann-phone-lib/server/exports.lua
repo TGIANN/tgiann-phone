@@ -121,6 +121,48 @@ exports("RegisterSocialApp", function(app, hooks)
     return true
 end)
 
+---The `app` part of Social(): SocialApp's static helpers.
+
+
+
+
+
+
+
+
+
+
+---What Social() returns: every social core module (all take the app id first).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+---What Utils() returns.
+
+
+
+
+
+
+
+
+
+
+
 local socialApi = {
     app = {
         now = SocialApp.now,

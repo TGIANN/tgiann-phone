@@ -9,6 +9,7 @@ import { SocialApp } from './app'
 import { SocialAuthCodes } from './authCodes'
 import { SocialLogins } from './logins'
 
+---@class SocialAuthFlow
 export local SocialAuthFlow = {}
 
 local PURPOSES = { signup = true, reset = true, email = true }

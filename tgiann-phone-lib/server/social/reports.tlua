@@ -6,6 +6,7 @@ import { SocialAutoModeration } from './autoModeration'
 import { SocialApp } from './app'
 import { SocialPosts } from './posts'
 
+---@class SocialReports
 export local SocialReports = {}
 
 local PAGE_SIZE = 20

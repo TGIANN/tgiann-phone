@@ -7,6 +7,7 @@ local SocialBlocks = __tlua['tgiann-phone-lib/server/social/blocks'].SocialBlock
 local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
 local SocialPosts = __tlua['tgiann-phone-lib/server/social/posts'].SocialPosts;
 
+---@class SocialDiscovery
 local SocialDiscovery = {} __tlua_m.SocialDiscovery = SocialDiscovery;
 
 local TAG_MAX = 40

@@ -6,6 +6,7 @@ local SocialProfiles = __tlua['tgiann-phone-lib/server/social/profiles'].SocialP
 
 local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
 
+---@class SocialFollows
 local SocialFollows = {} __tlua_m.SocialFollows = SocialFollows;
 
 local PAGE_SIZE = 25

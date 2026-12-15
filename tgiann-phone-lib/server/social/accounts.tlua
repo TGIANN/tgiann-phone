@@ -8,6 +8,7 @@ import { SocialBans } from './bans'
 import { SocialApp } from './app'
 import { SocialLogins } from './logins'
 
+---@class SocialAccounts
 export local SocialAccounts = {}
 
 local FAIL_MAX = 5
