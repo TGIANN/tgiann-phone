@@ -15,7 +15,7 @@ local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 ---@field email? string account email of the phone in use
 ---@field settings PhoneSettings last known settings of the phone in use
 ---@field isDead boolean mirrors tgiLib:playerdead
-PhoneController = Class("PhoneController")
+local PhoneController = Class("PhoneController")
 
 ---Ended call keeps the lifted phone up for a beat before it drops back.
 local PEEK_AFTER_CALL_MS = 3000

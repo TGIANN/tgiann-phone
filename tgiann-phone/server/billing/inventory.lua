@@ -2,7 +2,7 @@
 ---Labels and images come from tgiann-lib (tgiLib.itemName, shared/items.lua), so every inventory works the same.
 local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
 
-BillingInventory = {}
+local BillingInventory = {}
 
 local function menuPrice(cache, jobKey, name)
     if not cache[jobKey] then

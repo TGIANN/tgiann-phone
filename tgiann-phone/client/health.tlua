@@ -1,6 +1,6 @@
 ---Health tracker: what the character's body does, measured once a second and sent to the server every minute.
 ---The server keeps it only while the player's phone is signed in.
-Health = { heartRate = 0, activity = "rest" }
+local Health = { heartRate = 0, activity = "rest" }
 
 local TICK_MS = 1000
 local TELEPORT_M = 30

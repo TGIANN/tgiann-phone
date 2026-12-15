@@ -3,7 +3,7 @@
 
 local nextMessageId = 0
 
-PhoneCompany = {}
+local PhoneCompany = {}
 
 ---@param company any job or label of a fixed line
 function PhoneCompany.lineOf(company)

@@ -137,7 +137,7 @@ end)
 
 -- Waiting work counts on the sidebar buttons (tab id -> count); other tabs add theirs in PhoneAdminBadges
 ---@type table<string, fun(): number>
-PhoneAdminBadges = {
+local PhoneAdminBadges = {
     billingLogos = function()
         local count = logoLookups(AdminPanel.All("billingLogos"))
         return count

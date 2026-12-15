@@ -2,7 +2,7 @@
 local Accounts = __tlua['tgiann-phone/server/classes/accounts'].Accounts;
 local MapsServer = __tlua['tgiann-phone/server/maps'].MapsServer;
 
-MapsShare = {}
+local MapsShare = {}
 
 local APP = "maps"
 local REQUEST_TTL_MS = 24 * 60 * 60 * 1000

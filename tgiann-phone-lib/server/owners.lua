@@ -1,6 +1,6 @@
 ---Stable numeric ids for string owners (citizen ids, phone numbers...). Social profiles and logins keep
 ---an INT account column: apps without a phone account (tgiann-phone-apps on any phone) use these ids.
-LibOwners = {}
+local LibOwners = {}
 
 local cache = {}
 

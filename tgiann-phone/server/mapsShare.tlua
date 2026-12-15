@@ -2,7 +2,7 @@
 import { Accounts } from './classes/accounts'
 import { MapsServer } from './maps'
 
-MapsShare = {}
+local MapsShare = {}
 
 local APP = "maps"
 local REQUEST_TTL_MS = 24 * 60 * 60 * 1000

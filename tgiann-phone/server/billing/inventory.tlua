@@ -2,7 +2,7 @@
 ---Labels and images come from tgiann-lib (tgiLib.itemName, shared/items.lua), so every inventory works the same.
 import { PhoneApps } from '../../shared/apps'
 
-BillingInventory = {}
+local BillingInventory = {}
 
 local function menuPrice(cache: table<string, table<string, integer>>, jobKey: string, name: string): integer?
     if not cache[jobKey] then

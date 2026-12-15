@@ -2,7 +2,7 @@
 local BillingMoney = __tlua['tgiann-phone/server/billing/money'].BillingMoney;
 local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
 
-BillingCollection = {}
+local BillingCollection = {}
 
 local BATCH = 100
 

@@ -4,7 +4,7 @@ local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
 AppMarket = {}
 
 ---@type table<string, PhoneCustomAppCatalogEntry>
-CustomAppCatalog = {}
+local CustomAppCatalog = {}
 
 local ERR_UNAVAILABLE = "UI_APPMARKET_ERR_UNAVAILABLE"
 local ERR_NO_MONEY = "UI_APPMARKET_ERR_NO_MONEY"

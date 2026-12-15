@@ -2,7 +2,7 @@
 import { BillingMoney } from './money'
 import { PhoneApps } from '../../shared/apps'
 
-BillingCollection = {}
+local BillingCollection = {}
 
 local BATCH = 100
 

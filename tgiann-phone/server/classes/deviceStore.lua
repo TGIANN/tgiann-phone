@@ -6,7 +6,7 @@
 local Accounts = __tlua['tgiann-phone/server/classes/accounts'].Accounts;
 
 ---@class DeviceStore : OxClass
-DeviceStore = Class("DeviceStore")
+local DeviceStore = Class("DeviceStore")
 
 function DeviceStore:constructor() end
 
@@ -32,7 +32,7 @@ function DeviceStore:unlink(session) ---@diagnostic disable-line: unused-local
 end
 
 ---@class ItemDeviceStore : DeviceStore
-ItemDeviceStore = Class("ItemDeviceStore", DeviceStore)
+local ItemDeviceStore = Class("ItemDeviceStore", DeviceStore)
 
 local DEVICE_KEYS = { "id", "number", "device", "sim", "simGen", "uid" }
 local SIM_KEYS = { "sim", "simGen" }
@@ -82,7 +82,7 @@ function ItemDeviceStore:unlink(session)
 end
 
 ---@class CitizenDeviceStore : DeviceStore
-CitizenDeviceStore = Class("CitizenDeviceStore", DeviceStore)
+local CitizenDeviceStore = Class("CitizenDeviceStore", DeviceStore)
 
 ---account_id 0 = the phone was erased, only the SIM columns still matter.
 function CitizenDeviceStore:get(session)

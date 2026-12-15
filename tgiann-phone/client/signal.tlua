@@ -19,7 +19,7 @@ local BAR_COLORS = {
     { blip = 2, rgb = { 54, 255, 159 } },
 }
 
-PhoneSignal = {
+local PhoneSignal = {
     bars = 4,
 }
 

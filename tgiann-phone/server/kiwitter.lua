@@ -262,7 +262,7 @@ local kiwitterHooks = {
 PhoneLib:RegisterSocialApp(APP, kiwitterHooks)
 
 ---Kiwitter's side of the social core: hooks stay callable here, notifications go through the lib.
-Kiwitter = { hooks = kiwitterHooks }
+local Kiwitter = { hooks = kiwitterHooks }
 
 ---Phone account the session uses inside Kiwitter (nil = app unavailable).
 function Kiwitter:accountOf(session)

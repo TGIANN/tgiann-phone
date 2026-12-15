@@ -10,7 +10,7 @@ end
 local DEADZONE_PX = 0.05
 local TRACK_RESET_MS = 300
 
-PhoneLook = {}
+local PhoneLook = {}
 
 ---Heading/pitch the look keeps setting; the game's own read-back drifts, so it is only read when a new look starts.
 local tracked = { heading = 0.0, pitch = 0.0, at = 0 }
