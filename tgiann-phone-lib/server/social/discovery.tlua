@@ -1,5 +1,8 @@
 ---Post search, hashtag pages, trends and who-to-follow suggestions.
-SocialDiscovery = {}
+import { SocialApp } from './app'
+import { SocialPosts } from './posts'
+
+export local SocialDiscovery = {}
 
 local TAG_MAX = 40
 local TREND_LIMIT = 10

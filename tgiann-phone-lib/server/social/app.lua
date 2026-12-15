@@ -1,10 +1,10 @@
----App-agnostic social core (profiles, follows, posts). Every social app (kiwitter, instaframe...) registers
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social/app'] = __tlua_m; ---App-agnostic social core (profiles, follows, posts). Every social app (kiwitter, instaframe...) registers
 ---its hooks: all rows share the same tables, separated by the `app` column.
 ---@class SocialApp : OxClass
 ---@field app string
 ---@field hooks SocialHooks
 ---@field owner string resource that registered the app
-SocialApp = Class("SocialApp")
+local SocialApp = Class("SocialApp") __tlua_m.SocialApp = SocialApp;
 
 ---@type table<string, SocialApp>
 SocialApp.instances = {}

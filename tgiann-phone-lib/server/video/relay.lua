@@ -1,4 +1,5 @@
 ---ICE servers of video calls: STUN for everyone, TURN credentials generated here so relay secrets never reach a client.
+local VideoSessions = __tlua['tgiann-phone-lib/server/video/sessions'].VideoSessions;
 
 local relay = config.videoRelay
 

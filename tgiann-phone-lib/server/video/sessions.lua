@@ -1,4 +1,4 @@
----Video call sessions. A consumer opens one per call and keeps its members in sync (key = what its pages call a
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/video/sessions'] = __tlua_m; ---Video call sessions. A consumer opens one per call and keeps its members in sync (key = what its pages call a
 ---participant, a phone number for example). WebRTC signaling only travels between members of the same session
 ---and only members get relay credentials.
 
@@ -8,7 +8,7 @@
 ---@field owner string resource that opened it
 ---@field members table<string, number> key -> source
 
-VideoSessions = {}
+local VideoSessions = {} __tlua_m.VideoSessions = VideoSessions;
 
 local sessions = {}
 local nextId = 0

@@ -1,5 +1,7 @@
 ---Follow graph between social profiles; keeps the profile counters in sync.
-SocialFollows = {}
+import { SocialApp } from './app'
+
+export local SocialFollows = {}
 
 local PAGE_SIZE = 25
 local COOLDOWN = 1000

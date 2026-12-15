@@ -1,7 +1,8 @@
 ---Admin helpers of the phone resources. The panel itself is the tgiann-lib admin lib (shared/admin/*.lua, /phoneadmin);
 ---this file keeps the admin check, the business pickers' helpers and the "waiting work" notice.
+import { Editable } from '../editable'
 
-PhoneLibAdmin = {}
+export local PhoneLibAdmin = {}
 
 ---Waiting work of the panel (the social apps' open reports, tgiann-phone logo requests): name -> { label(), count() }
 ---@type table<string, { label: fun(): string, count: fun(): number, resource: string|nil }>

@@ -1,4 +1,6 @@
 ---Social profiles; a phone account may own several per app.
+local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
+
 SocialProfiles = {}
 
 local SEARCH_LIMIT = 25

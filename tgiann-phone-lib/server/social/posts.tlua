@@ -1,5 +1,7 @@
 ---Social posts: create, read, feeds, soft delete. Hashtags and mentions are indexed on create.
-SocialPosts = {}
+import { SocialApp } from './app'
+
+export local SocialPosts = {}
 
 local PAGE_SIZE = 20
 local TAG_MAX = 40

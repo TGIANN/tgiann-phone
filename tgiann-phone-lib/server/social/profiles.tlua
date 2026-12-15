@@ -1,4 +1,6 @@
 ---Social profiles; a phone account may own several per app.
+import { SocialApp } from './app'
+
 SocialProfiles = {}
 
 local SEARCH_LIMIT = 25

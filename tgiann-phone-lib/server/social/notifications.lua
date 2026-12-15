@@ -1,5 +1,8 @@
----In-app social notifications (likes, replies, reposts, quotes, mentions, follows).
-SocialNotifications = {}
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social/notifications'] = __tlua_m; ---In-app social notifications (likes, replies, reposts, quotes, mentions, follows).
+local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
+local SocialPosts = __tlua['tgiann-phone-lib/server/social/posts'].SocialPosts;
+
+local SocialNotifications = {} __tlua_m.SocialNotifications = SocialNotifications;
 
 local PAGE_SIZE = 20
 local DEDUPED = { like = true, repost = true, follow = true }

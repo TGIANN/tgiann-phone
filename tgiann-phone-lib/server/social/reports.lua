@@ -1,5 +1,8 @@
----Reports on posts, profiles and direct messages. Social apps address DMs as "<app>:<profileId>".
-SocialReports = {}
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social/reports'] = __tlua_m; ---Reports on posts, profiles and direct messages. Social apps address DMs as "<app>:<profileId>".
+local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
+local SocialPosts = __tlua['tgiann-phone-lib/server/social/posts'].SocialPosts;
+
+local SocialReports = {} __tlua_m.SocialReports = SocialReports;
 
 local PAGE_SIZE = 20
 local NOTE_MAX = 200

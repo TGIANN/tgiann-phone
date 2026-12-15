@@ -1,4 +1,4 @@
-MoneyUtility = {}
+export local MoneyUtility = {}
 
 local BANK = "tgiann-bank"
 

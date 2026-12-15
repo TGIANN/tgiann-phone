@@ -1,5 +1,8 @@
 ---Reports on posts, profiles and direct messages. Social apps address DMs as "<app>:<profileId>".
-SocialReports = {}
+import { SocialApp } from './app'
+import { SocialPosts } from './posts'
+
+export local SocialReports = {}
 
 local PAGE_SIZE = 20
 local NOTE_MAX = 200

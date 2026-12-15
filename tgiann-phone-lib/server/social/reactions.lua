@@ -1,5 +1,8 @@
----Likes and bookmarks on posts; keeps the post counters in sync.
-SocialReactions = {}
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social/reactions'] = __tlua_m; ---Likes and bookmarks on posts; keeps the post counters in sync.
+local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
+local SocialPosts = __tlua['tgiann-phone-lib/server/social/posts'].SocialPosts;
+
+local SocialReactions = {} __tlua_m.SocialReactions = SocialReactions;
 
 local COLUMNS = { like = "like_count", bookmark = "bookmark_count" }
 

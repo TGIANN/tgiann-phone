@@ -1,4 +1,6 @@
 ---Account bans. A banned profile is locked out of the app and hidden from feeds, search and lists.
+local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
+
 SocialBans = {}
 
 local DAY = 86400000

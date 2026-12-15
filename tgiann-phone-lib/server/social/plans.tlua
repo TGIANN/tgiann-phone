@@ -2,6 +2,9 @@
 ---cancel/resume, and the loop that renews subscriptions and ends expired plans. Admin grants are never charged.
 ---Each plan keeps its state in <plan>_until/_admin/_auto/_citizenid/_since/_lifetime columns; verified also keeps
 ---the `verified` flag every reader uses in sync.
+import { SocialApp } from './app'
+import { MoneyUtility } from '../utilty/money'
+
 SocialPlans = {}
 
 local DAY = 86400000

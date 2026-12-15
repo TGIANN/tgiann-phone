@@ -1,5 +1,8 @@
 ---Report thresholds of config.reportModeration: deletes a post or bans an account once enough different people
 ---reported it. Apps with an admin module act through it (hooks fire as for an admin); others fall back to the core.
+import { SocialPosts } from './posts'
+import { SocialReports } from './reports'
+
 SocialAutoModeration = {}
 
 local DAY_LIMIT = 365

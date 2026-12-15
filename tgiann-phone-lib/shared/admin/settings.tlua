@@ -6,7 +6,7 @@
 ---@field files table<string, table>
 ---@field tabs table[]
 ---@field options table<string, { value: any, label?: string, text?: string }[]>
-PhoneLibPanel = { files = {}, tabs = {}, options = {} }
+export local PhoneLibPanel = { files = {}, tabs = {}, options = {} }
 
 local BOOL = { type = "bool" }
 local OFFSET = { type = "vec3", limit = 1 }

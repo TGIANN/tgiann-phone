@@ -1,4 +1,5 @@
 ---Permanent removal of a social profile and everything that points at it.
+local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
 
 local POSTS = "tgiann_phone_social_posts"
 local AFFECTED_MAX = 200

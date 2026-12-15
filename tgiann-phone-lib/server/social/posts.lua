@@ -1,5 +1,7 @@
----Social posts: create, read, feeds, soft delete. Hashtags and mentions are indexed on create.
-SocialPosts = {}
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social/posts'] = __tlua_m; ---Social posts: create, read, feeds, soft delete. Hashtags and mentions are indexed on create.
+local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
+
+local SocialPosts = {} __tlua_m.SocialPosts = SocialPosts;
 
 local PAGE_SIZE = 20
 local TAG_MAX = 40

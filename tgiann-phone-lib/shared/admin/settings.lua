@@ -1,4 +1,4 @@
--- Settings of this lib in the phone admin panel (/phoneadmin; this lib runs the panel, tgiann-phone and
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/shared/admin/settings'] = __tlua_m; -- Settings of this lib in the phone admin panel (/phoneadmin; this lib runs the panel, tgiann-phone and
 -- tgiann-phone-apps add their tabs to it). Every section is config.<section> (adminPanel/live.lua): code reads
 -- config.camera, config.weather, config.socialAuth, config.reportModeration and config.admin as before.
 
@@ -6,7 +6,7 @@
 ---@field files table<string, table>
 ---@field tabs table[]
 ---@field options table<string, { value: any, label?: string, text?: string }[]>
-PhoneLibPanel = { files = {}, tabs = {}, options = {} }
+local PhoneLibPanel = { files = {}, tabs = {}, options = {} } __tlua_m.PhoneLibPanel = PhoneLibPanel;
 
 local BOOL = { type = "bool" }
 local OFFSET = { type = "vec3", limit = 1 }

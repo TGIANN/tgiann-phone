@@ -1,5 +1,8 @@
 ---Report thresholds of config.reportModeration: deletes a post or bans an account once enough different people
 ---reported it. Apps with an admin module act through it (hooks fire as for an admin); others fall back to the core.
+local SocialPosts = __tlua['tgiann-phone-lib/server/social/posts'].SocialPosts;
+local SocialReports = __tlua['tgiann-phone-lib/server/social/reports'].SocialReports;
+
 SocialAutoModeration = {}
 
 local DAY_LIMIT = 365

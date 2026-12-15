@@ -8,7 +8,7 @@
 ---@field owner string resource that opened it
 ---@field members table<string, number> key -> source
 
-VideoSessions = {}
+export local VideoSessions = {}
 
 local sessions: table<number, VideoSession> = {}
 local nextId = 0

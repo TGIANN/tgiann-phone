@@ -5,6 +5,11 @@
 ---of another resource returns, the panel reads the account again itself). The phone admin panel (tgiann-lib admin lib) shows it through the
 ---tabs adminPanel/social/*.lua builds inside tgiann-phone and tgiann-phone-apps, which read and act through the
 ---SocialAdmin* exports below. Every export trusts its caller: the panel checks the admin first.
+local PhoneLibAdmin = __tlua['tgiann-phone-lib/server/admin/main'].PhoneLibAdmin;
+local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
+local SocialLogins = __tlua['tgiann-phone-lib/server/social/logins'].SocialLogins;
+local SocialPosts = __tlua['tgiann-phone-lib/server/social/posts'].SocialPosts;
+local SocialReports = __tlua['tgiann-phone-lib/server/social/reports'].SocialReports;
 
 local REPORT_ACTIONS = { dismiss = "dismissed", removePost = "removed", banAccount = "banned" }
 local BAN_REASON_MAX = 200

@@ -1,7 +1,9 @@
----Social sign-ins: which profile each phone account uses (one active per app) and the profiles it
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social/logins'] = __tlua_m; ---Social sign-ins: which profile each phone account uses (one active per app) and the profiles it
 ---remembers for a quick switch. The owner (profiles.account_id) always keeps a row; any other account
 ---gets one by logging in with the profile password.
-SocialLogins = {}
+local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
+
+local SocialLogins = {} __tlua_m.SocialLogins = SocialLogins;
 
 local LOGINS = "tgiann_phone_social_logins"
 local PROFILES = "tgiann_phone_social_profiles"

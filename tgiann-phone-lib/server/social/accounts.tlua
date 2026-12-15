@@ -1,7 +1,10 @@
 ---Account flows every social app shares: sign up with a password, log in to any profile with its
 ---password, switch between remembered profiles, sign out, forget, change the password, delete.
 ---`accountId` is whatever the consumer owns accounts by (phone account id, lib owner id of a character).
-SocialAccounts = {}
+import { SocialApp } from './app'
+import { SocialLogins } from './logins'
+
+export local SocialAccounts = {}
 
 local FAIL_MAX = 5
 local FAIL_WAIT_MS = 60000

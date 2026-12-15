@@ -1,5 +1,8 @@
 ---Likes and bookmarks on posts; keeps the post counters in sync.
-SocialReactions = {}
+import { SocialApp } from './app'
+import { SocialPosts } from './posts'
+
+export local SocialReactions = {}
 
 local COLUMNS = { like = "like_count", bookmark = "bookmark_count" }
 

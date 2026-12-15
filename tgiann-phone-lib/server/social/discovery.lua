@@ -1,5 +1,8 @@
----Post search, hashtag pages, trends and who-to-follow suggestions.
-SocialDiscovery = {}
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social/discovery'] = __tlua_m; ---Post search, hashtag pages, trends and who-to-follow suggestions.
+local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
+local SocialPosts = __tlua['tgiann-phone-lib/server/social/posts'].SocialPosts;
+
+local SocialDiscovery = {} __tlua_m.SocialDiscovery = SocialDiscovery;
 
 local TAG_MAX = 40
 local TREND_LIMIT = 10

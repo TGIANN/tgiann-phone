@@ -1,5 +1,7 @@
----Follow graph between social profiles; keeps the profile counters in sync.
-SocialFollows = {}
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social/follows'] = __tlua_m; ---Follow graph between social profiles; keeps the profile counters in sync.
+local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
+
+local SocialFollows = {} __tlua_m.SocialFollows = SocialFollows;
 
 local PAGE_SIZE = 25
 local COOLDOWN = 1000

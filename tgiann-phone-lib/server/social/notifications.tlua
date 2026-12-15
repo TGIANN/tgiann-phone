@@ -1,5 +1,8 @@
 ---In-app social notifications (likes, replies, reposts, quotes, mentions, follows).
-SocialNotifications = {}
+import { SocialApp } from './app'
+import { SocialPosts } from './posts'
+
+export local SocialNotifications = {}
 
 local PAGE_SIZE = 20
 local DEDUPED = { like = true, repost = true, follow = true }

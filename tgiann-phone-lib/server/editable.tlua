@@ -1,4 +1,4 @@
-Editable = {}
+export local Editable = {}
 
 -- Who can open the phone admin panel (/phoneadmin). Adjust it to your own admin system.
 local adminGroups = { admin = true, superadmin = true, god = true }

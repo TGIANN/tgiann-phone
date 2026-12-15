@@ -1,6 +1,8 @@
----One-time 6 digit e-mail codes of the social apps (sign up, password reset, e-mail change). They stay on the
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social/authCodes'] = __tlua_m; ---One-time 6 digit e-mail codes of the social apps (sign up, password reset, e-mail change). They stay on the
 ---server, the player only sees them inside the mail. A new code kills the older ones of the same purpose.
-SocialAuthCodes = {}
+local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
+
+local SocialAuthCodes = {} __tlua_m.SocialAuthCodes = SocialAuthCodes;
 
 local CODES = "tgiann_phone_social_codes"
 local HOUR = 3600000

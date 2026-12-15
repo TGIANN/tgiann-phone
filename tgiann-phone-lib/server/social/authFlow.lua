@@ -1,7 +1,11 @@
----E-mail side of the social app accounts, shared by every phone: sign up with an e-mail code, login by e-mail,
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social/authFlow'] = __tlua_m; ---E-mail side of the social app accounts, shared by every phone: sign up with an e-mail code, login by e-mail,
 ---password reset and e-mail change. Each app registers an adapter once; the adapter's `mail` carries the phone's
 ---own mail system (tgiann-phone Mail, LB, 17mov, codem, sd-phone, cylex_phone) and the mail texts.
-SocialAuthFlow = {}
+local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
+local SocialAuthCodes = __tlua['tgiann-phone-lib/server/social/authCodes'].SocialAuthCodes;
+local SocialLogins = __tlua['tgiann-phone-lib/server/social/logins'].SocialLogins;
+
+local SocialAuthFlow = {} __tlua_m.SocialAuthFlow = SocialAuthFlow;
 
 local PURPOSES = { signup = true, reset = true, email = true }
 

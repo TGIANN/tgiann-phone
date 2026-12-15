@@ -1,3 +1,18 @@
+local PhoneLibAdmin = __tlua['tgiann-phone-lib/server/admin/main'].PhoneLibAdmin;
+local Editable = __tlua['tgiann-phone-lib/server/editable'].Editable;
+local SocialAccounts = __tlua['tgiann-phone-lib/server/social/accounts'].SocialAccounts;
+local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
+local SocialAuthCodes = __tlua['tgiann-phone-lib/server/social/authCodes'].SocialAuthCodes;
+local SocialAuthFlow = __tlua['tgiann-phone-lib/server/social/authFlow'].SocialAuthFlow;
+local SocialDiscovery = __tlua['tgiann-phone-lib/server/social/discovery'].SocialDiscovery;
+local SocialFollows = __tlua['tgiann-phone-lib/server/social/follows'].SocialFollows;
+local SocialLogins = __tlua['tgiann-phone-lib/server/social/logins'].SocialLogins;
+local SocialNotifications = __tlua['tgiann-phone-lib/server/social/notifications'].SocialNotifications;
+local SocialPosts = __tlua['tgiann-phone-lib/server/social/posts'].SocialPosts;
+local SocialReactions = __tlua['tgiann-phone-lib/server/social/reactions'].SocialReactions;
+local SocialReports = __tlua['tgiann-phone-lib/server/social/reports'].SocialReports;
+local MoneyUtility = __tlua['tgiann-phone-lib/server/utilty/money'].MoneyUtility;
+
 tgiLib.VersionCheck('tgiann-lib', '5.0.0')
 
 ---Service API of the lib. Consumers (tgiann-phone, tgiann-phone-apps) never load lib files: they fetch
