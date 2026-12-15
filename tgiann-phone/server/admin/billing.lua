@@ -12,9 +12,6 @@ local PhoneAdmin = __tlua['tgiann-phone/shared/admin/main'].PhoneAdmin;
 ;
 ;
 
--- filled by build() when the settings load
-config.billing = {}
-
 ---@return table<string, table> rows by that field
 local function byKey(list, field)
     local map = {}
@@ -24,70 +21,87 @@ local function byKey(list, field)
     return map
 end
 
+---config.billing from a settings record
 ---@param s table<string, any> the settings record
 local function build(s)
-    local b = config.billing
-    local limits = s.limits
-    b.maxAmount, b.maxItems, b.maxQuantity, b.maxPhotos = limits.maxAmount, limits.maxItems, limits.maxQuantity, limits.maxPhotos
-    b.nearbyDistance, b.createCooldown, b.maxPriceItems = limits.nearbyDistance + 0.0, limits.createCooldown, limits.maxPriceItems
-    b.frameworkPayment = s.frameworkPayment
-    b.brandApproval = s.brandApproval == true
-    b.refunds = { active = s.refunds.active == true, reasonMax = s.refunds.reasonMax }
-    b.paperItem = { active = s.paperItem.active == true, itemName = s.paperItem.itemName, viewMinutes = s.paperItem.viewMinutes }
-    b.pos = { active = s.pos.active == true, itemName = s.pos.itemName, range = s.pos.range + 0.0, timeout = s.pos.timeout }
-    b.bridge = { esxBilling = s.esxBridge == true }
-
-    b.personal = { active = s.personal.active ~= false, requireAccept = s.personal.requireAccept ~= false }
-    b.trustedCitizens = {}
+    local limits, tax, c = s.limits, s.tax, s.collection
+    local trustedCitizens = {}
     for citizenid, row in pairs(byKey(s.trusted, "citizenid")) do
-        b.trustedCitizens[citizenid] = { noAccept = row.noAccept == true, vatRate = row.vatRate }
+        trustedCitizens[citizenid] = { noAccept = row.noAccept == true, vatRate = row.vatRate }
     end
-    b.jobBosses = s.jobBosses == true
-    b.jobs, b.jobLabels, b.jobAccept, b.jobVat, b.jobOverdue, b.jobCommissionMax = {}, {}, {}, {}, {}, {}
+    local jobs, jobLabels, jobAccept, jobVat, jobOverdue, jobCommissionMax = {}, {}, {}, {}, {}, {}
     for job, row in pairs(byKey(s.jobs, "job")) do
-        b.jobs[job] = true
-        if row.requireAccept then b.jobAccept[job] = true end
-        if type(row.label) == "string" and row.label ~= "" then b.jobLabels[job] = row.label end
-        b.jobVat[job], b.jobOverdue[job], b.jobCommissionMax[job] = row.vatRate, row.overdueMode, row.commissionMax
+        jobs[job] = true
+        if row.requireAccept then jobAccept[job] = true end
+        if type(row.label) == "string" and row.label ~= "" then jobLabels[job] = row.label end
+        jobVat[job], jobOverdue[job], jobCommissionMax[job] = row.vatRate, row.overdueMode, row.commissionMax
     end
-    b.ownables, b.ownableAccept, b.ownableVat, b.ownableOverdue = {}, {}, {}, {}
+    local ownables, ownableAccept, ownableVat, ownableOverdue = {}, {}, {}, {}
     for rule, row in pairs(byKey(s.ownables, "rule")) do
-        b.ownables[rule] = true
-        if row.requireAccept then b.ownableAccept[rule] = true end
-        b.ownableVat[rule], b.ownableOverdue[rule] = row.vatRate, row.overdueMode
+        ownables[rule] = true
+        if row.requireAccept then ownableAccept[rule] = true end
+        ownableVat[rule], ownableOverdue[rule] = row.vatRate, row.overdueMode
     end
-    local tax = s.tax
-    b.tax = {
-        vatActive = tax.vatActive == true,
-        vatRate = tax.vatRate,
-        vatPersonal = tax.vatPersonal == true,
-        treasuryJob = tax.treasuryActive == true and tax.treasuryJob or nil,
-    }
-    local c = s.collection
-    b.collection = {
-        defaultDueDays = c.defaultDueDays,
-        maxDueDays = c.maxDueDays,
-        overdueMode = c.overdueMode,
-        penaltyMultiplier = c.penaltyMultiplier,
-        installmentsMax = c.installmentsMax,
-        installmentMinDays = c.installmentMinDays,
-        signatures = c.signatures == true,
-        sweepSeconds = 60,
-    }
-    b.disputes = { active = s.disputes.active == true, reasonMax = s.disputes.reasonMax, resolvers = {} }
-    for job, row in pairs(byKey(s.resolvers, "job")) do b.disputes.resolvers[job] = { minGrade = row.minGrade } end
-    b.city = { label = s.cityLabel, officials = {}, taxes = {} }
-    for job, row in pairs(byKey(s.officials, "job")) do b.city.officials[job] = { minGrade = row.minGrade } end
+    local resolvers = {}
+    for job, row in pairs(byKey(s.resolvers, "job")) do resolvers[job] = { minGrade = row.minGrade } end
+    local officials, cityTaxes = {}, {}
+    for job, row in pairs(byKey(s.officials, "job")) do officials[job] = { minGrade = row.minGrade } end
     for id, row in pairs(byKey(s.cityTaxes, "id")) do
-        b.city.taxes[id] = { label = row.label, kind = row.kind, amount = row.amount, periodDays = row.periodDays, dueDays = row.dueDays, active = row.active == true }
+        cityTaxes[id] = { label = row.label, kind = row.kind, amount = row.amount, periodDays = row.periodDays, dueDays = row.dueDays, active = row.active == true }
     end
+    return {
+        maxAmount = limits.maxAmount,
+        maxItems = limits.maxItems,
+        maxQuantity = limits.maxQuantity,
+        maxPhotos = limits.maxPhotos,
+        nearbyDistance = limits.nearbyDistance + 0.0,
+        createCooldown = limits.createCooldown,
+        maxPriceItems = limits.maxPriceItems,
+        frameworkPayment = s.frameworkPayment,
+        brandApproval = s.brandApproval == true,
+        refunds = { active = s.refunds.active == true, reasonMax = s.refunds.reasonMax },
+        paperItem = { active = s.paperItem.active == true, itemName = s.paperItem.itemName, viewMinutes = s.paperItem.viewMinutes },
+        pos = { active = s.pos.active == true, itemName = s.pos.itemName, range = s.pos.range + 0.0, timeout = s.pos.timeout },
+        bridge = { esxBilling = s.esxBridge == true },
+        personal = { active = s.personal.active ~= false, requireAccept = s.personal.requireAccept ~= false },
+        trustedCitizens = trustedCitizens,
+        jobBosses = s.jobBosses == true,
+        jobs = jobs,
+        jobLabels = jobLabels,
+        jobAccept = jobAccept,
+        jobVat = jobVat,
+        jobOverdue = jobOverdue,
+        jobCommissionMax = jobCommissionMax,
+        ownables = ownables,
+        ownableAccept = ownableAccept,
+        ownableVat = ownableVat,
+        ownableOverdue = ownableOverdue,
+        tax = {
+            vatActive = tax.vatActive == true,
+            vatRate = tax.vatRate,
+            vatPersonal = tax.vatPersonal == true,
+            treasuryJob = tax.treasuryActive == true and tax.treasuryJob or nil,
+        },
+        collection = {
+            defaultDueDays = c.defaultDueDays,
+            maxDueDays = c.maxDueDays,
+            overdueMode = c.overdueMode,
+            penaltyMultiplier = c.penaltyMultiplier,
+            installmentsMax = c.installmentsMax,
+            installmentMinDays = c.installmentMinDays,
+            signatures = c.signatures == true,
+            sweepSeconds = 60,
+        },
+        disputes = { active = s.disputes.active == true, reasonMax = s.disputes.reasonMax, resolvers = resolvers },
+        city = { label = s.cityLabel, officials = officials, taxes = cityTaxes },
+    }
 end
 
-build(PhoneAdmin.files.billing.defaults)
+config.billing = build(PhoneAdmin.files.billing.defaults)
 
 AdminPanel.OnApply("billing", function(_, record)
     if not record then return end
-    build(record)
+    config.billing = build(record)
     -- the item names can change: the useable items follow (server/billing/items.lua, pos.lua)
     if __tlua['tgiann-phone/server/billing/items'].BillingItems and __tlua['tgiann-phone/server/billing/items'].BillingItems.bind then __tlua['tgiann-phone/server/billing/items'].BillingItems.bind() end
     if __tlua['tgiann-phone/server/billing/pos'].BillingPos and __tlua['tgiann-phone/server/billing/pos'].BillingPos.bind then __tlua['tgiann-phone/server/billing/pos'].BillingPos.bind() end
