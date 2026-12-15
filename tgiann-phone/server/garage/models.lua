@@ -32,7 +32,8 @@ end
 
 local function loadQbx(idx)
     if not HasExport("qbx_core", "GetVehiclesByName") then return end
-    for name, data in pairs(exports.qbx_core:GetVehiclesByName() or {}) do
+    local vehicles = exports.qbx_core:GetVehiclesByName() or {}
+    for name, data in pairs(vehicles) do
         add(idx, data.model or name, data.name, data.brand, data.hash, data.type)
     end
 end
@@ -41,7 +42,8 @@ local function loadQb(idx)
     local qbName = config.frameworkConfig and config.frameworkConfig.qbScriptName or "qb-core"
     if not HasExport(qbName, "GetCoreObject") then return end
     local core = exports[qbName]:GetCoreObject()
-    for name, data in pairs(core and core.Shared and core.Shared.Vehicles or {}) do
+    local vehicles = core and core.Shared and core.Shared.Vehicles or {}
+    for name, data in pairs(vehicles) do
         add(idx, data.model or name, data.name, data.brand, data.hash, data.type)
     end
 end

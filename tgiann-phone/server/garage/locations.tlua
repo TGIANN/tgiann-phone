@@ -36,9 +36,9 @@ local function coordsOf(data: table): any
     if data.takeVehicle then return data.takeVehicle end
     if data.EntryPoint then return data.EntryPoint end
     if data.GetOutPoint then return data.GetOutPoint end
-    local access = data.accessPoints and data.accessPoints[1]
+    local access: any = data.accessPoints and data.accessPoints[1]
     if access then return access.coords or access end
-    local slot = data.slots and data.slots[1]
+    local slot: any = data.slots and data.slots[1]
     if slot then return slot.coord or slot end
     if data.x and data.y then return data end
     return nil
@@ -50,7 +50,7 @@ local function loadRealparking(list: table<string, GarageLocation>)
     end
 end
 
-local function loadGeneric(list: table<string, GarageLocation>, source: table?)
+local function loadGeneric(list: table<string, GarageLocation>, source: table<string, any>?)
     for key, data in pairs(source or {}) do
         if type(data) == "table" then
             local impound = data.type == "depot" or data.type == "impound" or data.garageType == "impound"
@@ -74,7 +74,8 @@ end
 local function loadAiGarages(list: table<string, GarageLocation>)
     local file = LoadResourceFile("ai-garages", "data/garages.json")
     local garages = file and json.decode(file)
-    for key, data in pairs(type(garages) == "table" and garages or {}) do
+    local all: table<string, any> = type(garages) == "table" and garages or {}
+    for key, data in pairs(all) do
         if type(data) == "table" and data.coords then
             put(list, key, data.label, data.coords, { impound = data.impound == true, vehicleType = data.type, jobs = data.jobs })
         end

@@ -33,7 +33,7 @@ local function requestSpawnPoint(source: number): { x: number, y: number, z: num
     local p = promise.new()
     lib.callback("tgiann-phone:garageSpawnPoint", source, function(point: any) p:resolve(point or false) end)
     SetTimeout(SPAWN_POINT_TIMEOUT, function() p:resolve(false) end)
-    local point = Citizen.Await(p)
+    local point: any = Citizen.Await(p)
     if type(point) ~= "table" then return nil end
     local x, y, z, h = tonumber(point.x), tonumber(point.y), tonumber(point.z), tonumber(point.h) or 0.0
     if not x or not y or not z then return nil end

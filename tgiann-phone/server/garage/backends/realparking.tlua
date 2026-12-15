@@ -13,7 +13,7 @@ function GarageRealparking.active(): boolean
     return config.garage.useTgiannRealparking == true and IsResourceStarted(RES)
 end
 
-local STATES = { garaged = true, out = true, impounded = true }
+local STATES: table<string, true> = { garaged = true, out = true, impounded = true }
 
 ---@param row table GetPlayerVehicleDetails row
 ---@param from? vector3 player coords, picks the nearest impound
@@ -36,7 +36,7 @@ local function fromRow(row, citizenid: string, from?: vector3): GarageEntry?
     local plate = GarageUtil.plate(row.plate)
     if not plate then return nil end
     local props = GarageUtil.decode(row.properties) or {}
-    local state = STATES[row.state] and row.state or (row.garageKey and "garaged" or "impounded")
+    local state: PhoneVehicleState = STATES[row.state] and row.state or (row.garageKey and "garaged" or "impounded")
     local vehicle = GarageNormalize.vehicle({ plate = plate, props = props, state = state, job = row.job })
     local parked = state == "garaged" and GarageUtil.point(row.coords) or nil
 

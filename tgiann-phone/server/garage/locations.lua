@@ -74,7 +74,8 @@ end
 local function loadAiGarages(list)
     local file = LoadResourceFile("ai-garages", "data/garages.json")
     local garages = file and json.decode(file)
-    for key, data in pairs(type(garages) == "table" and garages or {}) do
+    local all = type(garages) == "table" and garages or {}
+    for key, data in pairs(all) do
         if type(data) == "table" and data.coords then
             put(list, key, data.label, data.coords, { impound = data.impound == true, vehicleType = data.type, jobs = data.jobs })
         end

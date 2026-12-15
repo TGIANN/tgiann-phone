@@ -14,7 +14,7 @@ function GarageAiCore.active(): boolean
     return config.framework == "aicore" and IsResourceStarted(VEHICLES)
 end
 
-local STATES = { garage = "garaged", out = "out", impound = "impounded" }
+local STATES: table<string, PhoneVehicleState> = { garage = "garaged", out = "out", impound = "impounded" }
 
 ---@param owned table ai-vehicles OwnedVehicle
 local function fromVehicle(owned, citizenid: string, from?: vector3): GarageEntry?
@@ -47,7 +47,7 @@ end
 ---@param citizenid string ai-core's citizenid is the character id
 ---@diagnostic disable-next-line: unused-local
 function GarageAiCore.list(citizenid, _job?: string, from?: vector3): GarageEntry[]
-    local owned = exports[VEHICLES]:GetVehicles({ type = "character", id = tostring(citizenid) }) or {}
+    local owned: any[] = exports[VEHICLES]:GetVehicles({ type = "character", id = tostring(citizenid) }) or {}
     local list = {}
     for i = 1, #owned do
         local entry = fromVehicle(owned[i], citizenid, from)
@@ -69,7 +69,7 @@ function GarageAiCore.spawn(source: number, entry: GarageEntry, point: { x: numb
         p:resolve(netId or false)
     end, "garage")
     SetTimeout(SPAWN_TIMEOUT, function() p:resolve(false) end)
-    local netId = Citizen.Await(p)
+    local netId: number|false = Citizen.Await(p)
     if not netId then return nil end
     local entity = NetworkGetEntityFromNetworkId(netId)
     if entity == 0 or not DoesEntityExist(entity) then return nil end

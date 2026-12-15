@@ -67,7 +67,8 @@ end
 ---Props for spawning: DB columns win over stale prop values.
 function GarageNormalize.spawnProps(entry)
     local props = {}
-    for key, value in pairs(entry.props or {}) do props[key] = value end
+    local stored = entry.props or {}
+    for key, value in pairs(stored) do props[key] = value end
     props.plate = entry.vehicle.plate
     props.model = props.model or entry.vehicle.hash
     props.fuelLevel = entry.vehicle.fuel

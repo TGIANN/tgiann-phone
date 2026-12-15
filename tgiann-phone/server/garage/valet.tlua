@@ -36,7 +36,7 @@ end
 
 local function jobAllowed(session: PhoneSession, entry: GarageEntry): boolean
     local job = tgiLib.getJob(session.xPlayer)
-    local jobName = job and job.name
+    local jobName: string? = job and job.name
     if entry.vehicle.job and entry.vehicle.job ~= jobName then return false end
     local garage = entry.vehicle.garage
     local location = garage and GarageLocations.get(GarageData.backendName(), garage.key)
