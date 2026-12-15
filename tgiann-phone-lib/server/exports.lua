@@ -121,16 +121,18 @@ exports("RegisterSocialApp", function(app, hooks)
     return true
 end)
 
----The `app` part of Social(): SocialApp's static helpers.
-
-
-
-
-
-
-
-
-
+---The `app` part of Social(): SocialApp's static helpers. A class on the table, so each member's type is
+---the function's own (a written interface of `fun` types is not checked against the functions given to it).
+---@class PhoneLibSocialAppApi
+local socialAppApi = {
+    now = SocialApp.now,
+    bool = SocialApp.bool,
+    trim = SocialApp.trim,
+    length = SocialApp.length,
+    placeholders = SocialApp.placeholders,
+    limitsOf = SocialApp.limitsOf,
+    notify = SocialApp.notifyProfile,
+}
 
 ---What Social() returns: every social core module (all take the app id first).
 
@@ -151,28 +153,21 @@ end)
 
 
 
----What Utils() returns.
-
-
-
-
-
-
-
-
-
-
+---What Utils() returns (a class on the table, as `PhoneLibSocialAppApi`).
+---@class PhoneLibUtilsApi
+local utilsApi = {
+    clipText = ClipText,
+    sanitizeMapLocation = SanitizeMapLocation,
+    searchCharacters = Editable.searchCharacters,
+    getCharacterNames = Editable.getCharacterNames,
+    getJobList = Editable.getJobList,
+    ownableBusinesses = PhoneLibAdmin.ownableBusinesses,
+    ownableRuleMatches = PhoneLibAdmin.ownableRuleMatches,
+    adminTexts = PhoneLibAdmin.texts,
+}
 
 local socialApi = {
-    app = {
-        now = SocialApp.now,
-        bool = SocialApp.bool,
-        trim = SocialApp.trim,
-        length = SocialApp.length,
-        placeholders = SocialApp.placeholders,
-        limitsOf = SocialApp.limitsOf,
-        notify = SocialApp.notifyProfile,
-    },
+    app = socialAppApi,
     profiles = SocialProfiles,
     follows = SocialFollows,
     posts = SocialPosts,
@@ -204,15 +199,6 @@ exports("Money", function()
 end)
 
 exports("Utils", function()
-    return {
-        clipText = ClipText,
-        sanitizeMapLocation = SanitizeMapLocation,
-        searchCharacters = Editable.searchCharacters,
-        getCharacterNames = Editable.getCharacterNames,
-        getJobList = Editable.getJobList,
-        ownableBusinesses = PhoneLibAdmin.ownableBusinesses,
-        ownableRuleMatches = PhoneLibAdmin.ownableRuleMatches,
-        adminTexts = PhoneLibAdmin.texts,
-    }
+    return utilsApi
 end)
 -- built from exports.tlua by cfx-lua-ls

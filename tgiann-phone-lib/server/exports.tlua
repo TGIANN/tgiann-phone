@@ -121,15 +121,17 @@ exports("RegisterSocialApp", function(app, hooks)
     return true
 end)
 
----The `app` part of Social(): SocialApp's static helpers.
-interface PhoneLibSocialAppApi {
-    now: (fun(): number)
-    bool: (fun(value: any): boolean)
-    trim: (fun(value: any): string?)
-    length: (fun(value: string): integer?)
-    placeholders: (fun(count: integer): string)
-    limitsOf: (fun(app: string): SocialLimits)
-    notify: (fun(app: string, receiverId: number, kind: SocialNotificationKind, actor: SocialProfileRow, post?: { id: number }))
+---The `app` part of Social(): SocialApp's static helpers. A class on the table, so each member's type is
+---the function's own (a written interface of `fun` types is not checked against the functions given to it).
+---@class PhoneLibSocialAppApi
+local socialAppApi = {
+    now = SocialApp.now,
+    bool = SocialApp.bool,
+    trim = SocialApp.trim,
+    length = SocialApp.length,
+    placeholders = SocialApp.placeholders,
+    limitsOf = SocialApp.limitsOf,
+    notify = SocialApp.notifyProfile,
 }
 
 ---What Social() returns: every social core module (all take the app id first).
@@ -151,28 +153,21 @@ interface PhoneLibSocialApi {
     accounts: SocialAccounts
 }
 
----What Utils() returns.
-interface PhoneLibUtilsApi {
-    clipText: (fun(text: string, max: number): string)
-    sanitizeMapLocation: (fun(data: any): { x: number, y: number, label?: string }?)
-    searchCharacters: (fun(query: string): { id: string, name: string }[])
-    getCharacterNames: (fun(ids: string[]): table<string, string>)
-    getJobList: (fun(): { name: string, label: string }[])
-    ownableBusinesses: (fun(): { keyName: string, label: string, resource: string? }[])
-    ownableRuleMatches: (fun(rule: string, keyName: string, ownerResource?: string): boolean)
-    adminTexts: (fun(langs: table<string, table<string, string>>, prefixes: string[]): table<string, table<string, string>>)
+---What Utils() returns (a class on the table, as `PhoneLibSocialAppApi`).
+---@class PhoneLibUtilsApi
+local utilsApi = {
+    clipText = ClipText,
+    sanitizeMapLocation = SanitizeMapLocation,
+    searchCharacters = Editable.searchCharacters,
+    getCharacterNames = Editable.getCharacterNames,
+    getJobList = Editable.getJobList,
+    ownableBusinesses = PhoneLibAdmin.ownableBusinesses,
+    ownableRuleMatches = PhoneLibAdmin.ownableRuleMatches,
+    adminTexts = PhoneLibAdmin.texts,
 }
 
 local socialApi: PhoneLibSocialApi = {
-    app = {
-        now = SocialApp.now,
-        bool = SocialApp.bool,
-        trim = SocialApp.trim,
-        length = SocialApp.length,
-        placeholders = SocialApp.placeholders,
-        limitsOf = SocialApp.limitsOf,
-        notify = SocialApp.notifyProfile,
-    },
+    app = socialAppApi,
     profiles = SocialProfiles,
     follows = SocialFollows,
     posts = SocialPosts,
@@ -204,14 +199,5 @@ exports("Money", function(): MoneyUtility
 end)
 
 exports("Utils", function(): PhoneLibUtilsApi
-    return {
-        clipText = ClipText,
-        sanitizeMapLocation = SanitizeMapLocation,
-        searchCharacters = Editable.searchCharacters,
-        getCharacterNames = Editable.getCharacterNames,
-        getJobList = Editable.getJobList,
-        ownableBusinesses = PhoneLibAdmin.ownableBusinesses,
-        ownableRuleMatches = PhoneLibAdmin.ownableRuleMatches,
-        adminTexts = PhoneLibAdmin.texts,
-    }
+    return utilsApi
 end)
