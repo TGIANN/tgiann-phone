@@ -26,14 +26,6 @@
 
 type PhoneSessionStatus = "setup"|"locked"|"ready"
 
----Phone settings in configs/config.lua.
----@class PhoneMainConfig
----@field emailDomain string domain part of phone account emails
----@field usePhoneItem boolean players need a phone item to open the phone
----@field usePhoneAsMetadata boolean with usePhoneItem: the account lives on the item's metadata
----@field phoneItemNames string[] inventory items that work as a phone
----@field phoneNumberPrefixes string[] generated numbers start with one of these
----@field numberMinLength integer shortest phone number the phone accepts (admin panel, 1-15)
 
 ---@class PhoneDeviceData
 ---@field id? number account id (nil = no account on this phone, only its SIM / uid)
