@@ -36,7 +36,8 @@ function LbPhoneClient.export(name, fn)
     if not OWN_EXPORTS[name] then Export(name, fn) end
     if not LbPhoneCompat.active then return end
     local camelName = ("%s%s"):format(name:sub(1, 1):lower(), name:sub(2))
-    for _, exportName in ipairs(camelName == name and { name } or { name, camelName }) do
+    local names = camelName == name and { name } or { name, camelName }
+    for _, exportName in ipairs(names) do
         AddEventHandler(("__cfx_export_lb-phone_%s"):format(exportName), function(setCB)
             setCB(fn)
         end)

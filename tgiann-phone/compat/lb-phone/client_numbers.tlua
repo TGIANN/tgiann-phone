@@ -26,7 +26,7 @@ local function push(call: LbCompatLocalCall)
 end
 
 local function handler(call: LbCompatLocalCall, name: string, ...: any)
-    local fn = call.data[name]
+    local fn: any = call.data[name]
     if fn then fn(...) end
 end
 

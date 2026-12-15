@@ -43,7 +43,7 @@ LbServer.export("PostBirdy", function(username: any, content: any, attachments: 
 
     local body = content ~= nil and tostring(content) or ""
     if type(hashtags) == "table" then
-        for _, tag in ipairs(hashtags) do
+        for _, tag in ipairs(hashtags as any[]) do
             if type(tag) == "string" and tag ~= "" then
                 local text = "#" .. tag:gsub("^#", "")
                 if not body:find(text, 1, true) then body = body == "" and text or (body .. " " .. text) end

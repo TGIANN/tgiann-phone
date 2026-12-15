@@ -85,7 +85,7 @@ local nextCheckId = 0
 
 ---@return boolean allowed
 function LbServer.runChecks(event: string, source: number, ...: any)
-    local ids = {}
+    local ids: number[] = {}
     for id, check in pairs(checks) do
         if check.event == event then ids[#ids + 1] = id end
     end

@@ -115,7 +115,8 @@ local function takeWithCamera(data)
     local opened = ensureOpen()
     if not Phone.isOpen then return nil end
     local request = { component = "camera" }
-    for key, value in pairs(type(data) == "table" and data or {}) do
+    local given = type(data) == "table" and data or {}
+    for key, value in pairs(given) do
         if key ~= "component" then request[key] = value end
     end
     local url = fetchPhone("ShowComponent", request)

@@ -73,7 +73,7 @@ local function airShareRequest(shareType: string, shareData: table)
         local name = ("%s %s"):format(shareData.firstname or "", shareData.lastname or ""):match("^%s*(.-)%s*$")
         return { kind = "number", number = number, name = name ~= "" and name or number }
     elseif shareType == "location" then
-        local location = shareData.location
+        local location: any = shareData.location
         if type(location) ~= "table" and type(location) ~= "vector2" and type(location) ~= "vector3" then return nil end
         -- lb-phone sends the point as [y, x]
         local x, y = tonumber(location.y or location[2]), tonumber(location.x or location[1])
@@ -234,7 +234,7 @@ LbServer.export("SendMail", function(data: any)
     local actions = nil
     if type(data.actions) == "table" then
         actions = {}
-        for _, action in ipairs(data.actions) do
+        for _, action in ipairs(data.actions as any[]) do
             if type(action) == "table" then
                 actions[#actions + 1] = { label = action.label or action.name, data = action.data }
             end

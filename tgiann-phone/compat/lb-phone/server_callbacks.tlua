@@ -116,7 +116,7 @@ LbServer.export("AwaitClientCallback", function(name: any, target: any, ...)
     request(name, tonumber(target) --[[@as number]], function(...)
         p:resolve(table.pack(...))
     end, ...)
-    local results = Citizen.Await(p)
+    local results: { n: integer, [integer]: any } = Citizen.Await(p)
     return table.unpack(results, 1, results.n)
 end)
 

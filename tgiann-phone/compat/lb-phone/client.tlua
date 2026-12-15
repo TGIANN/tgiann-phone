@@ -36,7 +36,8 @@ function LbPhoneClient.export(name: string, fn: function)
     if not OWN_EXPORTS[name] then Export(name, fn) end
     if not LbPhoneCompat.active then return end
     local camelName = ("%s%s"):format(name:sub(1, 1):lower(), name:sub(2))
-    for _, exportName in ipairs(camelName == name and { name } or { name, camelName }) do
+    local names: string[] = camelName == name and { name } or { name, camelName }
+    for _, exportName in ipairs(names) do
         AddEventHandler(("__cfx_export_lb-phone_%s"):format(exportName), function(setCB: fun(fn: function))
             setCB(fn)
         end)
@@ -124,7 +125,7 @@ end
 ---Wallpaper id (or photo url) of the active lock screen's home screen.
 ---@param s table settings
 local function activeLockWallpaper(s): string
-    local list = type(s.lockScreens) == "table" and s.lockScreens or {}
+    local list: table<string, any>[] = type(s.lockScreens) == "table" and s.lockScreens or {}
     local lock = list[1]
     for _, item in ipairs(list) do
         if item.id == s.lockScreenId then lock = item end

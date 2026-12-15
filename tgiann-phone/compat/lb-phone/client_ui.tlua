@@ -114,7 +114,7 @@ export("DisableWalkableCam", CameraExports.closePhoneCamera)
 local function menuButtons(buttons: any): PhoneMenuButton[]
     local list = {}
     if type(buttons) ~= "table" then return list end
-    for _, button in ipairs(buttons) do
+    for _, button in ipairs(buttons as any[]) do
         if type(button) == "table" then
             list[#list + 1] = {
                 title = button.title,
@@ -162,7 +162,7 @@ function Editable.onNotificationClicked(data: PhoneNotificationData)
     local buttons = type(lbData) == "table" and type(lbData.buttons) == "table" and lbData.buttons or nil
     if not buttons or #buttons == 0 then return end
     local list = {}
-    for _, button in ipairs(buttons) do
+    for _, button in ipairs(buttons as any[]) do
         if type(button) == "table" and button.title then
             list[#list + 1] = {
                 title = tostring(button.title),
@@ -216,9 +216,9 @@ export("RemoveContact", ContactExports.removeContact)
 -- Birdy posts go to Kiwitter, tgiann-phone's Twitter-like app
 export("PostBirdy", function(data: any)
     if type(data) ~= "table" or type(data.content) ~= "string" then return false end
-    local body = data.content
+    local body: string = data.content
     if type(data.hashtags) == "table" then
-        for _, tag in ipairs(data.hashtags) do
+        for _, tag in ipairs(data.hashtags as any[]) do
             if type(tag) == "string" and tag ~= "" then
                 body = ("%s #%s"):format(body, (tag:gsub("^#", "")))
             end

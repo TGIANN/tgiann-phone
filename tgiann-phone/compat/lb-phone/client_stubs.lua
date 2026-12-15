@@ -83,7 +83,8 @@ local function updateOwned(kind, id, patch, value)
     local entry = ownedBy(kind, id)
     if not entry then return false, "not_found" end
     if type(patch) == "table" then
-        for key, v in pairs(patch) do
+        local fields = patch
+        for key, v in pairs(fields) do
             entry.data[key] = v
         end
     elseif type(patch) == "string" then
