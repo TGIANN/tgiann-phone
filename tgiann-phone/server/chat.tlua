@@ -4,8 +4,7 @@ import { Sessions } from './classes/session'
 
 import { PhoneMessengers } from './phoneLib'
 
----@return table? api
-local function messengerOf(data: any)
+local function messengerOf(data: any): PhoneLibMessengerApi?
     if type(data) ~= "table" or type(data.app) ~= "string" then return nil end
     return PhoneMessengers[data.app]
 end

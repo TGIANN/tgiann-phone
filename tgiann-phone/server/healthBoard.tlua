@@ -6,8 +6,8 @@ import { PhoneHealth } from './health'
 import { PhoneApps } from '../shared/apps'
 
 local CACHE_MS = 60 * 1000
-local RANGES = { day = true, week = true, all = true }
-local METRICS = { steps = "steps", kcal = "kcal", walk = "walk_m" }
+local RANGES: table<string, true> = { day = true, week = true, all = true }
+local METRICS: table<string, string> = { steps = "steps", kcal = "kcal", walk = "walk_m" }
 
 local cache: table<string, { at: number, rows: table[] }> = {}
 
@@ -44,7 +44,7 @@ local function board(range: string, metric: string): table[]
         LIMIT ?]]):format(METRICS[metric], where), params) or {}
     local ids = {}
     for i, row in ipairs(rows) do ids[i] = row.account_id end
-    local accounts = {}
+    local accounts: table<number, table<string, any>> = {}
     if #ids > 0 then
         local found = MySQL.query.await(("SELECT `id`, `settings`, `email` FROM `tgiann_phone_accounts` WHERE `id` IN (%s)"):format(("?,"):rep(#ids):sub(1, -2)), ids) or {}
         for _, account in ipairs(found) do accounts[account.id] = account end
@@ -84,8 +84,8 @@ end
 lib.callback.register("tgiann-phone:healthBoard", function(source, data: any)
     local session = Sessions.getReady(source)
     if not session or type(data) ~= "table" or not PhoneApps.isEnabled("health") then return false end
-    local range = RANGES[data.range] and data.range or "day"
-    local metric = METRICS[data.metric] and data.metric or "steps"
+    local range: string = RANGES[data.range] and data.range or "day"
+    local metric: string = METRICS[data.metric] and data.metric or "steps"
     local accountId = session.account.id
     local profile = PhoneHealth.loadProfile(accountId)
     local me = mine(accountId, range, metric)

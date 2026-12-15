@@ -49,13 +49,15 @@ local function bitCount(mask: integer): integer
     return count
 end
 
-local function loadAwards(accountId: number): table<string, { count: number, first: number, last: number }>
+type HealthAwardMap = table<string, { count: number, first: number, last: number }>
+
+local function loadAwards(accountId: number): HealthAwardMap
     local row = MySQL.single.await("SELECT `awards` FROM `tgiann_phone_health_profile` WHERE `account_id` = ?", { accountId })
     return row and type(row.awards) == "string" and json.decode(row.awards) or {}
 end
 PhoneHealthAwards.load = loadAwards
 
-local function grant(account: PhoneAccount, awards: table, id: string)
+local function grant(account: PhoneAccount, awards: HealthAwardMap, id: string)
     local now = os.time() * 1000
     local entry = awards[id] or { count = 0, first = now }
     entry.count = entry.count + 1
@@ -108,8 +110,8 @@ function PhoneHealthAwards.check(account: PhoneAccount, row)
         dayState[accountId] = state
     end
 
-    local awards
-    local function ensure()
+    local awards: HealthAwardMap?
+    local function ensure(): HealthAwardMap
         awards = awards or loadAwards(accountId)
         return awards
     end
@@ -123,7 +125,7 @@ function PhoneHealthAwards.check(account: PhoneAccount, row)
 
     -- A new best Move day (only once there is an earlier day to beat)
     if state.best == nil then
-        local best = MySQL.scalar.await("SELECT MAX(`kcal`) FROM `tgiann_phone_health_days` WHERE `account_id` = ? AND `day` < ?", { accountId, row.day })
+        local best: number? = MySQL.scalar.await("SELECT MAX(`kcal`) FROM `tgiann_phone_health_days` WHERE `account_id` = ? AND `day` < ?", { accountId, row.day })
         state.best = tonumber(best) or 0
     end
     if state.best > 0 and day.kcal > state.best and not state.got.move_record then

@@ -41,7 +41,7 @@ end
 
 ---The key the script ships with (the Phone tab's default) at a path of data/phone.json ("lookWhileOpen.holdToLook.key")
 export function ShippedPhoneKey(path: string): string
-    local value = PhoneAdmin.files.phone.defaults
+    local value: any = PhoneAdmin.files.phone.defaults
     for part in path:gmatch("[^%.]+") do value = value[part] end
     return value
 end

@@ -47,7 +47,7 @@ end)
 
 ---Accept/decline button on an actions banner (data = full notification + action "accept"|"decline")
 RegisterNuiCallback("notificationAction", function(data, cb)
-    local click = data and data.clickData
+    local click: any = data and data.clickData
     if type(click) == "table" and click.type == "tdrop" then
         lib.callback.await("tgiann-phone:tdropRespond", false, {
             requestId = click.requestId,

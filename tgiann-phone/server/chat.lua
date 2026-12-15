@@ -4,7 +4,6 @@ local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
 
 local PhoneMessengers = __tlua['tgiann-phone/server/phoneLib'].PhoneMessengers;
 
----@return table? api
 local function messengerOf(data)
     if type(data) ~= "table" or type(data.app) ~= "string" then return nil end
     return PhoneMessengers[data.app]

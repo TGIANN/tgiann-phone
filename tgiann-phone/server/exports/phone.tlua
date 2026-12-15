@@ -136,7 +136,7 @@ local function getPhoneSettings(phoneNumber: string|number)
     local account = PhoneExports.accountOfNumber(phoneNumber)
     if not account then return nil end
     local settings = {}
-    for key, value in pairs(account.settings) do
+    for key, value in pairs(account.settings as table<string, any>) do
         if key ~= "pin" and key ~= "tgiFaces" then settings[key] = value end
     end
     return settings

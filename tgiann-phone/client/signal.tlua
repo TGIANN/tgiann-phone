@@ -118,7 +118,7 @@ end)
 
 -- Admin panel: in-game preview (map blips + world markers) and helpers for the map editor
 
-local preview = { on = false, blips = {}, build = 0 }
+local preview: { on: boolean, blips: number[], build: number } = { on = false, blips = {}, build = 0 }
 
 local function clearPreviewBlips()
     for _, blip in ipairs(preview.blips) do RemoveBlip(blip) end
@@ -317,7 +317,7 @@ end
 ---export call fails, and the bars are measured here
 local function remeasure()
     if voiceRunning() then
-        local ok, bars = pcall(function() return exports[VOICE]:getSignal("phone") end)
+        local ok: boolean, bars: any = pcall(function() return exports[VOICE]:getSignal("phone") end)
         if ok and tonumber(bars) then return setBars(tonumber(bars) --[[@as number]]) end
     end
     measureHere()
@@ -439,7 +439,7 @@ local WRITES = { addTower = true, addZone = true, update = true, move = true, re
 
 AdminPanel.OnAction("signal", function(data: table)
     local values = type(data.values) == "table" and data.values or {}
-    local op = values.op
+    local op: any = values.op
     if op == "status" then
         local coords = GetEntityCoords(cache.ped)
         -- measured now: the interval's value lags a teleport or an edit by up to config.signal.checkInterval

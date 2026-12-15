@@ -49,6 +49,8 @@ local function bitCount(mask)
     return count
 end
 
+
+
 local function loadAwards(accountId)
     local row = MySQL.single.await("SELECT `awards` FROM `tgiann_phone_health_profile` WHERE `account_id` = ?", { accountId })
     return row and type(row.awards) == "string" and json.decode(row.awards) or {}

@@ -99,7 +99,7 @@ local function callSounds()
         ringtone = { active = ring.active ~= false, volume = tonumber(ring.volume) or 1.0 },
     }
     for key, default in pairs(CALL_SOUND_DEFAULTS) do
-        local entry = sounds[key] or {}
+        local entry = (sounds)[key] or {}
         local file = type(entry.file) == "string" and entry.file:match("^[%w_%-]+%.ogg$") and entry.file or default.file
         list[key] = {
             active = entry.active ~= false,
