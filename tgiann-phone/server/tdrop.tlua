@@ -2,7 +2,7 @@
 ---players (Nearby share). Requests are transient (never stored): every receiver gets an actions
 ---banner, accepting saves the payload server-side (contact into their phone store, note into their
 ---notebook, media into their gallery) or hands the location to the UI (opens Maps). Each request has its own timer.
-import { ClipText, SanitizeMapLocation } from './phoneLib'
+import { CleanText, ClipText, SanitizeMapLocation } from './phoneLib'
 import { InsertNote } from './notes'
 
 import { Sessions } from './classes/session'
@@ -104,7 +104,7 @@ export function TDropSend(source: number, data: table, scripted?: boolean)
     local request: TDropRequest
     local message, detail
     if data.kind == "note" and scripted and type(data.body) == "string" then
-        local title = type(data.title) == "string" and ClipText(data.title, 80) or ""
+        local title = type(data.title) == "string" and CleanText(data.title, 80) or ""
         if title == "" then title = t("TDROP_NOTE") end
         request = { kind = "note", from = source, fromAccountId = sender.account.id, target = target, noteBody = ClipText(data.body, 10000), name = title }
         message = t("TDROP_NOTE_MSG", title)
@@ -132,8 +132,8 @@ export function TDropSend(source: number, data: table, scripted?: boolean)
         detail = { title = name, subtitle = t("TDROP_MEDIA") }
     elseif data.kind == "app" then
         local app = type(data.app) == "string" and data.app or ""
-        local title = type(data.title) == "string" and ClipText(data.title, 80) or ""
-        local appName = type(data.appName) == "string" and ClipText(data.appName, 40) or app
+        local title = type(data.title) == "string" and CleanText(data.title, 80) or ""
+        local appName = type(data.appName) == "string" and CleanText(data.appName, 40) or app
         if title == "" or #app > 64 or not app:match("^[%w_%-]+$") then return { ok = false } end
         if data.message ~= nil and #json.encode(data.message) > MAX_APP_MESSAGE then return { ok = false } end
         request = { kind = "app", from = source, fromAccountId = sender.account.id, target = target, name = title, app = { id = app, message = data.message } }
@@ -149,7 +149,7 @@ export function TDropSend(source: number, data: table, scripted?: boolean)
         detail = { title = name, subtitle = t("TDROP_LOCATION") }
     else
         local number = type(data.number) == "string" and data.number:gsub("%D", "") or ""
-        local name = type(data.name) == "string" and ClipText(data.name, 80) or ""
+        local name = type(data.name) == "string" and CleanText(data.name, 80) or ""
         if not NumberUtility.isNumber(number) or name == "" then return { ok = false } end
         request = { kind = "number", from = source, fromAccountId = sender.account.id, target = target, number = number, name = name }
         message = t("TDROP_NOTIF_MSG", name)
