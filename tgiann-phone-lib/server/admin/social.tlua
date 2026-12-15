@@ -325,7 +325,7 @@ local function build(app: string, def: PhoneSocialAdminModule)
         end,
     }
 
-    local function stats(): { profiles: number, premiumActive: number, postsToday: number }
+    local function stats(): PhoneSocialAdminStats
         local premium, params = SocialProfiles.premiumSql(app, "p")
         local premiumParams = { app }
         for _, value in ipairs(params) do premiumParams[#premiumParams + 1] = value end
@@ -347,7 +347,7 @@ end
 
 ---A report as the panel shows it: flat values only (the export and the latent event to the panel carry it).
 ---@param r table report with its target (withTargets)
-local function flatReport(app: string, r): table
+local function flatReport(app: string, r): PhoneSocialAdminReport
     local target = r.target
     local text, media, subject = "", nil, nil
     if target and target.kind == "post" then
@@ -388,7 +388,7 @@ end
 
 ---An account as the panel shows it.
 ---@param p table adminProfile
-local function flatAccount(app: string, p): table
+local function flatAccount(app: string, p): PhoneSocialAdminAccount
     local ban = p.ban
     return {
         app = app,
@@ -418,7 +418,7 @@ end
 
 ---Rows of the report list, newest first, of several apps at once.
 ---@param before any report id cursor
----@return table[] items
+---@return PhoneSocialAdminReport[] items
 ---@return number? cursor of the next page
 local function listReports(apps: string[], closed: boolean, before)
     if #apps == 0 then return {}, nil end
@@ -498,7 +498,7 @@ end)
 ---@param apps string[]
 ---@param closed boolean
 ---@param before any report id of the last row of the previous page
----@return table[] items, number? cursor
+---@return PhoneSocialAdminReport[] items, number? cursor
 exports("SocialAdminReports", function(apps, closed, before)
     return listReports(knownApps(apps), closed == true, before)
 end)
@@ -506,7 +506,7 @@ end)
 ---One report, fresh from the database.
 ---@param app string
 ---@param id any
----@return table?
+---@return PhoneSocialAdminReport?
 exports("SocialAdminReport", function(app, id)
     local entry = socials[app]
     id = SocialPosts.cursor(id)
@@ -541,7 +541,7 @@ end)
 ---Accounts of the apps matching a name, @handle or e-mail (light rows for the list).
 ---@param apps string[]
 ---@param search string
----@return table[]
+---@return PhoneSocialAdminAccount[]
 exports("SocialAdminAccounts", function(apps, search)
     apps = knownApps(apps)
     local text = type(search) == "string" and search:match("^%s*@?(.-)%s*$"):sub(1, 80) or ""
@@ -579,7 +579,7 @@ end)
 ---One account with everything the account card shows.
 ---@param app string
 ---@param id any
----@return table?
+---@return PhoneSocialAdminAccount?
 exports("SocialAdminAccount", function(app, id)
     local entry = socials[app]
     local row = entry and entry.api.profileRow(id)
@@ -587,12 +587,12 @@ exports("SocialAdminAccount", function(app, id)
     return flatAccount(app, entry.api.adminProfile(row))
 end)
 
----@type table<string, { at: number, value: table? }> one minute per app: every panel open reads it, the counts scan
+---@type table<string, { at: number, value: PhoneSocialAdminStats? }> one minute per app: every panel open reads it, the counts scan
 local statsCache = {}
 
 ---Overview numbers of an app (accounts, active premium, posts today), at most a minute old.
 ---@param app string
----@return table?
+---@return PhoneSocialAdminStats?
 exports("SocialAdminStats", function(app)
     local entry = socials[app]
     if not entry then return nil end

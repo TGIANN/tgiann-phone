@@ -526,6 +526,23 @@
 ---@field invertY boolean dragging up tilts the camera down
 ---@field lens PhoneLibCameraLensConfig
 ---@field tripod { active: boolean, maxDistance: number, prop: string|false, propBack: number, propHeading: number }
+---@field selfieStick { active: boolean }
+
+---The global `config`: tgiann-lib's config table (getConfig) with configs/*.lua and the admin panel sections
+---(data/*.json, shared/admin/settings.lua) on top. Typed in configs/config.lua.
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -605,6 +622,75 @@
 
 
 --- the phone camera opened, closed or changed lens; `stick` = selfie-stick length step (0 = none)
+
+
+
+
+---A report of the social moderation panel: flat values only (the export and the latent event to the panel carry
+---it). The panel adds the texts (appText ... banText) before it shows the row.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+---An account of the social moderation panel. The list rows carry app ... banned only; the panel adds the texts.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+---Overview numbers of a social app.
+
+
 
 
 

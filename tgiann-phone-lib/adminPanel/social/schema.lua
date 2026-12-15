@@ -24,7 +24,8 @@
 ---@field stats? boolean fill the socialStats lookup (key = app) for a notice field of the script
 ---@field appSet? table<string, PhoneSocialAdminApp>
 
-PhoneSocialAdmin = { specs = {} } ---@type { specs: PhoneSocialAdminSpec[] }
+---@type { specs: PhoneSocialAdminSpec[] }
+PhoneSocialAdmin = { specs = {} }
 
 -- The texts of these tabs live in tgiann-phone-lib; keys the script does not have join its languages.
 -- rawget: a language table writes "[KEY] Missing translation" for a key it lacks

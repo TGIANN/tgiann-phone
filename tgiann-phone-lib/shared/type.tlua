@@ -526,6 +526,23 @@ type SocialDmStatus = "pending"|"accepted"|"declined"
 ---@field invertY boolean dragging up tilts the camera down
 ---@field lens PhoneLibCameraLensConfig
 ---@field tripod { active: boolean, maxDistance: number, prop: string|false, propBack: number, propHeading: number }
+---@field selfieStick { active: boolean }
+
+---The global `config`: tgiann-lib's config table (getConfig) with configs/*.lua and the admin panel sections
+---(data/*.json, shared/admin/settings.lua) on top. Typed in configs/config.lua.
+interface PhoneLibConfig {
+    framework: string
+    qbx?: boolean
+    lang: string
+    langs: table<string, table<string, string>>
+    admin: { command: string, noticeDelay: number }
+    videoRelay: PhoneLibVideoRelayConfig
+    liveKit: { url: string, apiKey: string, apiSecret: string }
+    camera: PhoneLibCameraConfig
+    weather: { temperatureUnit: "C"|"F" }
+    socialAuth: SocialAuthConfig
+    reportModeration: PhoneLibReportModerationConfig
+}
 
 type PhoneLibVideoRelayType = "none"|"cloudflare"|"coturn"|"custom"
 
@@ -608,3 +625,72 @@ declare event 'tgiann-phone-lib:admin:playerLoaded'()
 declare event 'tgiann-phone-lib:cameraState'(active: boolean, front: boolean, tripod: boolean, stick: number)
 declare event 'tgiann-phone-lib:cameraStickTilt'(degrees: number)
 declare event 'tgiann-phone-lib:cameraZoomStep'(dir: integer)
+
+---A report of the social moderation panel: flat values only (the export and the latent event to the panel carry
+---it). The panel adds the texts (appText ... banText) before it shows the row.
+interface PhoneSocialAdminReport {
+    app: string
+    id: number
+    kind: string
+    reason: string
+    reasonKey: string
+    note: string
+    status: string
+    open: boolean
+    isPost: boolean
+    createdAt: number
+    resolvedAt?: number
+    resolvedBy: string
+    reporter: string
+    subject: string
+    subjectId?: number
+    targetId?: number
+    targetText: string
+    targetGone: boolean
+    media?: string
+    banUntil?: number
+    banPermanent: boolean
+    appText?: string
+    kindText?: string
+    reasonText?: string
+    statusText?: string
+    canRemove?: boolean
+    banText?: string
+}
+
+---An account of the social moderation panel. The list rows carry app ... banned only; the panel adds the texts.
+interface PhoneSocialAdminAccount {
+    app: string
+    id: number
+    handle: string
+    name: string
+    email: string
+    verified: boolean
+    premium: boolean
+    banned: boolean
+    citizenid?: string
+    premiumUntil?: number
+    premiumLifetime?: boolean
+    premiumAdmin?: boolean
+    government?: boolean
+    business?: boolean
+    banUntil?: number
+    banPermanent?: boolean
+    banReason?: string
+    postsCount?: number
+    followersCount?: number
+    createdAt?: number
+    hasPassword?: boolean
+    otherLogins?: number
+    appText?: string
+    premiumText?: string
+    banText?: string
+    passwordText?: string
+}
+
+---Overview numbers of a social app.
+interface PhoneSocialAdminStats {
+    profiles: number
+    premiumActive: number
+    postsToday: number
+}

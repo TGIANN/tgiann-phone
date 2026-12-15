@@ -4,10 +4,6 @@
 
 local LIB = "tgiann-phone-lib"
 
-local function phoneLib()
-    return exports[LIB]
-end
-
 ---A panel text in the server language, for lines the panel shows as they are ("Banned until {0}").
 ---rawget: the language table writes "[KEY] Missing translation" for a key it lacks
 local function say(key, ...)
@@ -53,7 +49,6 @@ local function banText(ban)
     return ""
 end
 
----@param r table flat report of the lib
 local function reportRecord(spec, key, r)
     r.appText = appText(spec, r.app)
     r.kindText = say("UI_ADMIN_SOCIAL_KIND_" .. tostring(r.kind):upper())
@@ -66,7 +61,6 @@ local function reportRecord(spec, key, r)
     return r
 end
 
----@param a table account of the lib
 local function accountRecord(spec, a)
     a.appText = appText(spec, a.app)
     if (a.name or "") == "" then a.name = a.handle end
@@ -89,12 +83,12 @@ end
 local function refreshAccount(spec, app, id)
     local file, key = spec.id .. "Accounts", app .. ":" .. id
     if not AdminPanel.Get(file, key) then return end
-    local account = phoneLib():SocialAdminAccount(app, id)
+    local account = exports[LIB]:SocialAdminAccount(app, id)
     if account then AdminPanel.Commit({ file = file, action = "create", key = key, value = accountRecord(spec, account) }) end
 end
 
 local function openReports(spec)
-    return phoneLib():SocialAdminOpenReports(appsOf(spec, ""))
+    return exports[LIB]:SocialAdminOpenReports(appsOf(spec, ""))
 end
 
 AdminPanel.Lookup("socialBadges", function()
@@ -112,7 +106,7 @@ AdminPanel.Lookup("socialStats", function()
     for _, spec in ipairs(PhoneSocialAdmin.specs) do
         if spec.stats then
             for _, entry in ipairs(spec.apps) do
-                local stats = phoneLib():SocialAdminStats(entry.app)
+                local stats = exports[LIB]:SocialAdminStats(entry.app)
                 if stats then out[entry.app] = { text = "UI_ADMIN_SOCIAL_STATS_LINE", args = { stats.profiles, stats.premiumActive, stats.postsToday }, tone = "info" } end
             end
         end
@@ -144,7 +138,7 @@ for _, spec in ipairs(PhoneSocialAdmin.specs) do
 
     local function reportPage(closed)
         return function(_, query)
-            local items, cursor = phoneLib():SocialAdminReports(appsOf(spec, query.filter), closed, query.cursor)
+            local items, cursor = exports[LIB]:SocialAdminReports(appsOf(spec, query.filter), closed, query.cursor)
             local rows = {}
             for i, r in ipairs(items or {}) do
                 local key = r.app .. ":" .. r.id
@@ -158,7 +152,7 @@ for _, spec in ipairs(PhoneSocialAdmin.specs) do
         return function(_, key)
             local app, id = parseKey(key)
             if not app or not spec.appSet[app] then return nil end
-            local r = phoneLib():SocialAdminReport(app, id)
+            local r = exports[LIB]:SocialAdminReport(app, id)
             -- a report that changed list (closed meanwhile) is gone from this one
             if not r or r.open == closed then return nil end
             return reportRecord(spec, key, r)
@@ -179,7 +173,7 @@ for _, spec in ipairs(PhoneSocialAdmin.specs) do
         local search = query.search:match("^%s*(.-)%s*$")
         if #search < 2 then return { rows = {} } end
         local rows = {}
-        for i, a in ipairs(phoneLib():SocialAdminAccounts(appsOf(spec, query.filter), search) or {}) do
+        for i, a in ipairs(exports[LIB]:SocialAdminAccounts(appsOf(spec, query.filter), search) or {}) do
             rows[i] = { key = a.app .. ":" .. a.id, record = accountRecord(spec, a) }
         end
         return { rows = rows }
@@ -188,7 +182,7 @@ for _, spec in ipairs(PhoneSocialAdmin.specs) do
     AdminPanel.OnFetch(accounts, function(_, key)
         local app, id = parseKey(key)
         if not app or not spec.appSet[app] then return nil end
-        local account = phoneLib():SocialAdminAccount(app, id)
+        local account = exports[LIB]:SocialAdminAccount(app, id)
         return account and accountRecord(spec, account) or nil
     end)
 
@@ -207,10 +201,10 @@ for _, spec in ipairs(PhoneSocialAdmin.specs) do
         if not app or not id then return end
         local result
         if patch.section == "verified" then
-            result = phoneLib():SocialAdminAction(app, "setVerified", { id = id, on = patch.value }, src)
+            result = exports[LIB]:SocialAdminAction(app, "setVerified", { id = id, on = patch.value }, src)
         else
             -- only the badge that changed: the other one may have changed outside the panel since this record was read
-            result = phoneLib():SocialAdminAction(app, "setBadges", { id = id, [patch.section] = patch.value == true }, src)
+            result = exports[LIB]:SocialAdminAction(app, "setBadges", { id = id, [patch.section] = patch.value == true }, src)
         end
         if not result or not result.ok then
             print(("^3[%s] social %s of %s failed: %s^7"):format(cache.resource, patch.section, patch.key, result and result.errKey or "?"))
@@ -293,7 +287,7 @@ lib.callback.register(cache.resource .. ":socialAdmin", function(source, specId,
         value.id = id
     end
 
-    local result = phoneLib():SocialAdminAction(app, action, value, source)
+    local result = exports[LIB]:SocialAdminAction(app, action, value, source)
     if not result or not result.ok then
         -- the lib's panel error keys are the core ones here (UI_ADMIN_ERR_INVALID -> ADMIN_ERR_INVALID)
         local errKey = result and type(result.errKey) == "string" and result.errKey:gsub("^UI_ADMIN_ERR_", "ADMIN_ERR_") or "ADMIN_ERR_INVALID"
