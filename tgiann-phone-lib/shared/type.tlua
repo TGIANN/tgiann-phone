@@ -45,7 +45,7 @@
 ---@field seller? number profile id that owns the ad (type "listing")
 ---@field price? number asking price of the ad
 ---@field offer? number price offered on the ad
----@field status? "accepted"|"declined" seller answer to an offer
+---@field status? "accepted"|"declined"|"paid"|"pending"|"cancelled" listing offer: the seller's answer; money card: its state
 
 ---A conversation summary row (Messenger core).
 ---@class PhoneConversation

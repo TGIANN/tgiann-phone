@@ -28,67 +28,63 @@ tgiLib.VersionCheck('tgiann-lib', '5.0.0')
 ---function tables through these exports and hand their hooks over as functions (funcrefs).
 ---Returned tables are copies: everything is call-based, no live data fields.
 
-local MESSENGER_METHODS = {
-    "addressOf",
-    "hasAddress",
-    "peersOf",
-    "renameQueries",
-    "sourcesOf",
-    "getOrCreateConversation",
-    "isMember",
-    "roleOf",
-    "getOtherMember",
-    "membersOf",
-    "memberList",
-    "getConversations",
-    "getConversation",
-    "getMessages",
-    "isViewing",
-    "post",
-    "send",
-    "deliver",
-    "deliverUpdate",
-    "deliverConversation",
-    "edit",
-    "delete",
-    "react",
-    "getMessage",
-    "setAttachment",
-    "markRead",
-    "setPrefs",
-    "setTtl",
-    "systemLine",
-    "createGroup",
-    "updateGroup",
-    "addMembers",
-    "join",
-    "removeMember",
-    "setAdmin",
-    "handleConversations",
-    "handleMessages",
-    "handleSend",
-    "handleEdit",
-    "handleDelete",
-    "handleReact",
-    "handleMarkRead",
-    "handlePrefs",
-    "handleTtl",
-    "handleCreateGroup",
-    "handleGroup",
-}
-
----Methods bound to one instance, callable without `self` from another resource.
+---Methods bound to one instance, callable without `self` from another resource: each passes its arguments on, so its
+---types are the method's own.
 local function bindMessenger(instance)
-    local api = { app = instance.app }
-    for _, name in ipairs(MESSENGER_METHODS) do
-        local method = instance[name]
-        api[name] = function(...)
-            return method(instance, ...)
-        end
-    end
-    api.setActive = function(source, conversationId)
-        Messenger.setActive(source, conversationId and instance.app or nil, conversationId)
-    end
+    ---A messaging app of the lib for another resource (CreateMessenger / GetMessenger).
+    ---@class PhoneLibMessengerApi
+    local api = {
+        app = instance.app,
+        addressOf = function(source) return instance:addressOf(source) end,
+        hasAddress = function(address) return instance:hasAddress(address) end,
+        peersOf = function(address) return instance:peersOf(address) end,
+        renameQueries = function(old, new) return instance:renameQueries(old, new) end,
+        sourcesOf = function(address) return instance:sourcesOf(address) end,
+        getOrCreateConversation = function(a, b) return instance:getOrCreateConversation(a, b) end,
+        isMember = function(address, conversationId) return instance:isMember(address, conversationId) end,
+        roleOf = function(address, conversationId) return instance:roleOf(address, conversationId) end,
+        getOtherMember = function(address, conversationId) return instance:getOtherMember(address, conversationId) end,
+        membersOf = function(conversationId) return instance:membersOf(conversationId) end,
+        memberList = function(conversationId) return instance:memberList(conversationId) end,
+        getConversations = function(address, offset) return instance:getConversations(address, offset) end,
+        getConversation = function(address, conversationId) return instance:getConversation(address, conversationId) end,
+        getMessages = function(address, conversationId, offset) return instance:getMessages(address, conversationId, offset) end,
+        isViewing = function(address, conversationId) return instance:isViewing(address, conversationId) end,
+        post = function(fromAddress, conversationId, data, toAddress) return instance:post(fromAddress, conversationId, data, toAddress) end,
+        send = function(fromAddress, toAddress, data) return instance:send(fromAddress, toAddress, data) end,
+        deliver = function(address, message) instance:deliver(address, message) end,
+        deliverUpdate = function(message) instance:deliverUpdate(message) end,
+        deliverConversation = function(conversationId, addresses) instance:deliverConversation(conversationId, addresses) end,
+        edit = function(address, messageId, data) return instance:edit(address, messageId, data) end,
+        delete = function(address, messageId) return instance:delete(address, messageId) end,
+        react = function(address, messageId, emoji) return instance:react(address, messageId, emoji) end,
+        getMessage = function(messageId) return instance:getMessage(messageId) end,
+        setAttachment = function(messageId, attachment) return instance:setAttachment(messageId, attachment) end,
+        markRead = function(address, conversationId) instance:markRead(address, conversationId) end,
+        setPrefs = function(address, conversationId, prefs) return instance:setPrefs(address, conversationId, prefs) end,
+        setTtl = function(address, conversationId, ttl) return instance:setTtl(address, conversationId, ttl) end,
+        systemLine = function(conversationId, by, key, extra) instance:systemLine(conversationId, by, key, extra) end,
+        createGroup = function(ownerAddress, data) return instance:createGroup(ownerAddress, data) end,
+        updateGroup = function(address, conversationId, data) return instance:updateGroup(address, conversationId, data) end,
+        addMembers = function(address, conversationId, targets) return instance:addMembers(address, conversationId, targets) end,
+        join = function(address, conversationId) return instance:join(address, conversationId) end,
+        removeMember = function(address, conversationId, target) return instance:removeMember(address, conversationId, target) end,
+        setAdmin = function(address, conversationId, target, admin) return instance:setAdmin(address, conversationId, target, admin) end,
+        handleConversations = function(source, data) return instance:handleConversations(source, data) end,
+        handleMessages = function(source, data) return instance:handleMessages(source, data) end,
+        handleSend = function(source, data) return instance:handleSend(source, data) end,
+        handleEdit = function(source, data) return instance:handleEdit(source, data) end,
+        handleDelete = function(source, data) return instance:handleDelete(source, data) end,
+        handleReact = function(source, data) return instance:handleReact(source, data) end,
+        handleMarkRead = function(source, data) return instance:handleMarkRead(source, data) end,
+        handlePrefs = function(source, data) return instance:handlePrefs(source, data) end,
+        handleTtl = function(source, data) return instance:handleTtl(source, data) end,
+        handleCreateGroup = function(source, data) return instance:handleCreateGroup(source, data) end,
+        handleGroup = function(source, data) return instance:handleGroup(source, data) end,
+        setActive = function(source, conversationId)
+            Messenger.setActive(source, conversationId and instance.app or nil, conversationId)
+        end,
+    }
     return api
 end
 
@@ -96,7 +92,7 @@ end
 ---@param app string
 ---@param hooks MessengerHooks
 ---@param events MessengerEvents
----@return table api
+---@return PhoneLibMessengerApi api
 exports("CreateMessenger", function(app, hooks, events)
     assert(type(app) == "string" and app ~= "", "CreateMessenger: app id required")
     assert(type(events) == "table" and events.message and events.updated and events.read, "CreateMessenger: message/updated/read event names required")
@@ -106,7 +102,7 @@ end)
 
 ---Bound API of an existing messaging app (another resource reading or sending into it).
 ---@param app string
----@return table?
+---@return PhoneLibMessengerApi?
 exports("GetMessenger", function(app)
     local instance = Messenger.get(app)
     return instance and bindMessenger(instance) or nil

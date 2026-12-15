@@ -43,10 +43,10 @@ local PHONE_CHAT_EVENTS = {
 } __tlua_m.PHONE_CHAT_EVENTS = PHONE_CHAT_EVENTS;
 
 ---Messaging apps of this phone by app id (the shared chat callbacks route on it).
----@type table<string, table>
+---@type table<string, PhoneLibMessengerApi>
 local PhoneMessengers = {} __tlua_m.PhoneMessengers = PhoneMessengers;
 
----@return table api bound Messenger functions (call with a dot, no self)
+---Bound Messenger functions (call with a dot, no self).
 local function CreatePhoneMessenger(app, hooks)
     local api = PhoneLib:CreateMessenger(app, hooks, PHONE_CHAT_EVENTS)
     PhoneMessengers[app] = api

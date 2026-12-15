@@ -313,7 +313,7 @@ function Messenger:isMember(address, conversationId)
     return found ~= nil
 end
 
----@return string? role "owner"|"admin"|"member", nil when not a member
+---"owner", "admin" or "member"; nil when not a member.
 function Messenger:roleOf(address, conversationId)
     return MySQL.scalar.await(
         "SELECT role FROM tgiann_phone_conversation_members WHERE conversation_id = ? AND address = ?",

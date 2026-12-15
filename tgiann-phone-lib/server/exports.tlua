@@ -28,67 +28,63 @@ tgiLib.VersionCheck('tgiann-lib', '5.0.0')
 ---function tables through these exports and hand their hooks over as functions (funcrefs).
 ---Returned tables are copies: everything is call-based, no live data fields.
 
-local MESSENGER_METHODS = {
-    "addressOf",
-    "hasAddress",
-    "peersOf",
-    "renameQueries",
-    "sourcesOf",
-    "getOrCreateConversation",
-    "isMember",
-    "roleOf",
-    "getOtherMember",
-    "membersOf",
-    "memberList",
-    "getConversations",
-    "getConversation",
-    "getMessages",
-    "isViewing",
-    "post",
-    "send",
-    "deliver",
-    "deliverUpdate",
-    "deliverConversation",
-    "edit",
-    "delete",
-    "react",
-    "getMessage",
-    "setAttachment",
-    "markRead",
-    "setPrefs",
-    "setTtl",
-    "systemLine",
-    "createGroup",
-    "updateGroup",
-    "addMembers",
-    "join",
-    "removeMember",
-    "setAdmin",
-    "handleConversations",
-    "handleMessages",
-    "handleSend",
-    "handleEdit",
-    "handleDelete",
-    "handleReact",
-    "handleMarkRead",
-    "handlePrefs",
-    "handleTtl",
-    "handleCreateGroup",
-    "handleGroup",
-}
-
----Methods bound to one instance, callable without `self` from another resource.
-local function bindMessenger(instance: Messenger): table
-    local api = { app = instance.app }
-    for _, name in ipairs(MESSENGER_METHODS) do
-        local method = instance[name]
-        api[name] = function(...)
-            return method(instance, ...)
-        end
-    end
-    api.setActive = function(source: number, conversationId: integer?)
-        Messenger.setActive(source, conversationId and instance.app or nil, conversationId)
-    end
+---Methods bound to one instance, callable without `self` from another resource: each passes its arguments on, so its
+---types are the method's own.
+local function bindMessenger(instance: Messenger): PhoneLibMessengerApi
+    ---A messaging app of the lib for another resource (CreateMessenger / GetMessenger).
+    ---@class PhoneLibMessengerApi
+    local api = {
+        app = instance.app,
+        addressOf = function(source: number): string? return instance:addressOf(source) end,
+        hasAddress = function(address: string): boolean return instance:hasAddress(address) end,
+        peersOf = function(address: string): string[] return instance:peersOf(address) end,
+        renameQueries = function(old: string, new: string): { query: string, values: any[] }[] return instance:renameQueries(old, new) end,
+        sourcesOf = function(address: string): number[] return instance:sourcesOf(address) end,
+        getOrCreateConversation = function(a: string, b: string): number return instance:getOrCreateConversation(a, b) end,
+        isMember = function(address: string, conversationId: number): boolean return instance:isMember(address, conversationId) end,
+        roleOf = function(address: string, conversationId: number): string? return instance:roleOf(address, conversationId) end,
+        getOtherMember = function(address: string, conversationId: number): string? return instance:getOtherMember(address, conversationId) end,
+        membersOf = function(conversationId: number): string[] return instance:membersOf(conversationId) end,
+        memberList = function(conversationId: number): { address: string, role: string, joinedAt: number }[] return instance:memberList(conversationId) end,
+        getConversations = function(address: string, offset: number): PhoneConversation[], boolean return instance:getConversations(address, offset) end,
+        getConversation = function(address: string, conversationId: number): PhoneConversation? return instance:getConversation(address, conversationId) end,
+        getMessages = function(address: string, conversationId: number, offset: number): PhoneMessage[]?, boolean return instance:getMessages(address, conversationId, offset) end,
+        isViewing = function(address: string, conversationId: number): boolean return instance:isViewing(address, conversationId) end,
+        post = function(fromAddress: string, conversationId: number, data: { body?: string, media?: string[], attachment?: table, replyTo?: number, forwarded?: boolean, kind?: string, silent?: boolean, trusted?: boolean }, toAddress?: string): PhoneMessage? return instance:post(fromAddress, conversationId, data, toAddress) end,
+        send = function(fromAddress: string, toAddress: string, data: { body?: string, media?: string[], attachment?: table, conversationId?: number, replyTo?: number, forwarded?: boolean, silent?: boolean }): PhoneMessage? return instance:send(fromAddress, toAddress, data) end,
+        deliver = function(address: string, message: PhoneMessage) instance:deliver(address, message) end,
+        deliverUpdate = function(message: PhoneMessage) instance:deliverUpdate(message) end,
+        deliverConversation = function(conversationId: number, addresses: string[]) instance:deliverConversation(conversationId, addresses) end,
+        edit = function(address: string, messageId: number, data: { body?: string, attachment?: table }): PhoneMessage? return instance:edit(address, messageId, data) end,
+        delete = function(address: string, messageId: number): PhoneMessage? return instance:delete(address, messageId) end,
+        react = function(address: string, messageId: number, emoji: string?): PhoneMessage? return instance:react(address, messageId, emoji) end,
+        getMessage = function(messageId: number): PhoneMessage? return instance:getMessage(messageId) end,
+        setAttachment = function(messageId: number, attachment: table): PhoneMessage? return instance:setAttachment(messageId, attachment) end,
+        markRead = function(address: string, conversationId: number) instance:markRead(address, conversationId) end,
+        setPrefs = function(address: string, conversationId: number, prefs: { pinned?: boolean, archived?: boolean, mutedUntil?: number, clear?: boolean }): boolean return instance:setPrefs(address, conversationId, prefs) end,
+        setTtl = function(address: string, conversationId: number, ttl: number): boolean return instance:setTtl(address, conversationId, ttl) end,
+        systemLine = function(conversationId: number, by: string, key: string, extra?: table) instance:systemLine(conversationId, by, key, extra) end,
+        createGroup = function(ownerAddress: string, data: { title: string, avatarUrl?: string, description?: string, members: string[] }): number?, string? return instance:createGroup(ownerAddress, data) end,
+        updateGroup = function(address: string, conversationId: number, data: { title?: string, avatarUrl?: string, description?: string }): boolean return instance:updateGroup(address, conversationId, data) end,
+        addMembers = function(address: string, conversationId: number, targets: string[]): boolean, string? return instance:addMembers(address, conversationId, targets) end,
+        join = function(address: string, conversationId: number): boolean, string? return instance:join(address, conversationId) end,
+        removeMember = function(address: string, conversationId: number, target?: string): boolean return instance:removeMember(address, conversationId, target) end,
+        setAdmin = function(address: string, conversationId: number, target: string, admin: boolean): boolean return instance:setAdmin(address, conversationId, target, admin) end,
+        handleConversations = function(source: number, data: { offset?: number }): ChatConversationsResult return instance:handleConversations(source, data) end,
+        handleMessages = function(source: number, data: { conversationId: number, offset?: number }): ChatMessagesResult return instance:handleMessages(source, data) end,
+        handleSend = function(source: number, data: { conversationId?: number, to?: string, body?: string, media?: string[], attachment?: table, replyTo?: number, forwarded?: boolean }): ChatSendResult return instance:handleSend(source, data) end,
+        handleEdit = function(source: number, data: { messageId: number, body?: string, attachment?: table }): ChatSendResult return instance:handleEdit(source, data) end,
+        handleDelete = function(source: number, data: { messageId: number }): ChatSendResult return instance:handleDelete(source, data) end,
+        handleReact = function(source: number, data: { messageId: number, emoji?: string }): ChatSendResult return instance:handleReact(source, data) end,
+        handleMarkRead = function(source: number, data: { conversationId: number }): boolean return instance:handleMarkRead(source, data) end,
+        handlePrefs = function(source: number, data: { conversationId: number, pinned?: boolean, archived?: boolean, mutedUntil?: number, clear?: boolean }): { ok: boolean } return instance:handlePrefs(source, data) end,
+        handleTtl = function(source: number, data: { conversationId: number, ttl: number }): { ok: boolean } return instance:handleTtl(source, data) end,
+        handleCreateGroup = function(source: number, data: { title: string, avatarUrl?: string, description?: string, members: string[] }): { ok: boolean, conversation?: PhoneConversation, error?: string } return instance:handleCreateGroup(source, data) end,
+        handleGroup = function(source: number, data: { conversationId: number, action: string, title?: string, avatarUrl?: string, description?: string, members?: string[], member?: string, admin?: boolean }): { ok: boolean, error?: string, members?: table[] } return instance:handleGroup(source, data) end,
+        setActive = function(source: number, conversationId: integer?)
+            Messenger.setActive(source, conversationId and instance.app or nil, conversationId)
+        end,
+    }
     return api
 end
 
@@ -96,7 +92,7 @@ end
 ---@param app string
 ---@param hooks MessengerHooks
 ---@param events MessengerEvents
----@return table api
+---@return PhoneLibMessengerApi api
 exports("CreateMessenger", function(app, hooks, events)
     assert(type(app) == "string" and app ~= "", "CreateMessenger: app id required")
     assert(type(events) == "table" and events.message and events.updated and events.read, "CreateMessenger: message/updated/read event names required")
@@ -106,7 +102,7 @@ end)
 
 ---Bound API of an existing messaging app (another resource reading or sending into it).
 ---@param app string
----@return table?
+---@return PhoneLibMessengerApi?
 exports("GetMessenger", function(app)
     local instance = Messenger.get(app)
     return instance and bindMessenger(instance) or nil
