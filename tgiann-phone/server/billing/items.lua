@@ -1,8 +1,8 @@
----Printed invoices: issuers hand out a paper item, whoever uses it may open the invoice on the phone for a while.
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/billing/items'] = __tlua_m; ---Printed invoices: issuers hand out a paper item, whoever uses it may open the invoice on the phone for a while.
 local BillingAuth = __tlua['tgiann-phone/server/billing/auth'].BillingAuth;
 local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
 
-BillingItems = {}
+local BillingItems = {} __tlua_m.BillingItems = BillingItems;
 
 ---@type table<string, table<number, number>> citizenid -> invoice id -> GetGameTimer when the view ends
 local views = {}

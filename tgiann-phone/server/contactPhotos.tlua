@@ -1,12 +1,14 @@
 ---Person photos. Every account shows its own profile picture to other phones unless
 ---photo sharing is off; a custom picture saved on a contact wins on the phone that saved it.
+import { Sessions } from './classes/session'
+
 import { NumberUtility } from './utilty/number'
 
 local PROFILE_TTL = 300
 local VIEWER_TTL = 60
 local MAX_KEYS = 50
 
-ContactPhotos = {}
+export local ContactPhotos = {}
 
 ---@type table<string, { url: string|false, expires: number }> "n:<number>" / "m:<email>" -> shared photo
 local profiles = {}

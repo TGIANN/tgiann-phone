@@ -1,3 +1,5 @@
+local CustomApps = __tlua['tgiann-phone/client/customApps'].CustomApps;
+
 local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
 
 ---@param resource? string resource that owns the app (removed when it stops)

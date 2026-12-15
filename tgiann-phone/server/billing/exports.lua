@@ -1,4 +1,9 @@
 ---Billing exports for other scripts. Script calls skip the in-app permission checks: the caller decides.
+local BillingBusiness = __tlua['tgiann-phone/server/billing/business'].BillingBusiness;
+local BillingRefunds = __tlua['tgiann-phone/server/billing/refunds'].BillingRefunds;
+local BillingTaxes = __tlua['tgiann-phone/server/billing/taxes'].BillingTaxes;
+local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
+
 local BillingAuth = __tlua['tgiann-phone/server/billing/auth'].BillingAuth;
 
 ---@return string? citizenid

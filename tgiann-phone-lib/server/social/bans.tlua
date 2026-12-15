@@ -1,7 +1,7 @@
 ---Account bans. A banned profile is locked out of the app and hidden from feeds, search and lists.
 import { SocialApp } from './app'
 
-SocialBans = {}
+export local SocialBans = {}
 
 local DAY = 86400000
 local REASON_MAX = 200

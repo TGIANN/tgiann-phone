@@ -1,10 +1,10 @@
----Who hears whom in a call. Every state change rebuilds the send/hear sets of
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/callVoice'] = __tlua_m; ---Who hears whom in a call. Every state change rebuilds the send/hear sets of
 ---each phone and pushes them (client/voice.lua applies them on the Mumble
 ---natives). Speaker mode turns the players standing next to that phone into
 ---extra ears of its seat (they hear the remote side) and, with
 ---speakerBidirectional, extra voices of it (the remote side hears them).
 ---Every bystander belongs to at most one speaker phone: the nearest one.
-CallVoice = {}
+local CallVoice = {} __tlua_m.CallVoice = CallVoice;
 
 local TICK_MS = 500
 

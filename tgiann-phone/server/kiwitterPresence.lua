@@ -1,4 +1,7 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/kiwitterPresence'] = __tlua_m; ---Kiwitter DM presence: a profile is online while a loaded phone is signed into it and it is not banned. Changes go to the loaded phones of its DM partners.
+local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
+;
+
 local KiwitterPresence = {} __tlua_m.KiwitterPresence = KiwitterPresence;
 
 local APP = "kiwitter"
@@ -30,7 +33,7 @@ end
 
 local function isOnline(profileId)
     for source, id in pairs(sourceProfile) do
-        if id == profileId and KiwitterService.loaded[source] then
+        if id == profileId and __tlua['tgiann-phone/server/kiwitter'].KiwitterService.loaded[source] then
             local accountId = accountOf(source)
             if accountId and SocialLogins.activeOf(APP, accountId) == profileId then
                 return not SocialBans.isBanned(APP, profileId)
@@ -49,7 +52,7 @@ function KiwitterPresence.refresh(profileId)
     for _, id in ipairs(partnersOf(profileId)) do wanted[id] = true end
     local delta = { type = "presence", id = profileId, online = now }
     for source, id in pairs(sourceProfile) do
-        if wanted[id] and KiwitterService.loaded[source] then TriggerClientEvent("tgiann-phone:kiwitterDelta", source, delta) end
+        if wanted[id] and __tlua['tgiann-phone/server/kiwitter'].KiwitterService.loaded[source] then TriggerClientEvent("tgiann-phone:kiwitterDelta", source, delta) end
     end
 end
 

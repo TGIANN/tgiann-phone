@@ -1,4 +1,6 @@
 ---SIM card system: numbers live on SIM items, phones only work with one inserted.
+local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
+
 local NumberUtility = __tlua['tgiann-phone/server/utilty/number'].NumberUtility;
 
 local function getReadySession(source)

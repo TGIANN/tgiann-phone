@@ -1,11 +1,14 @@
----Kiwitter social app on the social core. The snapshot is sent once per session, deltas keep it fresh.
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/kiwitter'] = __tlua_m; ---Kiwitter social app on the social core. The snapshot is sent once per session, deltas keep it fresh.
+local Notifications = __tlua['tgiann-phone/server/classes/notifications'].Notifications;
+local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
+
 local Accounts = __tlua['tgiann-phone/server/classes/accounts'].Accounts;
 local SocialAccountMail = __tlua['tgiann-phone/server/classes/social/accountMail'].SocialAccountMail;
 local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
 
 local KiwitterPresence = __tlua['tgiann-phone/server/kiwitterPresence'].KiwitterPresence;
 
-KiwitterService = {}
+local KiwitterService = {} __tlua_m.KiwitterService = KiwitterService;
 
 local APP = "kiwitter"
 local HANDLE_MIN, HANDLE_MAX = 3, 20

@@ -1,5 +1,7 @@
 ---Video call bridge: WebRTC runs inside the NUI, tgiann-phone-lib relays the signaling between the phones
 ---of the call and hands out the ICE servers; this file also drives the camera while video is on.
+import { PhoneCamera } from './camera'
+
 import { UiUtility } from './utilty/ui'
 
 local SCOPE = "tgiann-phone"

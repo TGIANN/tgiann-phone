@@ -1,6 +1,7 @@
 ---Show phone nearby (TGI Panel): while it is on, every player standing next to the owner sees the owner's
 ---phone live. The owner's phone page records its DOM changes and this file relays them to whoever stands close
 ---enough; nobody has to ask or accept.
+local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
 
 local CHECK_MS = 1000
 ---Batches bigger than this travel as latent events (bytes per second below).

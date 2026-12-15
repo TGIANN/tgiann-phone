@@ -1,11 +1,11 @@
----Phone store: clerk peds with a press-E prompt, the store panel lives in the phone NUI.
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/shop'] = __tlua_m; ---Phone store: clerk peds with a press-E prompt, the store panel lives in the phone NUI.
 local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 
-Shop = {
+local Shop = {
     isOpen = false,
     ---@type TgiPed?
     clerk = nil,
-}
+} __tlua_m.Shop = Shop;
 
 ---@param key string store record key
 local function clerkName(key)

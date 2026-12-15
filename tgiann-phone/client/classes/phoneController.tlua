@@ -1,4 +1,10 @@
 ---Client-side phone lifecycle: open/close, the pocket peek and the server-resolved phone state.
+import { PhoneBattery } from '../battery'
+import { PhoneCamera } from '../camera'
+import { HomeWidgets } from '../homeWidgets'
+import { ClientState } from '../main'
+import { Shop } from '../shop'
+
 import { UiUtility } from '../utilty/ui'
 
 ---@class PhoneController : OxClass

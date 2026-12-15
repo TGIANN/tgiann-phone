@@ -3,6 +3,14 @@
 ---natives): every state change rebuilds who hears whom. Fixed lines
 ---(config.calls.fixedLines) ring every online phone of a job, the first
 ---one to answer takes the call.
+import { BatteryStore } from '../battery'
+import { CallRecording } from '../callRecording'
+import { CallVoice } from '../callVoice'
+import { Sessions } from './session'
+import { ContactPhotos } from '../contactPhotos'
+import { SignalStore } from '../signal'
+import { Voicemail } from '../voicemail'
+
 import { NumberUtility } from '../utilty/number'
 
 ---@class PhoneCall : OxClass

@@ -2,7 +2,7 @@
 import { SocialApp } from './app'
 import { SocialFollows } from './follows'
 
-SocialBlocks = {}
+export local SocialBlocks = {}
 
 local LIST_LIMIT = 200
 

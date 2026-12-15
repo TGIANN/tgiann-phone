@@ -1,3 +1,6 @@
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/mail'] = __tlua_m; local Notifications = __tlua['tgiann-phone/server/classes/notifications'].Notifications;
+local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
+
 local Accounts = __tlua['tgiann-phone/server/classes/accounts'].Accounts;
 local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
 
@@ -26,7 +29,7 @@ local DOMAIN_PATTERN = DOMAIN:gsub("%p", "%%%0")
 local SUMMARY_COLUMNS = "m.id, m.sender, m.sender_name, m.recipient, m.subject, LEFT(m.message, 200) AS preview, m.created_at, m.attachments IS NOT NULL AS has_attachments, m.actions IS NOT NULL AS has_actions, b.folder, b.is_read"
 local FULL_COLUMNS = "m.id, m.sender, m.sender_name, m.recipient, m.subject, m.message, m.attachments, m.actions, m.created_at, b.folder, b.is_read"
 
-MailService = {}
+local MailService = {} __tlua_m.MailService = MailService;
 
 local loadedSources = {}
 local loginCache = {}

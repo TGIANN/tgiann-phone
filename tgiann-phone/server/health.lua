@@ -1,5 +1,8 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/health'] = __tlua_m; ---Health app: the tracker's minute uploads checked against the time that passed, kept per account per server day
 ---with hourly bins, the account's goals and its leaderboard visibility.
+local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
+;
+
 local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
 
 local PhoneHealth = {} __tlua_m.PhoneHealth = PhoneHealth;
@@ -132,7 +135,7 @@ RegisterNetEvent("tgiann-phone:healthFlush", function(data)
     if stand.seconds >= 60 then row.stand_hours = row.stand_hours | (1 << hour) end
 
     saveRow(row)
-    PhoneHealthAwards.check(session.account, row)
+    __tlua['tgiann-phone/server/healthAwards'].PhoneHealthAwards.check(session.account, row)
     TriggerEvent("tgiann-phone:hook:healthUpdated", src, accountId, row)
 end)
 
@@ -181,7 +184,7 @@ lib.callback.register("tgiann-phone:healthGet", function(source, data)
     local profile = loadProfile(accountId)
     return {
         today = dayOut(todayRow(accountId), true), history = list, goals = profile.goals, hidden = profile.hidden, hour = os.date("*t").hour,
-        awards = PhoneHealthAwards.load(accountId),
+        awards = __tlua['tgiann-phone/server/healthAwards'].PhoneHealthAwards.load(accountId),
     }
 end)
 

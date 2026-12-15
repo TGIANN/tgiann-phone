@@ -1,4 +1,9 @@
 ---Billing exports for other scripts. Script calls skip the in-app permission checks: the caller decides.
+import { BillingBusiness } from './business'
+import { BillingRefunds } from './refunds'
+import { BillingTaxes } from './taxes'
+import { Sessions } from '../classes/session'
+
 import { BillingAuth } from './auth'
 
 ---@return string? citizenid

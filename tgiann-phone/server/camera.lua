@@ -1,3 +1,5 @@
+local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
+
 local MAX_GALLERY_ITEMS = 200
 local MAX_URL = 500
 

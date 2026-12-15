@@ -1,8 +1,10 @@
----Find > Devices: phones bound to an account, their last seen position, Play Sound and Lost Mode.
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/mapsDevices'] = __tlua_m; ---Find > Devices: phones bound to an account, their last seen position, Play Sound and Lost Mode.
 ---A device is the physical phone (item uid) in item metadata mode, the character otherwise (PhoneSession:getDeviceId).
+local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
+
 local MapsServer = __tlua['tgiann-phone/server/maps'].MapsServer;
 
-MapsDevices = {}
+local MapsDevices = {} __tlua_m.MapsDevices = MapsDevices;
 
 local TRACK_SAVE_MS = 60 * 1000
 ---A device that moved less than this since its last write is only refreshed every STILL_REFRESH_MS

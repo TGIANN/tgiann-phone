@@ -5,7 +5,7 @@ import { UiUtility } from './utilty/ui'
 local TICK_MS = 60000
 local cfg = config.battery
 
-PhoneBattery = {
+export local PhoneBattery = {
     level = 100.0,
     charging = false,
     ---@type number? game time a timed charge (powerbank) ends

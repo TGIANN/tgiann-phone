@@ -1,3 +1,8 @@
+import { SocialBans } from './social/bans'
+import { SocialBlocks } from './social/blocks'
+import { SocialPlans } from './social/plans'
+import { SocialPolls } from './social/polls'
+
 import { PhoneLibAdmin } from './admin/main'
 import { SocialAccounts } from './social/accounts'
 import { SocialApp } from './social/app'

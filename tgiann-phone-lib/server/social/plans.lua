@@ -1,11 +1,11 @@
----Paid plans of social profiles (premium, verified badge): purchase as a one-time, timed or renewing plan,
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social/plans'] = __tlua_m; ---Paid plans of social profiles (premium, verified badge): purchase as a one-time, timed or renewing plan,
 ---cancel/resume, and the loop that renews subscriptions and ends expired plans. Admin grants are never charged.
 ---Each plan keeps its state in <plan>_until/_admin/_auto/_citizenid/_since/_lifetime columns; verified also keeps
 ---the `verified` flag every reader uses in sync.
 local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
 local MoneyUtility = __tlua['tgiann-phone-lib/server/utilty/money'].MoneyUtility;
 
-SocialPlans = {}
+local SocialPlans = {} __tlua_m.SocialPlans = SocialPlans;
 
 local DAY = 86400000
 local LOOP_SECONDS = 600

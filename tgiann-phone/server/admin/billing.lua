@@ -1,5 +1,9 @@
 ---Billing settings of the phone admin panel (data/billing.json) turned into config.billing, which the billing code reads
 ---at every use. Built from the shipped defaults at load, so code running before the data file is read sees real values.
+;
+;
+;
+;
 
 ---@type PhoneBillingConfig
 ---@diagnostic disable-next-line: missing-fields
@@ -79,8 +83,8 @@ AdminPanel.OnApply("billing", function(_, record)
     if not record then return end
     build(record)
     -- the item names can change: the useable items follow (server/billing/items.lua, pos.lua)
-    if BillingItems and BillingItems.bind then BillingItems.bind() end
-    if BillingPos and BillingPos.bind then BillingPos.bind() end
+    if __tlua['tgiann-phone/server/billing/items'].BillingItems and __tlua['tgiann-phone/server/billing/items'].BillingItems.bind then __tlua['tgiann-phone/server/billing/items'].BillingItems.bind() end
+    if __tlua['tgiann-phone/server/billing/pos'].BillingPos and __tlua['tgiann-phone/server/billing/pos'].BillingPos.bind then __tlua['tgiann-phone/server/billing/pos'].BillingPos.bind() end
 end)
 
 -- The treasury and what left the economy, shown in the Treasury card
@@ -115,7 +119,7 @@ end)
 -- Logo requests: one record per business waiting, key "<sender type>:<sender id>"
 local function logoRecords()
     local records = {}
-    for _, row in ipairs(BillingBusiness.pendingLogos()) do
+    for _, row in ipairs(__tlua['tgiann-phone/server/billing/business'].BillingBusiness.pendingLogos()) do
         records[("%s:%s"):format(row.type, row.id)] = { label = row.label, url = row.url }
     end
     return records
@@ -192,7 +196,7 @@ local function reviewLogo(src, key, approve)
     if not AdminPanel.IsAdmin(src) then return { ok = false, errKey = "ADMIN_ERR_NO_PERM" } end
     if type(key) ~= "string" then return { ok = false, errKey = "ADMIN_ERR_INVALID" } end
     local senderType, senderId = key:match("^(%a+):(.+)$")
-    if not senderType or not BillingBusiness.reviewLogo(senderType, senderId, approve) then return { ok = false, errKey = "UI_ADMIN_BILLING_LOGO_GONE" } end
+    if not senderType or not __tlua['tgiann-phone/server/billing/business'].BillingBusiness.reviewLogo(senderType, senderId, approve) then return { ok = false, errKey = "UI_ADMIN_BILLING_LOGO_GONE" } end
     BillingAdminLogosChanged()
     return { ok = true, msgKey = approve and "UI_ADMIN_BILLING_LOGO_APPROVED" or "UI_ADMIN_BILLING_LOGO_REJECTED" }
 end
@@ -203,7 +207,7 @@ end)
 
 lib.callback.register("tgiann-phone:admin:billingRunTaxes", function(source)
     if not AdminPanel.IsAdmin(source) then return { ok = false, errKey = "ADMIN_ERR_NO_PERM" } end
-    local sent = BillingTaxes.run()
+    local sent = __tlua['tgiann-phone/server/billing/taxes'].BillingTaxes.run()
     -- the Treasury card of open panels shows the new totals
     for key, notice in pairs(treasuryNotices()) do AdminPanel.SetLookup("billingTreasury", key, notice) end
     return { ok = true, msgKey = "UI_ADMIN_BILLING_TAX_RUN_DONE", msgArgs = { sent } }

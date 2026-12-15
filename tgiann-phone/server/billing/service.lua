@@ -1,5 +1,9 @@
 ---Invoice lifecycle: create, accept, decline, pay, cancel. Every change is pushed to the phones
 ---involved as a delta and announced with a phone notification.
+local BillingBusiness = __tlua['tgiann-phone/server/billing/business'].BillingBusiness;
+;
+local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
+
 local BillingAuth = __tlua['tgiann-phone/server/billing/auth'].BillingAuth;
 local BillingMoney = __tlua['tgiann-phone/server/billing/money'].BillingMoney;
 
@@ -679,9 +683,9 @@ function BillingService.cancelInvoice(invoice, actor, actorName)
         BillingService.unlock(invoice.id)
         return false
     end
-    local refundable = fresh.status == "unpaid" and BillingRefunds.refundable(fresh) or 0
+    local refundable = fresh.status == "unpaid" and __tlua['tgiann-phone/server/billing/refunds'].BillingRefunds.refundable(fresh) or 0
     if refundable > 0 then
-        local ok, err = BillingRefunds.apply(fresh, refundable, { citizenid = actor, name = actorName or fresh.senderLabel }, nil)
+        local ok, err = __tlua['tgiann-phone/server/billing/refunds'].BillingRefunds.apply(fresh, refundable, { citizenid = actor, name = actorName or fresh.senderLabel }, nil)
         if not ok then
             BillingService.unlock(invoice.id)
             return false, err

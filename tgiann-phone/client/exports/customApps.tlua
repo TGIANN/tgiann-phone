@@ -1,3 +1,5 @@
+import { CustomApps } from '../customApps'
+
 import { PhoneApps } from '../../shared/apps'
 
 ---@param resource? string resource that owns the app (removed when it stops)

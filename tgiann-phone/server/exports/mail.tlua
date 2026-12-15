@@ -1,4 +1,7 @@
 ---Sends a mail from a script or an address. `to` can also be a phone number (goes to that phone's email).
+import { Sessions } from '../classes/session'
+import { MailService } from '../mail'
+
 import { PhoneApps } from '../../shared/apps'
 
 ---@return boolean ok, number|string mailIdOrError

@@ -1,4 +1,7 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social/follows'] = __tlua_m; ---Follow graph between social profiles; keeps the profile counters in sync.
+;
+;
+
 local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
 
 local SocialFollows = {} __tlua_m.SocialFollows = SocialFollows;
@@ -41,7 +44,7 @@ end
 function SocialFollows.follow(app, followerId, followeeId)
     if followerId == followeeId then return false, "UI_SOCIAL_MSG_FAILED" end
     if not SocialProfiles.getById(app, followeeId) then return false, "UI_SOCIAL_MSG_NOT_FOUND" end
-    if SocialBlocks.eitherBlocked(app, followerId, followeeId) then return false, "UI_SOCIAL_MSG_BLOCKED" end
+    if __tlua['tgiann-phone-lib/server/social/blocks'].SocialBlocks.eitherBlocked(app, followerId, followeeId) then return false, "UI_SOCIAL_MSG_BLOCKED" end
     if coolingDown(app, followerId) then return false, "UI_SOCIAL_MSG_COOLDOWN" end
     local affected = MySQL.update.await(
         "INSERT IGNORE INTO tgiann_phone_social_follows (app, follower_id, followee_id, created_at) VALUES (?, ?, ?, ?)",
@@ -83,8 +86,8 @@ local function page(app, joinColumn, whereColumn, id, viewerId, offset)
         JOIN tgiann_phone_social_profiles p ON p.app = ? AND p.id = f.%s
         WHERE f.app = ? AND f.%s = ?
     ]]):format(joinColumn, whereColumn)
-    sql = SocialBlocks.apply(sql, params, app, viewerId, "p.id")
-    sql = SocialBans.apply(sql, params, app, "p.id")
+    sql = __tlua['tgiann-phone-lib/server/social/blocks'].SocialBlocks.apply(sql, params, app, viewerId, "p.id")
+    sql = __tlua['tgiann-phone-lib/server/social/bans'].SocialBans.apply(sql, params, app, "p.id")
     params[#params + 1] = PAGE_SIZE + 1
     params[#params + 1] = math.max(0, math.floor(tonumber(offset) or 0))
     local rows = MySQL.query.await(sql .. " ORDER BY f.created_at DESC LIMIT ? OFFSET ?", params) or {}

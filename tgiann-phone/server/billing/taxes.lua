@@ -1,9 +1,9 @@
----City taxes: every active tax bills each phone owner once per period, multiplied by what he owns.
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/billing/taxes'] = __tlua_m; ---City taxes: every active tax bills each phone owner once per period, multiplied by what he owns.
 local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
 
 config.billing.city = config.billing.city or { label = "City Hall", officials = {}, taxes = {} }
 
-BillingTaxes = {}
+local BillingTaxes = {} __tlua_m.BillingTaxes = BillingTaxes;
 
 local DAY = 86400000
 local LOOP_SECONDS = 600

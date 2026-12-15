@@ -1,3 +1,5 @@
+local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
+
 local MAX_NOTES = 300
 local MAX_TITLE = 80
 local MAX_BODY = 10000

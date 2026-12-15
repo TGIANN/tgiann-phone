@@ -1,8 +1,8 @@
----Polls attached to posts: the options live in posts.poll (JSON), one vote per profile in poll_votes.
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social/polls'] = __tlua_m; ---Polls attached to posts: the options live in posts.poll (JSON), one vote per profile in poll_votes.
 local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
 local SocialPosts = __tlua['tgiann-phone-lib/server/social/posts'].SocialPosts;
 
-SocialPolls = {}
+local SocialPolls = {} __tlua_m.SocialPolls = SocialPolls;
 
 local OPTION_MAX = 25
 local MIN_MINUTES = 5

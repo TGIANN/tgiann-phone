@@ -1,7 +1,9 @@
+import { ClientState } from './main'
+
 import { UiUtility } from './utilty/ui'
 import { PhoneApps } from '../shared/apps'
 
-CustomApps = {}
+export local CustomApps = {}
 
 local MAX_ID_LENGTH = 40
 local HANDLER_KEYS = { "onUse", "onOpen", "onClose", "onInstall", "onDelete" }

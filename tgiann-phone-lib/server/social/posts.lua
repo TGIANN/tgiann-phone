@@ -1,4 +1,8 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social/posts'] = __tlua_m; ---Social posts: create, read, feeds, soft delete. Hashtags and mentions are indexed on create.
+;
+;
+;
+
 local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
 
 local SocialPosts = {} __tlua_m.SocialPosts = SocialPosts;
@@ -185,7 +189,7 @@ local function payloads(app, rows, viewerId)
     local ctx = {
         mentions = mentionsOf(app, ids),
         flags = viewerFlags(app, ids, viewerId),
-        polls = SocialPolls.payloadsOf(app, all, viewerId),
+        polls = __tlua['tgiann-phone-lib/server/social/polls'].SocialPolls.payloadsOf(app, all, viewerId),
     }
     local items = {}
     for i, row in ipairs(rows) do
@@ -268,8 +272,8 @@ end
 function SocialPosts.listByProfile(app, profileId, viewerId, before)
     local params = { app, profileId }
     local sql = SELECT_POST .. " WHERE p.app = ? AND p.profile_id = ? AND p.deleted = 0"
-    if viewerId ~= profileId then sql = SocialBlocks.apply(sql, params, app, viewerId) end
-    sql = SocialBans.apply(sql, params, app)
+    if viewerId ~= profileId then sql = __tlua['tgiann-phone-lib/server/social/blocks'].SocialBlocks.apply(sql, params, app, viewerId) end
+    sql = __tlua['tgiann-phone-lib/server/social/bans'].SocialBans.apply(sql, params, app)
     sql = beforeClause(sql, params, "p.id", before)
     params[#params + 1] = PAGE_SIZE + 1
     return toPage(app, MySQL.query.await(sql .. " ORDER BY p.id DESC LIMIT ?", params) or {}, viewerId)
@@ -291,8 +295,8 @@ function SocialPosts.feed(app, viewerId, mode, before)
         params = { app }
         sql = SELECT_POST .. " WHERE p.app = ? AND p.deleted = 0 AND p.kind IN ('post', 'quote')"
     end
-    sql = SocialBlocks.apply(sql, params, app, viewerId)
-    sql = SocialBans.apply(sql, params, app)
+    sql = __tlua['tgiann-phone-lib/server/social/blocks'].SocialBlocks.apply(sql, params, app, viewerId)
+    sql = __tlua['tgiann-phone-lib/server/social/bans'].SocialBans.apply(sql, params, app)
     sql = beforeClause(sql, params, "p.id", before)
     params[#params + 1] = PAGE_SIZE + 1
     return toPage(app, MySQL.query.await(sql .. " ORDER BY p.id DESC LIMIT ?", params) or {}, viewerId)
@@ -321,8 +325,8 @@ end
 ---@return boolean hasMore
 function SocialPosts.replies(app, parentId, viewerId, after)
     local params = { app, parentId }
-    local sql = SocialBlocks.apply(SELECT_POST .. " WHERE p.app = ? AND p.parent_id = ? AND p.kind = 'reply' AND p.deleted = 0", params, app, viewerId)
-    sql = SocialBans.apply(sql, params, app)
+    local sql = __tlua['tgiann-phone-lib/server/social/blocks'].SocialBlocks.apply(SELECT_POST .. " WHERE p.app = ? AND p.parent_id = ? AND p.kind = 'reply' AND p.deleted = 0", params, app, viewerId)
+    sql = __tlua['tgiann-phone-lib/server/social/bans'].SocialBans.apply(sql, params, app)
     local cursor = SocialPosts.cursor(after)
     local cursorPremium = cursor and authorHighlightOf(app, cursor)
     if cursor and cursorPremium then
@@ -349,11 +353,11 @@ end
 ---@return boolean hasMore
 function SocialPosts.reacted(app, profileId, kind, before)
     local params = { kind, app, profileId }
-    local sql = SocialBlocks.apply(SELECT_POST .. [[
+    local sql = __tlua['tgiann-phone-lib/server/social/blocks'].SocialBlocks.apply(SELECT_POST .. [[
         JOIN tgiann_phone_social_reactions r ON r.app = p.app AND r.post_id = p.id AND r.kind = ?
         WHERE p.app = ? AND r.profile_id = ? AND p.deleted = 0
     ]], params, app, profileId)
-    sql = SocialBans.apply(sql, params, app)
+    sql = __tlua['tgiann-phone-lib/server/social/bans'].SocialBans.apply(sql, params, app)
     sql = beforeClause(sql, params, "p.id", before)
     params[#params + 1] = PAGE_SIZE + 1
     return toPage(app, MySQL.query.await(sql .. " ORDER BY p.id DESC LIMIT ?", params) or {}, profileId)
@@ -533,7 +537,7 @@ function SocialPosts.create(app, profileId, data)
     if data.poll ~= nil then
         if not POLL_KINDS[kind] or #media > 0 then return nil, "UI_SOCIAL_MSG_POLL_INVALID" end
         local pollError
-        poll, pollError = SocialPolls.clean(app, data.poll)
+        poll, pollError = __tlua['tgiann-phone-lib/server/social/polls'].SocialPolls.clean(app, data.poll)
         if not poll then return nil, pollError end
     end
 

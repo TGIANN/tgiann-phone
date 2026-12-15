@@ -1,4 +1,7 @@
 ---Social profiles; a phone account may own several per app.
+;
+;
+
 local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
 
 SocialProfiles = {}
@@ -8,7 +11,7 @@ local NAME_MAX = 40
 local LOCATION_MAX = 40
 
 function SocialProfiles.isPremium(row)
-    return SocialPlans.holds(row, "premium")
+    return __tlua['tgiann-phone-lib/server/social/plans'].SocialPlans.holds(row, "premium")
 end
 
 ---SQL condition (1/0) matching isPremium for a profiles alias.
@@ -16,7 +19,7 @@ end
 ---@return string sql
 ---@return any[] params
 function SocialProfiles.premiumSql(app, alias)
-    return SocialPlans.holdsSql(app, "premium", alias)
+    return __tlua['tgiann-phone-lib/server/social/plans'].SocialPlans.holdsSql(app, "premium", alias)
 end
 
 ---Badge -> SQL condition (1/0) that the profile behind a profiles alias holds it.
@@ -25,7 +28,7 @@ local BADGE_SQL = {
     government = function(_, alias) return alias .. ".badge_government = 1", {} end,
     business = function(_, alias) return alias .. ".badge_business = 1", {} end,
     verified = function(_, alias) return alias .. ".verified = 1", {} end,
-    premium = function(app, alias) return SocialPlans.holdsSql(app, "premium", alias) end,
+    premium = function(app, alias) return __tlua['tgiann-phone-lib/server/social/plans'].SocialPlans.holdsSql(app, "premium", alias) end,
 }
 
 local function featuresOf(app, badge)
@@ -276,7 +279,7 @@ function SocialProfiles.search(app, query, limit, includeBanned, withEmail)
         params[#params + 1] = like
     end
     sql = sql .. ")"
-    if not includeBanned then sql = SocialBans.apply(sql, params, app, "id") end
+    if not includeBanned then sql = __tlua['tgiann-phone-lib/server/social/bans'].SocialBans.apply(sql, params, app, "id") end
     params[#params + 1] = text:lower()
     params[#params + 1] = math.min(limit or SEARCH_LIMIT, SEARCH_LIMIT)
     local rows = MySQL.query.await(sql .. " ORDER BY (handle = ?) DESC, followers_count DESC LIMIT ?", params) or {}

@@ -1,6 +1,8 @@
----Persistent notification storage per phone account, plus live push to the
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/classes/notifications'] = __tlua_m; ---Persistent notification storage per phone account, plus live push to the
 ---account's open sessions.
-Notifications = {}
+local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
+
+local Notifications = {} __tlua_m.Notifications = Notifications;
 
 local MAX_STORED = 50
 

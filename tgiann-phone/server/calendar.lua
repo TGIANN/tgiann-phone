@@ -1,3 +1,6 @@
+local Notifications = __tlua['tgiann-phone/server/classes/notifications'].Notifications;
+local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
+
 local Accounts = __tlua['tgiann-phone/server/classes/accounts'].Accounts;
 local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
 

@@ -1,5 +1,10 @@
 ---The phone's native Messages app: a Messenger instance addressed by phone
 ---numbers. Live messages reach every open phone answering to the number.
+local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
+;
+local PhoneMoney = __tlua['tgiann-phone/server/payments'].PhoneMoney;
+local SignalStore = __tlua['tgiann-phone/server/signal'].SignalStore;
+
 local NumberUtility = __tlua['tgiann-phone/server/utilty/number'].NumberUtility;
 
 ---@return string? number
@@ -67,10 +72,10 @@ SmsMessenger = CreatePhoneMessenger("sms", {
     end,
     -- A job line (911...) answers in the line tab of its members' Messages app
     onSent = function(fromAddress, toAddress, message)
-        LineInbox.onSent(fromAddress, toAddress, message)
+        __tlua['tgiann-phone/server/lineInbox'].LineInbox.onSent(fromAddress, toAddress, message)
     end,
     onUpdated = function(message, members)
-        LineInbox.onUpdated(message, members)
+        __tlua['tgiann-phone/server/lineInbox'].LineInbox.onUpdated(message, members)
     end,
     notify = function(number, message)
         local line = Calls.fixedLine(message.sender)

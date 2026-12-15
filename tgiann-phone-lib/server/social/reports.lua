@@ -1,4 +1,6 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social/reports'] = __tlua_m; ---Reports on posts, profiles and direct messages. Social apps address DMs as "<app>:<profileId>".
+;
+
 local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
 local SocialPosts = __tlua['tgiann-phone-lib/server/social/posts'].SocialPosts;
 
@@ -81,7 +83,7 @@ function SocialReports.add(app, reporterId, kind, targetId, reason, note)
     )
     if not id then return nil, "UI_SOCIAL_MSG_FAILED" end
     changed(app, id, nil)
-    SocialAutoModeration.check(app, kind, targetId)
+    __tlua['tgiann-phone-lib/server/social/autoModeration'].SocialAutoModeration.check(app, kind, targetId)
     return id, false, summary
 end
 

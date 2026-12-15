@@ -1,3 +1,5 @@
+import { CustomApps } from './customApps'
+
 import { UiUtility } from './utilty/ui'
 import { PhoneApps } from '../shared/apps'
 
@@ -8,7 +10,7 @@ OnLanguageChange(function(lang)
     })
 end)
 
-ClientState = {
+export local ClientState = {
     uiLoaded = false
 }
 

@@ -1,12 +1,16 @@
----Job line inbox: players text a job line (911...) in their normal Messages app, the line number is a plain sms
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/lineInbox'] = __tlua_m; ---Job line inbox: players text a job line (911...) in their normal Messages app, the line number is a plain sms
 ---address. Job members read and answer those chats in the Messages app's line tab ("smsline"), acting as the
 ---line: every reply goes out from the line number. The caller is masked by the line's revealName / revealNumber:
 ---members only ever see a label, replies go by conversation id.
+local Notifications = __tlua['tgiann-phone/server/classes/notifications'].Notifications;
+local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
+local SignalStore = __tlua['tgiann-phone/server/signal'].SignalStore;
+
 local PHONE_CHAT_EVENTS, PhoneMessengers = __tlua['tgiann-phone/server/phoneLib'].PHONE_CHAT_EVENTS, __tlua['tgiann-phone/server/phoneLib'].PhoneMessengers;
 
 local APP = "smsline"
 
-LineInbox = {}
+local LineInbox = {} __tlua_m.LineInbox = LineInbox;
 
 ---Open line conversation of each member phone (no notification while looking at it).
 local activeBySource = {}

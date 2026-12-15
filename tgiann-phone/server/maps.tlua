@@ -1,4 +1,7 @@
 ---Maps (Maps): saved places, plus helpers shared by the sharing and device files.
+import { Sessions } from './classes/session'
+import { ContactPhotos } from './contactPhotos'
+
 import { NumberUtility } from './utilty/number'
 import { PhoneApps } from '../shared/apps'
 

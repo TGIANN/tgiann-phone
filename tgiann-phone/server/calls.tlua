@@ -1,4 +1,7 @@
 ---NUI callbacks of the call system + recents/blocked lists.
+import { Sessions } from './classes/session'
+import { Voicemail } from './voicemail'
+
 import { NumberUtility } from './utilty/number'
 
 local RECENTS_PAGE = 30

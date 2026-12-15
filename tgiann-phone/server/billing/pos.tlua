@@ -1,5 +1,7 @@
 ---POS terminal: business staff pick a nearby player to charge, the customer confirms on a phone banner.
 ---The invoice is created unpaid first, so a declined or ignored request still leaves it on the customer's phone.
+import { Sessions } from '../classes/session'
+
 import { BillingAuth } from './auth'
 import { BillingMoney } from './money'
 import { PhoneApps } from '../../shared/apps'
@@ -147,7 +149,7 @@ lib.callback.register("tgiann-phone:posRespond", function(source, data: any)
     return result
 end)
 
-BillingPos = {}
+export local BillingPos = {}
 
 ---The POS terminal item follows the panel (server/admin/billing.lua calls this after every billing edit).
 function BillingPos.bind()

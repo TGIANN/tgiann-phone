@@ -1,3 +1,6 @@
+import { Notifications } from './classes/notifications'
+import { Sessions } from './classes/session'
+
 import { Accounts } from './classes/accounts'
 import { PhoneApps } from '../shared/apps'
 

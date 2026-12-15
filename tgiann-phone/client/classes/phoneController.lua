@@ -1,4 +1,10 @@
 ---Client-side phone lifecycle: open/close, the pocket peek and the server-resolved phone state.
+;
+;
+;
+;
+;
+
 local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 
 ---@class PhoneController : OxClass
@@ -71,12 +77,12 @@ function PhoneController:open(silent)
         if not silent then Notify("PHONE_DEAD_BLOCKED", "error") end
         return
     end
-    if PhoneBattery and PhoneBattery.isDead() then
+    if __tlua['tgiann-phone/client/battery'].PhoneBattery and __tlua['tgiann-phone/client/battery'].PhoneBattery.isDead() then
         if not silent then Notify("PHONE_BATTERY_DEAD", "error") end
         return
     end
-    if Shop and Shop.isOpen then return end
-    if ClientState.posOpen or ClientState.paperOpen then return end
+    if __tlua['tgiann-phone/client/shop'].Shop and __tlua['tgiann-phone/client/shop'].Shop.isOpen then return end
+    if __tlua['tgiann-phone/client/main'].ClientState.posOpen or __tlua['tgiann-phone/client/main'].ClientState.paperOpen then return end
     if not Editable.canOpenPhone() then return end
     if self:blockedByWeapon() then
         if not silent then Notify("PHONE_ARMED_BLOCKED", "error") end
@@ -105,8 +111,8 @@ function PhoneController:open(silent)
     self:readSettings(payload)
     UiUtility.sendNuiMessage("phoneState", payload)
     UiUtility.open()
-    if PhoneCamera.streaming then PhoneCamera.start() end
-    HomeWidgets.start()
+    if __tlua['tgiann-phone/client/camera'].PhoneCamera.streaming then __tlua['tgiann-phone/client/camera'].PhoneCamera.start() end
+    __tlua['tgiann-phone/client/homeWidgets'].HomeWidgets.start()
     self:emitVisibility()
 end
 
@@ -154,7 +160,7 @@ function PhoneController:close()
     end
     if not self.isOpen then return end
     self.isOpen = false
-    PhoneCamera.stop()
+    __tlua['tgiann-phone/client/camera'].PhoneCamera.stop()
     UiUtility.closed()
     if self:keepsCallInView() then
         self:peekFromOpen()
@@ -167,7 +173,7 @@ end
 ---UI closed itself (ESC): release focus; with a call going on the UI waits for the peek.
 function PhoneController:onUiClosed()
     self.isOpen = false
-    PhoneCamera.stop()
+    __tlua['tgiann-phone/client/camera'].PhoneCamera.stop()
     UiUtility.closed()
     if self:keepsCallInView() then
         self:peekFromOpen()
@@ -184,7 +190,7 @@ function PhoneController:peek(holdMs, reason)
     if self.isOpen or not config.notifications.peek.active then return end
     if reason == "notification" and self.doNotDisturb then return end
     if self:blockedByDeath() then return end
-    if PhoneBattery and PhoneBattery.isDead() then return end
+    if __tlua['tgiann-phone/client/battery'].PhoneBattery and __tlua['tgiann-phone/client/battery'].PhoneBattery.isDead() then return end
     if not self.peeking then
         if self.opening or self.disabled or not Editable.canOpenPhone() or self:blockedByWeapon() then return end
         self.opening = true
@@ -275,12 +281,12 @@ function PhoneController:forceClose()
     local wasVisible = self.isOpen or self.peeking
     if self.isOpen then
         self.isOpen = false
-        PhoneCamera.stop()
+        __tlua['tgiann-phone/client/camera'].PhoneCamera.stop()
         UiUtility.closed()
     end
     self.peeking = false
     self.peekUntil = nil
-    if wasVisible and ClientState.uiLoaded then UiUtility.sendNuiMessage("close") end
+    if wasVisible and __tlua['tgiann-phone/client/main'].ClientState.uiLoaded then UiUtility.sendNuiMessage("close") end
     self:emitVisibility()
 end
 

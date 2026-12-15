@@ -1,5 +1,7 @@
 ---Phone store: buys new SIMs (fresh number), replaces lost SIMs (same number,
 ---older copies stop working) and sells phone items. Works without an open phone.
+local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
+
 local NumberUtility = __tlua['tgiann-phone/server/utilty/number'].NumberUtility;
 
 local STORE_RANGE = 6.0

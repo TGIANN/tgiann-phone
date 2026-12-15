@@ -1,6 +1,8 @@
 ---Kiwitter in the phone admin panel (shared/admin/kiwitter.lua): app limits, the Premium and verified badge sale and
 ---what every badge unlocks from data/kiwitter.json, Premium grants and badges on accounts. Reports and account
 ---moderation come from tgiann-phone-lib (adminPanel/social).
+local KiwitterService = __tlua['tgiann-phone/server/kiwitter'].KiwitterService;
+
 local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
 
 local KiwitterPresence = __tlua['tgiann-phone/server/kiwitterPresence'].KiwitterPresence;

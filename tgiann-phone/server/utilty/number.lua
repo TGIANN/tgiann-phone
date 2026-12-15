@@ -1,4 +1,8 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/utilty/number'] = __tlua_m; local NumberUtility = {} __tlua_m.NumberUtility = NumberUtility;
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/utilty/number'] = __tlua_m; ;
+;
+;
+
+local NumberUtility = {} __tlua_m.NumberUtility = NumberUtility;
 
 local MAX_ATTEMPTS = 50
 local MAX_LENGTH = 15
@@ -125,7 +129,7 @@ function NumberUtility.resolveHolder(number)
     if not NumberUtility.isNumber(number) then return nil end
     local row = MySQL.single.await("SELECT holder_citizenid, holder_name, owner_citizenid, owner_name, last_used_at FROM tgiann_phone_numbers WHERE number = ?", { number })
     if row and row.holder_citizenid then return row.holder_citizenid, row.holder_name, row.last_used_at end
-    for _, session in pairs(Sessions.bySource) do
+    for _, session in pairs(__tlua['tgiann-phone/server/classes/session'].Sessions.bySource) do
         if session.status == "ready" and session:getNumber() == number then return session.citizenid, session:getDisplayName() end
     end
     if row and row.owner_citizenid then return row.owner_citizenid, row.owner_name end
@@ -145,7 +149,7 @@ local function numberInUse(account, number)
         if call.voicemail and call.voicemail["for"] == number then return true end
     end
     local inCall = false
-    Sessions.forEachOfAccount(account.id, function(session)
+    __tlua['tgiann-phone/server/classes/session'].Sessions.forEachOfAccount(account.id, function(session)
         if Calls.bySource(session.source) then inCall = true end
     end)
     return inCall
@@ -192,7 +196,7 @@ local function pushRename(old, new, accountId)
     rows = MySQL.query.await("SELECT DISTINCT owner_type, owner_key FROM tgiann_phone_contacts WHERE number = ?", { new }) or {}
     for _, row in ipairs(rows) do owners[row.owner_type .. ":" .. row.owner_key] = true end
 
-    for source, session in pairs(Sessions.bySource) do
+    for source, session in pairs(__tlua['tgiann-phone/server/classes/session'].Sessions.bySource) do
         if session.status == "ready" and session.account and session.account.id ~= accountId then
             local shows = numbers[session:getNumber() or ""]
             if not shows then
@@ -201,7 +205,7 @@ local function pushRename(old, new, accountId)
                 end
             end
             if shows then
-                ContactPhotos.forgetViewer(source)
+                __tlua['tgiann-phone/server/contactPhotos'].ContactPhotos.forgetViewer(source)
                 TriggerClientEvent("tgiann-phone:numberRenamed", source, old, new)
             end
         end
@@ -276,10 +280,10 @@ local function moveAccountNumber(account, wanted)
 
     -- no wait between the commit and these: the phone, its chats and other resources answer to the new number at once
     account.phoneNumber = new
-    MapsDevices.numberMoved(old, new)
-    ContactPhotos.numberMoved(old, new)
+    __tlua['tgiann-phone/server/mapsDevices'].MapsDevices.numberMoved(old, new)
+    __tlua['tgiann-phone/server/contactPhotos'].ContactPhotos.numberMoved(old, new)
     TriggerEvent("tgiann-phone:hook:numberChanged", old, new, account.id, info.ownerCitizenid)
-    Sessions.forEachOfAccount(account.id, function(session)
+    __tlua['tgiann-phone/server/classes/session'].Sessions.forEachOfAccount(account.id, function(session)
         TriggerClientEvent("tgiann-phone:phoneNumber", session.source, new)
         TriggerEvent("tgiann-phone:hook:sessionChanged", session.source)
     end)

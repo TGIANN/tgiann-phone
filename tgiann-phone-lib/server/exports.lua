@@ -1,3 +1,8 @@
+local SocialBans = __tlua['tgiann-phone-lib/server/social/bans'].SocialBans;
+local SocialBlocks = __tlua['tgiann-phone-lib/server/social/blocks'].SocialBlocks;
+local SocialPlans = __tlua['tgiann-phone-lib/server/social/plans'].SocialPlans;
+local SocialPolls = __tlua['tgiann-phone-lib/server/social/polls'].SocialPolls;
+
 local PhoneLibAdmin = __tlua['tgiann-phone-lib/server/admin/main'].PhoneLibAdmin;
 local SocialAccounts = __tlua['tgiann-phone-lib/server/social/accounts'].SocialAccounts;
 local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;

@@ -1,4 +1,6 @@
 ---Billing inventory items: the printed invoice viewer and the POS terminal.
+import { ClientState } from './main'
+
 import { UiUtility } from './utilty/ui'
 
 ---@type boolean

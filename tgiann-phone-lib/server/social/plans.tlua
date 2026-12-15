@@ -5,7 +5,7 @@
 import { SocialApp } from './app'
 import { MoneyUtility } from '../utilty/money'
 
-SocialPlans = {}
+export local SocialPlans = {}
 
 local DAY = 86400000
 local LOOP_SECONDS = 600

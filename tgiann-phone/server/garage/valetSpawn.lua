@@ -1,4 +1,6 @@
 ---Garage valet delivery: charge, spawn point from the client, server-side spawn, garage state, refund on failure.
+local GarageValet = __tlua['tgiann-phone/server/garage/valet'].GarageValet;
+
 local GarageServer = __tlua['tgiann-phone/server/garage/callbacks'].GarageServer;
 local GarageData = __tlua['tgiann-phone/server/garage/data'].GarageData;
 local GarageKeys = __tlua['tgiann-phone/server/garage/keys'].GarageKeys;

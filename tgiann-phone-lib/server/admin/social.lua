@@ -5,6 +5,10 @@
 ---of another resource returns, the panel reads the account again itself). The phone admin panel (tgiann-lib admin lib) shows it through the
 ---tabs adminPanel/social/*.lua builds inside tgiann-phone and tgiann-phone-apps, which read and act through the
 ---SocialAdmin* exports below. Every export trusts its caller: the panel checks the admin first.
+;
+local SocialBans = __tlua['tgiann-phone-lib/server/social/bans'].SocialBans;
+local SocialPlans = __tlua['tgiann-phone-lib/server/social/plans'].SocialPlans;
+
 local PhoneLibAdmin = __tlua['tgiann-phone-lib/server/admin/main'].PhoneLibAdmin;
 local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
 local SocialLogins = __tlua['tgiann-phone-lib/server/social/logins'].SocialLogins;
@@ -160,7 +164,7 @@ local function build(app, def)
         hook(def, "presence", profileId)
     end
 
-    SocialAutoModeration.register(app, { removePost = removePost, ban = ban })
+    __tlua['tgiann-phone-lib/server/social/autoModeration'].SocialAutoModeration.register(app, { removePost = removePost, ban = ban })
 
     ---Adds what each report points at (the post, the account, the message) to the report items.
     local function withTargets(items)

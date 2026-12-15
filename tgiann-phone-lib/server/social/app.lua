@@ -1,5 +1,7 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social/app'] = __tlua_m; ---App-agnostic social core (profiles, follows, posts). Every social app (kiwitter, instaframe...) registers
 ---its hooks: all rows share the same tables, separated by the `app` column.
+;
+
 ---@class SocialApp : OxClass
 ---@field app string
 ---@field hooks SocialHooks
@@ -37,7 +39,7 @@ end
 function SocialApp:notify(receiverId, kind, actor, post)
     if not self.hooks.notify or not receiverId or receiverId == actor.id then return end
     CreateThread(function()
-        if SocialBlocks.eitherBlocked(self.app, receiverId, actor.id) then return end
+        if __tlua['tgiann-phone-lib/server/social/blocks'].SocialBlocks.eitherBlocked(self.app, receiverId, actor.id) then return end
         self.hooks.notify(receiverId, kind, actor, post)
     end)
 end

@@ -1,5 +1,8 @@
----Contacts live in one of three stores: the inserted SIM (follow the number),
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/contacts'] = __tlua_m; ---Contacts live in one of three stores: the inserted SIM (follow the number),
 ---the physical phone (item uid / character) or the phone account (email login).
+local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
+local ContactPhotos = __tlua['tgiann-phone/server/contactPhotos'].ContactPhotos;
+
 local Accounts = __tlua['tgiann-phone/server/classes/accounts'].Accounts;
 local NumberUtility = __tlua['tgiann-phone/server/utilty/number'].NumberUtility;
 
@@ -58,7 +61,7 @@ local function sanitizeContact(data)
     }
 end
 
-Contacts = {}
+local Contacts = {} __tlua_m.Contacts = Contacts;
 
 ---@param store PhoneContactStore the store the row is shown under
 function Contacts.byId(id, store)

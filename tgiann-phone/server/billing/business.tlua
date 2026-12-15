@@ -1,5 +1,5 @@
 ---Business side of billing for jobs and ownable businesses: brand, price list, employee roles, VAT and stats.
-BillingBusiness = {}
+export local BillingBusiness = {}
 
 local MAX_ROLES = 100
 local PERIODS = { day = 86400, week = 604800, month = 2592000, all = 0 }

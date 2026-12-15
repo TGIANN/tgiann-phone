@@ -1,5 +1,8 @@
 ---Contacts live in one of three stores: the inserted SIM (follow the number),
 ---the physical phone (item uid / character) or the phone account (email login).
+import { Sessions } from './classes/session'
+import { ContactPhotos } from './contactPhotos'
+
 import { Accounts } from './classes/accounts'
 import { NumberUtility } from './utilty/number'
 
@@ -58,7 +61,7 @@ local function sanitizeContact(data: table)
     }
 end
 
-Contacts = {}
+export local Contacts = {}
 
 ---@param store PhoneContactStore the store the row is shown under
 function Contacts.byId(id: number, store): PhoneContact?

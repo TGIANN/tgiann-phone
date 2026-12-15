@@ -1,5 +1,6 @@
----Phone in hand: a networked prop on the right hand and upper-body clips that follow the phone's use.
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/animations'] = __tlua_m; ---Phone in hand: a networked prop on the right hand and upper-body clips that follow the phone's use.
 ---Driven by the local tgiann-phone:hook:* events; a light watcher keeps the pose while something is wanted.
+local PhoneCamera = __tlua['tgiann-phone/client/camera'].PhoneCamera;
 
 local cfg = config.animations
 
@@ -127,7 +128,7 @@ local isSelfiePose = {}
 for _, name in ipairs(SELFIE_POSES) do isSelfiePose[name] = true end
 local selfiePose = isSelfiePose[GetResourceKvpString(POSE_KVP) or ""] and GetResourceKvpString(POSE_KVP) or false
 
-PhoneAnimations = {}
+local PhoneAnimations = {} __tlua_m.PhoneAnimations = PhoneAnimations;
 
 ---Phone prop in the player's hand, nil while there is none.
 function PhoneAnimations.propEntity()

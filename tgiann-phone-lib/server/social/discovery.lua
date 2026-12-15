@@ -1,4 +1,7 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social/discovery'] = __tlua_m; ---Post search, hashtag pages, trends and who-to-follow suggestions.
+;
+local SocialBlocks = __tlua['tgiann-phone-lib/server/social/blocks'].SocialBlocks;
+
 local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
 local SocialPosts = __tlua['tgiann-phone-lib/server/social/posts'].SocialPosts;
 
@@ -29,7 +32,7 @@ function SocialDiscovery.searchPosts(app, viewerId, query, before)
     local params = { app, "%" .. escapeLike(query) .. "%" }
     local sql = SocialPosts.SELECT .. " WHERE p.app = ? AND p.deleted = 0 AND p.kind IN ('post', 'quote', 'reply') AND p.body LIKE ?"
     sql = SocialBlocks.apply(sql, params, app, viewerId)
-    sql = SocialBans.apply(sql, params, app)
+    sql = __tlua['tgiann-phone-lib/server/social/bans'].SocialBans.apply(sql, params, app)
     sql = SocialPosts.before(sql, params, "p.id", before)
     params[#params + 1] = SocialPosts.PAGE_SIZE + 1
     return SocialPosts.page(app, MySQL.query.await(sql .. " ORDER BY p.id DESC LIMIT ?", params) or {}, viewerId)
@@ -57,7 +60,7 @@ function SocialDiscovery.hashtag(app, viewerId, tag, before)
         WHERE p.app = ? AND h.tag = ? AND p.deleted = 0
     ]]
     sql = SocialBlocks.apply(sql, params, app, viewerId)
-    sql = SocialBans.apply(sql, params, app)
+    sql = __tlua['tgiann-phone-lib/server/social/bans'].SocialBans.apply(sql, params, app)
     sql = SocialPosts.before(sql, params, "p.id", before)
     params[#params + 1] = SocialPosts.PAGE_SIZE + 1
     return SocialPosts.page(app, MySQL.query.await(sql .. " ORDER BY p.id DESC LIMIT ?", params) or {}, viewerId)
@@ -86,7 +89,7 @@ function SocialDiscovery.suggestions(app, viewerId)
         AND pr.id NOT IN (SELECT followee_id FROM tgiann_phone_social_follows WHERE app = ? AND follower_id = ?)
     ]]
     sql = SocialBlocks.apply(sql, params, app, viewerId, "pr.id")
-    sql = SocialBans.apply(sql, params, app, "pr.id")
+    sql = __tlua['tgiann-phone-lib/server/social/bans'].SocialBans.apply(sql, params, app, "pr.id")
     params[#params + 1] = SUGGESTION_LIMIT
     local rows = MySQL.query.await(sql .. " ORDER BY pr.followers_count DESC, pr.id DESC LIMIT ?", params) or {}
     local list = {}

@@ -2,7 +2,7 @@
 import { SocialApp } from './app'
 import { SocialPosts } from './posts'
 
-SocialPolls = {}
+export local SocialPolls = {}
 
 local OPTION_MAX = 25
 local MIN_MINUTES = 5

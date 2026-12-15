@@ -1,10 +1,12 @@
+import { PhoneAnimations } from './animations'
+
 import { UiUtility } from './utilty/ui'
 
 local ANCHOR_CHECK_MS = 200
 
 ---The selfie / back lens camera runs in tgiann-phone-lib. This mirrors its state for the phone's animations
 ---and input (whoever started it, a phone-apps call too) and keeps the phone prop in the hand as its front lens anchor.
-PhoneCamera = {
+export local PhoneCamera = {
     active = false,
     streaming = false, -- a video call or live stream feeds from the camera (setStreaming)
     ---@type table<string, true> who streams: "call" (phone video call) or the resource that asked (SetVideoCamera)

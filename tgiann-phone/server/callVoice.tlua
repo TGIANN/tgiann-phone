@@ -4,7 +4,7 @@
 ---extra ears of its seat (they hear the remote side) and, with
 ---speakerBidirectional, extra voices of it (the remote side hears them).
 ---Every bystander belongs to at most one speaker phone: the nearest one.
-CallVoice = {}
+export local CallVoice = {}
 
 local TICK_MS = 500
 

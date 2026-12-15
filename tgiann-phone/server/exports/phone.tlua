@@ -1,3 +1,5 @@
+import { Sessions } from '../classes/session'
+
 import { Accounts } from '../classes/accounts'
 
 PhoneExports = {}

@@ -1,4 +1,6 @@
 ---Garage list, locate and meta callbacks.
+import { GarageValet } from './valet'
+
 import { GarageData } from './data'
 import { GarageMeta } from './meta'
 import { GarageUtil } from './util'

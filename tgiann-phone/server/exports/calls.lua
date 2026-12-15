@@ -1,3 +1,5 @@
+local Voicemail = __tlua['tgiann-phone/server/voicemail'].Voicemail;
+
 local function fixedLineOf(name)
     name = name:lower()
     for _, line in ipairs(config.calls.fixedLines) do

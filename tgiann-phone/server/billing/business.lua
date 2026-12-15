@@ -1,5 +1,5 @@
----Business side of billing for jobs and ownable businesses: brand, price list, employee roles, VAT and stats.
-BillingBusiness = {}
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/billing/business'] = __tlua_m; ---Business side of billing for jobs and ownable businesses: brand, price list, employee roles, VAT and stats.
+local BillingBusiness = {} __tlua_m.BillingBusiness = BillingBusiness;
 
 local MAX_ROLES = 100
 local PERIODS = { day = 86400, week = 604800, month = 2592000, all = 0 }

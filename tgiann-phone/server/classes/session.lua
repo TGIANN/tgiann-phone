@@ -1,4 +1,8 @@
----A player's live phone session: which account/device their open phone runs on.
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/classes/session'] = __tlua_m; ---A player's live phone session: which account/device their open phone runs on.
+;
+;
+;
+
 local Accounts = __tlua['tgiann-phone/server/classes/accounts'].Accounts;
 local NumberUtility = __tlua['tgiann-phone/server/utilty/number'].NumberUtility;
 
@@ -376,7 +380,7 @@ function PhoneSession:buildUiPayload()
         return { status = "setup", itemName = self.itemName }
     end
     if self.status == "locked" then
-        return { status = "locked", lockedBy = self.account.email, hasSim = self:hasSim(), lostMode = MapsDevices.getLostMode(self:getDeviceId()), itemName = self.itemName }
+        return { status = "locked", lockedBy = self.account.email, hasSim = self:hasSim(), lostMode = __tlua['tgiann-phone/server/mapsDevices'].MapsDevices.getLostMode(self:getDeviceId()), itemName = self.itemName }
     end
     local payload = self.account:toUiPayload()
     payload.status = "ready"
@@ -385,19 +389,19 @@ function PhoneSession:buildUiPayload()
     payload.phoneNumber = self:getNumber()
     payload.sim = self:getSimPayload()
     payload.tgiFaceMatch = self.account:hasTgiFace(self.citizenid)
-    payload.notifications = Notifications.getForAccount(self.account.id)
+    payload.notifications = __tlua['tgiann-phone/server/classes/notifications'].Notifications.getForAccount(self.account.id)
     -- Names resolve everywhere from the first frame (calls, chats, notifications)
-    payload.contacts = Contacts.listFor(self)
+    payload.contacts = __tlua['tgiann-phone/server/contacts'].Contacts.listFor(self)
     payload.appInstalls = AppMarket.getInstalls(self.account.id)
-    payload.lostMode = MapsDevices.getLostMode(self:getDeviceId())
+    payload.lostMode = __tlua['tgiann-phone/server/mapsDevices'].MapsDevices.getLostMode(self:getDeviceId())
     return payload
 end
 
 ---Session registry keyed by player source.
-Sessions = {
+local Sessions = {
     ---@type table<number, PhoneSession>
     bySource = {},
-}
+} __tlua_m.Sessions = Sessions;
 
 ---A session only lives as long as the character it was made for (relog / character switch drops it).
 local function currentSession(source, closeClient)
@@ -472,7 +476,7 @@ function Sessions.lockOutdatedDevices(account, exceptSource)
         if source ~= exceptSource and session.account and session.account.id == account.id then
             session.status = "locked"
             session.activeChat = nil
-            TriggerClientEvent("tgiann-phone:deviceLocked", source, account.email, session:hasSim(), MapsDevices.getLostMode(session:getDeviceId()))
+            TriggerClientEvent("tgiann-phone:deviceLocked", source, account.email, session:hasSim(), __tlua['tgiann-phone/server/mapsDevices'].MapsDevices.getLostMode(session:getDeviceId()))
             TriggerEvent("tgiann-phone:hook:sessionChanged", source)
         end
     end

@@ -1,6 +1,8 @@
 ---Voice Recorder app: a Mumble tap through tgiann-voice-lib captures the phone
 ---owner and everyone around them; the file lands on the recording client for
 ---the upload and the hosted url is kept per account.
+import { Sessions } from './classes/session'
+
 local PAGE_SIZE = 40
 local MAX_NAME = 80
 local MAX_URL = 500
@@ -9,7 +11,7 @@ local MAX_FOLDER_NAME = 40
 ---Running captures keyed by player source.
 local recording: table<number, { startedAt: number }> = {}
 
-VoiceMemos = {}
+export local VoiceMemos = {}
 
 ---Files a stored recording in the account's Voice Recorder app (nil when the list is full).
 ---@param duration number? ms

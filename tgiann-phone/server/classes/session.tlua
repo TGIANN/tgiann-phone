@@ -1,4 +1,8 @@
 ---A player's live phone session: which account/device their open phone runs on.
+import { Notifications } from './notifications'
+import { Contacts } from '../contacts'
+import { MapsDevices } from '../mapsDevices'
+
 import { Accounts } from './accounts'
 import { NumberUtility } from '../utilty/number'
 
@@ -394,7 +398,7 @@ function PhoneSession:buildUiPayload()
 end
 
 ---Session registry keyed by player source.
-Sessions = {
+export local Sessions = {
     ---@type table<number, PhoneSession>
     bySource = {},
 }

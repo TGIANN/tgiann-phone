@@ -1,3 +1,8 @@
+import { Notifications } from './classes/notifications'
+import { Sessions } from './classes/session'
+import { ContactPhotos } from './contactPhotos'
+import { PhoneMoney } from './payments'
+
 import { Accounts } from './classes/accounts'
 
 tgiLib.VersionCheck('tgiann-lib', '5.0.0')
@@ -220,7 +225,7 @@ end
 
 ---Gesture defaults from config.tgiKeyDefaults (admin panel > Phone), each slot checked like a player's. Filled in
 ---place, so accounts that point at it see the panel's values.
-TgiKeyDefaults = {}
+export local TgiKeyDefaults = {}
 local function buildTgiKeyDefaults()
     for _, gesture in ipairs({ "press", "double", "hold" }) do
         local slot = config.tgiKeyDefaults and config.tgiKeyDefaults[gesture]

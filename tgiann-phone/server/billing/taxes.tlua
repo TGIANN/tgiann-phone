@@ -3,7 +3,7 @@ import { PhoneApps } from '../../shared/apps'
 
 config.billing.city = config.billing.city or { label = "City Hall", officials = {}, taxes = {} }
 
-BillingTaxes = {}
+export local BillingTaxes = {}
 
 local DAY = 86400000
 local LOOP_SECONDS = 600

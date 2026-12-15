@@ -1,4 +1,6 @@
 ---Maps: position/route stream, waypoint, area lookups, postals, pins and Find hooks.
+import { ClientState } from './main'
+
 import { UiUtility } from './utilty/ui'
 import { PhoneBlipSprites } from '../shared/blipSprites'
 

@@ -1,10 +1,10 @@
----Garage valet: rules, price quote, cooldown and refunds. The delivery itself lives in valetSpawn.lua.
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/garage/valet'] = __tlua_m; ---Garage valet: rules, price quote, cooldown and refunds. The delivery itself lives in valetSpawn.lua.
 local GarageServer = __tlua['tgiann-phone/server/garage/callbacks'].GarageServer;
 local GarageData = __tlua['tgiann-phone/server/garage/data'].GarageData;
 local GarageLocations = __tlua['tgiann-phone/server/garage/locations'].GarageLocations;
 local GarageUtil = __tlua['tgiann-phone/server/garage/util'].GarageUtil;
 
-GarageValet = {}
+local GarageValet = {} __tlua_m.GarageValet = GarageValet;
 
 local BANK = "tgiann-bank"
 

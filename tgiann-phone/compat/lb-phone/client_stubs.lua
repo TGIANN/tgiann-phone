@@ -1,6 +1,7 @@
 -- lb-phone features tgiann-phone does not have. Every export still exists so calling scripts never
 -- break: each one returns a safe value and prints one warning per export when config.debug is on.
 -- Replace a stub with a real body here when the matching feature is added to tgiann-phone.
+local PhoneBattery = __tlua['tgiann-phone/client/battery'].PhoneBattery;
 
 local stub = LbPhoneCompat.stub
 

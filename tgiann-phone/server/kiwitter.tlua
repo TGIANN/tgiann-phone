@@ -1,11 +1,14 @@
 ---Kiwitter social app on the social core. The snapshot is sent once per session, deltas keep it fresh.
+import { Notifications } from './classes/notifications'
+import { Sessions } from './classes/session'
+
 import { Accounts } from './classes/accounts'
 import { SocialAccountMail } from './classes/social/accountMail'
 import { PhoneApps } from '../shared/apps'
 
 import { KiwitterPresence } from './kiwitterPresence'
 
-KiwitterService = {}
+export local KiwitterService = {}
 
 local APP = "kiwitter"
 local HANDLE_MIN, HANDLE_MAX = 3, 20

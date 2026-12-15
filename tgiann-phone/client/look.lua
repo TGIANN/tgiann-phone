@@ -1,3 +1,5 @@
+local PhoneCamera = __tlua['tgiann-phone/client/camera'].PhoneCamera;
+
 local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 
 local HEADING_PER_PX, PITCH_PER_PX = 0.15, 0.15

@@ -1,9 +1,11 @@
----Report thresholds of config.reportModeration: deletes a post or bans an account once enough different people
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social/autoModeration'] = __tlua_m; ---Report thresholds of config.reportModeration: deletes a post or bans an account once enough different people
 ---reported it. Apps with an admin module act through it (hooks fire as for an admin); others fall back to the core.
+local SocialBans = __tlua['tgiann-phone-lib/server/social/bans'].SocialBans;
+
 local SocialPosts = __tlua['tgiann-phone-lib/server/social/posts'].SocialPosts;
 local SocialReports = __tlua['tgiann-phone-lib/server/social/reports'].SocialReports;
 
-SocialAutoModeration = {}
+local SocialAutoModeration = {} __tlua_m.SocialAutoModeration = SocialAutoModeration;
 
 local DAY_LIMIT = 365
 local actions = {}

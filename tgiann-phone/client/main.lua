@@ -1,3 +1,5 @@
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/main'] = __tlua_m; ;
+
 local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
 
@@ -8,9 +10,9 @@ OnLanguageChange(function(lang)
     })
 end)
 
-ClientState = {
+local ClientState = {
     uiLoaded = false
-}
+} __tlua_m.ClientState = ClientState;
 
 ---Every job line (its label names the number in calls and messages); pinned ones lead the contacts list.
 local function pinnedFixedLines()
@@ -146,7 +148,7 @@ local function loadUiData()
         numberMinLength = config.numberMinLength,
     }
     UiUtility.sendNuiMessage("loadUiData", uiData)
-    CustomApps.sync()
+    __tlua['tgiann-phone/client/customApps'].CustomApps.sync()
     -- A character already in the game (resource restart): its phone loads now, otherwise on OnPlayerLoaded (the server
     -- answers nothing before a character is loaded). Every player starts at once on a restart: spread over 20 seconds
     SetTimeout(math.random(0, 20000), function() Phone:preload() end)

@@ -1,4 +1,6 @@
 ---Reports on posts, profiles and direct messages. Social apps address DMs as "<app>:<profileId>".
+import { SocialAutoModeration } from './autoModeration'
+
 import { SocialApp } from './app'
 import { SocialPosts } from './posts'
 

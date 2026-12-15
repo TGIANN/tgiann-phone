@@ -1,4 +1,7 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/utilty/ui'] = __tlua_m; ---Service exports of tgiann-phone-lib (camera, admin panel).
+;
+;
+
 PhoneLib = exports["tgiann-phone-lib"]
 
 local UiUtility = {} __tlua_m.UiUtility = UiUtility;
@@ -42,7 +45,7 @@ end
 local LOOK_CONTROLS = { true, true, true, true, true, true }
 
 function UiUtility.sendNuiMessage(action, data)
-    while not ClientState.uiLoaded do Wait(100) end
+    while not __tlua['tgiann-phone/client/main'].ClientState.uiLoaded do Wait(100) end
     SendNUIMessage({
         action = action,
         data = data == nil and json.null or data
@@ -100,7 +103,7 @@ function UiUtility.open()
         while open do
             if not typing then
                 updateLookHold()
-                local freeLook = lookHolding and not PhoneCamera.active
+                local freeLook = lookHolding and not __tlua['tgiann-phone/client/camera'].PhoneCamera.active
                 for i = 1, #BLOCKED_CONTROLS do
                     local control = BLOCKED_CONTROLS[i]
                     if not (freeLook and LOOK_CONTROLS[control]) then

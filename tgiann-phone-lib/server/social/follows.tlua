@@ -1,4 +1,7 @@
 ---Follow graph between social profiles; keeps the profile counters in sync.
+import { SocialBans } from './bans'
+import { SocialBlocks } from './blocks'
+
 import { SocialApp } from './app'
 
 export local SocialFollows = {}

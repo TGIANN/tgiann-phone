@@ -1,3 +1,6 @@
+import { Notifications } from './classes/notifications'
+import { Sessions } from './classes/session'
+
 import { Accounts } from './classes/accounts'
 import { PhoneApps } from '../shared/apps'
 
@@ -26,7 +29,7 @@ local DOMAIN_PATTERN = DOMAIN:gsub("%p", "%%%0")
 local SUMMARY_COLUMNS = "m.id, m.sender, m.sender_name, m.recipient, m.subject, LEFT(m.message, 200) AS preview, m.created_at, m.attachments IS NOT NULL AS has_attachments, m.actions IS NOT NULL AS has_actions, b.folder, b.is_read"
 local FULL_COLUMNS = "m.id, m.sender, m.sender_name, m.recipient, m.subject, m.message, m.attachments, m.actions, m.created_at, b.folder, b.is_read"
 
-MailService = {}
+export local MailService = {}
 
 local loadedSources: table<number, boolean> = {}
 local loginCache: table<number, MailLogins> = {}

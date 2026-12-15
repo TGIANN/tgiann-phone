@@ -1,6 +1,8 @@
----Voice Recorder app: a Mumble tap through tgiann-voice-lib captures the phone
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/voiceRecorder'] = __tlua_m; ---Voice Recorder app: a Mumble tap through tgiann-voice-lib captures the phone
 ---owner and everyone around them; the file lands on the recording client for
 ---the upload and the hosted url is kept per account.
+local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
+
 local PAGE_SIZE = 40
 local MAX_NAME = 80
 local MAX_URL = 500
@@ -9,7 +11,7 @@ local MAX_FOLDER_NAME = 40
 ---Running captures keyed by player source.
 local recording = {}
 
-VoiceMemos = {}
+local VoiceMemos = {} __tlua_m.VoiceMemos = VoiceMemos;
 
 ---Files a stored recording in the account's Voice Recorder app (nil when the list is full).
 ---@param duration number? ms

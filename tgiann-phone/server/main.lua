@@ -1,3 +1,8 @@
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/main'] = __tlua_m; local Notifications = __tlua['tgiann-phone/server/classes/notifications'].Notifications;
+local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
+;
+;
+
 local Accounts = __tlua['tgiann-phone/server/classes/accounts'].Accounts;
 
 tgiLib.VersionCheck('tgiann-lib', '5.0.0')
@@ -220,7 +225,7 @@ end
 
 ---Gesture defaults from config.tgiKeyDefaults (admin panel > Phone), each slot checked like a player's. Filled in
 ---place, so accounts that point at it see the panel's values.
-TgiKeyDefaults = {}
+local TgiKeyDefaults = {} __tlua_m.TgiKeyDefaults = TgiKeyDefaults;
 local function buildTgiKeyDefaults()
     for _, gesture in ipairs({ "press", "double", "hold" }) do
         local slot = config.tgiKeyDefaults and config.tgiKeyDefaults[gesture]
@@ -394,8 +399,8 @@ lib.callback.register("tgiann-phone:requestOpen", function(source, silent)
 
     session:resolve()
     if session.status == "ready" then
-        ContactPhotos.sync(session)
-        PhoneMoney.claim(session)
+        __tlua['tgiann-phone/server/contactPhotos'].ContactPhotos.sync(session)
+        __tlua['tgiann-phone/server/payments'].PhoneMoney.claim(session)
     end
     if BillingPosResend then SetTimeout(600, function() BillingPosResend(source) end) end
     return session:buildUiPayload()
@@ -557,7 +562,7 @@ lib.callback.register("tgiann-phone:updateSettings", function(source, data)
 
     -- Partial update: only whitelisted fields overwrite the stored settings
     local settings = session.account.settings
-    local sharedBefore = ContactPhotos.sharedUrlOf(settings)
+    local sharedBefore = __tlua['tgiann-phone/server/contactPhotos'].ContactPhotos.sharedUrlOf(settings)
     local sanitized = sanitizeSettings(data)
     for key, _ in pairs(data) do
         if sanitized[key] ~= nil then
@@ -572,7 +577,7 @@ lib.callback.register("tgiann-phone:updateSettings", function(source, data)
         settings.pin = nil
     end
     session.account:saveSettings(settings)
-    if ContactPhotos.sharedUrlOf(settings) ~= sharedBefore then ContactPhotos.changed(session.account) end
+    if __tlua['tgiann-phone/server/contactPhotos'].ContactPhotos.sharedUrlOf(settings) ~= sharedBefore then __tlua['tgiann-phone/server/contactPhotos'].ContactPhotos.changed(session.account) end
     return true
 end)
 

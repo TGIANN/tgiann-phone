@@ -1,4 +1,7 @@
 ---Service exports of tgiann-phone-lib (camera, admin panel).
+import { PhoneCamera } from '../camera'
+import { ClientState } from '../main'
+
 PhoneLib = exports["tgiann-phone-lib"]
 
 export local UiUtility = {}

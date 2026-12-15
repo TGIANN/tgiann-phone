@@ -1,10 +1,12 @@
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/camera'] = __tlua_m; ;
+
 local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 
 local ANCHOR_CHECK_MS = 200
 
 ---The selfie / back lens camera runs in tgiann-phone-lib. This mirrors its state for the phone's animations
 ---and input (whoever started it, a phone-apps call too) and keeps the phone prop in the hand as its front lens anchor.
-PhoneCamera = {
+local PhoneCamera = {
     active = false,
     streaming = false, -- a video call or live stream feeds from the camera (setStreaming)
     ---@type table<string, true> who streams: "call" (phone video call) or the resource that asked (SetVideoCamera)
@@ -14,7 +16,7 @@ PhoneCamera = {
     tripod = false,
     -- Selfie stick length of the front lens, 0 = none (the phone sits on the stick, client/animations.lua)
     stick = 0,
-}
+} __tlua_m.PhoneCamera = PhoneCamera;
 
 ---The camera page buttons: the tripod and the selfie stick, with whether each is offered.
 local function sendCameraButtons()
@@ -24,7 +26,7 @@ local function sendCameraButtons()
     local stickOffered = state.stickEnabled and PhoneCamera.front and not PhoneCamera.tripod
     UiUtility.sendNuiMessageAsync("cameraStick", { level = PhoneCamera.stick, enabled = stickOffered })
     -- selfie poses: the front lens on foot, the phone in hand (client/animations.lua)
-    local available, poses, pose = PhoneAnimations.selfiePoses()
+    local available, poses, pose = __tlua['tgiann-phone/client/animations'].PhoneAnimations.selfiePoses()
     local poseOffered = available and PhoneCamera.front and not PhoneCamera.tripod and not cache.vehicle
     UiUtility.sendNuiMessageAsync("cameraPose", { enabled = poseOffered, pose = pose or "", poses = poses })
 end
@@ -56,7 +58,7 @@ AddEventHandler("onClientResourceStart", function(resource)
 end)
 
 local function propAnchor()
-    return PhoneAnimations and PhoneAnimations.propEntity() or false
+    return __tlua['tgiann-phone/client/animations'].PhoneAnimations and __tlua['tgiann-phone/client/animations'].PhoneAnimations.propEntity() or false
 end
 
 local function followAnchor()
@@ -156,7 +158,7 @@ RegisterNuiCallback("cameraTripod", function(_, cb)
 end)
 
 RegisterNuiCallback("cameraPose", function(data, cb)
-    cb({ pose = PhoneAnimations.setSelfiePose(type(data) == "table" and data.pose) or "" })
+    cb({ pose = __tlua['tgiann-phone/client/animations'].PhoneAnimations.setSelfiePose(type(data) == "table" and data.pose) or "" })
 end)
 
 -- step -1 (right click) makes it one step shorter, anything else one step longer (and away after the longest)

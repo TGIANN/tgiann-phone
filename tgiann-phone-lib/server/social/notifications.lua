@@ -1,4 +1,7 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social/notifications'] = __tlua_m; ---In-app social notifications (likes, replies, reposts, quotes, mentions, follows).
+;
+;
+
 local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
 local SocialPosts = __tlua['tgiann-phone-lib/server/social/posts'].SocialPosts;
 
@@ -66,8 +69,8 @@ end
 ---@return boolean hasMore
 function SocialNotifications.list(app, profileId, before)
     local params = { app, profileId }
-    local sql = SocialBlocks.apply(SELECT_NOTIF, params, app, profileId, "n.actor_id")
-    sql = SocialBans.apply(sql, params, app, "n.actor_id")
+    local sql = __tlua['tgiann-phone-lib/server/social/blocks'].SocialBlocks.apply(SELECT_NOTIF, params, app, profileId, "n.actor_id")
+    sql = __tlua['tgiann-phone-lib/server/social/bans'].SocialBans.apply(sql, params, app, "n.actor_id")
     local cursor = SocialPosts.cursor(before)
     if cursor then
         sql = sql .. " AND n.id < ?"

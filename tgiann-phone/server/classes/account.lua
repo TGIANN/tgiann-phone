@@ -1,6 +1,8 @@
 ---A phone account: email + password identity that owns a phone number.
 ---`activeDevice` is a monotonic counter — every login from a new phone bumps it,
 ---which invalidates every phone item still carrying an older device value.
+;
+
 local NumberUtility = __tlua['tgiann-phone/server/utilty/number'].NumberUtility;
 
 ---@class PhoneAccount : OxClass
@@ -136,7 +138,7 @@ function PhoneAccount:toUiPayload()
     end
     settings.motionLevel = settings.motionLevel or config.displayDefaults.motionLevel
     settings.glassQuality = settings.glassQuality or config.displayDefaults.glassQuality
-    settings.tgiKey = settings.tgiKey or TgiKeyDefaults
+    settings.tgiKey = settings.tgiKey or __tlua['tgiann-phone/server/main'].TgiKeyDefaults
     settings.homeLayout = self.homeLayout
     settings.hiddenApps = self.hiddenApps
     settings.hiddenWidgets = self.hiddenWidgets

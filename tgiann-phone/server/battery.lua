@@ -1,5 +1,6 @@
----Battery of every physical phone (Find device id). The client runs the drain and reports the level; the server keeps
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/battery'] = __tlua_m; ---Battery of every physical phone (Find device id). The client runs the drain and reports the level; the server keeps
 ---it per device, hands it to whoever uses that phone next and writes it to the database every few minutes.
+local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
 
 local SAVE_INTERVAL_MS = 300000
 
@@ -7,7 +8,7 @@ local levels = {}
 ---@type table<number, string> source -> device id its level belongs to
 local deviceOf = {}
 
-BatteryStore = {}
+local BatteryStore = {} __tlua_m.BatteryStore = BatteryStore;
 
 local function levelOf(deviceId)
     local entry = levels[deviceId]

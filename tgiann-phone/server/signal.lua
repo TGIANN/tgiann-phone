@@ -1,4 +1,4 @@
----Cell signal: clients measure their bars (client/signal.lua) and report them; calls and messages check them here.
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/signal'] = __tlua_m; ---Cell signal: clients measure their bars (client/signal.lua) and report them; calls and messages check them here.
 ---config.signal.active turns it on. Towers and dead zones are admin lib records (shared/admin/signal.lua) that reach
 ---every player as snapshot + deltas; the map editor in the panel writes them through the callback below, which
 ---checks the admin, clamps every value and commits one record per edit.
@@ -18,7 +18,7 @@ local MLO_MATCH = 1.0
 ---@type table<number, number> source -> bars
 local barsOf = {}
 
-SignalStore = {}
+local SignalStore = {} __tlua_m.SignalStore = SignalStore;
 
 function SignalStore.active()
     return config.signal.active == true

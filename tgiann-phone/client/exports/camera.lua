@@ -1,3 +1,5 @@
+local PhoneCamera = __tlua['tgiann-phone/client/camera'].PhoneCamera;
+
 local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 
 ---@return boolean open the phone camera is in use

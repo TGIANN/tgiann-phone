@@ -1,6 +1,8 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social/accounts'] = __tlua_m; ---Account flows every social app shares: sign up with a password, log in to any profile with its
 ---password, switch between remembered profiles, sign out, forget, change the password, delete.
 ---`accountId` is whatever the consumer owns accounts by (phone account id, lib owner id of a character).
+local SocialBans = __tlua['tgiann-phone-lib/server/social/bans'].SocialBans;
+
 local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
 local SocialLogins = __tlua['tgiann-phone-lib/server/social/logins'].SocialLogins;
 

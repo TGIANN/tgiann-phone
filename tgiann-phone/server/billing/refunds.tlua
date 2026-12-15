@@ -2,7 +2,7 @@
 import { BillingAuth } from './auth'
 import { BillingMoney } from './money'
 
-BillingRefunds = {}
+export local BillingRefunds = {}
 
 function BillingStore.addRefund(id: number, amount: number, actor: { citizenid?: string, name: string }, reason?: string)
     local time = BillingStore.now()

@@ -1,4 +1,6 @@
 ---SIM card system: numbers live on SIM items, phones only work with one inserted.
+import { Sessions } from './classes/session'
+
 import { NumberUtility } from './utilty/number'
 
 local function getReadySession(source: number): PhoneSession?

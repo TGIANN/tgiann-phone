@@ -1,3 +1,5 @@
+import { Sessions } from './classes/session'
+
 local MAX_NOTES = 300
 local MAX_TITLE = 80
 local MAX_BODY = 10000

@@ -1,6 +1,8 @@
 ---Persistent notification storage per phone account, plus live push to the
 ---account's open sessions.
-Notifications = {}
+import { Sessions } from './session'
+
+export local Notifications = {}
 
 local MAX_STORED = 50
 

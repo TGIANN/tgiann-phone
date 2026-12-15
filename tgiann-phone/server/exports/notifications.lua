@@ -1,4 +1,7 @@
 ---Notification for every phone: save = stored for every account (offline ones see it later), otherwise a live banner for online players only.
+local Notifications = __tlua['tgiann-phone/server/classes/notifications'].Notifications;
+local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
+
 ---@return boolean ok
 local function addNotificationToEveryone(data, save)
     if type(data) ~= "table" or type(data.app) ~= "string" then return false end

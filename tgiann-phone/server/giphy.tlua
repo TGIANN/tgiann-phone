@@ -2,6 +2,7 @@
 ---Every answer is cached in memory and in the database (survives restarts) and shared by all players: the same search
 ---or trending page is fetched from GIPHY once. Outgoing requests are counted per hour; past config.giphy.requestsPerHour
 ---players get the saved (even expired) answer, or a "busy" message when there is none, so one server never burns the key.
+import { Sessions } from './classes/session'
 
 local PAGE = 24
 local MAX_OFFSET = 1000

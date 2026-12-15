@@ -1,12 +1,14 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/classes/social/accountMail'] = __tlua_m; ---tgiann-phone Mail as the mailer of the shared social account flow (tgiann-phone-lib server/social/authFlow.lua):
 ---addresses, mailbox checks and the code / notice mails in this phone's language.
+;
+
 local Accounts = __tlua['tgiann-phone/server/classes/accounts'].Accounts;
 local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
 
 local SocialAccountMail = {} __tlua_m.SocialAccountMail = SocialAccountMail;
 
 local function send(from, to, subject, message, actions)
-    local ok = MailService.send({ to = to, from = from, subject = subject, message = message, actions = actions })
+    local ok = __tlua['tgiann-phone/server/mail'].MailService.send({ to = to, from = from, subject = subject, message = message, actions = actions })
     return ok == true
 end
 
@@ -17,14 +19,14 @@ function SocialAccountMail.mailer(app, name)
             return PhoneApps.isEnabled("mail")
         end,
         normalize = function(value)
-            return MailService.normalizeAddress(value)
+            return __tlua['tgiann-phone/server/mail'].MailService.normalizeAddress(value)
         end,
         exists = function(address)
-            return MailService.addressExists(address)
+            return __tlua['tgiann-phone/server/mail'].MailService.addressExists(address)
         end,
         addressesOf = function(ctx)
             local account = Accounts.getById(ctx.accountId)
-            return account and MailService.addressesOf(account) or {}
+            return account and __tlua['tgiann-phone/server/mail'].MailService.addressesOf(account) or {}
         end,
         sendCode = function(purpose, to, code, vars, minutes)
             local ttl = tostring(minutes)

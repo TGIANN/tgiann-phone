@@ -1,4 +1,7 @@
 ---Social profiles; a phone account may own several per app.
+import { SocialBans } from './bans'
+import { SocialPlans } from './plans'
+
 import { SocialApp } from './app'
 
 SocialProfiles = {}

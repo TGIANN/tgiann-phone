@@ -18,7 +18,7 @@ local MLO_MATCH = 1.0
 ---@type table<number, number> source -> bars
 local barsOf = {}
 
-SignalStore = {}
+export local SignalStore = {}
 
 function SignalStore.active(): boolean
     return config.signal.active == true

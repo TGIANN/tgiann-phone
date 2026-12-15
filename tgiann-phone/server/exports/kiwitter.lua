@@ -1,4 +1,6 @@
 ---Kiwitter profile by id or handle ("@name" or "name").
+local KiwitterService = __tlua['tgiann-phone/server/kiwitter'].KiwitterService;
+
 ---@param profile number|string profile id or handle
 local function getKiwitterProfile(profile)
     local row = KiwitterService.getProfile(profile)

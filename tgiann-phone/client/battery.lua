@@ -1,17 +1,17 @@
----Battery of the phone in use: drains by the minute (pocket / open / call), charges from an export or a powerbank,
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/battery'] = __tlua_m; ---Battery of the phone in use: drains by the minute (pocket / open / call), charges from an export or a powerbank,
 ---turns the phone off at 0%. The server keeps the level per physical phone (server/battery.lua).
 local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 
 local TICK_MS = 60000
 local cfg = config.battery
 
-PhoneBattery = {
+local PhoneBattery = {
     level = 100.0,
     charging = false,
     ---@type number? game time a timed charge (powerbank) ends
     chargeUntil = nil,
     known = false,
-}
+} __tlua_m.PhoneBattery = PhoneBattery;
 
 local function send()
     UiUtility.sendNuiMessageAsync("battery", { active = cfg.active, level = math.floor(PhoneBattery.level + 0.5), charging = PhoneBattery.charging })

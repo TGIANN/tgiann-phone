@@ -1,4 +1,7 @@
 ---Billing app NUI callbacks. The snapshot is sent once per session, deltas keep it fresh.
+local BillingBusiness = __tlua['tgiann-phone/server/billing/business'].BillingBusiness;
+local BillingItems = __tlua['tgiann-phone/server/billing/items'].BillingItems;
+
 local BillingAuth = __tlua['tgiann-phone/server/billing/auth'].BillingAuth;
 local BillingMoney = __tlua['tgiann-phone/server/billing/money'].BillingMoney;
 local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;

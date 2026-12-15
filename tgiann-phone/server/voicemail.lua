@@ -1,7 +1,10 @@
----Voicemail: a caller nobody answered (missed, declined, phone off) hears the
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/voicemail'] = __tlua_m; ---Voicemail: a caller nobody answered (missed, declined, phone off) hears the
 ---greeting and records a message through tgiann-voice-lib; the message lands
 ---in the callee's Voicemail list with a notification.
-Voicemail = {}
+local CallVoice = __tlua['tgiann-phone/server/callVoice'].CallVoice;
+local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
+
+local Voicemail = {} __tlua_m.Voicemail = Voicemail;
 
 local PAGE_SIZE = 30
 local MAX_URL = 500

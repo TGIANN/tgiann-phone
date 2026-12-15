@@ -1,4 +1,7 @@
 ---NUI callbacks of the call system + recents/blocked lists.
+local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
+;
+
 local NumberUtility = __tlua['tgiann-phone/server/utilty/number'].NumberUtility;
 
 local RECENTS_PAGE = 30
@@ -44,7 +47,7 @@ function Calls.leave(source, joinedOnly)
     local p = call:participantOf(source)
     if not p or (joinedOnly and p.state ~= "joined") then return false end
     if call.status == "voicemail" then
-        Voicemail.finish(call)
+        __tlua['tgiann-phone/server/voicemail'].Voicemail.finish(call)
         return true
     end
     if p.state == "ringing" then
@@ -168,7 +171,7 @@ AddEventHandler("playerDropped", function()
     local p = call:participantOf(source)
     if not p then return end
     if call.status == "voicemail" then
-        Voicemail.finish(call)
+        __tlua['tgiann-phone/server/voicemail'].Voicemail.finish(call)
     elseif call.status == "ringing" and p.number == call.owner then
         call:finish("cancelled")
     elseif p.state == "ringing" then

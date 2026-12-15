@@ -1,4 +1,7 @@
 ---Find > People: location sharing between accounts, share requests, the live people loop and last known positions.
+import { Notifications } from './classes/notifications'
+import { Sessions } from './classes/session'
+
 import { Accounts } from './classes/accounts'
 import { MapsServer } from './maps'
 

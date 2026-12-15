@@ -4,7 +4,7 @@ import { GarageData } from './data'
 import { GarageLocations } from './locations'
 import { GarageUtil } from './util'
 
-GarageValet = {}
+export local GarageValet = {}
 
 local BANK = "tgiann-bank"
 

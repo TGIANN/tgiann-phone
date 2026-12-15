@@ -1,4 +1,6 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/billing/auth'] = __tlua_m; ---Who may issue invoices and in whose name: the player himself, a job, or an ownable business.
+;
+
 local BillingAuth = {} __tlua_m.BillingAuth = BillingAuth;
 
 function BillingAuth.isJobAuthorized(job)
@@ -32,7 +34,7 @@ local function ownableSenders(session)
         local data = exports["tgiann-lib"]:GetControlPanelData(keyName)
         if data and anyRuleMatches(config.billing.ownables, keyName, data.ownerResource) then
             local sender = { type = "ownable", id = keyName, label = ownableLabel(data), manager = info.owner == true }
-            sender.role = BillingBusiness.role(sender, session)
+            sender.role = __tlua['tgiann-phone/server/billing/business'].BillingBusiness.role(sender, session)
             if sender.role.create then list[#list + 1] = sender end
         end
     end
@@ -50,7 +52,7 @@ function BillingAuth.senders(session)
         local boss = job.isBoss == true
         if BillingAuth.isJobAuthorized(job.name) or (config.billing.jobBosses and boss) then
             local sender = { type = "job", id = job.name, label = config.billing.jobLabels[job.name] or job.label or job.name, manager = boss }
-            sender.role = BillingBusiness.role(sender, session, job.grade)
+            sender.role = __tlua['tgiann-phone/server/billing/business'].BillingBusiness.role(sender, session, job.grade)
             if sender.role.create then list[#list + 1] = sender end
         end
     end

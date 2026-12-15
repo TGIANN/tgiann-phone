@@ -1,8 +1,10 @@
 ---Find > Devices: phones bound to an account, their last seen position, Play Sound and Lost Mode.
 ---A device is the physical phone (item uid) in item metadata mode, the character otherwise (PhoneSession:getDeviceId).
+import { Sessions } from './classes/session'
+
 import { MapsServer } from './maps'
 
-MapsDevices = {}
+export local MapsDevices = {}
 
 local TRACK_SAVE_MS = 60 * 1000
 ---A device that moved less than this since its last write is only refreshed every STILL_REFRESH_MS

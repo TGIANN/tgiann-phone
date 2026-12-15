@@ -1,7 +1,9 @@
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/customApps'] = __tlua_m; local ClientState = __tlua['tgiann-phone/client/main'].ClientState;
+
 local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
 
-CustomApps = {}
+local CustomApps = {} __tlua_m.CustomApps = CustomApps;
 
 local MAX_ID_LENGTH = 40
 local HANDLER_KEYS = { "onUse", "onOpen", "onClose", "onInstall", "onDelete" }

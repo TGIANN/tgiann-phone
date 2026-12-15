@@ -3,6 +3,14 @@
 ---natives): every state change rebuilds who hears whom. Fixed lines
 ---(config.calls.fixedLines) ring every online phone of a job, the first
 ---one to answer takes the call.
+;
+;
+;
+local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
+;
+;
+;
+
 local NumberUtility = __tlua['tgiann-phone/server/utilty/number'].NumberUtility;
 
 ---@class PhoneCall : OxClass
@@ -88,7 +96,7 @@ function Calls.fixedLineSources(line, exceptNumber)
     for _, source in ipairs(tgiLib.GetJobPlayers(line.jobs, line.onDuty == true)) do
         local session = Sessions.get(source)
         local number = session and session.status == "ready" and session:getNumber()
-        local reachable = not Calls.lineCallsOff[source] and not (BatteryStore and BatteryStore.isDead(source)) and not (SignalStore and SignalStore.noService(source))
+        local reachable = not Calls.lineCallsOff[source] and not (__tlua['tgiann-phone/server/battery'].BatteryStore and __tlua['tgiann-phone/server/battery'].BatteryStore.isDead(source)) and not (__tlua['tgiann-phone/server/signal'].SignalStore and __tlua['tgiann-phone/server/signal'].SignalStore.noService(source))
         if number and reachable and number ~= exceptNumber and not Calls.byNumber[number] and not Calls.bySource(source) and session:carriesPhone() then
             sources[#sources + 1] = source
         end
@@ -283,7 +291,7 @@ function PhoneCall:toView(source)
             speaker = p.speaker,
             video = p.video,
             source = not hidden and p.source or nil,
-            avatarUrl = not hidden and ContactPhotos.forViewer(source, number) or nil,
+            avatarUrl = not hidden and __tlua['tgiann-phone/server/contactPhotos'].ContactPhotos.forViewer(source, number) or nil,
         }
     end
     return {
@@ -383,7 +391,7 @@ end
 
 ---Rebuilds who hears whom after any change of the joined set / hold / mute / speaker.
 function PhoneCall:syncVoice()
-    CallVoice.sync(self)
+    __tlua['tgiann-phone/server/callVoice'].CallVoice.sync(self)
 end
 
 ---A ringing phone declined.
@@ -407,11 +415,11 @@ function PhoneCall:decline(source)
         return
     end
     if self:joinedCount() < 2 and not self:anyRinging() then
-        if Voicemail.canStart(self) then
+        if __tlua['tgiann-phone/server/voicemail'].Voicemail.canStart(self) then
             -- The decliner is done; the caller goes on to the answering machine
             TriggerClientEvent("tgiann-phone:callState", source, { id = self.id, status = "ended", endReason = "declined" })
             p.sources = {}
-            Voicemail.start(self, p.number)
+            __tlua['tgiann-phone/server/voicemail'].Voicemail.start(self, p.number)
         else
             -- The decliner is no longer a live source: hand them the final state explicitly
             self:finish("declined", source)
@@ -434,8 +442,8 @@ function PhoneCall:missed(number)
         TriggerClientEvent("tgiann-phone:callState", s, { id = self.id, status = "ended", endReason = "missed" })
     end
     if self:joinedCount() < 2 and not self:anyRinging() then
-        if Voicemail.canStart(self) then
-            Voicemail.start(self, number)
+        if __tlua['tgiann-phone/server/voicemail'].Voicemail.canStart(self) then
+            __tlua['tgiann-phone/server/voicemail'].Voicemail.start(self, number)
         else
             self:finish("noAnswer")
         end
@@ -450,7 +458,7 @@ function PhoneCall:hangup(source)
     local p = self:participantOf(source)
     if not p then return end
     if self.status == "voicemail" then
-        Voicemail.finish(self)
+        __tlua['tgiann-phone/server/voicemail'].Voicemail.finish(self)
         return
     end
     if p.state == "ringing" then
@@ -460,7 +468,7 @@ function PhoneCall:hangup(source)
     p.state = "left"
     p.video = false
     p.endedAt = now()
-    CallVoice.release(self, source)
+    __tlua['tgiann-phone/server/callVoice'].CallVoice.release(self, source)
     Calls.byNumber[p.number] = nil
     -- A pending invite alone with one person is not a call: it rings out as missed
     if self:joinedCount() < 2 then
@@ -566,7 +574,7 @@ function PhoneCall:finish(reason, leaver)
     self.endReason = reason
     self.endedAt = now()
     local finalSources = self:sources()
-    CallVoice.releaseAll(self)
+    __tlua['tgiann-phone/server/callVoice'].CallVoice.releaseAll(self)
     for _, p in pairs(self.participants) do
         if p.state == "ringing" then
             p.state = "missed"
@@ -579,7 +587,7 @@ function PhoneCall:finish(reason, leaver)
         end
         Calls.byNumber[p.number] = nil
     end
-    if self.recording then CallRecording.stop(self) end
+    if self.recording then __tlua['tgiann-phone/server/callRecording'].CallRecording.stop(self) end
     self:writeLogs()
     self:notifySummary()
     if leaver then finalSources[#finalSources + 1] = leaver end
@@ -682,8 +690,8 @@ function Calls.resolveTarget(fromNumber, target)
         if session and session.account and session.account.settings.flightMode then
             return "UI_CALL_ERR_UNAVAILABLE"
         end
-        if BatteryStore and BatteryStore.isDead(source) then return "UI_CALL_ERR_UNAVAILABLE" end
-        if SignalStore and SignalStore.noService(source) then return "UI_CALL_ERR_UNAVAILABLE" end
+        if __tlua['tgiann-phone/server/battery'].BatteryStore and __tlua['tgiann-phone/server/battery'].BatteryStore.isDead(source) then return "UI_CALL_ERR_UNAVAILABLE" end
+        if __tlua['tgiann-phone/server/signal'].SignalStore and __tlua['tgiann-phone/server/signal'].SignalStore.noService(source) then return "UI_CALL_ERR_UNAVAILABLE" end
     end
     return nil, sources, nil
 end
@@ -697,8 +705,8 @@ function Calls.start(source, target, video)
     local number = session:getNumber()
     if not number then return "UI_CALL_ERR_NO_SIM" end
     if session.account.settings.flightMode then return "UI_CALL_ERR_FLIGHT" end
-    if BatteryStore and BatteryStore.isDead(source) then return "UI_CALL_ERR_NO_PHONE" end
-    if SignalStore and SignalStore.noService(source) then return "UI_CALL_ERR_NO_SIGNAL" end
+    if __tlua['tgiann-phone/server/battery'].BatteryStore and __tlua['tgiann-phone/server/battery'].BatteryStore.isDead(source) then return "UI_CALL_ERR_NO_PHONE" end
+    if __tlua['tgiann-phone/server/signal'].SignalStore and __tlua['tgiann-phone/server/signal'].SignalStore.noService(source) then return "UI_CALL_ERR_NO_SIGNAL" end
     if Calls.byNumber[number] then return "UI_CALL_ERR_IN_CALL" end
     target = target:gsub("%D", "")
     if not NumberUtility.isNumber(target) then return "UI_CALL_ERR_INVALID" end
@@ -711,8 +719,8 @@ function Calls.start(source, target, video)
         call.participants[target].endedAt = now()
         Calls.byNumber[target] = nil
         call:notifyMissed(call.participants[target])
-        if Voicemail.canStartOffline(call) then
-            Voicemail.start(call, target)
+        if __tlua['tgiann-phone/server/voicemail'].Voicemail.canStartOffline(call) then
+            __tlua['tgiann-phone/server/voicemail'].Voicemail.start(call, target)
             Editable.onCallStarted(call)
             TriggerEvent("tgiann-phone:hook:callStarted", call.id)
             return nil, call

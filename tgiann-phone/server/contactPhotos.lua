@@ -1,12 +1,14 @@
----Person photos. Every account shows its own profile picture to other phones unless
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/contactPhotos'] = __tlua_m; ---Person photos. Every account shows its own profile picture to other phones unless
 ---photo sharing is off; a custom picture saved on a contact wins on the phone that saved it.
+local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
+
 local NumberUtility = __tlua['tgiann-phone/server/utilty/number'].NumberUtility;
 
 local PROFILE_TTL = 300
 local VIEWER_TTL = 60
 local MAX_KEYS = 50
 
-ContactPhotos = {}
+local ContactPhotos = {} __tlua_m.ContactPhotos = ContactPhotos;
 
 ---@type table<string, { url: string|false, expires: number }> "n:<number>" / "m:<email>" -> shared photo
 local profiles = {}

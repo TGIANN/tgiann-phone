@@ -1,7 +1,7 @@
----Account bans. A banned profile is locked out of the app and hidden from feeds, search and lists.
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social/bans'] = __tlua_m; ---Account bans. A banned profile is locked out of the app and hidden from feeds, search and lists.
 local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
 
-SocialBans = {}
+local SocialBans = {} __tlua_m.SocialBans = SocialBans;
 
 local DAY = 86400000
 local REASON_MAX = 200

@@ -6,6 +6,7 @@
 -- This file: shared helpers, lb-phone events and state bags, phone/settings exports.
 -- Other files in this folder: flashlight, UI exports (notifications, apps, popups, contacts),
 -- calls and callbacks, and safe stubs for features tgiann-phone does not have.
+local ClientState = __tlua['tgiann-phone/client/main'].ClientState;
 
 -- LbPhoneCompat comes from shared.lua (app id map, digits); the client state lives on it too (see LbCompatClientState)
 LbPhoneCompat.lbSettingsJson = nil

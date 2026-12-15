@@ -1,4 +1,6 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/garage/callbacks'] = __tlua_m; ---Garage list, locate and meta callbacks.
+;
+
 local GarageData = __tlua['tgiann-phone/server/garage/data'].GarageData;
 local GarageMeta = __tlua['tgiann-phone/server/garage/meta'].GarageMeta;
 local GarageUtil = __tlua['tgiann-phone/server/garage/util'].GarageUtil;
@@ -30,7 +32,7 @@ lib.callback.register("tgiann-phone:garageList", function(source)
             enabled = valet.enabled == true and GarageData.backend().canTakeOut(),
             base = valet.basePrice,
             perKm = valet.perKm,
-            cooldownLeft = GarageValet.cooldownLeft(session.citizenid),
+            cooldownLeft = __tlua['tgiann-phone/server/garage/valet'].GarageValet.cooldownLeft(session.citizenid),
         },
         remote = { enabled = remote.enabled == true, range = remote.range, actions = remote.actions },
         share = GarageServer.shareInfo(),

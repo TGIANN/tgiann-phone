@@ -1,4 +1,6 @@
 local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/maps'] = __tlua_m; ---Maps: position/route stream, waypoint, area lookups, postals, pins and Find hooks.
+local ClientState = __tlua['tgiann-phone/client/main'].ClientState;
+
 local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 local PhoneBlipSprites = __tlua['tgiann-phone/shared/blipSprites'].PhoneBlipSprites;
 

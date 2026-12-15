@@ -1,3 +1,7 @@
+import { Sessions } from '../classes/session'
+import { ContactPhotos } from '../contactPhotos'
+import { MapsDevices } from '../mapsDevices'
+
 export local NumberUtility = {}
 
 local MAX_ATTEMPTS = 50

@@ -1,8 +1,11 @@
----Call recording through tgiann-voice-lib: captures the recorder's phone and
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/callRecording'] = __tlua_m; ---Call recording through tgiann-voice-lib: captures the recorder's phone and
 ---every other participant; the lib stores the file (config.storage of the lib),
 ---the url lands on the recorder's log row and the recording shows up in their
 ---Voice Recorder app. Everyone in the call is told (config.calls.recording.notifyOthers).
-CallRecording = {}
+local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
+;
+
+local CallRecording = {} __tlua_m.CallRecording = CallRecording;
 
 local function libReady()
     return config.calls.recording.active and IsResourceStarted("tgiann-voice-lib")
@@ -80,7 +83,7 @@ function CallRecording.stop(call)
         CreateThread(function()
             MySQL.update.await("UPDATE tgiann_phone_calls SET recording_url = ? WHERE call_id = ? AND number = ?", { url, callId, number })
             if not accountId then return end
-            local memo = VoiceMemos.insert(accountId, name, url, duration)
+            local memo = __tlua['tgiann-phone/server/voiceRecorder'].VoiceMemos.insert(accountId, name, url, duration)
             if memo then TriggerClientEvent("tgiann-phone:voiceMemoAdded", source, memo) end
         end)
     end)

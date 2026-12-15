@@ -1,5 +1,7 @@
 ---Settings > General > Transfer or Reset Phone: reset all settings, reset the home screen layout, or erase all content
 ---and settings (the account and its number stay, the phone runs setup again). Asks the passcode when there is one.
+local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
+
 local PhoneHealth = __tlua['tgiann-phone/server/health'].PhoneHealth;
 
 ---Settings an "all settings" reset keeps: who the player is, how the phone unlocks and its wallpapers.
