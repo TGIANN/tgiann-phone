@@ -694,4 +694,45 @@
 
 
 
+
+---What a report points at, added by the moderation core (withTargets).
+
+
+---A report with what it points at.
+
+
+
+
+
+
+---The account card of the moderation core: a profile summary with the admin's fields added.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+---What a moderation button answers.
+
+
+
+
+
+
+
 -- built from type.tlua by cfx-lua-ls

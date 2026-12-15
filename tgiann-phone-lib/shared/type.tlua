@@ -694,3 +694,44 @@ interface PhoneSocialAdminStats {
     premiumActive: number
     postsToday: number
 }
+
+---What a report points at, added by the moderation core (withTargets).
+type PhoneSocialAdminTarget = { kind: "post", post: SocialPost } | { kind: "profile", profile: SocialProfileSummary } | { kind: "message", body?: string, sender?: SocialProfileSummary }
+
+---A report with what it points at.
+interface PhoneSocialAdminReportItem extends SocialReport {
+    target?: PhoneSocialAdminTarget
+    subjectId?: number
+    ban?: SocialBan
+}
+
+---The account card of the moderation core: a profile summary with the admin's fields added.
+interface PhoneSocialAdminProfile extends SocialProfileSummary {
+    premiumUntil?: number
+    premiumAdmin?: boolean
+    premiumAuto?: boolean
+    premiumLifetime?: boolean
+    verifiedLifetime?: boolean
+    verifiedUntil?: number
+    verifiedAdmin?: boolean
+    badgeGovernment?: boolean
+    badgeBusiness?: boolean
+    postsCount?: number
+    followersCount?: number
+    createdAt?: number
+    accountId?: number
+    citizenid?: string
+    hasPassword?: boolean
+    email?: string
+    otherLogins?: number
+    ban?: SocialBan
+}
+
+---What a moderation button answers.
+interface PhoneSocialAdminResult {
+    ok?: boolean
+    errKey?: string
+    ids?: number[]
+    profileId?: number
+    password?: string|false
+}

@@ -26,7 +26,7 @@ local SEARCH_MAX = 30
 ---@class PhoneSocialAdminEntry
 ---@field def PhoneSocialAdminModule
 ---@field resource string
----@field api table
+---@field api PhoneSocialAdminApi
 
 ---@type table<string, PhoneSocialAdminEntry> app -> registered moderation
 local socials = {}
@@ -72,8 +72,10 @@ end
 ---@return string[] apps that registered a moderation module
 local function knownApps(apps)
     local list = {}
-    for _, app in ipairs(type(apps) == "table" and apps or {}) do
-        if socials[app] then list[#list + 1] = app end
+    if type(apps) ~= "table" then return list end
+    for i = 1, #apps do
+        local app = apps[i]
+        if type(app) == "string" and socials[app] then list[#list + 1] = app end
     end
     return list
 end
@@ -101,9 +103,9 @@ local function handleOf(profile)
     return "@" .. profile.handle
 end
 
----@return table api
 local function build(app, def)
     local function adminProfile(row)
+        -- the summary is the card's base: every field added below is optional
         local profile = SocialProfiles.toSummary(row)
         profile.premiumUntil = tonumber(row.premium_until)
         profile.premiumAdmin = SocialApp.bool(row.premium_admin)
@@ -246,7 +248,7 @@ local function build(app, def)
         return list
     end
 
-    ---@type table<string, fun(value: table, source: number): boolean, string?, table?>
+    ---@type table<string, fun(value: table, source: number): boolean, string?, PhoneSocialAdminResult?>
     local actions = {
         resolveReport = function(value, source)
             local status = REPORT_ACTIONS[value.action]
@@ -342,11 +344,13 @@ local function build(app, def)
         }
     end
 
-    return { adminProfile = adminProfile, profileRow = profileRow, profileResult = profileResult, withTargets = withTargets, actions = actions, stats = stats }
+    ---What the moderation of one app runs on.
+    ---@class PhoneSocialAdminApi
+    local api = { adminProfile = adminProfile, profileRow = profileRow, profileResult = profileResult, withTargets = withTargets, actions = actions, stats = stats }
+    return api
 end
 
 ---A report as the panel shows it: flat values only (the export and the latent event to the panel carry it).
----@param r table report with its target (withTargets)
 local function flatReport(app, r)
     local target = r.target
     local text, media, subject = "", nil, nil
@@ -387,7 +391,6 @@ local function flatReport(app, r)
 end
 
 ---An account as the panel shows it.
----@param p table adminProfile
 local function flatAccount(app, p)
     local ban = p.ban
     return {
@@ -415,6 +418,20 @@ local function flatAccount(app, p)
         otherLogins = p.otherLogins or 0,
     }
 end
+
+---A report row joined with its reporter's profile.
+
+
+
+
+
+
+
+
+
+
+
+
 
 ---Rows of the report list, newest first, of several apps at once.
 ---@param before any report id cursor

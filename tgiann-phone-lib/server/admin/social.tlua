@@ -17,7 +17,7 @@ import { SocialLogins } from '../social/logins'
 import { SocialPosts } from '../social/posts'
 import { SocialReports } from '../social/reports'
 
-local REPORT_ACTIONS = { dismiss = "dismissed", removePost = "removed", banAccount = "banned" }
+local REPORT_ACTIONS: table<string, "dismissed"|"removed"|"banned"> = { dismiss = "dismissed", removePost = "removed", banAccount = "banned" }
 local BAN_REASON_MAX = 200
 local PURGE_MAX = 200
 local PAGE = 20
@@ -26,7 +26,7 @@ local SEARCH_MAX = 30
 ---@class PhoneSocialAdminEntry
 ---@field def PhoneSocialAdminModule
 ---@field resource string
----@field api table
+---@field api PhoneSocialAdminApi
 
 ---@type table<string, PhoneSocialAdminEntry> app -> registered moderation
 local socials = {}
@@ -72,8 +72,10 @@ end
 ---@return string[] apps that registered a moderation module
 local function knownApps(apps: any)
     local list = {}
-    for _, app in ipairs(type(apps) == "table" and apps or {}) do
-        if socials[app] then list[#list + 1] = app end
+    if type(apps) ~= "table" then return list end
+    for i = 1, #apps do
+        local app: any = apps[i]
+        if type(app) == "string" and socials[app] then list[#list + 1] = app end
     end
     return list
 end
@@ -101,10 +103,10 @@ local function handleOf(profile): string
     return "@" .. profile.handle
 end
 
----@return table api
-local function build(app: string, def: PhoneSocialAdminModule)
-    local function adminProfile(row: SocialProfileRow): table
-        local profile: table = SocialProfiles.toSummary(row)
+local function build(app: string, def: PhoneSocialAdminModule): PhoneSocialAdminApi
+    local function adminProfile(row: SocialProfileRow): PhoneSocialAdminProfile
+        -- the summary is the card's base: every field added below is optional
+        local profile = SocialProfiles.toSummary(row) as PhoneSocialAdminProfile
         profile.premiumUntil = tonumber(row.premium_until)
         profile.premiumAdmin = SocialApp.bool(row.premium_admin)
         profile.premiumAuto = SocialApp.bool(row.premium_auto)
@@ -169,7 +171,7 @@ local function build(app: string, def: PhoneSocialAdminModule)
     SocialAutoModeration.register(app, { removePost = removePost, ban = ban })
 
     ---Adds what each report points at (the post, the account, the message) to the report items.
-    local function withTargets(items: SocialReport[]): table[]
+    local function withTargets(items: SocialReport[]): PhoneSocialAdminReportItem[]
         local postIds, profileIds, messageIds = {}, {}, {}
         for _, item in ipairs(items) do
             if item.kind == "post" then postIds[#postIds + 1] = item.targetId end
@@ -177,7 +179,7 @@ local function build(app: string, def: PhoneSocialAdminModule)
             if item.kind == "message" then messageIds[#messageIds + 1] = item.targetId end
         end
         local posts = SocialPosts.byIds(app, postIds, nil)
-        local messages = {}
+        local messages: table<number, { body?: string, senderId?: number }> = {}
         if #messageIds > 0 then
             local rows = MySQL.query.await(
                 [[
@@ -202,9 +204,9 @@ local function build(app: string, def: PhoneSocialAdminModule)
             end
         end
         local gone = SocialPosts.getRowsAny(app, goneIds)
-        local list = {}
+        local list: PhoneSocialAdminReportItem[] = {}
         for i, item in ipairs(items) do
-            local report: table = item
+            local report: PhoneSocialAdminReportItem = item
             local post = item.kind == "post" and posts[item.targetId]
             if post then
                 report.target = { kind = "post", post = post }
@@ -246,7 +248,7 @@ local function build(app: string, def: PhoneSocialAdminModule)
         return list
     end
 
-    ---@type table<string, fun(value: table, source: number): boolean, string?, table?>
+    ---@type table<string, fun(value: table, source: number): boolean, string?, PhoneSocialAdminResult?>
     local actions = {
         resolveReport = function(value, source)
             local status = REPORT_ACTIONS[value.action]
@@ -342,12 +344,14 @@ local function build(app: string, def: PhoneSocialAdminModule)
         }
     end
 
-    return { adminProfile = adminProfile, profileRow = profileRow, profileResult = profileResult, withTargets = withTargets, actions = actions, stats = stats }
+    ---What the moderation of one app runs on.
+    ---@class PhoneSocialAdminApi
+    local api = { adminProfile = adminProfile, profileRow = profileRow, profileResult = profileResult, withTargets = withTargets, actions = actions, stats = stats }
+    return api
 end
 
 ---A report as the panel shows it: flat values only (the export and the latent event to the panel carry it).
----@param r table report with its target (withTargets)
-local function flatReport(app: string, r): PhoneSocialAdminReport
+local function flatReport(app: string, r: PhoneSocialAdminReportItem): PhoneSocialAdminReport
     local target = r.target
     local text, media, subject = "", nil, nil
     if target and target.kind == "post" then
@@ -387,8 +391,7 @@ local function flatReport(app: string, r): PhoneSocialAdminReport
 end
 
 ---An account as the panel shows it.
----@param p table adminProfile
-local function flatAccount(app: string, p): PhoneSocialAdminAccount
+local function flatAccount(app: string, p: PhoneSocialAdminProfile): PhoneSocialAdminAccount
     local ban = p.ban
     return {
         app = app,
@@ -416,6 +419,20 @@ local function flatAccount(app: string, p): PhoneSocialAdminAccount
     }
 end
 
+---A report row joined with its reporter's profile.
+interface PhoneSocialReportJoinRow extends SocialProfileRow {
+    report_app: string
+    report_id: number
+    report_kind: SocialReportKind
+    target_id: number
+    reason: string
+    note?: string
+    report_status: "open"|"dismissed"|"removed"|"banned"
+    report_created_at: number
+    report_resolved_at?: number
+    report_resolved_by?: string
+}
+
 ---Rows of the report list, newest first, of several apps at once.
 ---@param before any report id cursor
 ---@return PhoneSocialAdminReport[] items
@@ -436,14 +453,14 @@ local function listReports(apps: string[], closed: boolean, before)
         params[#params + 1] = cursor
     end
     params[#params + 1] = PAGE + 1
-    local rows = MySQL.query.await(sql .. " ORDER BY r.id DESC LIMIT ?", params) or {}
+    local rows: PhoneSocialReportJoinRow[] = MySQL.query.await(sql .. " ORDER BY r.id DESC LIMIT ?", params) or {}
     local hasMore = #rows > PAGE
-    local byApp, order = {}, {}
+    local byApp: table<string, PhoneSocialAdminReportItem[]>, order: { app: string, item: PhoneSocialAdminReportItem }[] = {}, {}
     for i = 1, math.min(#rows, PAGE) do
         local row = rows[i]
         local status = row.report_status
         if closed and status ~= "removed" and status ~= "banned" then status = "dismissed" end
-        local item = {
+        local item: PhoneSocialAdminReportItem = {
             id = row.report_id,
             kind = row.report_kind,
             targetId = row.target_id,
@@ -624,7 +641,7 @@ exports("SocialAdminAction", function(app, name, value, source)
     if not entry or type(name) ~= "string" then return { ok = false, errKey = "UI_ADMIN_ERR_INVALID" } end
     value = type(value) == "table" and value or {}
     local action = entry.api.actions[name]
-    local ok, errKey, result
+    local ok: boolean?, errKey: string?, result: PhoneSocialAdminResult?
     if action then
         ok, errKey, result = action(value, source)
     elseif entry.def.actions and entry.def.actions[name] then
@@ -633,7 +650,7 @@ exports("SocialAdminAction", function(app, name, value, source)
         return { ok = false, errKey = "UI_ADMIN_ERR_INVALID" }
     end
     if not ok then return { ok = false, errKey = errKey or "UI_ADMIN_ERR_INVALID" } end
-    local out = type(result) == "table" and result or {}
+    local out: PhoneSocialAdminResult = type(result) == "table" and result or {}
     out.ok = true
     return out
 end)
