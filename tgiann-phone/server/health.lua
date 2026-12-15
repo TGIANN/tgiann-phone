@@ -1,6 +1,8 @@
----Health app: the tracker's minute uploads checked against the time that passed, kept per account per server day
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/health'] = __tlua_m; ---Health app: the tracker's minute uploads checked against the time that passed, kept per account per server day
 ---with hourly bins, the account's goals and its leaderboard visibility.
-PhoneHealth = {}
+local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
+
+local PhoneHealth = {} __tlua_m.PhoneHealth = PhoneHealth;
 
 local MAX_ELAPSED_S = 180
 ---Per second ceilings of a single upload.

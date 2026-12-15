@@ -2,8 +2,9 @@
 ---Radio: the props and pickup prompts of this script's own jammers (local objects within DRAW metres), and whether a
 ---live jammer of any of the two scripts covers the player (JammerClient.covered), checked once a second while any
 ---jammer exists.
+import { JammerShared } from '../shared/jammer'
 
-JammerClient = {}
+export local JammerClient = {}
 
 local DRAW = 120.0
 local CHECK_MS = 1000

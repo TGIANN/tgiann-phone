@@ -1,5 +1,9 @@
 ---Garage list, locate and meta callbacks.
-GarageServer = {}
+import { GarageData } from './data'
+import { GarageMeta } from './meta'
+import { GarageUtil } from './util'
+
+export local GarageServer = {}
 
 ---Sharing is tgiann-realparking's own feature: it is there only while the realparking backend runs.
 function GarageServer.shareInfo(): { enabled: boolean }

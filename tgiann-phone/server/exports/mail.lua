@@ -1,4 +1,6 @@
 ---Sends a mail from a script or an address. `to` can also be a phone number (goes to that phone's email).
+local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
+
 ---@return boolean ok, number|string mailIdOrError
 local function sendMail(data)
     if type(data) ~= "table" then return false, "UI_MAIL_ERR_FAILED" end

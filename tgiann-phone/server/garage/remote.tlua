@@ -1,4 +1,9 @@
 ---Garage remote key: lock, unlock, lights + horn, engine for a vehicle near the player.
+import { GarageServer } from './callbacks'
+import { GarageData } from './data'
+import { GarageKeys } from './keys'
+import { GarageUtil } from './util'
+
 local RATE_MS = 1500
 
 local ACTION_SETTING = { lock = "lock", unlock = "lock", lights = "lights", engine = "engine" }

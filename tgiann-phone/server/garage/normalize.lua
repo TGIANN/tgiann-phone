@@ -1,5 +1,8 @@
----Builds the PhoneVehicle shape every backend returns.
-GarageNormalize = {}
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/garage/normalize'] = __tlua_m; ---Builds the PhoneVehicle shape every backend returns.
+local GarageModels = __tlua['tgiann-phone/server/garage/models'].GarageModels;
+local GarageUtil = __tlua['tgiann-phone/server/garage/util'].GarageUtil;
+
+local GarageNormalize = {} __tlua_m.GarageNormalize = GarageNormalize;
 
 local function rgb(value)
     if type(value) ~= "table" then return nil end

@@ -1,5 +1,7 @@
 ---Contacts live in one of three stores: the inserted SIM (follow the number),
 ---the physical phone (item uid / character) or the phone account (email login).
+import { Accounts } from './classes/accounts'
+import { NumberUtility } from './utilty/number'
 
 local function getReadySession(source: number): PhoneSession?
     local session = Sessions.getReady(source)

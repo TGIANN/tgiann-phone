@@ -3,6 +3,8 @@
 ---metadata (phones are physical, tradable).
 ---Citizen mode (everything else): per character in tgiann_phone_citizen_devices —
 ---with usePhoneItem the item is then only an open requirement, not the data carrier.
+local Accounts = __tlua['tgiann-phone/server/classes/accounts'].Accounts;
+
 ---@class DeviceStore : OxClass
 DeviceStore = Class("DeviceStore")
 

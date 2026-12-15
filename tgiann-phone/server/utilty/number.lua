@@ -1,4 +1,4 @@
-NumberUtility = {}
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/utilty/number'] = __tlua_m; local NumberUtility = {} __tlua_m.NumberUtility = NumberUtility;
 
 local MAX_ATTEMPTS = 50
 local MAX_LENGTH = 15

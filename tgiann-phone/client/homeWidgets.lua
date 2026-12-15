@@ -1,4 +1,6 @@
 ---Home screen widget feed: game weather and clock pushed to the UI while the phone is open.
+local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
+
 HomeWidgets = {}
 
 local REFRESH_MS = 30000

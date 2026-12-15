@@ -1,5 +1,8 @@
----Maps: position/route stream, waypoint, area lookups, postals, pins and Find hooks.
-Maps = {}
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/maps'] = __tlua_m; ---Maps: position/route stream, waypoint, area lookups, postals, pins and Find hooks.
+local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
+local PhoneBlipSprites = __tlua['tgiann-phone/shared/blipSprites'].PhoneBlipSprites;
+
+local Maps = {} __tlua_m.Maps = Maps;
 
 local TRACK_INTERVAL = 500
 local ROUTE_EVERY = 2

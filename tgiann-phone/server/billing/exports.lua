@@ -1,4 +1,5 @@
 ---Billing exports for other scripts. Script calls skip the in-app permission checks: the caller decides.
+local BillingAuth = __tlua['tgiann-phone/server/billing/auth'].BillingAuth;
 
 ---@return string? citizenid
 ---@return string? name

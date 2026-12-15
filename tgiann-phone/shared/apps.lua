@@ -1,4 +1,4 @@
-PhoneApps = {}
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/shared/apps'] = __tlua_m; local PhoneApps = {} __tlua_m.PhoneApps = PhoneApps;
 
 PhoneApps.CORE = { phone = true, settings = true, appmarket = true, mail = true }
 

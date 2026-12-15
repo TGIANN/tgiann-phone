@@ -1,4 +1,6 @@
 ---Client-side phone lifecycle: open/close, the pocket peek and the server-resolved phone state.
+local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
+
 ---@class PhoneController : OxClass
 ---@field isOpen boolean fully open, the UI has focus
 ---@field peeking boolean lifted just enough for the TGI Pulse, no focus

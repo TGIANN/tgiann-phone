@@ -1,4 +1,5 @@
 ---SIM card system: numbers live on SIM items, phones only work with one inserted.
+import { NumberUtility } from './utilty/number'
 
 local function getReadySession(source: number): PhoneSession?
     if not config.simCard.active then return nil end

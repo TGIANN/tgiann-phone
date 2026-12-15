@@ -1,6 +1,11 @@
 ---tgiann-realparking backend (config.garage.useTgiannRealparking): vehicles, valet take-out and sharing
 ---all go through realparking exports.
-GarageRealparking = {}
+import { GarageLocations } from '../locations'
+import { GarageModels } from '../models'
+import { GarageNormalize } from '../normalize'
+import { GarageUtil } from '../util'
+
+export local GarageRealparking = {}
 
 local RES = "tgiann-realparking"
 

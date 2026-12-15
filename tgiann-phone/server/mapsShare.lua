@@ -1,4 +1,7 @@
 ---Find > People: location sharing between accounts, share requests, the live people loop and last known positions.
+local Accounts = __tlua['tgiann-phone/server/classes/accounts'].Accounts;
+local MapsServer = __tlua['tgiann-phone/server/maps'].MapsServer;
+
 MapsShare = {}
 
 local APP = "maps"

@@ -1,5 +1,7 @@
 ---Contacts live in one of three stores: the inserted SIM (follow the number),
 ---the physical phone (item uid / character) or the phone account (email login).
+local Accounts = __tlua['tgiann-phone/server/classes/accounts'].Accounts;
+local NumberUtility = __tlua['tgiann-phone/server/utilty/number'].NumberUtility;
 
 local function getReadySession(source)
     local session = Sessions.getReady(source)

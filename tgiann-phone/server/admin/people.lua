@@ -1,5 +1,7 @@
 ---People tab of the phone admin panel: database rows asked for one page at a time (AdminPanel.OnQuery / OnFetch),
 ---the buttons run through tgiann-phone:admin:people. Only the asking admin sees answers.
+local Accounts = __tlua['tgiann-phone/server/classes/accounts'].Accounts;
+local NumberUtility = __tlua['tgiann-phone/server/utilty/number'].NumberUtility;
 
 local LIMIT = 25
 

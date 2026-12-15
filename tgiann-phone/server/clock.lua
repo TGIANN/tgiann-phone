@@ -1,5 +1,6 @@
 ---Clock app: alarms, world clock cities, saved timers and the running timer / stopwatch of an account.
 ---One row per account, every section a JSON column the UI replaces as a whole.
+local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
 
 local MAX_LABEL = 40
 local MAX_LAPS = 200

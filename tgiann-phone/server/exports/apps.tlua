@@ -1,4 +1,6 @@
 ---Install state of every app on the player's phone (built-ins, registered custom apps and explicit choices).
+import { PhoneApps } from '../../shared/apps'
+
 local function getPhoneAppInstalls(source: number): table<string, boolean>
     local session = PhoneExports.sessionOf(source)
     if not session then return {} end

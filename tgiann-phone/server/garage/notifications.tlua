@@ -1,5 +1,9 @@
 ---Garage phone notifications.
-GarageNotify = {}
+import { GarageMeta } from './meta'
+import { GarageUtil } from './util'
+import { PhoneApps } from '../../shared/apps'
+
+export local GarageNotify = {}
 
 local APP = "garage"
 

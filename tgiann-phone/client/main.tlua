@@ -1,3 +1,6 @@
+import { UiUtility } from './utilty/ui'
+import { PhoneApps } from '../shared/apps'
+
 OnLanguageChange(function(lang)
     UiUtility.changeUiLang({
         lang = GetLang(),

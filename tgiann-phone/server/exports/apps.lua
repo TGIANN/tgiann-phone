@@ -1,4 +1,6 @@
 ---Install state of every app on the player's phone (built-ins, registered custom apps and explicit choices).
+local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
+
 local function getPhoneAppInstalls(source)
     local session = PhoneExports.sessionOf(source)
     if not session then return {} end

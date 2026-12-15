@@ -1,6 +1,8 @@
 ---A phone account: email + password identity that owns a phone number.
 ---`activeDevice` is a monotonic counter — every login from a new phone bumps it,
 ---which invalidates every phone item still carrying an older device value.
+local NumberUtility = __tlua['tgiann-phone/server/utilty/number'].NumberUtility;
+
 ---@class PhoneAccount : OxClass
 ---@field id number
 ---@field email string

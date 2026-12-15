@@ -1,4 +1,5 @@
 ---Billing inventory items: the printed invoice viewer and the POS terminal.
+local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 
 ---@type boolean
 

@@ -1,7 +1,7 @@
 ---Service exports of tgiann-phone-lib (camera, admin panel).
 PhoneLib = exports["tgiann-phone-lib"]
 
-UiUtility = {}
+export local UiUtility = {}
 
 ---Typing in a NUI text field: the keyboard belongs to the page, walking pauses.
 local typing = false

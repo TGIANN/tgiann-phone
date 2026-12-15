@@ -1,5 +1,7 @@
 ---Sends a persistent notification to a player's active phone account.
 ---Stored in the database and pushed live when the phone is open.
+local Accounts = __tlua['tgiann-phone/server/classes/accounts'].Accounts;
+
 ---@return number? id nil when the player has no ready phone session/account
 function AddPhoneNotification(src, data)
     local session = Sessions.get(src)

@@ -1,4 +1,8 @@
 ---Vehicles the player owns or has shared with them, as Garage shows them.
+local GarageServer = __tlua['tgiann-phone/server/garage/callbacks'].GarageServer;
+local GarageData = __tlua['tgiann-phone/server/garage/data'].GarageData;
+local GarageUtil = __tlua['tgiann-phone/server/garage/util'].GarageUtil;
+
 local function getPhoneVehicles(source)
     local session = PhoneExports.sessionOf(source)
     if not session then return {} end

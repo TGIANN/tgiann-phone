@@ -1,5 +1,7 @@
----Shared helpers of the Garage (garage) server files.
-GarageUtil = {}
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/garage/util'] = __tlua_m; ---Shared helpers of the Garage (garage) server files.
+local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
+
+local GarageUtil = {} __tlua_m.GarageUtil = GarageUtil;
 
 local APP = "garage"
 

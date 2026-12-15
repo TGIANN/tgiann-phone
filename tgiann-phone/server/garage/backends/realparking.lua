@@ -1,6 +1,11 @@
----tgiann-realparking backend (config.garage.useTgiannRealparking): vehicles, valet take-out and sharing
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/garage/backends/realparking'] = __tlua_m; ---tgiann-realparking backend (config.garage.useTgiannRealparking): vehicles, valet take-out and sharing
 ---all go through realparking exports.
-GarageRealparking = {}
+local GarageLocations = __tlua['tgiann-phone/server/garage/locations'].GarageLocations;
+local GarageModels = __tlua['tgiann-phone/server/garage/models'].GarageModels;
+local GarageNormalize = __tlua['tgiann-phone/server/garage/normalize'].GarageNormalize;
+local GarageUtil = __tlua['tgiann-phone/server/garage/util'].GarageUtil;
+
+local GarageRealparking = {} __tlua_m.GarageRealparking = GarageRealparking;
 
 local RES = "tgiann-realparking"
 

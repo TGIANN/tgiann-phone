@@ -1,4 +1,5 @@
 ---Live refreshes that come from outside the app: ownable membership changes and admin logo reviews.
+local BillingAuth = __tlua['tgiann-phone/server/billing/auth'].BillingAuth;
 
 ---Sends the Business tab data of one business to every loaded phone that manages it.
 ---@param notifyKey? string lang key sent as a notification to those managers, gets the business label

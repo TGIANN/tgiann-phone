@@ -1,5 +1,7 @@
 ---Find > Devices: phones bound to an account, their last seen position, Play Sound and Lost Mode.
 ---A device is the physical phone (item uid) in item metadata mode, the character otherwise (PhoneSession:getDeviceId).
+local MapsServer = __tlua['tgiann-phone/server/maps'].MapsServer;
+
 MapsDevices = {}
 
 local TRACK_SAVE_MS = 60 * 1000

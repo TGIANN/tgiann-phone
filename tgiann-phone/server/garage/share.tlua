@@ -1,4 +1,9 @@
 ---Garage car sharing through tgiann-realparking (not offered without it).
+import { GarageRealparking } from './backends/realparking'
+import { GarageServer } from './callbacks'
+import { GarageData } from './data'
+import { GarageNotify } from './notifications'
+
 local SHARE_ERRORS = {
     SHARE_DISABLED = "share_disabled",
     INVALID = "failed",

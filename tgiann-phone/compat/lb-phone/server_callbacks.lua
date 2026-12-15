@@ -2,6 +2,7 @@
 -- Uses the same network protocol as lb-phone so custom apps keep working unchanged:
 --   client -> server: "lb-phone:cb:<name>" (requestId, ...) answered with client event "lb-phone:cb:response" (requestId, ...)
 --   server -> client: "lb-phone:cb:<name>" (requestId, ...) answered with server event "lb-phone:cb:response" (requestId, ...)
+local LbServer = __tlua['tgiann-phone/compat/lb-phone/server'].LbServer;
 
 local CLIENT_TIMEOUT_MS = 15000
 local LATENT_OVER_BYTES = 64000

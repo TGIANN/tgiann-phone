@@ -1,3 +1,6 @@
+import { Accounts } from './classes/accounts'
+import { PhoneApps } from '../shared/apps'
+
 AppMarket = {}
 
 ---@type table<string, PhoneCustomAppCatalogEntry>

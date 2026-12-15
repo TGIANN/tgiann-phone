@@ -1,6 +1,8 @@
 ---Person to person money of the phone (bank app without tgiann-bank, money cards in Messages).
 ---tgiann-bank moves it between main accounts while it runs; otherwise the framework bank money is used and an
 ---offline receiver gets it when their phone next opens.
+local NumberUtility = __tlua['tgiann-phone/server/utilty/number'].NumberUtility;
+
 PhoneMoney = {}
 
 local BANK = "tgiann-bank"

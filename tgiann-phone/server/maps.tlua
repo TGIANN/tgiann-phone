@@ -1,5 +1,8 @@
 ---Maps (Maps): saved places, plus helpers shared by the sharing and device files.
-MapsServer = {}
+import { NumberUtility } from './utilty/number'
+import { PhoneApps } from '../shared/apps'
+
+export local MapsServer = {}
 
 local APP = "maps"
 local MAX_NAME = 40

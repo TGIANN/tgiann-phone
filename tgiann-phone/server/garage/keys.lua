@@ -1,5 +1,5 @@
----Key script bridge of Garage: who holds keys, handing keys over, door locks.
-GarageKeys = {}
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/garage/keys'] = __tlua_m; ---Key script bridge of Garage: who holds keys, handing keys over, door locks.
+local GarageKeys = {} __tlua_m.GarageKeys = GarageKeys;
 
 local QBX_GRANT_TTL = 30000
 

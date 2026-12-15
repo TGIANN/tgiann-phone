@@ -1,4 +1,6 @@
 ---Disputes: the receiver pauses an unpaid invoice, the issuer, a business manager or a resolver job settles it.
+local BillingAuth = __tlua['tgiann-phone/server/billing/auth'].BillingAuth;
+
 local RESOLUTIONS = { rejected = true, reduced = true, cancelled = true }
 local NOTE_MAX = 200
 local LIST_MAX = 50

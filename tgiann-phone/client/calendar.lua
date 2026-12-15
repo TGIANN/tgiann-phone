@@ -1,3 +1,5 @@
+local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
+
 RegisterNuiCallback("calendarBoot", function(_, cb)
     cb(lib.callback.await("tgiann-phone:calendarBoot", false))
 end)

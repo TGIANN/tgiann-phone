@@ -1,3 +1,5 @@
+local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
+
 PhoneExports = {}
 
 ---Opens the phone in the background (the usual open checks still apply).

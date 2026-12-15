@@ -1,5 +1,7 @@
----Vehicle model hash -> spawn name, label and brand from the framework's vehicle list.
-GarageModels = {}
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/garage/models'] = __tlua_m; ---Vehicle model hash -> spawn name, label and brand from the framework's vehicle list.
+local GarageUtil = __tlua['tgiann-phone/server/garage/util'].GarageUtil;
+
+local GarageModels = {} __tlua_m.GarageModels = GarageModels;
 
 ---@class GarageModelInfo
 ---@field model string spawn name

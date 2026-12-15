@@ -1,4 +1,5 @@
 ---Read-only billing data about the local player. Nothing here creates, pays or changes an invoice.
+local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
 
 local function hasUnpaidInvoices()
     if not PhoneApps.isEnabled("billing") then return false end

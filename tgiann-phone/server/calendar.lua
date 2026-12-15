@@ -1,3 +1,6 @@
+local Accounts = __tlua['tgiann-phone/server/classes/accounts'].Accounts;
+local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
+
 local MAX_TITLE = 80
 local MAX_DESCRIPTION = 1000
 local MAX_LOCATION = 80

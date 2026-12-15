@@ -1,4 +1,5 @@
 ---Billing app: NUI callbacks are thin proxies to the server, deltas are forwarded to the UI.
+import { UiUtility } from './utilty/ui'
 
 local CALLBACKS = {
     "billingData", "billingList", "billingInvoice", "billingSenders", "billingNearby",

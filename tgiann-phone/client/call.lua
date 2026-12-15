@@ -1,5 +1,7 @@
 ---Call bridge: server state pushes into the NUI and NUI actions to the server.
 ---Audio (who hears whom) is handled in client/voice.lua.
+local ClockRing = __tlua['tgiann-phone/client/clock'].ClockRing;
+local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 
 ---Last call state of this phone (keybinds act on it).
 local currentCall = nil

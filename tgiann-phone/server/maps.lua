@@ -1,5 +1,8 @@
----Maps (Maps): saved places, plus helpers shared by the sharing and device files.
-MapsServer = {}
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/maps'] = __tlua_m; ---Maps (Maps): saved places, plus helpers shared by the sharing and device files.
+local NumberUtility = __tlua['tgiann-phone/server/utilty/number'].NumberUtility;
+local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
+
+local MapsServer = {} __tlua_m.MapsServer = MapsServer;
 
 local APP = "maps"
 local MAX_NAME = 40

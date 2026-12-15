@@ -1,4 +1,5 @@
 ---Bank app: NUI bridge to the server callbacks, live deltas and the nearest-ATM waypoint.
+import { UiUtility } from './utilty/ui'
 
 local CALLBACKS = {
     "bankData", "bankHistory", "bankTransfer", "bankAsk", "bankNotification", "bankCreateAccount",

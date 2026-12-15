@@ -1,4 +1,7 @@
 ---Billing app NUI callbacks. The snapshot is sent once per session, deltas keep it fresh.
+local BillingAuth = __tlua['tgiann-phone/server/billing/auth'].BillingAuth;
+local BillingMoney = __tlua['tgiann-phone/server/billing/money'].BillingMoney;
+local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
 
 local function withSession(source, cb)
     if not PhoneApps.isEnabled("billing") then return { ok = false, error = "UI_BILLING_UNAVAILABLE" } end

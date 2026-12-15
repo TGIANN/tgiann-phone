@@ -1,5 +1,5 @@
----Who may issue invoices and in whose name: the player himself, a job, or an ownable business.
-BillingAuth = {}
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/billing/auth'] = __tlua_m; ---Who may issue invoices and in whose name: the player himself, a job, or an ownable business.
+local BillingAuth = {} __tlua_m.BillingAuth = BillingAuth;
 
 function BillingAuth.isJobAuthorized(job)
     return config.billing.jobs[job] == true

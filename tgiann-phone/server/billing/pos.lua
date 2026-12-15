@@ -1,5 +1,8 @@
 ---POS terminal: business staff pick a nearby player to charge, the customer confirms on a phone banner.
 ---The invoice is created unpaid first, so a declined or ignored request still leaves it on the customer's phone.
+local BillingAuth = __tlua['tgiann-phone/server/billing/auth'].BillingAuth;
+local BillingMoney = __tlua['tgiann-phone/server/billing/money'].BillingMoney;
+local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
 
 ---@class BillingPosRequest
 ---@field invoiceId number

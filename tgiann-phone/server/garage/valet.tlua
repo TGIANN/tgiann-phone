@@ -1,4 +1,9 @@
 ---Garage valet: rules, price quote, cooldown and refunds. The delivery itself lives in valetSpawn.lua.
+import { GarageServer } from './callbacks'
+import { GarageData } from './data'
+import { GarageLocations } from './locations'
+import { GarageUtil } from './util'
+
 GarageValet = {}
 
 local BANK = "tgiann-bank"

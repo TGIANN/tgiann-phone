@@ -1,9 +1,10 @@
----Jammers on the client while tgiann-voice does not run (shared/jammer.lua). The same file in TGIANN Phone and TGIANN
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/jammer'] = __tlua_m; ---Jammers on the client while tgiann-voice does not run (shared/jammer.lua). The same file in TGIANN Phone and TGIANN
 ---Radio: the props and pickup prompts of this script's own jammers (local objects within DRAW metres), and whether a
 ---live jammer of any of the two scripts covers the player (JammerClient.covered), checked once a second while any
 ---jammer exists.
+local JammerShared = __tlua['tgiann-phone/shared/jammer'].JammerShared;
 
-JammerClient = {}
+local JammerClient = {} __tlua_m.JammerClient = JammerClient;
 
 local DRAW = 120.0
 local CHECK_MS = 1000

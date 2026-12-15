@@ -1,4 +1,5 @@
 ---Billing app: NUI callbacks are thin proxies to the server, deltas are forwarded to the UI.
+local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 
 local CALLBACKS = {
     "billingData", "billingList", "billingInvoice", "billingSenders", "billingNearby",

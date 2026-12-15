@@ -1,6 +1,11 @@
----Framework vehicle tables: qbx / qb player_vehicles, esx owned_vehicles (+ esx_garage columns),
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/garage/backends/framework'] = __tlua_m; ---Framework vehicle tables: qbx / qb player_vehicles, esx owned_vehicles (+ esx_garage columns),
 ---with jg-advancedgarages columns taking over when that garage runs.
-GarageFramework = {}
+local GarageLocations = __tlua['tgiann-phone/server/garage/locations'].GarageLocations;
+local GarageModels = __tlua['tgiann-phone/server/garage/models'].GarageModels;
+local GarageNormalize = __tlua['tgiann-phone/server/garage/normalize'].GarageNormalize;
+local GarageUtil = __tlua['tgiann-phone/server/garage/util'].GarageUtil;
+
+local GarageFramework = {} __tlua_m.GarageFramework = GarageFramework;
 
 local JG = "jg-advancedgarages"
 

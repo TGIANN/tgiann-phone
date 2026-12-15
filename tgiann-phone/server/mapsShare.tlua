@@ -1,4 +1,7 @@
 ---Find > People: location sharing between accounts, share requests, the live people loop and last known positions.
+import { Accounts } from './classes/accounts'
+import { MapsServer } from './maps'
+
 MapsShare = {}
 
 local APP = "maps"

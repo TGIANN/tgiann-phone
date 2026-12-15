@@ -1,4 +1,5 @@
 ---NUI callbacks of the call system + recents/blocked lists.
+local NumberUtility = __tlua['tgiann-phone/server/utilty/number'].NumberUtility;
 
 local RECENTS_PAGE = 30
 

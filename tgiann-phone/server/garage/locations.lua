@@ -1,5 +1,7 @@
----Garage and impound locations of the running garage script, normalised to { key, label, x, y, impound }.
-GarageLocations = {}
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/garage/locations'] = __tlua_m; ---Garage and impound locations of the running garage script, normalised to { key, label, x, y, impound }.
+local GarageUtil = __tlua['tgiann-phone/server/garage/util'].GarageUtil;
+
+local GarageLocations = {} __tlua_m.GarageLocations = GarageLocations;
 
 local REALPARKING = "tgiann-realparking"
 local CACHE_MS = 60000

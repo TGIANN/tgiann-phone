@@ -1,5 +1,6 @@
 ---Money cards in Messages: send money that lands at once, or ask for money that the other side pays with one tap.
 ---Cards are written by the server only (trusted attachments); their state lives in the card itself.
+local NumberUtility = __tlua['tgiann-phone/server/utilty/number'].NumberUtility;
 
 ---@type table<number, true> requests being answered right now (double taps)
 local answering = {}

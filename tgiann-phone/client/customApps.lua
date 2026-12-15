@@ -1,3 +1,6 @@
+local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
+local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
+
 CustomApps = {}
 
 local MAX_ID_LENGTH = 40

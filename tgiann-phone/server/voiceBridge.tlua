@@ -5,7 +5,7 @@
 local VOICE = "tgiann-voice"
 local TOWERS, ZONES = "signalTowers", "signalZones"
 
-PhoneVoice = {}
+export local PhoneVoice = {}
 
 function PhoneVoice.running(): boolean
     return GetResourceState(VOICE) == "started"

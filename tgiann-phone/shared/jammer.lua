@@ -1,13 +1,13 @@
----Signal jammers of TGIANN Phone and TGIANN Radio while tgiann-voice does not run (it brings its own jammers then).
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/shared/jammer'] = __tlua_m; ---Signal jammers of TGIANN Phone and TGIANN Radio while tgiann-voice does not run (it brings its own jammers then).
 ---shared/jammer.lua, server/jammer.lua and client/jammer.lua are the same files in both scripts. Every jammer is one
 ---GlobalState key "tgiann-jammer:<resource>:<id>": the script that placed it draws its prop and serves its pickup,
 ---both scripts cut their own kind (calls / radio) inside every jammer whose script runs. Settings: config.jammer
 ---{ active, radius, duration (minutes, 0 = until picked up), perPlayer }.
 
-JammerShared = {
+local JammerShared = {
     ITEM = "jammer",
     MODEL = "ch_prop_ch_mobile_jammer_01x",
-}
+} __tlua_m.JammerShared = JammerShared;
 
 local VOICE = "tgiann-voice"
 local REACH, FEET, STEP = 2.0, 1.0, 1.0

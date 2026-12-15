@@ -1,4 +1,9 @@
 ---Garage remote key: lock, unlock, lights + horn, engine for a vehicle near the player.
+local GarageServer = __tlua['tgiann-phone/server/garage/callbacks'].GarageServer;
+local GarageData = __tlua['tgiann-phone/server/garage/data'].GarageData;
+local GarageKeys = __tlua['tgiann-phone/server/garage/keys'].GarageKeys;
+local GarageUtil = __tlua['tgiann-phone/server/garage/util'].GarageUtil;
+
 local RATE_MS = 1500
 
 local ACTION_SETTING = { lock = "lock", unlock = "lock", lights = "lights", engine = "engine" }

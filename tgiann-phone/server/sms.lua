@@ -1,5 +1,6 @@
 ---The phone's native Messages app: a Messenger instance addressed by phone
 ---numbers. Live messages reach every open phone answering to the number.
+local NumberUtility = __tlua['tgiann-phone/server/utilty/number'].NumberUtility;
 
 ---@return string? number
 local function numberOf(source)

@@ -1,4 +1,4 @@
-NumberUtility = {}
+export local NumberUtility = {}
 
 local MAX_ATTEMPTS = 50
 local MAX_LENGTH = 15

@@ -1,4 +1,7 @@
 ---A player's live phone session: which account/device their open phone runs on.
+local Accounts = __tlua['tgiann-phone/server/classes/accounts'].Accounts;
+local NumberUtility = __tlua['tgiann-phone/server/utilty/number'].NumberUtility;
+
 ---@class PhoneSession : OxClass
 ---@field source number
 ---@field xPlayer table

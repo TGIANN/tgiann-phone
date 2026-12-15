@@ -1,3 +1,5 @@
+local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
+
 local HEADING_PER_PX, PITCH_PER_PX = 0.15, 0.15
 local MIN_PITCH, MAX_PITCH = -65.0, 45.0
 

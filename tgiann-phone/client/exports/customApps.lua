@@ -1,3 +1,5 @@
+local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
+
 ---@param resource? string resource that owns the app (removed when it stops)
 ---@return boolean ok, string? err
 local function addPhoneApp(app, resource)

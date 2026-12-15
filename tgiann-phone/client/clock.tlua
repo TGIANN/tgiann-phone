@@ -1,6 +1,8 @@
 ---Clock app bridge: the account's clock pushed into the NUI, saves to the server, and a ringing
 ---alarm or finished timer lifting the pocketed phone like an incoming call.
-ClockRing = { active = false }
+import { UiUtility } from './utilty/ui'
+
+export local ClockRing = { active = false }
 
 RegisterNetEvent("tgiann-phone:clockState")
 AddEventHandler("tgiann-phone:clockState", function(state)

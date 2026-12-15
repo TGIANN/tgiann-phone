@@ -1,3 +1,6 @@
+local Accounts = __tlua['tgiann-phone/server/classes/accounts'].Accounts;
+local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
+
 AppMarket = {}
 
 ---@type table<string, PhoneCustomAppCatalogEntry>

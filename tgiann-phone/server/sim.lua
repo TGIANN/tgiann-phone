@@ -1,4 +1,5 @@
 ---SIM card system: numbers live on SIM items, phones only work with one inserted.
+local NumberUtility = __tlua['tgiann-phone/server/utilty/number'].NumberUtility;
 
 local function getReadySession(source)
     if not config.simCard.active then return nil end

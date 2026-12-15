@@ -1,6 +1,8 @@
----Clock app bridge: the account's clock pushed into the NUI, saves to the server, and a ringing
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/clock'] = __tlua_m; ---Clock app bridge: the account's clock pushed into the NUI, saves to the server, and a ringing
 ---alarm or finished timer lifting the pocketed phone like an incoming call.
-ClockRing = { active = false }
+local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
+
+local ClockRing = { active = false } __tlua_m.ClockRing = ClockRing;
 
 RegisterNetEvent("tgiann-phone:clockState")
 AddEventHandler("tgiann-phone:clockState", function(state)

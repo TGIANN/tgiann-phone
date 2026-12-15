@@ -1,5 +1,6 @@
 ---Shared NUI callbacks of every messaging app of this phone: the UI sends `app` and the matching
 ---tgiann-phone-lib Messenger handles the request with the app's own hooks.
+local PhoneMessengers = __tlua['tgiann-phone/server/phoneLib'].PhoneMessengers;
 
 ---@return table? api
 local function messengerOf(data)

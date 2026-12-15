@@ -2,6 +2,9 @@
 ---config.signal.active turns it on. Towers and dead zones are admin lib records (shared/admin/signal.lua) that reach
 ---every player as snapshot + deltas; the map editor in the panel writes them through the callback below, which
 ---checks the admin, clamps every value and commits one record per edit.
+local JammerServer = __tlua['tgiann-phone/server/jammer'].JammerServer;
+local PhoneVoice = __tlua['tgiann-phone/server/voiceBridge'].PhoneVoice;
+local JammerShared = __tlua['tgiann-phone/shared/jammer'].JammerShared;
 
 local TOWERS, ZONES = "signalTowers", "signalZones"
 local LABEL_MAX = 40

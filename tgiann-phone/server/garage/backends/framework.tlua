@@ -1,6 +1,11 @@
 ---Framework vehicle tables: qbx / qb player_vehicles, esx owned_vehicles (+ esx_garage columns),
 ---with jg-advancedgarages columns taking over when that garage runs.
-GarageFramework = {}
+import { GarageLocations } from '../locations'
+import { GarageModels } from '../models'
+import { GarageNormalize } from '../normalize'
+import { GarageUtil } from '../util'
+
+export local GarageFramework = {}
 
 local JG = "jg-advancedgarages"
 

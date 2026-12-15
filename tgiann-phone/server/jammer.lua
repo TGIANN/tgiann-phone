@@ -1,9 +1,10 @@
----Jammers placed from the `jammer` item while tgiann-voice does not run (shared/jammer.lua). The same file in TGIANN
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/jammer'] = __tlua_m; ---Jammers placed from the `jammer` item while tgiann-voice does not run (shared/jammer.lua). The same file in TGIANN
 ---Phone and TGIANN Radio: the framework keeps the last registration of an item, so whichever script registered last
 ---places it; the other one registers again when that script or tgiann-voice stops. Jammers stay in GlobalState
 ---across a restart of their script and are adopted again at its start.
+local JammerShared = __tlua['tgiann-phone/shared/jammer'].JammerShared;
 
-JammerServer = {}
+local JammerServer = {} __tlua_m.JammerServer = JammerServer;
 
 local SIBLINGS = { ["tgiann-phone"] = true, ["tgiann-radio-v2"] = true, ["tgiann-voice"] = true }
 local PLACE_EVENT = ("%s:jammerPlace"):format(cache.resource)

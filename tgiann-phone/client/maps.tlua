@@ -1,5 +1,8 @@
 ---Maps: position/route stream, waypoint, area lookups, postals, pins and Find hooks.
-Maps = {}
+import { UiUtility } from './utilty/ui'
+import { PhoneBlipSprites } from '../shared/blipSprites'
+
+export local Maps = {}
 
 local TRACK_INTERVAL = 500
 local ROUTE_EVERY = 2

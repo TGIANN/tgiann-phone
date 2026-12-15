@@ -1,3 +1,5 @@
+local Maps = __tlua['tgiann-phone/client/maps'].Maps;
+
 ---@param id string|number unique pin id (per resource)
 ---@param resource? string resource that owns the pin (removed when it stops)
 ---@return boolean ok, string? err

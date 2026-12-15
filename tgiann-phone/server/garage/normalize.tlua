@@ -1,5 +1,8 @@
 ---Builds the PhoneVehicle shape every backend returns.
-GarageNormalize = {}
+import { GarageModels } from './models'
+import { GarageUtil } from './util'
+
+export local GarageNormalize = {}
 
 local function rgb(value: any): number[]?
     if type(value) ~= "table" then return nil end

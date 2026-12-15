@@ -1,4 +1,7 @@
 ---Overdue sweep: applies the overdue rule once to every unpaid invoice or installment part past its due date.
+local BillingMoney = __tlua['tgiann-phone/server/billing/money'].BillingMoney;
+local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
+
 BillingCollection = {}
 
 local BATCH = 100

@@ -1,4 +1,5 @@
 ---TDrop client bridge: nearby candidate scan + NUI callbacks.
+local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 
 ---Server ids of players close enough to receive an TDrop.
 local function getNearbyCandidates()

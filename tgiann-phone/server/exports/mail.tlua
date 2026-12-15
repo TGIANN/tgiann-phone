@@ -1,4 +1,6 @@
 ---Sends a mail from a script or an address. `to` can also be a phone number (goes to that phone's email).
+import { PhoneApps } from '../../shared/apps'
+
 ---@return boolean ok, number|string mailIdOrError
 local function sendMail(data: PhoneMailInput)
     if type(data) ~= "table" then return false, "UI_MAIL_ERR_FAILED" end

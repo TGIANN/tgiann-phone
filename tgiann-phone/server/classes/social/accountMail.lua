@@ -1,6 +1,9 @@
----tgiann-phone Mail as the mailer of the shared social account flow (tgiann-phone-lib server/social/authFlow.lua):
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/classes/social/accountMail'] = __tlua_m; ---tgiann-phone Mail as the mailer of the shared social account flow (tgiann-phone-lib server/social/authFlow.lua):
 ---addresses, mailbox checks and the code / notice mails in this phone's language.
-SocialAccountMail = {}
+local Accounts = __tlua['tgiann-phone/server/classes/accounts'].Accounts;
+local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
+
+local SocialAccountMail = {} __tlua_m.SocialAccountMail = SocialAccountMail;
 
 local function send(from, to, subject, message, actions)
     local ok = MailService.send({ to = to, from = from, subject = subject, message = message, actions = actions })

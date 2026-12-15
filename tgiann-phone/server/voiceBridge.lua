@@ -1,11 +1,11 @@
----TGIANN Voice support. While tgiann-voice runs it measures the cell signal for calls from this phone's towers, dead
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/voiceBridge'] = __tlua_m; ---TGIANN Voice support. While tgiann-voice runs it measures the cell signal for calls from this phone's towers, dead
 ---zones and signal settings (pushed here, again on every panel edit and whenever tgiann-voice starts), its jammers
 ---included; SignalStore reads the bars from it. The phone keeps its own call effect and routing.
 
 local VOICE = "tgiann-voice"
 local TOWERS, ZONES = "signalTowers", "signalZones"
 
-PhoneVoice = {}
+local PhoneVoice = {} __tlua_m.PhoneVoice = PhoneVoice;
 
 function PhoneVoice.running()
     return GetResourceState(VOICE) == "started"

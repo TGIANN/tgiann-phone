@@ -1,4 +1,6 @@
 ---Home screen widget feed: game weather and clock pushed to the UI while the phone is open.
+import { UiUtility } from './utilty/ui'
+
 HomeWidgets = {}
 
 local REFRESH_MS = 30000

@@ -1,5 +1,7 @@
 ---Garage and impound locations of the running garage script, normalised to { key, label, x, y, impound }.
-GarageLocations = {}
+import { GarageUtil } from './util'
+
+export local GarageLocations = {}
 
 local REALPARKING = "tgiann-realparking"
 local CACHE_MS = 60000

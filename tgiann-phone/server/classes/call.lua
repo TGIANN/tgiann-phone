@@ -3,6 +3,8 @@
 ---natives): every state change rebuilds who hears whom. Fixed lines
 ---(config.calls.fixedLines) ring every online phone of a job, the first
 ---one to answer takes the call.
+local NumberUtility = __tlua['tgiann-phone/server/utilty/number'].NumberUtility;
+
 ---@class PhoneCall : OxClass
 ---@field id number
 ---@field status PhoneCallStatus

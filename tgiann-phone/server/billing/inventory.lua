@@ -1,5 +1,7 @@
 ---Billing item picker: the player's inventory with labels, images and tgiann-food-jobs packet contents.
 ---Labels and images come from tgiann-lib (tgiLib.itemName, shared/items.lua), so every inventory works the same.
+local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
+
 BillingInventory = {}
 
 local function menuPrice(cache, jobKey, name)

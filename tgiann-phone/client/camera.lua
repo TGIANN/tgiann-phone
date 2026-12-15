@@ -1,3 +1,5 @@
+local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
+
 local ANCHOR_CHECK_MS = 200
 
 ---The selfie / back lens camera runs in tgiann-phone-lib. This mirrors its state for the phone's animations

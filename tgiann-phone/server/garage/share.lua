@@ -1,4 +1,9 @@
 ---Garage car sharing through tgiann-realparking (not offered without it).
+local GarageRealparking = __tlua['tgiann-phone/server/garage/backends/realparking'].GarageRealparking;
+local GarageServer = __tlua['tgiann-phone/server/garage/callbacks'].GarageServer;
+local GarageData = __tlua['tgiann-phone/server/garage/data'].GarageData;
+local GarageNotify = __tlua['tgiann-phone/server/garage/notifications'].GarageNotify;
+
 local SHARE_ERRORS = {
     SHARE_DISABLED = "share_disabled",
     INVALID = "failed",

@@ -1,3 +1,6 @@
+local Accounts = __tlua['tgiann-phone/server/classes/accounts'].Accounts;
+local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
+
 local PAGE_SIZE = 30
 local MAX_SUBJECT = 100
 local MAX_ADDRESS = 80

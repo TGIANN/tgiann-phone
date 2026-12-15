@@ -10,7 +10,7 @@ Export("LbCompatActive", function()
     return LbPhoneCompat.active
 end)
 
-LbServer = {}
+export local LbServer = {}
 
 ---@type table<string, boolean> every export name registered on "lb-phone"
 LbServer.registered = {}

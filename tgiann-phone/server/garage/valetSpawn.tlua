@@ -1,4 +1,12 @@
 ---Garage valet delivery: charge, spawn point from the client, server-side spawn, garage state, refund on failure.
+import { GarageServer } from './callbacks'
+import { GarageData } from './data'
+import { GarageKeys } from './keys'
+import { GarageModels } from './models'
+import { GarageNormalize } from './normalize'
+import { GarageNotify } from './notifications'
+import { GarageUtil } from './util'
+
 local SPAWN_POINT_TIMEOUT = 10000
 local SPAWN_WAIT = 5000
 local SPAWN_TOLERANCE = 40.0

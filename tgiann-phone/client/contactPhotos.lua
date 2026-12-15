@@ -1,3 +1,5 @@
+local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
+
 RegisterNuiCallback("profilePhotos", function(data, cb)
     cb(lib.callback.await("tgiann-phone:profilePhotos", false, data))
 end)

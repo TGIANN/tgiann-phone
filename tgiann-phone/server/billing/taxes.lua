@@ -1,4 +1,6 @@
 ---City taxes: every active tax bills each phone owner once per period, multiplied by what he owns.
+local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
+
 config.billing.city = config.billing.city or { label = "City Hall", officials = {}, taxes = {} }
 
 BillingTaxes = {}

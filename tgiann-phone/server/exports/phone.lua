@@ -1,3 +1,5 @@
+local Accounts = __tlua['tgiann-phone/server/classes/accounts'].Accounts;
+
 PhoneExports = {}
 
 function PhoneExports.digits(number)

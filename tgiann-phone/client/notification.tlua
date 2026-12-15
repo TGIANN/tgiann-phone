@@ -1,6 +1,8 @@
 ---Client-side notification: TRANSIENT only (not saved to the account).
 ---For persistent notifications use the SERVER exports AddNotification /
 ---AddNotificationToNumber — they store to the database and survive restarts.
+import { UiUtility } from './utilty/ui'
+
 function AddPhoneNotification(data: PhoneNotificationData)
     -- Pocketed phone: lift it for the pulse banner first, so the UI is there to show it
     if not Phone.isOpen then

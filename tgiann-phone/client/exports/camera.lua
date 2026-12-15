@@ -1,3 +1,5 @@
+local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
+
 ---@return boolean open the phone camera is in use
 local function isPhoneCameraOpen()
     return PhoneCamera.active == true

@@ -1,7 +1,16 @@
 ---Garage data adapter: picks the backend at call time and returns normalised vehicles.
 ---Backends: tgiann-realparking when it is started, else ai-vehicles on ai-core, else the framework tables
 ---(qbx / qb / esx, jg columns).
-GarageData = {}
+import { GarageAiCore } from './backends/aicore'
+import { GarageFramework } from './backends/framework'
+import { GarageRealparking } from './backends/realparking'
+import { GarageLocations } from './locations'
+import { GarageMeta } from './meta'
+import { GarageModels } from './models'
+import { GarageNormalize } from './normalize'
+import { GarageUtil } from './util'
+
+export local GarageData = {}
 
 function GarageData.backendName(): "realparking"|"aicore"|"framework"
     if GarageRealparking.active() then return "realparking" end

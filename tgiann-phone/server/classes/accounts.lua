@@ -1,9 +1,11 @@
----Account repository: loads/creates PhoneAccount objects and keeps a cache so
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/classes/accounts'] = __tlua_m; ---Account repository: loads/creates PhoneAccount objects and keeps a cache so
 ---every system works with the same live instance per account.
-Accounts = {
+local NumberUtility = __tlua['tgiann-phone/server/utilty/number'].NumberUtility;
+
+local Accounts = {
     ---@type table<number, PhoneAccount>
     byId = {},
-}
+} __tlua_m.Accounts = Accounts;
 
 local function fromRow(row)
     if not row then return nil end

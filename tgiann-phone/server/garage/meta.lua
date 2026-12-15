@@ -1,5 +1,7 @@
----Phone-side nickname and favourite of a character's vehicles.
-GarageMeta = {}
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/garage/meta'] = __tlua_m; ---Phone-side nickname and favourite of a character's vehicles.
+local GarageUtil = __tlua['tgiann-phone/server/garage/util'].GarageUtil;
+
+local GarageMeta = {} __tlua_m.GarageMeta = GarageMeta;
 
 local MAX_NICKNAME = 30
 

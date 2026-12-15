@@ -1,3 +1,5 @@
+local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
+
 RegisterNuiCallback("mailBoot", function(_, cb)
     cb(lib.callback.await("tgiann-phone:mailBoot", false))
 end)

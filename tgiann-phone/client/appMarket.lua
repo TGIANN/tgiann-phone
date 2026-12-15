@@ -1,3 +1,6 @@
+local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
+local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
+
 AppMarket = {}
 
 ---Explicit install choices of the phone in use; ids missing here follow the default rule.

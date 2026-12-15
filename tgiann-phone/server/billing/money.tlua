@@ -1,5 +1,5 @@
 ---Invoice money: tgiann-bank accounts while the bank runs, framework money otherwise.
-BillingMoney = {}
+export local BillingMoney = {}
 
 local BANK = "tgiann-bank"
 

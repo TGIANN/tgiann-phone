@@ -1,4 +1,5 @@
 ---Read-only billing data about the local player. Nothing here creates, pays or changes an invoice.
+import { PhoneApps } from '../../shared/apps'
 
 local function hasUnpaidInvoices(): boolean
     if not PhoneApps.isEnabled("billing") then return false end

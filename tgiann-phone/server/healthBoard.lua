@@ -1,5 +1,7 @@
 ---Health leaderboards: today, the last 7 days or all time, by steps, Move (kcal) or distance on foot. Accounts that
 ---hid themselves are left out; names and photos come from the phone profile. Boards are cached for a minute.
+local PhoneHealth = __tlua['tgiann-phone/server/health'].PhoneHealth;
+local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
 
 local CACHE_MS = 60 * 1000
 local RANGES = { day = true, week = true, all = true }

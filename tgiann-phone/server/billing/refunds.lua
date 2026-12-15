@@ -1,4 +1,7 @@
 ---Refunds: money of a paid invoice sent back to the receiver, in full or in parts.
+local BillingAuth = __tlua['tgiann-phone/server/billing/auth'].BillingAuth;
+local BillingMoney = __tlua['tgiann-phone/server/billing/money'].BillingMoney;
+
 BillingRefunds = {}
 
 function BillingStore.addRefund(id, amount, actor, reason)

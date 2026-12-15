@@ -1,4 +1,8 @@
 ---Vehicles the player owns or has shared with them, as Garage shows them.
+import { GarageServer } from './callbacks'
+import { GarageData } from './data'
+import { GarageUtil } from './util'
+
 local function getPhoneVehicles(source: number): PhoneVehicle[]
     local session = PhoneExports.sessionOf(source)
     if not session then return {} end

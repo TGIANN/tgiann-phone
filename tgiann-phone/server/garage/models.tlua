@@ -1,5 +1,7 @@
 ---Vehicle model hash -> spawn name, label and brand from the framework's vehicle list.
-GarageModels = {}
+import { GarageUtil } from './util'
+
+export local GarageModels = {}
 
 ---@class GarageModelInfo
 ---@field model string spawn name

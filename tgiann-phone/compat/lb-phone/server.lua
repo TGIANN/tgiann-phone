@@ -1,4 +1,4 @@
--- lb-phone compatibility (server): lets scripts written for lb-phone run on this phone.
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/compat/lb-phone/server'] = __tlua_m; -- lb-phone compatibility (server): lets scripts written for lb-phone run on this phone.
 -- Every exports["lb-phone"]:X(...) call lands here and is translated to this phone's systems.
 -- Files: server.lua (helpers, checks, state bags), server_callbacks.lua (RegisterCallback & co),
 -- server_apps.lua (phone, notifications, contacts, messages, mail), server_calls.lua (calls),
@@ -10,7 +10,7 @@ Export("LbCompatActive", function()
     return LbPhoneCompat.active
 end)
 
-LbServer = {}
+local LbServer = {} __tlua_m.LbServer = LbServer;
 
 ---@type table<string, boolean> every export name registered on "lb-phone"
 LbServer.registered = {}

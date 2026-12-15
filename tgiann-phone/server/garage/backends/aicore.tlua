@@ -1,6 +1,11 @@
 ---ai-core backend: owned vehicles of ai-vehicles, garages and impounds of ai-garages. The valet spawns through
 ---ai-vehicles, which applies the stored look and fuel, gives the keys and marks the vehicle out.
-GarageAiCore = {}
+import { GarageLocations } from '../locations'
+import { GarageModels } from '../models'
+import { GarageNormalize } from '../normalize'
+import { GarageUtil } from '../util'
+
+export local GarageAiCore = {}
 
 local VEHICLES = "ai-vehicles"
 local SPAWN_TIMEOUT = 10000

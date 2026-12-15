@@ -1,5 +1,8 @@
 ---Invoice lifecycle: create, accept, decline, pay, cancel. Every change is pushed to the phones
 ---involved as a delta and announced with a phone notification.
+local BillingAuth = __tlua['tgiann-phone/server/billing/auth'].BillingAuth;
+local BillingMoney = __tlua['tgiann-phone/server/billing/money'].BillingMoney;
+
 BillingService = {}
 
 ---@type table<number, boolean> sources that loaded the billing snapshot

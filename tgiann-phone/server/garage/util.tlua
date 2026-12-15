@@ -1,5 +1,7 @@
 ---Shared helpers of the Garage (garage) server files.
-GarageUtil = {}
+import { PhoneApps } from '../../shared/apps'
+
+export local GarageUtil = {}
 
 local APP = "garage"
 

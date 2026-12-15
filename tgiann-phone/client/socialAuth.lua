@@ -1,4 +1,5 @@
 ---Social app accounts by e-mail (sign up code, password reset, e-mail change): NUI callbacks proxy to the server.
+local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 
 local CALLBACKS = {
     "socialMailAccounts", "socialMailContinue", "socialEmailOptions", "socialSignupStart", "socialSignupVerify", "socialCodeResend",

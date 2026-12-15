@@ -1,7 +1,7 @@
----Service exports of tgiann-phone-lib (camera, admin panel).
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/utilty/ui'] = __tlua_m; ---Service exports of tgiann-phone-lib (camera, admin panel).
 PhoneLib = exports["tgiann-phone-lib"]
 
-UiUtility = {}
+local UiUtility = {} __tlua_m.UiUtility = UiUtility;
 
 ---Typing in a NUI text field: the keyboard belongs to the page, walking pauses.
 local typing = false

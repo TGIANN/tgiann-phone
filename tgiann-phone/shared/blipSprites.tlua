@@ -1,7 +1,7 @@
 -- Blip sprite ids by texture name, taken from the game's minimap.gfx (com.rockstargames.gtav.constants.Blips)
 -- A name can back more than one sprite id
 ---@type table<string, number[]>
-PhoneBlipSprites = {
+export local PhoneBlipSprites = {
     ["radar_higher"] = { 0 },
     ["radar_level"] = { 1 },
     ["radar_lower"] = { 2 },

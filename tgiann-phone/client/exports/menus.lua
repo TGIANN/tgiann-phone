@@ -1,3 +1,5 @@
+local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
+
 local MAX_BUTTONS = 8
 local MAX_INPUTS = 3
 

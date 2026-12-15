@@ -1,6 +1,11 @@
----ai-core backend: owned vehicles of ai-vehicles, garages and impounds of ai-garages. The valet spawns through
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/garage/backends/aicore'] = __tlua_m; ---ai-core backend: owned vehicles of ai-vehicles, garages and impounds of ai-garages. The valet spawns through
 ---ai-vehicles, which applies the stored look and fuel, gives the keys and marks the vehicle out.
-GarageAiCore = {}
+local GarageLocations = __tlua['tgiann-phone/server/garage/locations'].GarageLocations;
+local GarageModels = __tlua['tgiann-phone/server/garage/models'].GarageModels;
+local GarageNormalize = __tlua['tgiann-phone/server/garage/normalize'].GarageNormalize;
+local GarageUtil = __tlua['tgiann-phone/server/garage/util'].GarageUtil;
+
+local GarageAiCore = {} __tlua_m.GarageAiCore = GarageAiCore;
 
 local VEHICLES = "ai-vehicles"
 local SPAWN_TIMEOUT = 10000

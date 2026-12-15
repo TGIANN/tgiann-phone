@@ -1,5 +1,9 @@
----Garage list, locate and meta callbacks.
-GarageServer = {}
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/garage/callbacks'] = __tlua_m; ---Garage list, locate and meta callbacks.
+local GarageData = __tlua['tgiann-phone/server/garage/data'].GarageData;
+local GarageMeta = __tlua['tgiann-phone/server/garage/meta'].GarageMeta;
+local GarageUtil = __tlua['tgiann-phone/server/garage/util'].GarageUtil;
+
+local GarageServer = {} __tlua_m.GarageServer = GarageServer;
 
 ---Sharing is tgiann-realparking's own feature: it is there only while the realparking backend runs.
 function GarageServer.shareInfo()

@@ -1,6 +1,8 @@
 ---Health app: the tracker's minute uploads checked against the time that passed, kept per account per server day
 ---with hourly bins, the account's goals and its leaderboard visibility.
-PhoneHealth = {}
+import { PhoneApps } from '../shared/apps'
+
+export local PhoneHealth = {}
 
 local MAX_ELAPSED_S = 180
 ---Per second ceilings of a single upload.

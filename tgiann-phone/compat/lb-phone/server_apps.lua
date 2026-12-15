@@ -1,5 +1,6 @@
 -- lb-phone compatibility (server): phone & user, notifications, contacts, wallet, security, mail and messages.
 -- Every export here only translates lb-phone arguments and return values to tgiann-phone's own exports.
+local LbServer = __tlua['tgiann-phone/compat/lb-phone/server'].LbServer;
 
 -- Text of the message SentMoney writes into the Messages app (%s = amount)
 local TEXTS = {

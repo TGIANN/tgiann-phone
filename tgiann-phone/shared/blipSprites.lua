@@ -1,7 +1,7 @@
--- Blip sprite ids by texture name, taken from the game's minimap.gfx (com.rockstargames.gtav.constants.Blips)
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/shared/blipSprites'] = __tlua_m; -- Blip sprite ids by texture name, taken from the game's minimap.gfx (com.rockstargames.gtav.constants.Blips)
 -- A name can back more than one sprite id
 ---@type table<string, number[]>
-PhoneBlipSprites = {
+local PhoneBlipSprites = {
     ["radar_higher"] = { 0 },
     ["radar_level"] = { 1 },
     ["radar_lower"] = { 2 },
@@ -963,5 +963,5 @@ PhoneBlipSprites = {
     ["radar_buyers_request"] = { 963 },
     ["radar_armored_caracara"] = { 964 },
     ["radar_witness"] = { 965 },
-}
+} __tlua_m.PhoneBlipSprites = PhoneBlipSprites;
 -- built from blipSprites.tlua by cfx-lua-ls

@@ -1,3 +1,5 @@
+import { PhoneApps } from '../../shared/apps'
+
 ---@param resource? string resource that owns the app (removed when it stops)
 ---@return boolean ok, string? err
 local function addPhoneApp(app: PhoneCustomAppInput, resource)

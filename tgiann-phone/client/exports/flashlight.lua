@@ -1,3 +1,5 @@
+local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
+
 local HAND_BONE = 57005
 local DRAW_RANGE = 60.0
 

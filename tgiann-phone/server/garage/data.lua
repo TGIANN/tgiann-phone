@@ -1,7 +1,16 @@
----Garage data adapter: picks the backend at call time and returns normalised vehicles.
+local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/garage/data'] = __tlua_m; ---Garage data adapter: picks the backend at call time and returns normalised vehicles.
 ---Backends: tgiann-realparking when it is started, else ai-vehicles on ai-core, else the framework tables
 ---(qbx / qb / esx, jg columns).
-GarageData = {}
+local GarageAiCore = __tlua['tgiann-phone/server/garage/backends/aicore'].GarageAiCore;
+local GarageFramework = __tlua['tgiann-phone/server/garage/backends/framework'].GarageFramework;
+local GarageRealparking = __tlua['tgiann-phone/server/garage/backends/realparking'].GarageRealparking;
+local GarageLocations = __tlua['tgiann-phone/server/garage/locations'].GarageLocations;
+local GarageMeta = __tlua['tgiann-phone/server/garage/meta'].GarageMeta;
+local GarageModels = __tlua['tgiann-phone/server/garage/models'].GarageModels;
+local GarageNormalize = __tlua['tgiann-phone/server/garage/normalize'].GarageNormalize;
+local GarageUtil = __tlua['tgiann-phone/server/garage/util'].GarageUtil;
+
+local GarageData = {} __tlua_m.GarageData = GarageData;
 
 function GarageData.backendName()
     if GarageRealparking.active() then return "realparking" end
