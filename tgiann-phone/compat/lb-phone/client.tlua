@@ -55,7 +55,7 @@ end
 
 ---Registers an export that only returns a safe value and warns once.
 function LbPhoneClient.stub(name: string, fn: function)
-    LbPhoneClient.export(name, function(...)
+    LbPhoneClient.export(name, function(...: any): ...
         LbPhoneClient.warn(name)
         return fn(...)
     end)
@@ -97,14 +97,14 @@ function LbPhoneClient.runChecks(event: string, ...: any): boolean
     return true
 end
 
-LbPhoneClient.export("AddCheck", function(event: any, handler: any)
+LbPhoneClient.export("AddCheck", function(event: any, handler: any): integer?
     if type(event) ~= "string" or not handler then return nil end
     checkSeq += 1
     checks[#checks + 1] = { id = checkSeq, event = event, handler = handler, resource = GetInvokingResource() or cache.resource }
     return checkSeq
 end)
 
-LbPhoneClient.export("RemoveCheck", function(id: any)
+LbPhoneClient.export("RemoveCheck", function(id: any): boolean
     for i = 1, #checks do
         if checks[i].id == id then
             table.remove(checks, i)
@@ -117,7 +117,7 @@ end)
 local baseCanOpenPhone = Editable.canOpenPhone
 
 -- "openPhone" checks block opening on top of Editable.canOpenPhone
-function Editable.canOpenPhone()
+function Editable.canOpenPhone(): boolean
     if not LbPhoneClient.runChecks("openPhone") then return false end
     return baseCanOpenPhone()
 end
@@ -253,7 +253,16 @@ if LbPhoneCompat.active then
     end)
 end
 
-LbPhoneClient.export("GetConfig", function()
+---What lb-phone's client `GetConfig` gives.
+interface LbClientConfig {
+    Framework: string
+    EmailDomain: string
+    Item: { Require: boolean, Unique: boolean, Names: string[] }
+    KeyBinds: { Open: { Bind: string } }
+    TDrop: { Enabled: boolean }
+}
+
+LbPhoneClient.export("GetConfig", function(): LbClientConfig
     return {
         Framework = config.framework,
         EmailDomain = config.emailDomain,
@@ -270,7 +279,7 @@ end)
 LbPhoneClient.export("FormatNumber", FormatPhoneNumber)
 LbPhoneClient.export("HasPhoneItem", PhoneExports.hasPhone)
 
-LbPhoneClient.export("GetEquippedPhoneNumber", function()
+LbPhoneClient.export("GetEquippedPhoneNumber", function(): string?
     return LocalPlayer.state.phoneNumber or PhoneExports.getPhoneNumber()
 end)
 
@@ -306,7 +315,7 @@ LbPhoneClient.export("IsSelfieCam", CameraExports.isPhoneSelfieCam)
 LbPhoneClient.export("GetSettings", LbPhoneClient.buildSettings)
 LbPhoneClient.export("GetAirplaneMode", PhoneExports.isFlightModeOn)
 
-LbPhoneClient.export("GetStreamerMode", function()
+LbPhoneClient.export("GetStreamerMode", function(): boolean
     return LbPhoneClient.streamerMode(PhoneExports.getPhoneSettings())
 end)
 

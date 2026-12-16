@@ -155,7 +155,7 @@ end)
 register(INVOICE_CALLBACK, nothing, cleanId, function(viewer, id)
     if not id then return nil end
     local invoice = __tlua['tgiann-phone/server/billing/exports'].BillingApi.findInvoice(id)
-    if not invoice or not BillingAuth.canView(viewer --[[@as PhoneSession]], invoice) then return nil end
+    if not invoice or not BillingAuth.canView(viewer, invoice) then return nil end
     return invoice
 end)
 

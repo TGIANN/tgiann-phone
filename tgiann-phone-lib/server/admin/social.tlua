@@ -487,11 +487,11 @@ exports("RegisterSocialAdminModule", function(name: string, def: PhoneSocialAdmi
     socials[app] = { def = def, resource = GetInvokingResource() or cache.resource, api = build(app, def) }
     -- the waiting reports go into the notice an admin gets after loading in
     PhoneLibAdmin.pendingExtra[app] = {
-        label = function()
+        label = function(): string
             local texts = def.lang and (def.lang[config.lang] or def.lang.en)
             return texts and texts[def.label] or def.label or app
         end,
-        count = function()
+        count = function(): number
             if def.enabled and not def.enabled() then return 0 end
             return SocialReports.countOpen(app)
         end,

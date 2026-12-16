@@ -125,7 +125,7 @@ end)
 
 Export("GetPhoneBattery", function() return cfg.active and math.floor(PhoneBattery.level + 0.5) or 100 end)
 Export("SetPhoneBattery", function(level)
-    if tonumber(level) then PhoneBattery.set(tonumber(level) --[[@as number]], true) end
+    if tonumber(level) then PhoneBattery.set(tonumber(level), true) end
 end)
 Export("IsPhoneBatteryDead", PhoneBattery.isDead)
 Export("SetPhoneCharging", function(charging) PhoneBattery.setCharging(charging == true) end)

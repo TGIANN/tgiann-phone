@@ -20,7 +20,7 @@ local function toCallData(info: PhoneCallInfo): LbCallData
     }
 end
 
-LbServer.export("CreateCall", function(caller: any, callee: any, options: any)
+LbServer.export("CreateCall", function(caller: any, callee: any, options: any): number|string|nil
     if type(caller) ~= "table" then return nil end
     options = type(options) == "table" and options or {}
     local ok, callId = CallExports.startCall(caller.source, callee, {
@@ -32,18 +32,18 @@ LbServer.export("CreateCall", function(caller: any, callee: any, options: any)
     return ok and callId or nil
 end)
 
-LbServer.export("GetCall", function(callId: any)
+LbServer.export("GetCall", function(callId: any): LbCallData?
     local info = CallExports.getCall(callId)
     return info and toCallData(info) or nil
 end)
 
-LbServer.export("EndCall", function(source: any, cb: any)
+LbServer.export("EndCall", function(source: any, cb: any): boolean
     local ok = CallExports.endCall(source) == true
     LbServer.callback(cb, ok)
     return ok
 end)
 
-LbServer.export("IsInCall", function(source: any)
+LbServer.export("IsInCall", function(source: any): boolean, number?, LbCallData?
     local inCall, callId = CallExports.isInCall(source)
     if not inCall or not callId then return false end
     local info = CallExports.getCall(callId)
@@ -136,7 +136,7 @@ local FORWARD_ERRORS = {
     UI_CALL_ERR_SELF = "caller_is_target",
 }
 
-LbServer.export("ForwardCall", function(source: any, options: any)
+LbServer.export("ForwardCall", function(source: any, options: any): number|string|nil, string?
     source = tonumber(source)
     local call = source and customCalls[source]
     if not source or not call then return nil, "caller_not_in_custom_call" end

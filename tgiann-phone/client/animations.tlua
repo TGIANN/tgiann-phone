@@ -421,7 +421,7 @@ end
 ---The parts and the phone at these spots along the handle.
 local function placeStick(at: number[])
     stick.at = at
-    local handle = stick.handle --[[@as number]]
+    local handle = stick.handle as number
     for i, part in ipairs(stick.parts) do
         AttachEntityToEntity(part, handle, 0, 0.0, at[i], 0.0, 0.0, 0.0, 0.0, false, false, false, false, 2, true)
     end
@@ -477,7 +477,7 @@ local function ensureProp()
     deleteProp()
     local model = propModel()
     local onStick = current.state == "stick"
-    local hash = type(model) == "string" and joaat(model) or model --[[@as number]]
+    local hash = type(model) == "string" and joaat(model) or model as number
     if not IsModelInCdimage(hash) then return end
     local stickHashes: number[] = {}
     if onStick then

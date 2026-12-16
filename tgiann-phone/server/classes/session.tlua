@@ -35,7 +35,7 @@ for _, name in ipairs(config.phoneItemNames or {}) do
 end
 
 ---True when phone data physically lives on the phone item's metadata.
-local function itemMetadataMode()
+local function itemMetadataMode(): boolean
     return config.usePhoneItem and config.usePhoneAsMetadata
 end
 
@@ -48,7 +48,7 @@ local function listPhoneItems(xPlayer: table): PhoneItemRef[]
             list[#list + 1] = { name = item.name, slot = item.slot, info = item.info or item.metadata or {} }
         end
     end
-    table.sort(list, function(a: { slot?: number }, b: { slot?: number }) return (a.slot or 0) < (b.slot or 0) end)
+    table.sort(list, function(a: { slot?: number }, b: { slot?: number }): boolean return (a.slot or 0) < (b.slot or 0) end)
     return list
 end
 

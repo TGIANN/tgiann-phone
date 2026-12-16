@@ -124,7 +124,7 @@ local function takeWithCamera(data: table?): string?
     return type(url) == "string" and url or nil
 end
 
-export("SetCameraComponent", function(data: any, cb: any)
+export("SetCameraComponent", function(data: any, cb: any): string?
     if not cb then return takeWithCamera(data) end
     CreateThread(function()
         local url = takeWithCamera(data)

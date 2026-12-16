@@ -101,6 +101,18 @@ AddEventHandler("onResourceStop", function(resource)
 end)
 
 -- lb-phone's AddKeyBind: the command is "+phone_<name>" and the result carries the same fields
+
+
+
+
+
+
+
+
+
+
+
+
 export("AddKeyBind", function(options)
     if type(options) ~= "table" or type(options.name) ~= "string" then return nil end
     local name = ("phone_%s"):format(options.name:lower())

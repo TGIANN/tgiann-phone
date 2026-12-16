@@ -27,8 +27,17 @@ local digits = LbPhoneCompat.digits
 
 -- Misc
 
-LbServer.export("GetConfig", function()
-    local info = PhoneExports.getPhoneConfig() --[[@as PhoneConfigInfo]]
+---What lb-phone's server `GetConfig` gives.
+interface LbServerConfig {
+    Framework: string
+    Debug: boolean
+    EmailDomain: string
+    Item: { Require: boolean, Name: string?, Names: string[], Unique: boolean }
+    PhoneNumber: { Format: string, Length: integer, Prefixes: string[] }
+}
+
+LbServer.export("GetConfig", function(): LbServerConfig
+    local info = PhoneExports.getPhoneConfig() as PhoneConfigInfo
     return {
         Framework = info.framework,
         Debug = info.debug,
@@ -47,12 +56,12 @@ LbServer.export("GetConfig", function()
     }
 end)
 
-LbServer.export("FormatNumber", function(phoneNumber: any)
+LbServer.export("FormatNumber", function(phoneNumber: any): string
     return FormatPhoneNumber(digits(phoneNumber) or phoneNumber)
 end)
 
 ---Words of config.blacklistedWords in the text (lowercase compare)
-LbServer.export("ContainsBlacklistedWord", function(_, text: any)
+LbServer.export("ContainsBlacklistedWord", function(_: any, text: any): boolean
     if type(text) ~= "string" or text == "" then return false end
     local lower = text:lower()
     for _, word in ipairs(config.blacklistedWords or {}) do
@@ -104,32 +113,32 @@ LbServer.export("TDrop", airShare)
 
 -- Phone & user
 
-LbServer.export("GetEquippedPhoneNumber", function(target: any)
+LbServer.export("GetEquippedPhoneNumber", function(target: any): string?
     return PhoneExports.getPhoneNumber(target)
 end)
 
-LbServer.export("GetSourceFromNumber", function(phoneNumber: any)
+LbServer.export("GetSourceFromNumber", function(phoneNumber: any): number|boolean
     return PhoneExports.getSourceByNumber(phoneNumber) or false
 end)
 
-LbServer.export("HasPhoneItem", function(source: any, phoneNumber: any)
+LbServer.export("HasPhoneItem", function(source: any, phoneNumber: any): boolean
     return PhoneExports.hasPhone(source, phoneNumber)
 end)
 
-LbServer.export("GetSettings", function(phoneNumber: any)
-    local settings = PhoneExports.getPhoneSettings(phoneNumber) --[[@as table?]]
+LbServer.export("GetSettings", function(phoneNumber: any): table?
+    local settings = PhoneExports.getPhoneSettings(phoneNumber) as table?
     if not settings then return nil end
     settings.airplaneMode = settings.flightMode == true
     settings.flightMode = nil
     settings.doNotDisturb = settings.doNotDisturb == true
-    local streamer = settings.streamerMode --[[@as table?]]
+    local streamer = settings.streamerMode as any
     settings.streamerMode = type(streamer) == "table" and streamer.on == true
     settings.name = settings.profileName
     settings.locale = settings.language
     return settings
 end)
 
-LbServer.export("HasAirplaneMode", function(phoneNumber: any)
+LbServer.export("HasAirplaneMode", function(phoneNumber: any): boolean
     return PhoneExports.isFlightModeOn(phoneNumber)
 end)
 
@@ -157,7 +166,7 @@ local function toNotification(data: LbNotification): PhoneNotificationData
     }
 end
 
-LbServer.export("SendNotification", function(target: any, data: any)
+LbServer.export("SendNotification", function(target: any, data: any): number?
     if type(data) ~= "table" then return nil end
     local notification = toNotification(data)
     local source = tonumber(target)
@@ -175,7 +184,7 @@ LbServer.export("NotifyEveryone", function(notify: any, data: any)
     NotificationExports.addNotificationToEveryone(toNotification(data), notify == "all")
 end)
 
-LbServer.export("EmergencyNotification", function(source: any, data: any)
+LbServer.export("EmergencyNotification", function(source: any, data: any): number?
     source = tonumber(source)
     if type(data) ~= "table" or not source or not PhoneExports.isOnline(source) then return nil end
     PhoneExports.sessionOf(source)
@@ -189,7 +198,7 @@ end)
 
 -- Contacts
 
-LbServer.export("AddContact", function(phoneNumber: any, data: any)
+LbServer.export("AddContact", function(phoneNumber: any, data: any): boolean
     if type(data) ~= "table" then return false end
     local name = ("%s %s"):format(data.firstname or "", data.lastname or "")
     local ok = ContactExports.addContact(phoneNumber, {
@@ -220,7 +229,7 @@ end)
 
 -- Security
 
-LbServer.export("GetPin", function(phoneNumber: any)
+LbServer.export("GetPin", function(phoneNumber: any): string?
     return SecurityExports.getPhonePin(phoneNumber)
 end)
 
@@ -230,7 +239,7 @@ end)
 
 -- Mail
 
-LbServer.export("SendMail", function(data: any)
+LbServer.export("SendMail", function(data: any): boolean, number|string|nil
     if type(data) ~= "table" then return false end
     local actions = nil
     if type(data.actions) == "table" then
@@ -251,17 +260,17 @@ LbServer.export("SendMail", function(data: any)
     })
 end)
 
-LbServer.export("CreateMailAccount", function(address: any, password: any, cb: any)
+LbServer.export("CreateMailAccount", function(address: any, password: any, cb: any): boolean, string?
     local ok, reason = MailExports.createMailAccount(address, password)
     LbServer.callback(cb, ok, reason)
     return ok, reason
 end)
 
-LbServer.export("GetEmailAddress", function(phoneNumber: any)
+LbServer.export("GetEmailAddress", function(phoneNumber: any): string?
     return MailExports.getMailAddress(phoneNumber)
 end)
 
-LbServer.export("DeleteMail", function(id: any)
+LbServer.export("DeleteMail", function(id: any): boolean
     return MailExports.deleteMail(id)
 end)
 
@@ -290,11 +299,11 @@ end)
 local function sendMessage(from: any, to: any, message: any, attachments: any, channelId: any): { channelId: number, messageId: number }?
     local ok, result = MessageExports.sendSms(from, to, { body = message, media = attachments, conversationId = channelId })
     if not ok or type(result) ~= "table" then return nil end
-    local sent = result --[[@as PhoneSmsResult]]
+    local sent = result as PhoneSmsResult
     return { channelId = sent.conversationId, messageId = sent.messageId }
 end
 
-LbServer.export("SendMessage", function(from: any, to: any, message: any, attachments: any, cb: any, channelId: any)
+LbServer.export("SendMessage", function(from: any, to: any, message: any, attachments: any, cb: any, channelId: any): { channelId: number, messageId: number }?
     local result = sendMessage(from, to, message, attachments, channelId)
     LbServer.callback(cb, result)
     return result

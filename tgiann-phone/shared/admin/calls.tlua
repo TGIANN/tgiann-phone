@@ -129,7 +129,7 @@ local function bitrate(path: string, showIf?: table): table
     return { widget = "number", path = path, min = 6000, max = 128000, step = 1000, integer = true, unit = "bps", label = "UI_ADMIN_CALLS_BITRATE", hint = "UI_ADMIN_CALLS_BITRATE_HINT", showIf = showIf }
 end
 
-local function soundCardFields()
+local function soundCardFields(): table[]
     local fields = {
         { widget = "switch", path = "calls.sounds.ringtone.active", label = "UI_ADMIN_CALLS_SOUND_RINGTONE", hint = "UI_ADMIN_CALLS_SOUND_RINGTONE_HINT" },
         volume("calls.sounds.ringtone.volume", "UI_ADMIN_CALLS_SOUND_VOLUME", "UI_ADMIN_CALLS_SOUND_VOLUME_HINT", { path = "calls.sounds.ringtone.active", equals = true }),

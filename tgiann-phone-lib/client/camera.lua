@@ -21,7 +21,7 @@ local stickCfg = config.camera.selfieStick
 ---Look and zoom come from the phone pages; the phone that owns the hand prop hands it over as the front lens anchor.
 local cam = {
     active = false,
-    handle = nil --[[@as Cam]],
+    handle = nil,
     front = true,
     fov = DEFAULT_FOV,
     -- Lens tilt in degrees, up is positive

@@ -153,7 +153,7 @@ function SocialAuthFlow.signupVerify(source: number, data: any): table
         local blocked = adapter.canSignup(ctx.accountId)
         if blocked then return fail(blocked) end
         if SocialProfiles.getByEmail(app, address) then return fail("UI_SOCIAL_MSG_EMAIL_TAKEN") end
-        local pending = code.payload --[[@as table]]
+        local pending = code.payload as table
         local row, createErr = SocialProfiles.create(app, ctx.accountId, {
             handle = pending.handle,
             displayName = pending.displayName,

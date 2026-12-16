@@ -42,7 +42,7 @@ export local Calls = {
     nextId = 0,
 }
 
-local function now() return os.time() * 1000 end
+local function now(): integer return os.time() * 1000 end
 
 ---Open, ready phones answering to a number.
 ---Returns `sources`.

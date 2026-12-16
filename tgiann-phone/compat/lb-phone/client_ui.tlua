@@ -97,11 +97,11 @@ end)
 
 -- Custom apps (AddCustomApp) run on tgiann-phone's own app system: the calling resource owns the app
 -- and it is removed when that resource stops, like lb-phone apps expect.
-export("AddCustomApp", function(appData: any)
+export("AddCustomApp", function(appData: any): boolean, string?
     return CustomAppExports.addPhoneApp(appData, GetInvokingResource())
 end)
 
-export("RemoveCustomApp", function(identifier: any)
+export("RemoveCustomApp", function(identifier: any): boolean, string?
     return CustomAppExports.removePhoneApp(identifier, GetInvokingResource())
 end)
 
@@ -189,7 +189,7 @@ local function contactName(data: table): string
     return name
 end
 
-export("AddContact", function(data: any)
+export("AddContact", function(data: any): boolean
     if type(data) ~= "table" or digits(data.number) == "" then return false end
     local ok = ContactExports.addContact({
         name = contactName(data),
@@ -200,7 +200,7 @@ export("AddContact", function(data: any)
     return ok
 end)
 
-export("UpdateContact", function(data: any)
+export("UpdateContact", function(data: any): boolean
     if type(data) ~= "table" or digits(data.number) == "" then return false end
     local ok = ContactExports.updateContact(data.oldNumber or data.number, {
         name = contactName(data),
@@ -213,7 +213,7 @@ end)
 export("RemoveContact", ContactExports.removeContact)
 
 -- Birdy posts go to Kiwitter, tgiann-phone's Twitter-like app
-export("PostBirdy", function(data: any)
+export("PostBirdy", function(data: any): boolean
     if type(data) ~= "table" or type(data.content) ~= "string" then return false end
     local body: string = data.content
     if type(data.hashtags) == "table" then

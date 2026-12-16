@@ -51,7 +51,7 @@ function MapsShare.expiresFor(duration)
     if not allowed then return false, nil end
     if duration == "1h" then return true, (os.time() + 3600) * 1000 end
     if duration == "eod" then
-        local date = os.date("*t") --[[@as osdate]]
+        local date = os.date("*t")
         date.hour, date.min, date.sec = 23, 59, 59
         return true, os.time(date) * 1000
     end

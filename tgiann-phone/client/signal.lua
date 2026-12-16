@@ -313,7 +313,7 @@ end
 local function remeasure()
     if voiceRunning() then
         local ok, bars = pcall(function() return exports[VOICE]:getSignal("phone") end)
-        if ok and tonumber(bars) then return setBars(tonumber(bars) --[[@as number]]) end
+        if ok and tonumber(bars) then return setBars(tonumber(bars)) end
     end
     measureHere()
 end

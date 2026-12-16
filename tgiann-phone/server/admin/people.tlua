@@ -11,7 +11,7 @@ local LIMIT = 25
 local function uiText(key: string, ...: any): string
     local text = GetLang()[key] or key
     local args = { ... }
-    return (text:gsub("{(%d+)}", function(i: string) return tostring(args[(tonumber(i) or 0) + 1] or "") end))
+    return (text:gsub("{(%d+)}", function(i: string): string return tostring(args[(tonumber(i) or 0) + 1] or "") end))
 end
 
 ---One pass over the players per request instead of one per looked-up character
@@ -19,7 +19,7 @@ end
 local function onlineSources(): table<string, number>
     local map = {}
     for _, src in ipairs(GetPlayers()) do
-        local id = tonumber(src) --[[@as number]]
+        local id = tonumber(src) as number
         local xPlayer = tgiLib.getPlayer(id)
         if xPlayer then map[tostring(xPlayer:getCid())] = id end
     end
@@ -91,7 +91,7 @@ local function search(query: string): table[]
             record = { citizenid = citizenid, name = entry.name or names[citizenid] or citizenid, online = online[citizenid] ~= nil, numbersText = table.concat(entry.numbers, ", ") },
         }
     end
-    table.sort(list, function(a: { record: { online: boolean, name: any } }, b: { record: { online: boolean, name: any } })
+    table.sort(list, function(a: { record: { online: boolean, name: any } }, b: { record: { online: boolean, name: any } }): boolean
         if a.record.online ~= b.record.online then return a.record.online end
         return tostring(a.record.name) < tostring(b.record.name)
     end)

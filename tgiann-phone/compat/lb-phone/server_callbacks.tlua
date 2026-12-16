@@ -89,11 +89,11 @@ local function register(name: any, handler: any, options: any, base: boolean): b
     return true
 end
 
-LbServer.export("RegisterCallback", function(name: any, handler: any, options: any)
+LbServer.export("RegisterCallback", function(name: any, handler: any, options: any): boolean
     return register(name, handler, options, false)
 end)
 
-LbServer.export("BaseCallback", function(name: any, handler: any, options: any)
+LbServer.export("BaseCallback", function(name: any, handler: any, options: any): boolean
     return register(name, handler, options, true)
 end)
 
@@ -110,19 +110,19 @@ local function request(name: string, target: number, resolve: fun(...), ...: any
     end)
 end
 
-LbServer.export("AwaitClientCallback", function(name: any, target: any, ...)
+LbServer.export("AwaitClientCallback", function(name: any, target: any, ...: any): ...
     if type(name) ~= "string" or not LbServer.isOnline(tonumber(target)) then return nil end
     local p = promise.new()
-    request(name, tonumber(target) --[[@as number]], function(...)
+    request(name, tonumber(target) as number, function(...: any)
         p:resolve(table.pack(...))
     end, ...)
     local results: { n: integer, [integer]: any } = Citizen.Await(p)
     return table.unpack(results, 1, results.n)
 end)
 
-LbServer.export("TriggerClientCallback", function(name: any, target: any, cb: any, ...)
+LbServer.export("TriggerClientCallback", function(name: any, target: any, cb: any, ...: any)
     if type(name) ~= "string" or not LbServer.isOnline(tonumber(target)) then return end
-    request(name, tonumber(target) --[[@as number]], function(...)
+    request(name, tonumber(target) as number, function(...: any)
         LbServer.callback(cb, ...)
     end, ...)
 end)

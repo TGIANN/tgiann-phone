@@ -105,7 +105,7 @@ function SocialProfiles.toSummary(row: SocialProfileRow|table): SocialProfileSum
 end
 
 function SocialProfiles.toPayload(row: SocialProfileRow): SocialProfile
-    local profile = SocialProfiles.toSummary(row) --[[@as SocialProfile]]
+    local profile = SocialProfiles.toSummary(row) as SocialProfile
     profile.bio = row.bio
     profile.bannerUrl = row.banner_url
     profile.location = row.location

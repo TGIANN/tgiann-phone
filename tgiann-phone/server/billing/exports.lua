@@ -21,8 +21,8 @@ local function receiverOf(target)
     if target.kind == "source" then
         local cid, name = playerOf(tonumber(target.value) or -1)
         if not cid then return nil end
-        local session = Sessions.get(tonumber(target.value) --[[@as number]])
-        return { citizenid = cid, name = name --[[@as string]], number = session and session:getNumber() or nil }
+        local session = Sessions.get(tonumber(target.value))
+        return { citizenid = cid, name = name, number = session and session:getNumber() or nil }
     end
     if target.kind == "number" then
         local number = tostring(target.value or ""):gsub("%D", "")
@@ -31,7 +31,7 @@ local function receiverOf(target)
         return { citizenid = row.holder_citizenid, name = row.holder_name or number, number = number }
     end
     if target.kind == "citizenid" and type(target.value) == "string" then
-        local cid = target.value --[[@as string]]
+        local cid = target.value
         return { citizenid = cid, name = tgiLib.GetCharacterNameByCid(cid) or cid }
     end
     return nil

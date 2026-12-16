@@ -63,7 +63,7 @@ end)
 ---Waiting work of another phone resource in the login notice (tgiann-phone logo requests); gone when it stops.
 ---`label`: shown name, already in the server language.
 exports("RegisterAdminPending", function(name: string, label: string, count: (fun(): number))
-    PhoneLibAdmin.pendingExtra[name] = { label = function() return label end, count = count, resource = GetInvokingResource() }
+    PhoneLibAdmin.pendingExtra[name] = { label = function(): string return label end, count = count, resource = GetInvokingResource() }
 end)
 
 AddEventHandler("onResourceStop", function(resource)

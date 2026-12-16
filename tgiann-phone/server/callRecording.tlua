@@ -11,7 +11,7 @@ import { VoiceMemos } from './voiceRecorder'
 
 export local CallRecording = {}
 
-local function libReady()
+local function libReady(): boolean
     return config.calls.recording.active and IsResourceStarted("tgiann-voice-lib")
 end
 

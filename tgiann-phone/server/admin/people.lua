@@ -19,7 +19,7 @@ end
 local function onlineSources()
     local map = {}
     for _, src in ipairs(GetPlayers()) do
-        local id = tonumber(src) --[[@as number]]
+        local id = tonumber(src)
         local xPlayer = tgiLib.getPlayer(id)
         if xPlayer then map[tostring(xPlayer:getCid())] = id end
     end

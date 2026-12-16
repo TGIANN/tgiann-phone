@@ -11,15 +11,15 @@ local STREAK_DAYS = 120
 
 ---Daily awards: repeatable, at most once per day. `test(day, goals)`.
 local DAILY = {
-    { id = "perfect_day", test = function(d: table, g: table) return d.kcal >= g.move and d.exercise >= g.exercise and d.stand >= g.stand end },
-    { id = "double_move", test = function(d: table, g: table) return d.kcal >= g.move * 2 end },
-    { id = "triple_move", test = function(d: table, g: table) return d.kcal >= g.move * 3 end },
-    { id = "steps_10k", test = function(d: table) return d.steps >= 10000 end },
-    { id = "steps_20k", test = function(d: table) return d.steps >= 20000 end },
-    { id = "heart_180", test = function(d: table) return d.hrMax >= 180 end, once = true },
-    { id = "first_move", test = function(d: table, g: table) return d.kcal >= g.move end, once = true },
-    { id = "first_exercise", test = function(d: table, g: table) return d.exercise >= g.exercise end, once = true },
-    { id = "first_stand", test = function(d: table, g: table) return d.stand >= g.stand end, once = true },
+    { id = "perfect_day", test = function(d: table, g: table): boolean return d.kcal >= g.move and d.exercise >= g.exercise and d.stand >= g.stand end },
+    { id = "double_move", test = function(d: table, g: table): boolean return d.kcal >= g.move * 2 end },
+    { id = "triple_move", test = function(d: table, g: table): boolean return d.kcal >= g.move * 3 end },
+    { id = "steps_10k", test = function(d: table): boolean return d.steps >= 10000 end },
+    { id = "steps_20k", test = function(d: table): boolean return d.steps >= 20000 end },
+    { id = "heart_180", test = function(d: table): boolean return d.hrMax >= 180 end, once = true },
+    { id = "first_move", test = function(d: table, g: table): boolean return d.kcal >= g.move end, once = true },
+    { id = "first_exercise", test = function(d: table, g: table): boolean return d.exercise >= g.exercise end, once = true },
+    { id = "first_stand", test = function(d: table, g: table): boolean return d.stand >= g.stand end, once = true },
 }
 
 ---Lifetime totals (one time each).

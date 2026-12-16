@@ -130,7 +130,7 @@ end
 local function isoOf(ms)
     local seconds = tonumber(ms)
     if not seconds then return nil end
-    return os.date("!%Y-%m-%dT%H:%M:%S.000Z", math.floor(seconds / 1000)) --[[@as string]]
+    return os.date("!%Y-%m-%dT%H:%M:%S.000Z", math.floor(seconds / 1000))
 end
 
 local function pollField(poll)

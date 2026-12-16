@@ -10,14 +10,14 @@ import { CompanyExports } from '../../client/company'
 local stub = LbPhoneClient.stub
 
 LbPhoneClient.export("GetCellTowers", LbPhoneCompat.cellTowers)
-stub("IsLive", function() return false end)
+stub("IsLive", function(): boolean return false end)
 
 -- Battery (client/battery.lua, config.battery): with the battery off the phone is always full and never dies
 LbPhoneClient.export("IsPhoneDead", PhoneBattery.isDead)
-LbPhoneClient.export("GetBattery", function() return config.battery.active and math.floor(PhoneBattery.level + 0.5) or 100 end)
-LbPhoneClient.export("IsCharging", function() return PhoneBattery.charging end)
+LbPhoneClient.export("GetBattery", function(): integer return config.battery.active and math.floor(PhoneBattery.level + 0.5) or 100 end)
+LbPhoneClient.export("IsCharging", function(): boolean return PhoneBattery.charging end)
 LbPhoneClient.export("SetBattery", function(battery: any)
-    if tonumber(battery) then PhoneBattery.set(tonumber(battery) --[[@as number]], true) end
+    if tonumber(battery) then PhoneBattery.set(tonumber(battery) as number, true) end
 end)
 LbPhoneClient.export("ToggleCharging", function(charging: any) PhoneBattery.setCharging(charging == true) end)
 
@@ -32,13 +32,13 @@ LbPhoneClient.export("GetCompanyCallsStatus", CompanyExports.getCompanyCallsStat
 LbPhoneClient.export("ToggleCompanyCalls", CompanyExports.setCompanyCalls)
 
 -- Crypto: tgiann-phone-apps Moonshot (coin = its ticker)
-LbPhoneClient.export("GetCoinValue", function(coin: any)
+LbPhoneClient.export("GetCoinValue", function(coin: any): any
     return lib.callback.await("tgiann-phone:lbCrypto", false, "GetCoinValue", coin)
 end)
-LbPhoneClient.export("GetCryptoWallet", function()
+LbPhoneClient.export("GetCryptoWallet", function(): any
     return lib.callback.await("tgiann-phone:lbCrypto", false, "GetCryptoWallet") or {}
 end)
-LbPhoneClient.export("GetOwnedCoin", function(coin: any)
+LbPhoneClient.export("GetOwnedCoin", function(coin: any): any
     return lib.callback.await("tgiann-phone:lbCrypto", false, "GetOwnedCoin", coin) or nil
 end)
 
@@ -94,21 +94,21 @@ local function updateOwned(kind: string, id: any, patch: any, value: any): boole
 end
 
 -- Music / activity trays: accepted and remembered, nothing is shown on the phone
-stub("ShowMusicTray", function(options: any)
+stub("ShowMusicTray", function(options: any): boolean|string|number, string?
     if type(options) ~= "table" then return false, "invalid_options" end
     return own("musicTray", options.id, options)
 end)
-stub("UpdateMusicTray", function(id: any, patch: any, value: any) return updateOwned("musicTray", id, patch, value) end)
-stub("RemoveMusicTray", function(id: any)
+stub("UpdateMusicTray", function(id: any, patch: any, value: any): boolean, string? return updateOwned("musicTray", id, patch, value) end)
+stub("RemoveMusicTray", function(id: any): boolean, string?
     if disown("musicTray", id) then return true end
     return false, "not_found"
 end)
-stub("ShowLiveTray", function(options: any)
+stub("ShowLiveTray", function(options: any): string|number|nil
     if type(options) ~= "table" then return nil end
     return own("liveTray", nil, options)
 end)
-stub("UpdateLiveTray", function(id: any, patch: any, value: any) return updateOwned("liveTray", id, patch, value) end)
-stub("RemoveLiveTray", function(id: any)
+stub("UpdateLiveTray", function(id: any, patch: any, value: any): boolean, string? return updateOwned("liveTray", id, patch, value) end)
+stub("RemoveLiveTray", function(id: any): boolean, string?
     if disown("liveTray", id) then return true end
     return false, "not_found"
 end)

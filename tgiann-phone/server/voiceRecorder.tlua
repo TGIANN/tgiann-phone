@@ -30,7 +30,7 @@ function VoiceMemos.insert(accountId: number, name: string, url: string, duratio
     return { id = id, name = name, url = url, duration = duration, createdAt = now }
 end
 
-local function libReady()
+local function libReady(): boolean
     return config.voiceRecorder.active and IsResourceStarted("tgiann-voice-lib")
 end
 

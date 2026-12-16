@@ -12,7 +12,7 @@ local bridged = {}
 local function sourceOf(citizenid)
     local players = GetPlayers()
     for i = 1, #players do
-        local src = tonumber(players[i]) --[[@as number]]
+        local src = tonumber(players[i])
         local xPlayer = tgiLib.getPlayer(src)
         if xPlayer and tostring(xPlayer:getCid()) == citizenid then return src end
     end

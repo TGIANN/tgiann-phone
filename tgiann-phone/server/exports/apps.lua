@@ -26,7 +26,7 @@ local function isPhoneAppInstalled(source, appId)
     local id = AppMarket.validId(appId)
     local session = id and PhoneExports.sessionOf(source)
     if not session then return false end
-    return AppMarket.isInstalled(session.account.id, id --[[@as string]])
+    return AppMarket.isInstalled(session.account.id, id)
 end
 AppExports.isPhoneAppInstalled = isPhoneAppInstalled
 Export("IsPhoneAppInstalled", isPhoneAppInstalled)

@@ -40,7 +40,7 @@ end
 local function loadLost()
     if lostByDevice then return lostByDevice end
     local rows = MySQL.query.await("SELECT device_id, account_id, message, number FROM tgiann_phone_device_lost") or {}
-    if lostByDevice then return lostByDevice --[[@as table]] end
+    if lostByDevice then return lostByDevice end
     local map = {}
     for _, row in ipairs(rows) do
         map[row.device_id] = { accountId = row.account_id, message = row.message or "", number = row.number }

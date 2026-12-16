@@ -43,7 +43,7 @@ local function watchBatteries()
             for key, jammer in pairs(JammerShared.all()) do
                 local owner, id = JammerShared.parseKey(key)
                 if owner == cache.resource and jammer.ends then
-                    if jammer.ends <= now then remove(id --[[@as string]]) else any = true end
+                    if jammer.ends <= now then remove(id) else any = true end
                 end
             end
             if not any then break end

@@ -253,6 +253,15 @@ if LbPhoneCompat.active then
     end)
 end
 
+---What lb-phone's client `GetConfig` gives.
+
+
+
+
+
+
+
+
 LbPhoneClient.export("GetConfig", function()
     return {
         Framework = config.framework,

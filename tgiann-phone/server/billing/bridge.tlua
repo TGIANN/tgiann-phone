@@ -12,7 +12,7 @@ local bridged: table<number, boolean> = {}
 local function sourceOf(citizenid: string): number?
     local players = GetPlayers()
     for i = 1, #players do
-        local src = tonumber(players[i]) --[[@as number]]
+        local src = tonumber(players[i]) as number
         local xPlayer = tgiLib.getPlayer(src)
         if xPlayer and tostring(xPlayer:getCid()) == citizenid then return src end
     end
@@ -79,14 +79,14 @@ RegisterNetEvent("esx_billing:sendBillToIdentifier", function(identifier: any, s
     create(sender, src, { kind = "citizenid", value = identifier }, label, amount, sender.type == "job")
 end)
 
-Export("BillPlayer", function(targetId: any, senderIdentifier: any, sharedAccountName: any, label: any, amount: any)
+Export("BillPlayer", function(targetId: any, senderIdentifier: any, sharedAccountName: any, label: any, amount: any): BillingInvoice?
     if not config.billing.bridge.esxBilling then return nil end
     if type(senderIdentifier) ~= "string" then return nil end
     local sender = senderOfIdentifier(senderIdentifier, sharedAccountName)
     return create(sender, senderIdentifier, { kind = "source", value = tonumber(targetId) or -1 }, label, amount, sender.type == "job")
 end)
 
-Export("BillPlayerByIdentifier", function(identifier: any, senderIdentifier: any, sharedAccountName: any, label: any, amount: any)
+Export("BillPlayerByIdentifier", function(identifier: any, senderIdentifier: any, sharedAccountName: any, label: any, amount: any): BillingInvoice?
     if not config.billing.bridge.esxBilling then return nil end
     if type(identifier) ~= "string" or type(senderIdentifier) ~= "string" then return nil end
     local sender = senderOfIdentifier(senderIdentifier, sharedAccountName)

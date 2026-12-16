@@ -17,7 +17,7 @@ end
 local function dateOf(ms)
     local value = tonumber(ms)
     if not value then return "" end
-    return os.date("%d.%m.%Y %H:%M", math.floor(value / 1000)) --[[@as string]]
+    return os.date("%d.%m.%Y %H:%M", math.floor(value / 1000))
 end
 
 ---`key`: "<app>:<id>".

@@ -24,7 +24,7 @@ local inFlight: table<string, promise> = {}
 ---send times (ms) of the requests in the last hour.
 local sent: number[] = {}
 
-local function now()
+local function now(): integer
     return os.time() * 1000
 end
 
@@ -39,7 +39,7 @@ local function budgetLeft(): boolean
 end
 
 local function urlEncode(text: string): string
-    return (text:gsub("[^%w%-_%.~]", function(c: string) return ("%%%02X"):format(c:byte()) end))
+    return (text:gsub("[^%w%-_%.~]", function(c: string): string return ("%%%02X"):format(c:byte()) end))
 end
 
 ---`item`: GIPHY object.

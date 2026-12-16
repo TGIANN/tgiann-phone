@@ -17,7 +17,7 @@ LbServer.export("GetCellTowers", LbPhoneCompat.cellTowers)
 ---`...`: values returned without tgiann-phone-apps.
 local function appsExport(name: string, ...: any)
     local defaults = table.pack(...)
-    LbServer.export(name, function(...)
+    LbServer.export(name, function(...: any): ...
         local result = table.pack(LbServer.apps(name, ...))
         if result[1] then return table.unpack(result, 2, result.n) end
         LbServer.warnOnce(name, "needs tgiann-phone-apps, it returns an empty value")
@@ -34,7 +34,7 @@ appsExport("AddUserToDarkChatChannel", false)
 appsExport("RemoveUserFromDarkChatChannel", false)
 
 local function darkChatSender(name: string)
-    LbServer.export(name, function(username: any, channel: any, value: any, cb: any)
+    LbServer.export(name, function(username: any, channel: any, value: any, cb: any): boolean
         local handled, ok = LbServer.apps(name, username, channel, value)
         if not handled then LbServer.warnOnce(name, "needs tgiann-phone-apps, it returns false") end
         ok = handled and ok == true
@@ -47,10 +47,10 @@ darkChatSender("SendDarkChatLocation")
 
 -- Battery (server/battery.lua)
 LbServer.export("SaveBattery", function(source: any)
-    if tonumber(source) then BatteryStore.save(tonumber(source) --[[@as number]]) end
+    if tonumber(source) then BatteryStore.save(tonumber(source) as number) end
 end)
 LbServer.export("SaveAllBatteries", BatteryStore.saveAll)
-LbServer.export("IsPhoneDead", function(phoneNumber: any)
+LbServer.export("IsPhoneDead", function(phoneNumber: any): boolean
     local source = PhoneExports.getSourceByNumber(phoneNumber)
     return source ~= nil and BatteryStore.isDead(source)
 end)

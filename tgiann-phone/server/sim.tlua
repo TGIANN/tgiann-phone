@@ -30,7 +30,7 @@ local function getSimItems(xPlayer: table): { slot: number, number?: string, gen
             }
         end
     end
-    table.sort(sims, function(a: { slot: number }, b: { slot: number }) return a.slot < b.slot end)
+    table.sort(sims, function(a: { slot: number }, b: { slot: number }): boolean return a.slot < b.slot end)
     return sims
 end
 

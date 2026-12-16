@@ -69,10 +69,10 @@ CustomAppExports.setPhoneAppInstalled = setPhoneAppInstalled
 CustomAppExports.isPhoneAppInstalled = isPhoneAppInstalled
 CustomAppExports.getPhoneApps = getPhoneApps
 
-Export("AddPhoneApp", function(app: any)
+Export("AddPhoneApp", function(app: any): boolean, string?
     return addPhoneApp(app, GetInvokingResource())
 end)
-Export("RemovePhoneApp", function(id: any)
+Export("RemovePhoneApp", function(id: any): boolean, string?
     return removePhoneApp(id, GetInvokingResource())
 end)
 Export("SendPhoneAppMessage", sendPhoneAppMessage)

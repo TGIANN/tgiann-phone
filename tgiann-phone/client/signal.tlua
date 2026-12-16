@@ -234,7 +234,7 @@ local function previewScene(coords: vector3): { towers: SignalTower[], zones: Si
         local distance = #(coords.xy - vector2(tower.x, tower.y))
         if distance <= tower.max then reaching[#reaching + 1] = { tower = tower, distance = distance } end
     end
-    table.sort(reaching, function(a: { distance: number }, b: { distance: number }) return a.distance < b.distance end)
+    table.sort(reaching, function(a: { distance: number }, b: { distance: number }): boolean return a.distance < b.distance end)
     local scene = { towers = {}, zones = {} }
     for index = 1, math.min(PREVIEW_TOWERS, #reaching) do scene.towers[index] = reaching[index].tower end
     for _, zone in ipairs(settings.zones) do
@@ -313,7 +313,7 @@ end
 local function remeasure()
     if voiceRunning() then
         local ok: boolean, bars: any = pcall(function() return exports[VOICE]:getSignal("phone") end)
-        if ok and tonumber(bars) then return setBars(tonumber(bars) --[[@as number]]) end
+        if ok and tonumber(bars) then return setBars(tonumber(bars) as number) end
     end
     measureHere()
 end
@@ -467,5 +467,5 @@ AdminPanel.OnAction("signal", function(data: table)
     return { ok = result.ok == true, value = result }
 end)
 
-Export("GetSignalBars", function() return signalOn() and PhoneSignal.bars or 4 end)
+Export("GetSignalBars", function(): integer return signalOn() and PhoneSignal.bars or 4 end)
 Export("HasNoSignal", PhoneSignal.noService)

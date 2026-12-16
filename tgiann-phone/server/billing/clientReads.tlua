@@ -91,7 +91,7 @@ end
 ---`fallback`: what the caller gets when billing is off or the player is unknown.
 ---`normalize`: the one argument the handler gets, also the cache key.
 local function register(name: string, fallback: (fun(): ...), normalize: (fun(...: any): any), handler: (fun(viewer: BillingViewer, arg: any): ...))
-    lib.callback.register(name, function(source, ...)
+    lib.callback.register(name, function(source, ...: any)
         if not PhoneApps.isEnabled("billing") then return fallback() end
         local viewer = viewerOf(source)
         if not viewer then return fallback() end
@@ -108,11 +108,11 @@ local function register(name: string, fallback: (fun(): ...), normalize: (fun(..
     end)
 end
 
-local function none() return false end
-local function emptyList() return {}, false end
-local function emptySummary() return { unpaidCount = 0, unpaidTotal = 0, pendingCount = 0, overdueCount = 0, disputedCount = 0 } end
-local function nothing() return nil end
-local function noArg() return "" end
+local function none(): boolean return false end
+local function emptyList(): BillingInvoice[], boolean return {}, false end
+local function emptySummary(): BillingSummary return { unpaidCount = 0, unpaidTotal = 0, pendingCount = 0, overdueCount = 0, disputedCount = 0 } end
+local function nothing(): nil return nil end
+local function noArg(): string return "" end
 
 local function cleanAmount(amount: any): number
     local limit = tonumber(amount) or 0
@@ -155,7 +155,7 @@ end)
 register(INVOICE_CALLBACK, nothing, cleanId, function(viewer, id)
     if not id then return nil end
     local invoice = BillingApi.findInvoice(id)
-    if not invoice or not BillingAuth.canView(viewer --[[@as PhoneSession]], invoice) then return nil end
+    if not invoice or not BillingAuth.canView(viewer as PhoneSession, invoice) then return nil end
     return invoice
 end)
 

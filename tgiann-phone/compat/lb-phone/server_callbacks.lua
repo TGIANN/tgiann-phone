@@ -113,7 +113,7 @@ end
 LbServer.export("AwaitClientCallback", function(name, target, ...)
     if type(name) ~= "string" or not LbServer.isOnline(tonumber(target)) then return nil end
     local p = promise.new()
-    request(name, tonumber(target) --[[@as number]], function(...)
+    request(name, tonumber(target), function(...)
         p:resolve(table.pack(...))
     end, ...)
     local results = Citizen.Await(p)
@@ -122,7 +122,7 @@ end)
 
 LbServer.export("TriggerClientCallback", function(name, target, cb, ...)
     if type(name) ~= "string" or not LbServer.isOnline(tonumber(target)) then return end
-    request(name, tonumber(target) --[[@as number]], function(...)
+    request(name, tonumber(target), function(...)
         LbServer.callback(cb, ...)
     end, ...)
 end)

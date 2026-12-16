@@ -247,7 +247,7 @@ end)
 CreateThread(function()
     Wait(3000)
     for _, id in ipairs(GetPlayers()) do
-        equip(tonumber(id) --[[@as number]])
+        equip(tonumber(id))
     end
 end)
 -- built from server.tlua by cfx-lua-ls

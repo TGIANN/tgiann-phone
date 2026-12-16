@@ -105,7 +105,7 @@ exports("GetMessenger", function(app: string): PhoneLibMessengerApi?
 end)
 
 ---Registers a social app's hooks (limits, notify, plans, report reasons...).
-exports("RegisterSocialApp", function(app: string, hooks: SocialHooks)
+exports("RegisterSocialApp", function(app: string, hooks: SocialHooks): boolean
     assert(type(app) == "string" and app ~= "", "RegisterSocialApp: app id required")
     SocialApp:new(app, hooks or {}, GetInvokingResource() or cache.resource)
     return true

@@ -236,7 +236,7 @@ function Contacts.addToNumber(phoneNumber: string, data: PhoneContactInput): num
     local ownerType, ownerKey
     for _, session in pairs(Sessions.bySource) do
         if session.status == "ready" and session:getNumber() == phoneNumber then
-            ownerType, ownerKey = session:getContactOwner(session:getDefaultContactStore() --[[@as PhoneContactStore]])
+            ownerType, ownerKey = session:getContactOwner(session:getDefaultContactStore() as PhoneContactStore)
             break
         end
     end

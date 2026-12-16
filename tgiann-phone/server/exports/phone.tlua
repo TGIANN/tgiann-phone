@@ -197,7 +197,7 @@ local function getPhoneConfig(): PhoneConfigInfo
 end
 PhoneExports.getPhoneConfig = getPhoneConfig
 ---Whether players may share their location (admin panel > Phone), read by tgiann-phone-apps at use time
-Export("IsLocationSharingOn", function() return config.locationSharing ~= false end)
+Export("IsLocationSharingOn", function(): boolean return config.locationSharing ~= false end)
 
 Export("GetPhoneConfig", getPhoneConfig)
 

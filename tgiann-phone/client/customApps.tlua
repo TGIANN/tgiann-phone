@@ -201,7 +201,7 @@ function CustomApps.entries(): PhoneAppEntry[]
     for _, app in pairs(apps) do
         list[#list + 1] = app.entry
     end
-    table.sort(list, function(a: { addedAt: number }, b: { addedAt: number }) return a.addedAt < b.addedAt end)
+    table.sort(list, function(a: { addedAt: number }, b: { addedAt: number }): boolean return a.addedAt < b.addedAt end)
     return list
 end
 

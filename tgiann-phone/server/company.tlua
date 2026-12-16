@@ -85,4 +85,4 @@ end)
 
 Export("SendCompanyMessage", PhoneCompany.send)
 Export("SetCompanyCalls", PhoneCompany.setCalls)
-Export("GetCompanyCallsStatus", function(source: any) return not Calls.lineCallsOff[source] end)
+Export("GetCompanyCallsStatus", function(source: any): boolean return not Calls.lineCallsOff[source] end)

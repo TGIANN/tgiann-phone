@@ -172,7 +172,7 @@ BillingService.withinReach = withinReach
 function BillingService.nearby(source, range)
     local list = {}
     for _, id in ipairs(GetPlayers()) do
-        local target = tonumber(id) --[[@as number]]
+        local target = tonumber(id)
         if target ~= source and withinReach(source, target, range) then
             local xPlayer = tgiLib.getPlayer(target)
             if xPlayer then list[#list + 1] = { source = target, name = xPlayer:getCharacterName() } end

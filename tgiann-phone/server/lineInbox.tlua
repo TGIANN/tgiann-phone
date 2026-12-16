@@ -228,7 +228,7 @@ function api.setActive(source: integer, conversationId: number?)
 end
 
 ---Anything else a chat screen asks (react, groups...) is not offered on a line.
-setmetatable(api, { __index = function() return function() return { ok = false } end end })
+setmetatable(api, { __index = function(): (fun(): { ok: boolean }) return function() return { ok = false } end end })
 
 PhoneMessengers[APP] = api
 

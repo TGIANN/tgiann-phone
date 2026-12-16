@@ -143,7 +143,7 @@ function BillingDisputes.resolveDispute(session: PhoneSession, id: any, resoluti
     if resolution == "rejected" then
         message = t("BILLING_NOTIF_DISPUTE_REJECTED", invoice.ref)
     elseif resolution == "reduced" then
-        message = t("BILLING_NOTIF_DISPUTE_REDUCED", invoice.ref, FormatMoney(math.floor(total --[[@as number]])))
+        message = t("BILLING_NOTIF_DISPUTE_REDUCED", invoice.ref, FormatMoney(math.floor(total as number)))
     else
         message = t("BILLING_NOTIF_DISPUTE_CANCELLED", invoice.ref)
     end

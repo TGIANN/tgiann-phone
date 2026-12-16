@@ -1,12 +1,12 @@
 Editable = {}
 
 -- Return false to block opening the phone (add your own checks: handcuffed, dead, item...)
-function Editable.canOpenPhone()
+function Editable.canOpenPhone(): boolean
     return true
 end
 
 -- Return false to take the phone out of the player's hand for now (no prop, no animation), e.g. while your police script has the player cuffed
-function Editable.canHoldPhone()
+function Editable.canHoldPhone(): boolean
     return true
 end
 

@@ -60,12 +60,12 @@ local function awaitCallback(event: string, ...: any): ...
     return table.unpack(result, 1, result.n)
 end
 
-export("AwaitCallback", function(event: any, ...)
+export("AwaitCallback", function(event: any, ...: any): ...
     if type(event) ~= "string" then return nil end
     return awaitCallback(event, ...)
 end)
 
-export("TriggerCallback", function(event: any, cb: any, ...)
+export("TriggerCallback", function(event: any, cb: any, ...: any)
     if type(event) ~= "string" then return end
     local args = table.pack(...)
     CreateThread(function()
@@ -76,7 +76,7 @@ end)
 
 local clientCallbacks: table<string, { resource: string, eventData: table }> = {}
 
-export("RegisterClientCallback", function(event: any, handler: any)
+export("RegisterClientCallback", function(event: any, handler: any): boolean
     if type(event) ~= "string" or not handler then return false end
     if clientCallbacks[event] then
         print(("^1[tgiann-phone] lb-phone client callback \"%s\" is already registered^7"):format(event))
@@ -101,7 +101,19 @@ AddEventHandler("onResourceStop", function(resource)
 end)
 
 -- lb-phone's AddKeyBind: the command is "+phone_<name>" and the result carries the same fields
-export("AddKeyBind", function(options: any)
+interface LbKeyBind {
+    name: string
+    description: string?
+    defaultKey: string?
+    defaultMapper: string
+    hash: integer
+    hex: string
+    instructional: string
+    pressed: boolean
+    disabled: boolean
+}
+
+export("AddKeyBind", function(options: any): LbKeyBind?
     if type(options) ~= "table" or type(options.name) ~= "string" then return nil end
     local name = ("phone_%s"):format(options.name:lower())
     local pressedAt = 0

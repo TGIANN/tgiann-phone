@@ -72,7 +72,7 @@ end
 lib.callback.register("tgiann-phone:shopData", function(source)
     local xPlayer, citizenid = getPlayer(source)
     if not xPlayer or not isAtStore(source) then return { ok = false } end
-    return buildShopData(xPlayer, citizenid --[[@as string]])
+    return buildShopData(xPlayer, citizenid)
 end)
 
 local MONEY_TYPES = { cash = true, bank = true }
@@ -154,12 +154,12 @@ lib.callback.register("tgiann-phone:shopBuy", function(source, data)
                 if not err then Editable.onPhonePurchased(xPlayer, line.phone.itemName, line.price, moneyType) end
             end
             if err then
-                return { ok = bought > 0, error = err, bought = bought, numbers = numbers, data = buildShopData(xPlayer, citizenid --[[@as string]]) }
+                return { ok = bought > 0, error = err, bought = bought, numbers = numbers, data = buildShopData(xPlayer, citizenid) }
             end
             bought += 1
         end
     end
-    return { ok = true, bought = bought, numbers = numbers, data = buildShopData(xPlayer, citizenid --[[@as string]]) }
+    return { ok = true, bought = bought, numbers = numbers, data = buildShopData(xPlayer, citizenid) }
 end)
 
 lib.callback.register("tgiann-phone:shopReplace", function(source, data)
@@ -179,6 +179,6 @@ lib.callback.register("tgiann-phone:shopReplace", function(source, data)
     NumberUtility.bumpGeneration(data.number)
     Sessions.disableSimCopies(data.number, newGeneration)
     Editable.onSimReplaced(xPlayer, data.number, newGeneration, config.shop.simReplacePrice, moneyType)
-    return { ok = true, data = buildShopData(xPlayer, citizenid --[[@as string]]) }
+    return { ok = true, data = buildShopData(xPlayer, citizenid) }
 end)
 -- built from shop.tlua by cfx-lua-ls

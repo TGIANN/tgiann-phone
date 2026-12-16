@@ -19,7 +19,7 @@ function BillingHooks.pushBusiness(senderType, senderId, notifyKey)
             TriggerClientEvent("tgiann-phone:billingDelta", source, { type = "business", business = BillingBusiness.overview(sender) })
             if notifyKey and not notified[session.citizenid] then
                 notified[session.citizenid] = true
-                BillingService.notify(session.citizenid, nil, t(notifyKey, sender.label), nil --[[@as number]], "business")
+                BillingService.notify(session.citizenid, nil, t(notifyKey, sender.label), nil, "business")
             end
         end
     end

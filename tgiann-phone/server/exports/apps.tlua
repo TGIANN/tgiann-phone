@@ -15,10 +15,10 @@ Export("GetPhoneAppInstalls", getPhoneAppInstalls)
 
 -- App Market entry of an app the calling script adds: its price and whether every phone has it (defaultApp). The
 -- client AddPhoneApp still shows the app; it goes away when the calling resource stops.
-Export("AddPhoneApp", function(app: any)
+Export("AddPhoneApp", function(app: any): boolean, string?
     return AppMarket.addServerApp(app, GetInvokingResource() or cache.resource)
 end)
-Export("RemovePhoneApp", function(id: any)
+Export("RemovePhoneApp", function(id: any): boolean, string?
     return AppMarket.removeServerApp(id, GetInvokingResource() or cache.resource)
 end)
 
@@ -26,7 +26,7 @@ local function isPhoneAppInstalled(source: number, appId: string): boolean
     local id = AppMarket.validId(appId)
     local session = id and PhoneExports.sessionOf(source)
     if not session then return false end
-    return AppMarket.isInstalled(session.account.id, id --[[@as string]])
+    return AppMarket.isInstalled(session.account.id, id as string)
 end
 AppExports.isPhoneAppInstalled = isPhoneAppInstalled
 Export("IsPhoneAppInstalled", isPhoneAppInstalled)

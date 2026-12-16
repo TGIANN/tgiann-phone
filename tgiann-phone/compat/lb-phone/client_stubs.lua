@@ -17,7 +17,7 @@ LbPhoneClient.export("IsPhoneDead", PhoneBattery.isDead)
 LbPhoneClient.export("GetBattery", function() return config.battery.active and math.floor(PhoneBattery.level + 0.5) or 100 end)
 LbPhoneClient.export("IsCharging", function() return PhoneBattery.charging end)
 LbPhoneClient.export("SetBattery", function(battery)
-    if tonumber(battery) then PhoneBattery.set(tonumber(battery) --[[@as number]], true) end
+    if tonumber(battery) then PhoneBattery.set(tonumber(battery), true) end
 end)
 LbPhoneClient.export("ToggleCharging", function(charging) PhoneBattery.setCharging(charging == true) end)
 

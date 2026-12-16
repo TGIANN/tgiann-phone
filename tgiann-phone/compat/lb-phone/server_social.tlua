@@ -34,7 +34,7 @@ local function handleOf(username: any): string?
     return type(username) == "string" and username or nil
 end
 
-LbServer.export("PostBirdy", function(username: any, content: any, attachments: any, replyTo: any, hashtags: any, source: any)
+LbServer.export("PostBirdy", function(username: any, content: any, attachments: any, replyTo: any, hashtags: any, source: any): boolean, string?
     if not PhoneApps.isEnabled("kiwitter") then return false end
     local profile = handleOf(username) and KiwitterExports.getKiwitterProfile(username)
     if not profile then return false end
@@ -60,12 +60,12 @@ LbServer.export("PostBirdy", function(username: any, content: any, attachments: 
     return true, tostring(postId)
 end)
 
-LbServer.export("GetBirdyPost", function(id: any)
+LbServer.export("GetBirdyPost", function(id: any): LbBirdyPost?
     local post = KiwitterExports.getKiwitterPost(id)
     return post and toBirdyPost(post) or nil
 end)
 
-LbServer.export("DeleteBirdyAccount", function(username: any)
+LbServer.export("DeleteBirdyAccount", function(username: any): boolean
     if not handleOf(username) then return false end
     return (KiwitterExports.deleteKiwitterProfile(username)) == true
 end)
@@ -78,25 +78,25 @@ local function appsResult(name: string, fallback: any, ...: any): any
     return fallback
 end
 
-LbServer.export("ToggleVerified", function(app: any, username: any, verified: any)
+LbServer.export("ToggleVerified", function(app: any, username: any, verified: any): boolean
     if LbPhoneCompat.toSocialApp(app) ~= KIWITTER then return appsResult("ToggleVerified", false, app, username, verified) == true end
     if not handleOf(username) then return false end
     return (KiwitterExports.setKiwitterVerified(username, verified == true)) == true
 end)
 
-LbServer.export("IsVerified", function(app: any, username: any)
+LbServer.export("IsVerified", function(app: any, username: any): boolean
     if LbPhoneCompat.toSocialApp(app) ~= KIWITTER then return appsResult("IsVerified", false, app, username) == true end
     if not handleOf(username) then return false end
     return KiwitterExports.isKiwitterVerified(username)
 end)
 
-LbServer.export("GetSocialMediaUsername", function(phoneNumber: any, app: any)
+LbServer.export("GetSocialMediaUsername", function(phoneNumber: any, app: any): any
     if type(app) == "string" and app:lower() == "mail" then return MailExports.getMailAddress(phoneNumber) end
     if LbPhoneCompat.toSocialApp(app) ~= KIWITTER then return appsResult("GetSocialMediaUsername", false, phoneNumber, app) end
     return KiwitterExports.getKiwitterHandle(phoneNumber) or false
 end)
 
-LbServer.export("ChangePassword", function(app: any, username: any, password: any, dontLogOut: any)
+LbServer.export("ChangePassword", function(app: any, username: any, password: any, dontLogOut: any): boolean
     if type(app) == "string" and app:lower() == "mail" then
         return MailExports.changeMailPassword(username, password, dontLogOut)
     end

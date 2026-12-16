@@ -11,7 +11,7 @@ local function addNotificationToEveryone(data, save)
         -- players whose phone session shows a dropped phone get no banner (and no sound)
         local targets = {}
         for _, player in ipairs(GetPlayers()) do
-            local source = tonumber(player) --[[@as number]]
+            local source = tonumber(player)
             local session = Sessions.get(source)
             if not session or session:carriesPhone() then targets[#targets + 1] = source end
         end

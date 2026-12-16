@@ -8,7 +8,7 @@ import { LbPhoneCompat } from './shared'
 import { PhoneExports } from '../../server/exports/phone'
 
 -- tgiann-phone-apps fires lb-phone events for its apps only while this is true
-Export("LbCompatActive", function()
+Export("LbCompatActive", function(): boolean
     return LbPhoneCompat.active
 end)
 
@@ -59,7 +59,7 @@ end
 ---`...`: values returned to the caller.
 function LbServer.stub(name: string, ...: any)
     local values = table.pack(...)
-    LbServer.export(name, function()
+    LbServer.export(name, function(): ...
         LbServer.warnOnce(name, "is not supported by tgiann-phone, it returns an empty value")
         return table.unpack(values, 1, values.n)
     end)
@@ -97,14 +97,14 @@ function LbServer.runChecks(event: string, source: number, ...: any): boolean
     return true
 end
 
-LbServer.export("AddCheck", function(event: any, handler: any)
+LbServer.export("AddCheck", function(event: any, handler: any): boolean|integer
     if type(event) ~= "string" or (type(handler) ~= "function" and type(handler) ~= "table") then return false end
     nextCheckId += 1
     checks[nextCheckId] = { event = event, handler = handler, resource = GetInvokingResource() or cache.resource }
     return nextCheckId
 end)
 
-LbServer.export("RemoveCheck", function(id: any)
+LbServer.export("RemoveCheck", function(id: any): boolean
     id = tonumber(id)
     if not id or not checks[id] then return false end
     checks[id] = nil
@@ -118,7 +118,7 @@ AddEventHandler("onResourceStop", function(resource)
 end)
 
 -- Checks of the lb-phone apps tgiann-phone-apps plays (postInstaPic, postTrendy, DarkChat, Marketplace, Pages)
-Export("LbRunChecks", function(event: any, source: any, ...)
+Export("LbRunChecks", function(event: any, source: any, ...: any): boolean
     return LbServer.runChecks(event, tonumber(source) or 0, ...)
 end)
 
@@ -247,6 +247,6 @@ end)
 CreateThread(function()
     Wait(3000)
     for _, id in ipairs(GetPlayers()) do
-        equip(tonumber(id) --[[@as number]])
+        equip(tonumber(id) as number)
     end
 end)

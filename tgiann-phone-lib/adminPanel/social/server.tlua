@@ -10,14 +10,14 @@ local function say(key: string, ...: any): string
     local own, en = config.langs[config.lang] or {}, config.langs.en or {}
     local value = rawget(own, key) or rawget(en, key) or key
     local args = { ... }
-    return (tostring(value):gsub("{(%d+)}", function(i: string) return tostring(args[(tonumber(i) or 0) + 1] or "") end))
+    return (tostring(value):gsub("{(%d+)}", function(i: string): string return tostring(args[(tonumber(i) or 0) + 1] or "") end))
 end
 
 ---`ms`: database time stamp in milliseconds.
 local function dateOf(ms: any): string
     local value = tonumber(ms)
     if not value then return "" end
-    return os.date("%d.%m.%Y %H:%M", math.floor(value / 1000)) --[[@as string]]
+    return os.date("%d.%m.%Y %H:%M", math.floor(value / 1000)) as string
 end
 
 ---`key`: "<app>:<id>".

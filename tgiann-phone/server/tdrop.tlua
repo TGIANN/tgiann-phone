@@ -319,7 +319,7 @@ lib.callback.register("tgiann-phone:tdropRespond", function(source, data: any)
     end
 
     local store = session:getDefaultContactStore()
-    local ownerType, ownerKey = session:getContactOwner(store --[[@as PhoneContactStore]])
+    local ownerType, ownerKey = session:getContactOwner(store as PhoneContactStore)
     if not store or not ownerType then
         report(requestId, request, "declined", true)
         notifyReceiver(source, t("TDROP_SAVE_FAIL"))

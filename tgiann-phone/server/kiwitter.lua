@@ -567,10 +567,10 @@ end
 ---What every badge unlocks, for the phone's editor limits, edit menu and reply highlight.
 local function badgeFeatures()
     return {
-        premium = __tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterBadgeFeatures("premium") --[[@as SocialBadgeFeatures]],
-        verified = __tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterBadgeFeatures("verified") --[[@as SocialBadgeFeatures]],
-        government = __tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterBadgeFeatures("government") --[[@as SocialBadgeFeatures]],
-        business = __tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterBadgeFeatures("business") --[[@as SocialBadgeFeatures]],
+        premium = __tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterBadgeFeatures("premium"),
+        verified = __tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterBadgeFeatures("verified"),
+        government = __tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterBadgeFeatures("government"),
+        business = __tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterBadgeFeatures("business"),
     }
 end
 
@@ -583,7 +583,7 @@ end
 local function accountsOf(accountId)
     local list = {}
     for i, row in ipairs(SocialLogins.rowsOf(APP, accountId)) do
-        local item = SocialProfiles.toSummary(row) --[[@as SocialLoginAccount]]
+        local item = SocialProfiles.toSummary(row)
         item.owned = row.account_id == accountId
         item.active = SocialApp.bool(row.active)
         list[i] = item

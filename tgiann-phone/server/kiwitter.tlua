@@ -567,10 +567,10 @@ end
 ---What every badge unlocks, for the phone's editor limits, edit menu and reply highlight.
 local function badgeFeatures(): table<SocialBadge, SocialBadgeFeatures>
     return {
-        premium = GetKiwitterBadgeFeatures("premium") --[[@as SocialBadgeFeatures]],
-        verified = GetKiwitterBadgeFeatures("verified") --[[@as SocialBadgeFeatures]],
-        government = GetKiwitterBadgeFeatures("government") --[[@as SocialBadgeFeatures]],
-        business = GetKiwitterBadgeFeatures("business") --[[@as SocialBadgeFeatures]],
+        premium = GetKiwitterBadgeFeatures("premium") as SocialBadgeFeatures,
+        verified = GetKiwitterBadgeFeatures("verified") as SocialBadgeFeatures,
+        government = GetKiwitterBadgeFeatures("government") as SocialBadgeFeatures,
+        business = GetKiwitterBadgeFeatures("business") as SocialBadgeFeatures,
     }
 end
 
@@ -583,7 +583,7 @@ end
 local function accountsOf(accountId: number): SocialLoginAccount[]
     local list = {}
     for i, row in ipairs(SocialLogins.rowsOf(APP, accountId)) do
-        local item = SocialProfiles.toSummary(row) --[[@as SocialLoginAccount]]
+        local item = SocialProfiles.toSummary(row) as SocialLoginAccount
         item.owned = row.account_id == accountId
         item.active = SocialApp.bool(row.active)
         list[i] = item

@@ -27,7 +27,7 @@ local function resetHome(account: PhoneAccount)
 end
 
 local function eraseAll(session: PhoneSession)
-    local account = session.account --[[@as PhoneAccount]]
+    local account = session.account as PhoneAccount
     for _, tableName in ipairs(ACCOUNT_TABLES) do
         MySQL.query.await(("DELETE FROM `%s` WHERE `account_id` = ?"):format(tableName), { account.id })
     end
@@ -52,7 +52,7 @@ end
 lib.callback.register("tgiann-phone:resetPhone", function(source, data: any)
     local session = Sessions.getReady(source)
     if not session or type(data) ~= "table" then return { ok = false } end
-    local account = session.account --[[@as PhoneAccount]]
+    local account = session.account as PhoneAccount
     local pin = account.settings.pin
     if pin and data.pin ~= pin then return { ok = false, error = "UI_RESET_WRONG_PIN" } end
 

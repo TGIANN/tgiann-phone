@@ -70,7 +70,7 @@ end
 
 ---Kiwitter's own account buttons (tgiann-phone-lib SocialAdminAction); the panel refreshes the account after them.
 local actions = {
-    setPremium = function(value: any, by: string)
+    setPremium = function(value: any, by: string): boolean, string?
         local row = profileRow(value.id)
         if not row or not GRANT_MODES[value.mode] then return false, "UI_ADMIN_ERR_INVALID" end
         if value.mode == "days" and not isInt(value.days, 1, 365) then return false, "UI_ADMIN_ERR_INVALID" end
@@ -78,7 +78,7 @@ local actions = {
         if not ok then return false, errKey or "UI_ADMIN_ERR_INVALID" end
         return true
     end,
-    setBadges = function(value: any)
+    setBadges = function(value: any): boolean, string?
         local row = profileRow(value.id)
         if not row then return false, "UI_ADMIN_ERR_INVALID" end
         if not KiwitterService.setBadges(row.id, { government = value.government, business = value.business }) then return false, "UI_ADMIN_ERR_INVALID" end

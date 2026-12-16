@@ -21,12 +21,12 @@ local function removeMapPin(id: string|number, resource?: string): boolean, stri
 end
 
 
-Export("AddMapPin", function(id: any, data: any)
+Export("AddMapPin", function(id: any, data: any): boolean, string?
     return addMapPin(id, data, GetInvokingResource())
 end)
-Export("UpdateMapPin", function(id: any, patch: any)
+Export("UpdateMapPin", function(id: any, patch: any): boolean, string?
     return updateMapPin(id, patch, GetInvokingResource())
 end)
-Export("RemoveMapPin", function(id: any)
+Export("RemoveMapPin", function(id: any): boolean, string?
     return removeMapPin(id, GetInvokingResource())
 end)

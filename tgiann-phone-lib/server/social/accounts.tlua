@@ -40,7 +40,7 @@ end
 function SocialAccounts.list(app: string, accountId: number): SocialLoginAccount[]
     local list = {}
     for i, row in ipairs(SocialLogins.rowsOf(app, accountId)) do
-        local item = SocialProfiles.toSummary(row) --[[@as SocialLoginAccount]]
+        local item = SocialProfiles.toSummary(row) as SocialLoginAccount
         item.owned = row.account_id == accountId
         item.active = SocialApp.bool(row.active)
         list[i] = item

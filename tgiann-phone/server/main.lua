@@ -476,7 +476,7 @@ lib.callback.register("tgiann-phone:deviceSignIn", function(source, data)
     local session, failure = verifyLockedDevice(source, data)
     if not session then return failure end
 
-    local account = session.account --[[@as PhoneAccount]]
+    local account = session.account
     local result = { ok = false, error = "UI_DEVICE_ACTION_FAILED" }
     if session:checkItem() then
         account:bumpDevice()
@@ -494,7 +494,7 @@ lib.callback.register("tgiann-phone:deviceErase", function(source, data)
     local session, failure = verifyLockedDevice(source, data)
     if not session then return failure end
 
-    local account = session.account --[[@as PhoneAccount]]
+    local account = session.account
     local result = { ok = false, error = "UI_DEVICE_ACTION_FAILED" }
     local number = account:getNumber()
     if session:eraseAccount() then
@@ -643,7 +643,7 @@ lib.callback.register("tgiann-phone:setupComplete", function(source, data)
     local session = Sessions.getReady(source)
     if not session or type(data) ~= "table" or session.account:isSetupDone() then return { ok = false } end
 
-    local account = session.account --[[@as PhoneAccount]]
+    local account = session.account
     local settings = account.settings
     settings.pin = type(data.pin) == "string" and data.pin:match("^%d%d%d%d$") or nil
     settings.theme = VALID_THEME[data.theme] and data.theme or "dark"

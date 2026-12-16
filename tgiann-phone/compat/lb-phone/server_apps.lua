@@ -27,8 +27,17 @@ local digits = LbPhoneCompat.digits
 
 -- Misc
 
+---What lb-phone's server `GetConfig` gives.
+
+
+
+
+
+
+
+
 LbServer.export("GetConfig", function()
-    local info = PhoneExports.getPhoneConfig() --[[@as PhoneConfigInfo]]
+    local info = PhoneExports.getPhoneConfig()
     return {
         Framework = info.framework,
         Debug = info.debug,
@@ -117,12 +126,12 @@ LbServer.export("HasPhoneItem", function(source, phoneNumber)
 end)
 
 LbServer.export("GetSettings", function(phoneNumber)
-    local settings = PhoneExports.getPhoneSettings(phoneNumber) --[[@as table?]]
+    local settings = PhoneExports.getPhoneSettings(phoneNumber)
     if not settings then return nil end
     settings.airplaneMode = settings.flightMode == true
     settings.flightMode = nil
     settings.doNotDisturb = settings.doNotDisturb == true
-    local streamer = settings.streamerMode --[[@as table?]]
+    local streamer = settings.streamerMode
     settings.streamerMode = type(streamer) == "table" and streamer.on == true
     settings.name = settings.profileName
     settings.locale = settings.language
@@ -290,7 +299,7 @@ end)
 local function sendMessage(from, to, message, attachments, channelId)
     local ok, result = MessageExports.sendSms(from, to, { body = message, media = attachments, conversationId = channelId })
     if not ok or type(result) ~= "table" then return nil end
-    local sent = result --[[@as PhoneSmsResult]]
+    local sent = result
     return { channelId = sent.conversationId, messageId = sent.messageId }
 end
 

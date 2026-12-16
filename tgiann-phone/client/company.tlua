@@ -28,7 +28,7 @@ export local CompanyExports = {}
 CompanyExports.sendCompanyMessage = sendCompanyMessage
 CompanyExports.sendCompanyCoords = sendCompanyCoords
 CompanyExports.setCompanyCalls = setCompanyCalls
-CompanyExports.getCompanyCallsStatus = function() return companyCalls end
+CompanyExports.getCompanyCallsStatus = function(): boolean return companyCalls end
 
 Export("SendCompanyMessage", sendCompanyMessage)
 Export("SendCompanyCoords", sendCompanyCoords)

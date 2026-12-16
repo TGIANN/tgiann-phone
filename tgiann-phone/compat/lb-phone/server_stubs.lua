@@ -47,7 +47,7 @@ darkChatSender("SendDarkChatLocation")
 
 -- Battery (server/battery.lua)
 LbServer.export("SaveBattery", function(source)
-    if tonumber(source) then BatteryStore.save(tonumber(source) --[[@as number]]) end
+    if tonumber(source) then BatteryStore.save(tonumber(source)) end
 end)
 LbServer.export("SaveAllBatteries", BatteryStore.saveAll)
 LbServer.export("IsPhoneDead", function(phoneNumber)

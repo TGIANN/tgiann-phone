@@ -106,7 +106,7 @@ export function StartLocalCall(data: table): boolean
             call.view.fixedLine = name
             push(call)
         end,
-        hasEnded = function()
+        hasEnded = function(): boolean
             return active ~= call
         end,
     }
@@ -148,7 +148,7 @@ RegisterNetEvent("tgiann-phone:lbCustomForward", function()
     active = nil
 end)
 
-export("CreateCustomNumber", function(number: any, data: any)
+export("CreateCustomNumber", function(number: any, data: any): boolean, string?
     local key = LbPhoneCompat.digits(number) or (type(number) == "string" and number) or nil
     if not key or type(data) ~= "table" or not data.onCall then return false, "invalid_data" end
     if numbers[key] then return false, "number_taken" end
@@ -156,7 +156,7 @@ export("CreateCustomNumber", function(number: any, data: any)
     return true
 end)
 
-export("RemoveCustomNumber", function(number: any)
+export("RemoveCustomNumber", function(number: any): boolean, string?
     local key = LbPhoneCompat.digits(number) or (type(number) == "string" and number) or nil
     local entry = key and numbers[key]
     if not entry then return false, "not_found" end
@@ -165,14 +165,14 @@ export("RemoveCustomNumber", function(number: any)
     return true
 end)
 
-export("CreateDynamicCustomNumber", function(validator: any, data: any)
+export("CreateDynamicCustomNumber", function(validator: any, data: any): integer?
     if not validator or type(data) ~= "table" or not data.onCall then return nil end
     dynamicSeq += 1
     dynamic[dynamicSeq] = { resource = GetInvokingResource() or cache.resource, validator = validator, data = data }
     return dynamicSeq
 end)
 
-export("RemoveDynamicCustomNumber", function(id: any)
+export("RemoveDynamicCustomNumber", function(id: any): boolean, string?
     local entry = dynamic[tonumber(id) or -1]
     if not entry then return false, "not_found" end
     if entry.resource ~= (GetInvokingResource() or cache.resource) then return false, "not_owner" end
@@ -180,7 +180,7 @@ export("RemoveDynamicCustomNumber", function(id: any)
     return true
 end)
 
-export("EndCustomCall", function()
+export("EndCustomCall", function(): boolean
     if not active then return false end
     finish(active, "ended", true)
     return true

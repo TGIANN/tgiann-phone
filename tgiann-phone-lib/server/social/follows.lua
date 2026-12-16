@@ -93,7 +93,7 @@ local function page(app, joinColumn, whereColumn, id, viewerId, offset)
     local hasMore = #rows > PAGE_SIZE
     local items = {}
     for i = 1, math.min(#rows, PAGE_SIZE) do
-        local item = SocialProfiles.toSummary(rows[i]) --[[@as SocialFollowItem]]
+        local item = SocialProfiles.toSummary(rows[i])
         item.following = SocialApp.bool(rows[i].viewer_following)
         items[i] = item
     end
