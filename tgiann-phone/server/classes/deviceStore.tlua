@@ -7,18 +7,39 @@ import { DebugLog } from '../../shared/main'
 
 import { Accounts } from './accounts'
 
-interface DeviceStore {
+interface DeviceStore extends OxClass {
     get: fun(self: DeviceStore, session: PhoneSession): PhoneDeviceData?,
-    ---Returns `written`.
     set: fun(self: DeviceStore, session: PhoneSession, deviceData: PhoneDeviceData): boolean,
-    ---Writes the SIM card inserted in this phone (nil = SIM removed). Returns `written`.
     updateSim: fun(self: DeviceStore, session: PhoneSession, simNumber: string|nil, simGen: number|nil): boolean,
-    ---Removes the account link from this phone; the SIM and the phone uid stay. Returns `written`.
     unlink: fun(self: DeviceStore, session: PhoneSession): boolean,
 }
+local DeviceStore = Class("DeviceStore") as DeviceStore
 
-interface ItemDeviceStore extends OxClass, DeviceStore {}
-local ItemDeviceStore = Class("ItemDeviceStore") as ItemDeviceStore
+function DeviceStore:constructor() end
+
+function DeviceStore:get(session: PhoneSession): PhoneDeviceData? ---@diagnostic disable-line: unused-local
+    error("DeviceStore:get must be implemented")
+end
+
+---Returns `written`.
+function DeviceStore:set(session: PhoneSession, deviceData: PhoneDeviceData): boolean ---@diagnostic disable-line: unused-local
+    error("DeviceStore:set must be implemented")
+end
+
+---Writes the SIM card inserted in this phone (nil = SIM removed).
+---Returns `written`.
+function DeviceStore:updateSim(session: PhoneSession, simNumber: string|nil, simGen: number|nil): boolean ---@diagnostic disable-line: unused-local
+    error("DeviceStore:updateSim must be implemented")
+end
+
+---Removes the account link from this phone; the SIM and the phone uid stay.
+---Returns `written`.
+function DeviceStore:unlink(session: PhoneSession): boolean ---@diagnostic disable-line: unused-local
+    error("DeviceStore:unlink must be implemented")
+end
+
+interface ItemDeviceStore extends DeviceStore {}
+local ItemDeviceStore = Class("ItemDeviceStore", DeviceStore) as ItemDeviceStore
 
 local DEVICE_KEYS = { "id", "number", "device", "sim", "simGen", "uid" }
 local SIM_KEYS = { "sim", "simGen" }
@@ -68,8 +89,8 @@ function ItemDeviceStore:unlink(session: PhoneSession): boolean
     return writeItemKeys(session, {}, ACCOUNT_KEYS)
 end
 
-interface CitizenDeviceStore extends OxClass, DeviceStore {}
-local CitizenDeviceStore = Class("CitizenDeviceStore") as CitizenDeviceStore
+interface CitizenDeviceStore extends DeviceStore {}
+local CitizenDeviceStore = Class("CitizenDeviceStore", DeviceStore) as CitizenDeviceStore
 
 ---account_id 0 = the phone was erased, only the SIM columns still matter.
 function CitizenDeviceStore:get(session: PhoneSession): PhoneDeviceData?
