@@ -162,7 +162,7 @@ function PhoneController:preload(tries?: number)
     tries = tries or 1
     for attempt = 1, tries do
         if self.isOpen or self.peeking then break end
-        local ok, payload = pcall(lib.callback.await, "tgiann-phone:requestOpen", false, true)
+        local ok: boolean, payload: PhoneStatePayload? = pcall(lib.callback.await, "tgiann-phone:requestOpen", false, true)
         if ok and payload then
             -- a real open or peek that landed meanwhile already sent its own state
             if not self.isOpen and not self.peeking then

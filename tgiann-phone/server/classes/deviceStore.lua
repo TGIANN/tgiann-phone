@@ -17,24 +17,26 @@ local DeviceStore = Class("DeviceStore")
 
 function DeviceStore:constructor() end
 
-function DeviceStore:get(session) ---@diagnostic disable-line: unused-local
+-- Each store below implements these four; the base only fails loudly when one is missing.
+
+function DeviceStore:get()
     error("DeviceStore:get must be implemented")
 end
 
 ---Returns `written`.
-function DeviceStore:set(session, deviceData) ---@diagnostic disable-line: unused-local
+function DeviceStore:set()
     error("DeviceStore:set must be implemented")
 end
 
 ---Writes the SIM card inserted in this phone (nil = SIM removed).
 ---Returns `written`.
-function DeviceStore:updateSim(session, simNumber, simGen) ---@diagnostic disable-line: unused-local
+function DeviceStore:updateSim()
     error("DeviceStore:updateSim must be implemented")
 end
 
 ---Removes the account link from this phone; the SIM and the phone uid stay.
 ---Returns `written`.
-function DeviceStore:unlink(session) ---@diagnostic disable-line: unused-local
+function DeviceStore:unlink()
     error("DeviceStore:unlink must be implemented")
 end
 
