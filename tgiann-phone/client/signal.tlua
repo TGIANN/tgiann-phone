@@ -244,13 +244,12 @@ local function previewScene(coords: vector3): { towers: SignalTower[], zones: Si
 end
 
 local function previewLoop()
-    local scene, nextRefresh = nil, 0
+    local scene, nextRefresh = previewScene(GetEntityCoords(cache.ped)), GetGameTimer() + PREVIEW_REFRESH_MS
     while preview.on do
         if GetGameTimer() >= nextRefresh then
             scene = previewScene(GetEntityCoords(cache.ped))
             nextRefresh = GetGameTimer() + PREVIEW_REFRESH_MS
         end
-        ---@cast scene -nil
         for _, tower in ipairs(scene.towers) do
             drawCylinder(tower.x, tower.y, tower.z - 1.0, 2.0, 80.0, BAR_COLORS[4].rgb, 150)
             for bars = 1, 4 do

@@ -75,8 +75,7 @@ until not name
 EndFindKvp(find)
 for key, jammer in pairs(JammerShared.all()) do
     local owner, id = JammerShared.parseKey(key)
-    if owner == cache.resource then
-        ---@cast id string
+    if owner == cache.resource and id then
         counter = math.max(counter, tonumber(id) or 0)
         placedBy[id] = placers[id]
         placers[id] = nil

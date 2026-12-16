@@ -363,8 +363,7 @@ local function profileFor(row, viewerId, accountId)
     end
     local blocked = viewerId ~= nil and SocialBlocks.isBlocked(APP, viewerId, row.id)
     local blockedBy = viewerId ~= nil and SocialBlocks.isBlocked(APP, row.id, viewerId)
-    local profile = blockedBy and SocialProfiles.toSummary(row) or SocialProfiles.toPayload(row)
-    ---@cast profile SocialProfile
+    local profile = (blockedBy and SocialProfiles.toSummary(row) or SocialProfiles.toPayload(row))
     profile.viewer = {
         following = viewerId ~= nil and SocialFollows.isFollowing(APP, viewerId, row.id),
         followedBy = viewerId ~= nil and SocialFollows.isFollowing(APP, row.id, viewerId),

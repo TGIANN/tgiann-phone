@@ -123,8 +123,7 @@ end
 
 JammerShared.onChange(function(key, jammer)
     local owner, id = JammerShared.parseKey(key)
-    if owner == cache.resource and not jammer then
-        ---@cast id string
+    if owner == cache.resource and id and not jammer then
         removeProp(id)
         removePrompt(id)
     end
