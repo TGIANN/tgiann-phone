@@ -106,9 +106,9 @@ end
 local STREAMER_KEYS = { "on", "photos", "numbers", "notifications", "messages", "emails", "bank", "location" }
 
 ---Streamer mode: on / off and what it hides, booleans only.
-local function sanitizeStreamer(value: any): table?
+local function sanitizeStreamer(value: any): PhoneStreamerMode?
     if type(value) ~= "table" then return nil end
-    local out = {}
+    local out = {} as PhoneStreamerMode
     for _, key in ipairs(STREAMER_KEYS) do
         out[key] = value[key] == true
     end
@@ -118,7 +118,7 @@ end
 local VALID_PETS = { ginger = true, snow = true, smoke = true, buddy = true, goldie = true, husky = true }
 
 ---Pulse pet: one of the pets (or none) and its name.
-local function sanitizePet(value: any): table?
+local function sanitizePet(value: any): PhonePulsePet?
     if type(value) ~= "table" then return nil end
     local pet: table<string, any> = value
     local id = VALID_PETS[pet.id] and pet.id or ""
@@ -222,7 +222,7 @@ local function sanitizeCategoryList(list: any): string[]?
 end
 
 ---`fallback`: action when the slot is missing or broken.
-local function sanitizeActionSlot(value: any, fallback: string): table
+local function sanitizeActionSlot(value: any, fallback: PhoneTgiKeySlot['action']): PhoneTgiKeySlot
     if type(value) ~= "table" then value = {} end
     return {
         action = VALID_ACTION[value.action] and value.action or fallback,
@@ -234,7 +234,7 @@ end
 
 ---Gesture defaults from config.tgiKeyDefaults (admin panel > Phone), each slot checked like a player's. Filled in
 ---place, so accounts that point at it see the panel's values.
-export local TgiKeyDefaults = {}
+export local TgiKeyDefaults = {} as PhoneTgiKey
 local function buildTgiKeyDefaults()
     for _, gesture in ipairs({ "press", "double", "hold" }) do
         local slot = config.tgiKeyDefaults and config.tgiKeyDefaults[gesture]
@@ -248,7 +248,7 @@ AdminPanel.OnApplied("phone", function(patch: AdminPanelPatch)
 end)
 
 ---One action per gesture: single press, double press, hold.
-local function sanitizeTgiKey(value: any): table?
+local function sanitizeTgiKey(value: any): PhoneTgiKey?
     if type(value) ~= "table" then return nil end
     return {
         press = sanitizeActionSlot(value.press, TgiKeyDefaults.press.action),
@@ -348,7 +348,7 @@ end
 local FOLLOWS_DEFAULT = { "motionLevel", "glassQuality", "tgiKey" }
 
 ---Whitelists the settings table coming from the NUI.
-local function sanitizeSettings(data: table<string, any>): table
+local function sanitizeSettings(data: table<string, any>): PhoneSettings
     return {
         pin = (type(data.pin) == "string" and data.pin:match("^%d%d%d%d$")) and data.pin or nil,
         language = config.langs[data.language] and data.language or nil,

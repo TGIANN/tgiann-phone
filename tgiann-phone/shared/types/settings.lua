@@ -78,6 +78,55 @@
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+---Streamer mode: on / off and what it hides while on.
+
+
+
+
+
+
+
+
+
+
+
+---Pet living in the TGI Pulse, id "" = none.
+
+
+
+
+
+---What one TGI Key gesture does.
+
+
+
+
+
+
+
+
+---One action per gesture: single press, double press, hold.
+
+
+
+
+
+
 ---A registered face: the phone auto-unlocks for these characters.
 
 

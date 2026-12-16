@@ -126,12 +126,13 @@ LbServer.export("HasPhoneItem", function(source, phoneNumber)
 end)
 
 LbServer.export("GetSettings", function(phoneNumber)
-    local settings = PhoneExports.getPhoneSettings(phoneNumber)
-    if not settings then return nil end
+    local phone = PhoneExports.getPhoneSettings(phoneNumber)
+    if not phone then return nil end
+    local streamer = phone.streamerMode
+    local settings = phone
     settings.airplaneMode = settings.flightMode == true
     settings.flightMode = nil
     settings.doNotDisturb = settings.doNotDisturb == true
-    local streamer = settings.streamerMode
     settings.streamerMode = type(streamer) == "table" and streamer.on == true
     settings.name = settings.profileName
     settings.locale = settings.language

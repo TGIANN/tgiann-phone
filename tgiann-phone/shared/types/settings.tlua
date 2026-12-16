@@ -76,6 +76,55 @@ interface PhoneSettings {
     mapsShowPlaces?: boolean
     ---Maps place categories the player hid
     mapsHiddenCategories?: string[]
+    ---look of the glass panels (nil = config.displayDefaults.glassQuality)
+    glassQuality?: "auto"|"high"|"low"|"off"
+    iconStyle?: "default"|"dark"|"clear"|"tinted"
+    iconVariant?: "light"|"dark"
+    ---#RRGGBB of tinted icons
+    iconTint?: string
+    showAppLabels?: boolean
+    ---TGI Avatar code ("" = none)
+    tgiAvatar?: string
+    ---TGI Key gestures (nil = config.tgiKeyDefaults)
+    tgiKey?: PhoneTgiKey
+    ---the volume keys change the ringer volume
+    volumeButtonsRinger?: boolean
+    streamerMode?: PhoneStreamerMode
+    pulsePet?: PhonePulsePet
+}
+
+---Streamer mode: on / off and what it hides while on.
+interface PhoneStreamerMode {
+    on: boolean
+    photos: boolean
+    numbers: boolean
+    notifications: boolean
+    messages: boolean
+    emails: boolean
+    bank: boolean
+    location: boolean
+}
+
+---Pet living in the TGI Pulse, id "" = none.
+interface PhonePulsePet {
+    id: string
+    name: string
+}
+
+---What one TGI Key gesture does.
+interface PhoneTgiKeySlot {
+    action: "silent"|"camera"|"flashlight"|"voiceMemo"|"controls"|"openApp"|"none"
+    camera: "photo"|"selfie"|"video"|"square"
+    control: "flight"|"tDrop"|"darkMode"|"showNearby"
+    ---app opened by the openApp action
+    app?: string
+}
+
+---One action per gesture: single press, double press, hold.
+interface PhoneTgiKey {
+    press: PhoneTgiKeySlot
+    double: PhoneTgiKeySlot
+    hold: PhoneTgiKeySlot
 }
 
 ---A registered face: the phone auto-unlocks for these characters.
