@@ -9,7 +9,21 @@ local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
 local SocialAuthCodes = __tlua['tgiann-phone-lib/server/social/authCodes'].SocialAuthCodes;
 local SocialLogins = __tlua['tgiann-phone-lib/server/social/logins'].SocialLogins;
 
----@class SocialAuthFlow
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 local SocialAuthFlow = {} __tlua_m.SocialAuthFlow = SocialAuthFlow;
 
 local PURPOSES = { signup = true, reset = true, email = true }

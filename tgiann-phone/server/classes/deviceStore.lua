@@ -7,34 +7,18 @@ local DebugLog = __tlua['tgiann-phone/shared/main'].DebugLog;
 
 local Accounts = __tlua['tgiann-phone/server/classes/accounts'].Accounts;
 
----@class DeviceStore : OxClass
-local DeviceStore = Class("DeviceStore")
 
-function DeviceStore:constructor() end
 
-function DeviceStore:get(session) ---@diagnostic disable-line: unused-local
-    error("DeviceStore:get must be implemented")
-end
 
----Returns `written`.
-function DeviceStore:set(session, deviceData) ---@diagnostic disable-line: unused-local
-    error("DeviceStore:set must be implemented")
-end
 
----Writes the SIM card inserted in this phone (nil = SIM removed).
----Returns `written`.
-function DeviceStore:updateSim(session, simNumber, simGen) ---@diagnostic disable-line: unused-local
-    error("DeviceStore:updateSim must be implemented")
-end
 
----Removes the account link from this phone; the SIM and the phone uid stay.
----Returns `written`.
-function DeviceStore:unlink(session) ---@diagnostic disable-line: unused-local
-    error("DeviceStore:unlink must be implemented")
-end
 
----@class ItemDeviceStore : DeviceStore
-local ItemDeviceStore = Class("ItemDeviceStore", DeviceStore)
+
+
+
+
+
+local ItemDeviceStore = Class("ItemDeviceStore")
 
 local DEVICE_KEYS = { "id", "number", "device", "sim", "simGen", "uid" }
 local SIM_KEYS = { "sim", "simGen" }
@@ -84,8 +68,8 @@ function ItemDeviceStore:unlink(session)
     return writeItemKeys(session, {}, ACCOUNT_KEYS)
 end
 
----@class CitizenDeviceStore : DeviceStore
-local CitizenDeviceStore = Class("CitizenDeviceStore", DeviceStore)
+
+local CitizenDeviceStore = Class("CitizenDeviceStore")
 
 ---account_id 0 = the phone was erased, only the SIM columns still matter.
 function CitizenDeviceStore:get(session)

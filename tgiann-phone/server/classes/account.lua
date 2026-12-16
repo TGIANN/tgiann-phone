@@ -5,18 +5,35 @@
 
 local NumberUtility = __tlua['tgiann-phone/server/utilty/number'].NumberUtility;
 
----@class PhoneAccount : OxClass
----@field id number
----@field email string
----@field password string
----@field phoneNumber? string account-owned number (nil when the SIM card system is active)
----@field simNumber? string number of the SIM inserted in the account's active phone (SIM mode)
----@field activeDevice number
----@field settings PhoneSettings
----@field homeLayout PhoneHomeItem[]
----@field hiddenApps string[]
----@field hiddenWidgets string[]
----@field dockApps string[]|nil nil = client default dock
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 PhoneAccount = Class("PhoneAccount")
 
 ---`value`: raw column value (JSON string or already-decoded table).

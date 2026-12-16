@@ -9,23 +9,56 @@ import { Accounts } from './accounts'
 import { NumberUtility } from '../utilty/number'
 import { AppMarket } from '../appMarket'
 
----@class PhoneSession : OxClass
----@field source number
----@field xPlayer table
----@field citizenid string
----@field itemName? string inventory name of the used phone item (item mode)
----@field itemSlot? number slot of the used phone item (item mode)
----@field itemInfo? table metadata of the used phone item (item mode)
----@field carryCache? { carried: boolean, expires: number } last carriesPhone answer (cleared by inventory changes)
----@field account? PhoneAccount
----@field simNumber? string number of the SIM inserted in this phone (SIM mode)
----@field simGen? number generation written on the inserted SIM card
----@field simDisabled boolean the inserted SIM is an outdated copy (replaced at the store) — no number until swapped
----@field phoneUid? string stable physical-phone id (item metadata mode)
----@field status PhoneSessionStatus
----@field activeChat? { app: string, conversationId: number } conversation the open phone is looking at (no notification for it)
----@field busyUntil number game timer until which an account/SIM action is still running
-PhoneSession = Class("PhoneSession")
+interface PhoneSession extends OxClass {
+    source: number,
+    xPlayer: table,
+    citizenid: string,
+    ---inventory name of the used phone item (item mode)
+    itemName?: string,
+    ---slot of the used phone item (item mode)
+    itemSlot?: number,
+    ---metadata of the used phone item (item mode)
+    itemInfo?: table,
+    ---last carriesPhone answer (cleared by inventory changes)
+    carryCache?: { carried: boolean, expires: number },
+    account?: PhoneAccount,
+    ---number of the SIM inserted in this phone (SIM mode)
+    simNumber?: string,
+    ---generation written on the inserted SIM card
+    simGen?: number,
+    ---the inserted SIM is an outdated copy (replaced at the store) — no number until swapped
+    simDisabled: boolean,
+    ---stable physical-phone id (item metadata mode)
+    phoneUid?: string,
+    status: PhoneSessionStatus,
+    ---conversation the open phone is looking at (no notification for it)
+    activeChat?: { app: string, conversationId: number },
+    ---game timer until which an account/SIM action is still running
+    busyUntil: number,
+    constructor: fun(self: PhoneSession, source: number, xPlayer: table),
+    beginAction: fun(self: PhoneSession): boolean,
+    endAction: fun(self: PhoneSession),
+    getDisplayName: fun(self: PhoneSession): string,
+    syncSimValidity: fun(self: PhoneSession),
+    setItem: fun(self: PhoneSession, itemName: string?, slot: number?, info: table?),
+    isSameItem: fun(self: PhoneSession, itemName: string, slot: number?, info: table?): boolean,
+    checkItem: fun(self: PhoneSession): boolean,
+    carriesPhone: fun(self: PhoneSession): boolean,
+    ensureItem: (fun(self: PhoneSession): boolean, string?),
+    resolve: fun(self: PhoneSession): PhoneSessionStatus,
+    attachAccount: fun(self: PhoneSession, account: PhoneAccount): boolean,
+    eraseAccount: fun(self: PhoneSession): boolean,
+    getNumber: fun(self: PhoneSession): string?,
+    getContactOwner: (fun(self: PhoneSession, store: PhoneContactStore): string?, string?),
+    getDefaultContactStore: fun(self: PhoneSession): PhoneContactStore?,
+    getContactOwners: fun(self: PhoneSession): { store: PhoneContactStore, ownerType: string, ownerKey: string }[],
+    setSim: fun(self: PhoneSession, simNumber: string|nil, simGen: number|nil): boolean,
+    getDeviceId: fun(self: PhoneSession): string?,
+    hasSim: fun(self: PhoneSession): boolean,
+    getSimPayload: fun(self: PhoneSession): { number: string, disabled: boolean }?,
+    buildUiPayload: fun(self: PhoneSession): table,
+}
+PhoneSession = Class("PhoneSession") as PhoneSession
 
 local BUSY_TIMEOUT_MS = 15000
 

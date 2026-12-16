@@ -5,7 +5,30 @@ local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social
 local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
 ;
 
----@class SocialProfiles
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 local SocialProfiles = {} __tlua_m.SocialProfiles = SocialProfiles;
 
 local SEARCH_LIMIT = 25

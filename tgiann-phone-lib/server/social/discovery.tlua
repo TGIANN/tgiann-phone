@@ -7,8 +7,15 @@ import { SocialBlocks } from './blocks'
 import { SocialApp } from './app'
 import { SocialPosts } from './posts'
 
----@class SocialDiscovery
-export local SocialDiscovery = {}
+interface SocialDiscovery {
+    cleanTag: fun(value: any): string?,
+    searchPosts: (fun(app: string, viewerId: number?, query: string, before: any): SocialPost[], boolean),
+    tagCount: fun(app: string, tag: string): number,
+    hashtag: (fun(app: string, viewerId: number?, tag: string, before: any): SocialPost[], boolean),
+    trends: fun(app: string, days: number): SocialTrend[],
+    suggestions: fun(app: string, viewerId: number?): SocialProfileSummary[],
+}
+export local SocialDiscovery = {} as SocialDiscovery
 
 local TAG_MAX = 40
 local TREND_LIMIT = 10

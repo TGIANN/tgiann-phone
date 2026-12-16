@@ -104,6 +104,16 @@ local function handleOf(profile: table?): string
     return "@" .. profile.handle
 end
 
+---What the moderation of one app runs on.
+interface PhoneSocialAdminApi {
+    adminProfile: fun(row: SocialProfileRow): PhoneSocialAdminProfile,
+    profileRow: fun(id: any): SocialProfileRow?,
+    profileResult: (fun(id: number): boolean, string?, table?),
+    withTargets: fun(items: SocialReport[]): PhoneSocialAdminReportItem[],
+    actions: table<string, (fun(value: table, source: number): boolean, string?, PhoneSocialAdminResult?)>,
+    stats: fun(): PhoneSocialAdminStats,
+}
+
 local function build(app: string, def: PhoneSocialAdminModule): PhoneSocialAdminApi
     local function adminProfile(row: SocialProfileRow): PhoneSocialAdminProfile
         -- the summary is the card's base: every field added below is optional
@@ -342,9 +352,7 @@ local function build(app: string, def: PhoneSocialAdminModule): PhoneSocialAdmin
         }
     end
 
-    ---What the moderation of one app runs on.
-    ---@class PhoneSocialAdminApi
-    local api = { adminProfile = adminProfile, profileRow = profileRow, profileResult = profileResult, withTargets = withTargets, actions = actions, stats = stats }
+    local api: PhoneSocialAdminApi = { adminProfile = adminProfile, profileRow = profileRow, profileResult = profileResult, withTargets = withTargets, actions = actions, stats = stats }
     return api
 end
 

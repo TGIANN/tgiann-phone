@@ -8,8 +8,19 @@ import { SocialBans } from './bans'
 import { SocialApp } from './app'
 import { SocialLogins } from './logins'
 
----@class SocialAccounts
-export local SocialAccounts = {}
+interface SocialAccounts {
+    list: fun(app: string, accountId: number): SocialLoginAccount[],
+    active: fun(app: string, accountId: number): SocialProfileRow?,
+    state: fun(app: string, accountId: number, maxOwned: number): { profile: SocialProfileRow?, owned: boolean, accounts: SocialLoginAccount[], canCreate: boolean, limit: number, ban: SocialBan? },
+    signup: (fun(app: string, accountId: number, data: { handle: string, displayName: string, password: string, avatarUrl?: string, bio?: string }, maxOwned: number): SocialProfileRow?, string?),
+    login: (fun(app: string, accountId: number, handle: any, password: any, key: string, opts?: { attempts?: number, waitSeconds?: number }): SocialProfileRow?, string?),
+    switch: (fun(app: string, accountId: number, profileId: any): SocialProfileRow?, string?),
+    signOut: fun(app: string, accountId: number),
+    forget: fun(app: string, accountId: number, profileId: any): boolean,
+    setPassword: (fun(app: string, accountId: number, profileId: number, password: any): number[]?, string?),
+    delete: (fun(app: string, accountId: number, profileId: number, password: any): boolean, string?, number[]?),
+}
+export local SocialAccounts = {} as SocialAccounts
 
 local FAIL_MAX = 5
 local FAIL_WAIT_MS = 60000

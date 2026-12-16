@@ -9,22 +9,55 @@ local Accounts = __tlua['tgiann-phone/server/classes/accounts'].Accounts;
 local NumberUtility = __tlua['tgiann-phone/server/utilty/number'].NumberUtility;
 ;
 
----@class PhoneSession : OxClass
----@field source number
----@field xPlayer table
----@field citizenid string
----@field itemName? string inventory name of the used phone item (item mode)
----@field itemSlot? number slot of the used phone item (item mode)
----@field itemInfo? table metadata of the used phone item (item mode)
----@field carryCache? { carried: boolean, expires: number } last carriesPhone answer (cleared by inventory changes)
----@field account? PhoneAccount
----@field simNumber? string number of the SIM inserted in this phone (SIM mode)
----@field simGen? number generation written on the inserted SIM card
----@field simDisabled boolean the inserted SIM is an outdated copy (replaced at the store) — no number until swapped
----@field phoneUid? string stable physical-phone id (item metadata mode)
----@field status PhoneSessionStatus
----@field activeChat? { app: string, conversationId: number } conversation the open phone is looking at (no notification for it)
----@field busyUntil number game timer until which an account/SIM action is still running
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 PhoneSession = Class("PhoneSession")
 
 local BUSY_TIMEOUT_MS = 15000

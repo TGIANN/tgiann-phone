@@ -4,11 +4,66 @@ local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/messen
 ---conversations and messages share the same tables, separated by the `app` column. Addresses are
 ---app-specific identities (sms: raw phone number, a social app: "app:<profileId>").
 ---Direct chats are keyed by the two sorted addresses; groups get a generated key and member roles.
----@class Messenger : OxClass
----@field app string
----@field hooks MessengerHooks
----@field events MessengerEvents
----@field owner string resource that created the instance
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 local Messenger = Class("Messenger") __tlua_m.Messenger = Messenger;
 
 Messenger.instances = {}

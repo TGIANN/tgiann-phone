@@ -1,5 +1,9 @@
----@class MoneyUtility
-export local MoneyUtility = {}
+interface MoneyUtility {
+    chargeBank: fun(citizenid: string, amount: number, reason: string, note?: string, channel?: string): boolean,
+    payBank: fun(citizenid: string, amount: number, reason: string, note?: string, channel?: string): boolean,
+    chargeAccount: fun(citizenid: string, account: string, amount: number): boolean,
+}
+export local MoneyUtility = {} as MoneyUtility
 
 local BANK = "tgiann-bank"
 

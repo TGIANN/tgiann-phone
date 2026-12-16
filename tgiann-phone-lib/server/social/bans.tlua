@@ -1,8 +1,17 @@
 ---Account bans. A banned profile is locked out of the app and hidden from feeds, search and lists.
 import { SocialApp } from './app'
 
----@class SocialBans
-export local SocialBans = {}
+interface SocialBans {
+    set: fun(app: string, profileId: number, opts: { reason?: string, days?: number, by: string }): boolean,
+    lift: fun(app: string, profileId: number): boolean,
+    get: fun(app: string, profileId: number?): SocialBanRow?,
+    getMany: fun(app: string, profileIds: number[]): table<number, SocialBanRow>,
+    isBanned: fun(app: string, profileId: number?): boolean,
+    payload: fun(row: SocialBanRow): SocialBan,
+    exclusion: (fun(app: string, column?: string): string, any[]),
+    apply: fun(sql: string, params: any[], app: string, column?: string): string,
+}
+export local SocialBans = {} as SocialBans
 
 local DAY = 86400000
 local REASON_MAX = 200

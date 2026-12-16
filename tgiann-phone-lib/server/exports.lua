@@ -29,11 +29,61 @@ tgiLib.VersionCheck('tgiann-lib', '5.0.0')
 ---function tables through these exports and hand their hooks over as functions (funcrefs).
 ---Returned tables are copies: everything is call-based, no live data fields.
 
+---A messaging app of the lib for another resource (CreateMessenger / GetMessenger).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 ---Methods bound to one instance, callable without `self` from another resource: each passes its arguments on, so its
 ---types are the method's own.
 local function bindMessenger(instance)
-    ---A messaging app of the lib for another resource (CreateMessenger / GetMessenger).
-    ---@class PhoneLibMessengerApi
     local api = {
         app = instance.app,
         addressOf = function(source) return instance:addressOf(source) end,
@@ -111,9 +161,7 @@ exports("RegisterSocialApp", function(app, hooks)
     return true
 end)
 
----The `app` part of Social(): SocialApp's static helpers. A class on the table, so each member's type is
----the function's own (a written interface of `fun` types is not checked against the functions given to it).
----@class PhoneLibSocialAppApi
+---The `app` part of Social(): SocialApp's static helpers.
 local socialAppApi = {
     now = SocialApp.now,
     bool = SocialApp.bool,
@@ -123,6 +171,7 @@ local socialAppApi = {
     limitsOf = SocialApp.limitsOf,
     notify = SocialApp.notifyProfile,
 }
+
 
 ---What Social() returns: every social core module (all take the app id first).
 
@@ -143,8 +192,7 @@ local socialAppApi = {
 
 
 
----What Utils() returns (a class on the table, as `PhoneLibSocialAppApi`).
----@class PhoneLibUtilsApi
+---What Utils() returns.
 local utilsApi = {
     clipText = ClipText,
     trimText = TrimText,
@@ -157,6 +205,7 @@ local utilsApi = {
     ownableRuleMatches = PhoneLibAdmin.ownableRuleMatches,
     adminTexts = PhoneLibAdmin.texts,
 }
+
 
 local socialApi = {
     app = socialAppApi,

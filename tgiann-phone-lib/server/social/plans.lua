@@ -5,7 +5,24 @@ local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social
 local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
 local MoneyUtility = __tlua['tgiann-phone-lib/server/utilty/money'].MoneyUtility;
 
----@class SocialPlans
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 local SocialPlans = {} __tlua_m.SocialPlans = SocialPlans;
 
 local DAY = 86400000

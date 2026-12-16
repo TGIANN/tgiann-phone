@@ -4,8 +4,15 @@ import { SocialProfiles } from './profiles'
 import { SocialApp } from './app'
 import { SocialFollows } from './follows'
 
----@class SocialBlocks
-export local SocialBlocks = {}
+interface SocialBlocks {
+    isBlocked: fun(app: string, blockerId: number, blockedId: number): boolean,
+    eitherBlocked: fun(app: string, a: number, b: number): boolean,
+    set: (fun(app: string, blockerId: number, blockedId: number, on: boolean): boolean, string?),
+    listOf: fun(app: string, blockerId: number): SocialProfileSummary[],
+    exclusion: (fun(app: string, viewerId: number, column?: string): string, any[]),
+    apply: fun(sql: string, params: any[], app: string, viewerId: number?, column?: string): string,
+}
+export local SocialBlocks = {} as SocialBlocks
 
 local LIST_LIMIT = 200
 

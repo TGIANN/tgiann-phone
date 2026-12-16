@@ -2,8 +2,12 @@
 import { SocialApp } from './app'
 import { SocialPosts } from './posts'
 
----@class SocialReactions
-export local SocialReactions = {}
+interface SocialReactions {
+    has: fun(app: string, profileId: number, postId: number, kind: SocialReactionKind): boolean,
+    set: (fun(app: string, profileId: number, postId: number, kind: SocialReactionKind, on: boolean): boolean?, number, boolean),
+    toggle: (fun(app: string, profileId: number, postId: number, kind: SocialReactionKind): boolean?, number, boolean),
+}
+export local SocialReactions = {} as SocialReactions
 
 local COLUMNS: table<SocialReactionKind, string> = { like = "like_count", bookmark = "bookmark_count" }
 

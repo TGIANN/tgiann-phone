@@ -7,21 +7,58 @@ import { Shop } from '../shop'
 
 import { UiUtility } from '../utilty/ui'
 
----@class PhoneController : OxClass
----@field isOpen boolean fully open, the UI has focus
----@field peeking boolean lifted just enough for the TGI Pulse, no focus
----@field peekUntil? number game time the peek ends; nil = held (a call is going on)
----@field doNotDisturb boolean mirrors the phone setting (notifications do not lift the phone)
----@field callOngoing boolean a call is ringing or active on this phone (closing drops to the peek instead)
----@field appCallOngoing boolean another resource's phone app has a call going (SetAppCall), kept in view the same way
----@field opening boolean a requestOpen is in flight
----@field preloading? boolean a background load (preload) is in flight; opening the phone does not wait for it
----@field disabled boolean SetPhoneDisabled(true): the phone cannot be opened or lifted
----@field phoneNumber? string number of the phone in use, known once the phone state was loaded
----@field email? string account email of the phone in use
----@field settings PhoneSettings last known settings of the phone in use
----@field isDead boolean mirrors tgiLib:playerdead
-local PhoneController = Class("PhoneController")
+interface PhoneController extends OxClass {
+    ---fully open, the UI has focus
+    isOpen: boolean,
+    ---lifted just enough for the TGI Pulse, no focus
+    peeking: boolean,
+    ---game time the peek ends; nil = held (a call is going on)
+    peekUntil?: number,
+    ---mirrors the phone setting (notifications do not lift the phone)
+    doNotDisturb: boolean,
+    ---a call is ringing or active on this phone (closing drops to the peek instead)
+    callOngoing: boolean,
+    ---another resource's phone app has a call going (SetAppCall), kept in view the same way
+    appCallOngoing: boolean,
+    ---a requestOpen is in flight
+    opening: boolean,
+    ---a background load (preload) is in flight; opening the phone does not wait for it
+    preloading?: boolean,
+    ---SetPhoneDisabled(true): the phone cannot be opened or lifted
+    disabled: boolean,
+    ---number of the phone in use, known once the phone state was loaded
+    phoneNumber?: string,
+    ---account email of the phone in use
+    email?: string,
+    ---last known settings of the phone in use
+    settings: PhoneSettings,
+    ---mirrors tgiLib:playerdead
+    isDead: boolean,
+    constructor: fun(self: PhoneController),
+    blockedByDeath: fun(self: PhoneController): boolean,
+    blockedByWeapon: fun(self: PhoneController): boolean,
+    answerBlocked: fun(self: PhoneController): boolean,
+    readSettings: fun(self: PhoneController, payload: table),
+    emitVisibility: fun(self: PhoneController),
+    open: fun(self: PhoneController, silent?: boolean),
+    preload: fun(self: PhoneController, tries?: number),
+    keepsCallInView: fun(self: PhoneController): boolean,
+    peekFromOpen: fun(self: PhoneController),
+    close: fun(self: PhoneController),
+    onUiClosed: fun(self: PhoneController),
+    peek: fun(self: PhoneController, holdMs?: number, reason: "notification"|"call"),
+    holdPeek: fun(self: PhoneController, holdMs?: number),
+    releasePeek: fun(self: PhoneController),
+    endPeek: fun(self: PhoneController),
+    watchPeek: fun(self: PhoneController),
+    applySettings: fun(self: PhoneController, patch: table<string, any>),
+    setDisabled: fun(self: PhoneController, disabled: boolean),
+    onDeviceLocked: fun(self: PhoneController, email: string, hasSim: boolean, lostMode: { message: string, number?: string }?),
+    reload: fun(self: PhoneController),
+    forceClose: fun(self: PhoneController),
+    setDead: fun(self: PhoneController, dead: boolean),
+}
+local PhoneController = Class("PhoneController") as PhoneController
 
 ---Ended call keeps the lifted phone up for a beat before it drops back.
 local PEEK_AFTER_CALL_MS = 3000

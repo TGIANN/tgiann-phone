@@ -16,22 +16,60 @@ local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
 
 local NumberUtility = __tlua['tgiann-phone/server/utilty/number'].NumberUtility;
 
----@class PhoneCall : OxClass
----@field id number
----@field status PhoneCallStatus
----@field owner string caller's number
----@field participants table<string, PhoneCallParticipant> by number
----@field order string[] numbers in join order
----@field startedAt number
----@field answeredAt? number
----@field endedAt? number
----@field endReason? PhoneCallEndReason
----@field fixedLine? PhoneFixedLine
----@field lineMask? { number: string, alias?: string, label?: string } how the line's members see the caller (Calls.lineMask)
----@field recording? PhoneCallRecording
----@field video boolean placed as a video call
----@field hideNumber? boolean script call placed with a hidden caller number
----@field voicemail? { for: string, recording: boolean, source?: number } caller left alone with the answering machine
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 PhoneCall = Class("PhoneCall")
 
 ---Registry of live calls.

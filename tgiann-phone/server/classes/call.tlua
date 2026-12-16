@@ -16,23 +16,61 @@ import { Voicemail } from '../voicemail'
 
 import { NumberUtility } from '../utilty/number'
 
----@class PhoneCall : OxClass
----@field id number
----@field status PhoneCallStatus
----@field owner string caller's number
----@field participants table<string, PhoneCallParticipant> by number
----@field order string[] numbers in join order
----@field startedAt number
----@field answeredAt? number
----@field endedAt? number
----@field endReason? PhoneCallEndReason
----@field fixedLine? PhoneFixedLine
----@field lineMask? { number: string, alias?: string, label?: string } how the line's members see the caller (Calls.lineMask)
----@field recording? PhoneCallRecording
----@field video boolean placed as a video call
----@field hideNumber? boolean script call placed with a hidden caller number
----@field voicemail? { for: string, recording: boolean, source?: number } caller left alone with the answering machine
-PhoneCall = Class("PhoneCall")
+interface PhoneCall extends OxClass {
+    id: number,
+    status: PhoneCallStatus,
+    ---caller's number
+    owner: string,
+    ---by number
+    participants: table<string, PhoneCallParticipant>,
+    ---numbers in join order
+    order: string[],
+    startedAt: number,
+    answeredAt?: number,
+    endedAt?: number,
+    endReason?: PhoneCallEndReason,
+    fixedLine?: PhoneFixedLine,
+    ---how the line's members see the caller (Calls.lineMask)
+    lineMask?: { number: string, alias?: string, label?: string },
+    recording?: PhoneCallRecording,
+    ---placed as a video call
+    video: boolean,
+    ---script call placed with a hidden caller number
+    hideNumber?: boolean,
+    ---caller left alone with the answering machine
+    voicemail?: { for: string, recording: boolean, source?: number },
+    constructor: fun(self: PhoneCall, owner: string, ownerSource: number),
+    addParticipant: fun(self: PhoneCall, number: string, sources: number[], state: PhoneCallParticipantState),
+    participantOf: fun(self: PhoneCall, source: number): PhoneCallParticipant?,
+    seatOf: fun(self: PhoneCall, source: number): PhoneCallParticipant?,
+    lineAlias: fun(self: PhoneCall, number?: string): string?,
+    lineShows: (fun(self: PhoneCall, lineNumber: string, number: string): string, string),
+    joinedCount: fun(self: PhoneCall): number,
+    seatCount: fun(self: PhoneCall): number,
+    releaseNumber: fun(self: PhoneCall, number: string),
+    anyRinging: fun(self: PhoneCall): boolean,
+    sources: fun(self: PhoneCall): number[],
+    isVideo: fun(self: PhoneCall): boolean,
+    videoFor: fun(self: PhoneCall, me: PhoneCallParticipant?): boolean,
+    toView: fun(self: PhoneCall, source: number): PhoneCallView,
+    push: fun(self: PhoneCall, extraSources?: number[]),
+    ring: fun(self: PhoneCall, number: string, sources: number[], line?: PhoneFixedLine, invitedBy?: string),
+    accept: fun(self: PhoneCall, source: number): boolean,
+    syncVoice: fun(self: PhoneCall),
+    decline: fun(self: PhoneCall, source: number),
+    missed: fun(self: PhoneCall, number: string),
+    hangup: fun(self: PhoneCall, source: number),
+    invite: fun(self: PhoneCall, source: number, number: string): string?,
+    setHold: fun(self: PhoneCall, source: number, on: boolean),
+    setMuted: fun(self: PhoneCall, source: number, on: boolean),
+    setVideo: fun(self: PhoneCall, source: number, on: boolean),
+    setSpeaker: fun(self: PhoneCall, source: number, on: boolean),
+    notifyMissed: fun(self: PhoneCall, p: PhoneCallParticipant),
+    finish: fun(self: PhoneCall, reason: PhoneCallEndReason, leaver?: number),
+    writeLogs: fun(self: PhoneCall),
+    notifySummary: fun(self: PhoneCall),
+}
+PhoneCall = Class("PhoneCall") as PhoneCall
 
 ---Registry of live calls.
 export local Calls = {

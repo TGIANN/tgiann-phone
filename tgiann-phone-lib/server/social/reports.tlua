@@ -6,8 +6,18 @@ import { SocialAutoModeration } from './autoModeration'
 import { SocialApp } from './app'
 import { SocialPosts } from './posts'
 
----@class SocialReports
-export local SocialReports = {}
+interface SocialReports {
+    add: (fun(app: string, reporterId: number, kind: any, targetId: any, reason: any, note: any): number?, string|false|nil, string?),
+    listOpen: (fun(app: string, before: any): SocialReport[], boolean),
+    listClosed: (fun(app: string, before: any): SocialReport[], boolean),
+    resolve: fun(app: string, id: number, by: string, status: "dismissed"|"removed"|"banned"): boolean,
+    closePost: fun(app: string, postId: number, by: string, status: "dismissed"|"removed"|"banned"): number[],
+    closeProfile: fun(app: string, profileId: number, by: string, status: "dismissed"|"removed"|"banned"): number[],
+    subjectOf: fun(app: string, report: { kind: SocialReportKind, target_id: number }): number?,
+    countOpen: fun(app: string): number,
+    get: fun(app: string, id: number): { id: number, kind: SocialReportKind, target_id: number, status: string }?,
+}
+export local SocialReports = {} as SocialReports
 
 local PAGE_SIZE = 20
 local NOTE_MAX = 200

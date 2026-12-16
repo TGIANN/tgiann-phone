@@ -9,8 +9,22 @@ import { SocialApp } from './app'
 import { SocialAuthCodes } from './authCodes'
 import { SocialLogins } from './logins'
 
----@class SocialAuthFlow
-export local SocialAuthFlow = {}
+interface SocialAuthFlow {
+    register: fun(app: string, adapter: SocialAuthAdapter),
+    mask: fun(address: string?): string?,
+    findByLogin: fun(app: string, login: any): SocialProfileRow?,
+    emailOptions: fun(source: number, data: any): table,
+    signupStart: fun(source: number, data: any): table,
+    signupVerify: fun(source: number, data: any): table,
+    codeResend: fun(source: number, data: any): table,
+    resetStart: fun(source: number, data: any): table,
+    resetFinish: fun(source: number, data: any): table,
+    emailStart: fun(source: number, data: any): table,
+    emailVerify: fun(source: number, data: any): table,
+    mailAccounts: fun(source: number, data: any): table,
+    mailContinue: fun(source: number, data: any): table,
+}
+export local SocialAuthFlow = {} as SocialAuthFlow
 
 local PURPOSES = { signup = true, reset = true, email = true }
 

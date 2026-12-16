@@ -507,8 +507,8 @@ end
 exports("CameraState", state)
 
 ---The camera for code of this resource (the admin's lens tools), without going through its own exports.
----@class PhoneLibCameraApi
 local PhoneLibCamera = { start = start, stop = stop, flip = flip, mouseLook = mouseLook, state = state } __tlua_m.PhoneLibCamera = PhoneLibCamera;
+
 
 AddEventHandler("onResourceStop", function(resource)
     if resource == cache.resource then stop() end

@@ -5,8 +5,25 @@
 import { SocialApp } from './app'
 import { MoneyUtility } from '../utilty/money'
 
----@class SocialPlans
-export local SocialPlans = {}
+interface SocialPlans {
+    list: SocialPlan[],
+    isPlan: fun(plan: any): boolean,
+    settingsOf: fun(app: string, plan: SocialPlan): SocialPlanSettings?,
+    graceOf: fun(app: string, plan: SocialPlan): number,
+    log: fun(app: string, plan: SocialPlan, profileId: number, kind: SocialPlanLogKind, amount: number, by?: string),
+    holds: fun(row: SocialProfileRow, plan: SocialPlan): boolean,
+    holdsSql: (fun(app: string, plan: SocialPlan, alias: string): string, any[]),
+    syncVerified: fun(app: string, profileId: number): boolean,
+    status: fun(row: SocialProfileRow, plan: SocialPlan): SocialPlanStatus,
+    payerOf: fun(row: SocialProfileRow, plan: SocialPlan): string?,
+    charge: fun(citizenid: string, amount: number, settings: SocialPlanSettings): boolean,
+    buy: (fun(app: string, plan: SocialPlan, row: SocialProfileRow, citizenid: string): boolean, string?),
+    cancel: (fun(app: string, plan: SocialPlan, row: SocialProfileRow): boolean, string?),
+    resume: (fun(app: string, plan: SocialPlan, row: SocialProfileRow): boolean, string?),
+    adminSet: fun(app: string, plan: SocialPlan, profileId: number, mode: "permanent"|"days"|"revoke", days?: number, by: string),
+    run: fun(),
+}
+export local SocialPlans = {} as SocialPlans
 
 local DAY = 86400000
 local LOOP_SECONDS = 600

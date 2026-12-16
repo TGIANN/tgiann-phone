@@ -2,7 +2,11 @@ local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social
 local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
 local SocialPosts = __tlua['tgiann-phone-lib/server/social/posts'].SocialPosts;
 
----@class SocialReactions
+
+
+
+
+
 local SocialReactions = {} __tlua_m.SocialReactions = SocialReactions;
 
 local COLUMNS = { like = "like_count", bookmark = "bookmark_count" }

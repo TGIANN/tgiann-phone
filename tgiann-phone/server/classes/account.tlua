@@ -5,19 +5,36 @@ import { TgiKeyDefaults } from '../main'
 
 import { NumberUtility } from '../utilty/number'
 
----@class PhoneAccount : OxClass
----@field id number
----@field email string
----@field password string
----@field phoneNumber? string account-owned number (nil when the SIM card system is active)
----@field simNumber? string number of the SIM inserted in the account's active phone (SIM mode)
----@field activeDevice number
----@field settings PhoneSettings
----@field homeLayout PhoneHomeItem[]
----@field hiddenApps string[]
----@field hiddenWidgets string[]
----@field dockApps string[]|nil nil = client default dock
-PhoneAccount = Class("PhoneAccount")
+interface PhoneAccount extends OxClass {
+    id: number,
+    email: string,
+    password: string,
+    ---account-owned number (nil when the SIM card system is active)
+    phoneNumber?: string,
+    ---number of the SIM inserted in the account's active phone (SIM mode)
+    simNumber?: string,
+    activeDevice: number,
+    settings: PhoneSettings,
+    homeLayout: PhoneHomeItem[],
+    hiddenApps: string[],
+    hiddenWidgets: string[],
+    ---nil = client default dock
+    dockApps: string[]|nil,
+    constructor: fun(self: PhoneAccount, row: table),
+    verifyPassword: fun(self: PhoneAccount, password: string): boolean,
+    bumpDevice: fun(self: PhoneAccount): number,
+    isDeviceValid: fun(self: PhoneAccount, device: number): boolean,
+    setSimNumber: fun(self: PhoneAccount, number: string|nil),
+    getNumber: fun(self: PhoneAccount): string?,
+    ensureNumber: fun(self: PhoneAccount),
+    isSetupDone: fun(self: PhoneAccount): boolean,
+    hasTgiFace: fun(self: PhoneAccount, citizenid: string): boolean,
+    saveSettings: fun(self: PhoneAccount, settings: PhoneSettings),
+    saveHomeLayout: fun(self: PhoneAccount, layout: PhoneHomeItem[], hiddenApps: string[], hiddenWidgets: string[], dockApps: string[]?),
+    toDeviceData: fun(self: PhoneAccount): PhoneDeviceData,
+    toUiPayload: fun(self: PhoneAccount): table,
+}
+PhoneAccount = Class("PhoneAccount") as PhoneAccount
 
 ---`value`: raw column value (JSON string or already-decoded table).
 local function decodeColumn(value: any): table

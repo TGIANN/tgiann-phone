@@ -104,6 +104,16 @@ local function handleOf(profile)
     return "@" .. profile.handle
 end
 
+---What the moderation of one app runs on.
+
+
+
+
+
+
+
+
+
 local function build(app, def)
     local function adminProfile(row)
         -- the summary is the card's base: every field added below is optional
@@ -342,8 +352,6 @@ local function build(app, def)
         }
     end
 
-    ---What the moderation of one app runs on.
-    ---@class PhoneSocialAdminApi
     local api = { adminProfile = adminProfile, profileRow = profileRow, profileResult = profileResult, withTargets = withTargets, actions = actions, stats = stats }
     return api
 end

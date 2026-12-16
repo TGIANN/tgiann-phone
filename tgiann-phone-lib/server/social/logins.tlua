@@ -3,8 +3,23 @@
 ---gets one by logging in with the profile password.
 import { SocialApp } from './app'
 
----@class SocialLogins
-export local SocialLogins = {}
+interface SocialLogins {
+    activeOf: fun(app: string, accountId: number): number?,
+    accountsOf: fun(app: string, profileId: number): number[],
+    rowsOf: fun(app: string, accountId: number): (SocialProfileRow|{ active: number })[],
+    isRemembered: fun(app: string, accountId: number, profileId: number): boolean,
+    activate: fun(app: string, accountId: number, profileId: number),
+    deactivate: fun(app: string, accountId: number),
+    forget: fun(app: string, accountId: number, profileId: number),
+    dropOthers: fun(app: string, profileId: number, ownerAccountId: number): number[],
+    dropProfile: fun(app: string, profileId: number): number[],
+    countOthers: fun(app: string, profileId: number, ownerAccountId: number): number,
+    cleanPassword: fun(value: any): string?,
+    hasPassword: fun(row: SocialProfileRow): boolean,
+    passwordMatches: fun(row: SocialProfileRow, password: any): boolean,
+    setPassword: fun(app: string, profileId: number, password: string?),
+}
+export local SocialLogins = {} as SocialLogins
 
 local LOGINS = "tgiann_phone_social_logins"
 local PROFILES = "tgiann_phone_social_profiles"

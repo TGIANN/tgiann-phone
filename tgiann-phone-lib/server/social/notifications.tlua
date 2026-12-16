@@ -7,8 +7,15 @@ import { SocialBlocks } from './blocks'
 import { SocialApp } from './app'
 import { SocialPosts } from './posts'
 
----@class SocialNotifications
-export local SocialNotifications = {}
+interface SocialNotifications {
+    add: fun(app: string, receiverId: number, kind: SocialNotificationKind, actorId: number, postId?: number): number?,
+    list: (fun(app: string, profileId: number, before: any): SocialNotification[], boolean),
+    get: fun(app: string, profileId: number, id: number): SocialNotification?,
+    unread: fun(app: string, profileId: number): number,
+    markSeen: fun(app: string, profileId: number),
+    clear: fun(app: string, profileId: number),
+}
+export local SocialNotifications = {} as SocialNotifications
 
 local PAGE_SIZE = 20
 local DEDUPED = { like = true, repost = true, follow = true }

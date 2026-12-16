@@ -2,8 +2,14 @@
 import { SocialApp } from './app'
 import { SocialPosts } from './posts'
 
----@class SocialPolls
-export local SocialPolls = {}
+interface SocialPolls {
+    decode: fun(raw: string?): SocialPollStored?,
+    clean: (fun(app: string, raw: any): SocialPollStored?, string?),
+    payloadsOf: fun(app: string, rows: SocialPostRow[], viewerId: number?): table<number, SocialPoll>,
+    payload: fun(app: string, row: SocialPostRow, viewerId: number?): SocialPoll?,
+    vote: (fun(app: string, profileId: number, postId: number, choice: any): SocialPoll?, string?, boolean?),
+}
+export local SocialPolls = {} as SocialPolls
 
 local OPTION_MAX = 25
 local MIN_MINUTES = 5

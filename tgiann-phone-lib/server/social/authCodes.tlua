@@ -2,8 +2,17 @@
 ---server, the player only sees them inside the mail. A new code kills the older ones of the same purpose.
 import { SocialApp } from './app'
 
----@class SocialAuthCodes
-export local SocialAuthCodes = {}
+interface SocialAuthCodes {
+    settings: fun(app: string): { ttl: number, maxTries: number, resend: number, maxPerHour: number },
+    latest: fun(app: string, purpose: SocialAuthPurpose, address: string): SocialAuthCodeRow?,
+    isLive: fun(row: SocialAuthCodeRow): boolean,
+    waitFor: fun(app: string, purpose: SocialAuthPurpose, address: string): number,
+    issue: (fun(app: string, purpose: SocialAuthPurpose, address: string, profileId: number?, payload: table?): string?, number, number?),
+    discard: fun(id: number),
+    setPayload: fun(id: number, payload: table),
+    verify: (fun(app: string, purpose: SocialAuthPurpose, address: string, value: any, match?: (fun(row: SocialAuthCodeRow): boolean)): SocialAuthCodeRow?, string?, number?),
+}
+export local SocialAuthCodes = {} as SocialAuthCodes
 
 local CODES = "tgiann_phone_social_codes"
 local HOUR = 3600000

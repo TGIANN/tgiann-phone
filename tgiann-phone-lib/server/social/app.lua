@@ -3,10 +3,25 @@ local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social
 ;
 local TrimText = __tlua['tgiann-phone-lib/server/utilty/text'].TrimText;
 
----@class SocialApp : OxClass
----@field app string
----@field hooks SocialHooks
----@field owner string resource that registered the app
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 local SocialApp = Class("SocialApp") __tlua_m.SocialApp = SocialApp;
 
 SocialApp.instances = {}

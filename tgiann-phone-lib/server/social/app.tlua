@@ -3,11 +3,26 @@
 import { SocialBlocks } from './blocks'
 import { TrimText } from '../utilty/text'
 
----@class SocialApp : OxClass
----@field app string
----@field hooks SocialHooks
----@field owner string resource that registered the app
-export local SocialApp = Class("SocialApp")
+interface SocialApp extends OxClass {
+    ---every registered app by name
+    instances: table<string, SocialApp>,
+    app: string,
+    hooks: SocialHooks,
+    ---resource that registered the app
+    owner: string,
+    constructor: fun(self: SocialApp, app: string, hooks: SocialHooks, owner: string),
+    get: fun(app: string): SocialApp?,
+    limitsOf: fun(app: string): SocialLimits,
+    notify: fun(self: SocialApp, receiverId: number, kind: SocialNotificationKind, actor: SocialProfileRow, post?: { id: number }),
+    notifyProfile: fun(app: string, receiverId: number, kind: SocialNotificationKind, actor: SocialProfileRow, post?: { id: number }),
+    imageAllowed: fun(app: string, url: any): string?,
+    now: fun(): number,
+    bool: fun(value: any): boolean,
+    trim: fun(value: any): string?,
+    length: fun(value: string): integer?,
+    placeholders: fun(count: integer): string,
+}
+export local SocialApp = Class("SocialApp") as SocialApp
 
 SocialApp.instances = {} as table<string, SocialApp>
 

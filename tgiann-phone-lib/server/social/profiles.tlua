@@ -5,8 +5,31 @@ import { SocialPlans } from './plans'
 import { SocialApp } from './app'
 import { SocialProfileRemoval } from './profileRemoval'
 
----@class SocialProfiles
-export local SocialProfiles = {}
+interface SocialProfiles {
+    isPremium: fun(row: SocialProfileRow): boolean,
+    premiumSql: (fun(app: string, alias: string): string, any[]),
+    perksOf: fun(row: SocialProfileRow): SocialPerks,
+    highlightSql: (fun(app: string, alias: string): string, any[]),
+    badgesOf: fun(row: SocialProfileRow): SocialBadge[],
+    primaryBadge: fun(badges: SocialBadge[], pref?: string): SocialBadge?,
+    toSummary: fun(row: SocialProfileRow|table): SocialProfileSummary,
+    toPayload: fun(row: SocialProfileRow): SocialProfile,
+    countByAccount: fun(app: string, accountId: number): number,
+    getById: fun(app: string, id: number): SocialProfileRow?,
+    getByHandle: fun(app: string, handle: string): SocialProfileRow?,
+    cleanHandle: fun(app: string, handle: any): string?,
+    validateNew: (fun(app: string, data: { handle: any, displayName: any, avatarUrl?: any }): { handle: string, name: string, avatar: string? }?, string?),
+    create: (fun(app: string, accountId: number, data: { handle: string, displayName: string, avatarUrl?: string, password?: string, email?: string }): SocialProfileRow?, string?),
+    getByEmail: fun(app: string, email: any): SocialProfileRow?,
+    setEmail: fun(app: string, id: number, email: string): boolean,
+    update: (fun(app: string, id: number, patch: { displayName?: string, bio?: string, avatarUrl?: string, bannerUrl?: string, location?: string }): SocialProfileRow?, string?),
+    search: fun(app: string, query: any, limit?: number, includeBanned?: boolean, withEmail?: boolean): SocialProfileSummary[],
+    summariesOf: fun(app: string, ids: number[]): table<number, SocialProfileSummary>,
+    setBadgePref: (fun(app: string, row: SocialProfileRow, badge: any): SocialProfileRow?, string?),
+    remove: (fun(app: string, id: number): boolean, number[], number[]),
+    purgePosts: fun(app: string, id: number, max: number): { id: number, kind: SocialPostKind, parent_id: number?, quote_id: number? }[],
+}
+export local SocialProfiles = {} as SocialProfiles
 
 local SEARCH_LIMIT = 25
 local NAME_MAX = 40

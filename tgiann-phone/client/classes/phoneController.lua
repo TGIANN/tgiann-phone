@@ -7,20 +7,57 @@ local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/classes/ph
 
 local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 
----@class PhoneController : OxClass
----@field isOpen boolean fully open, the UI has focus
----@field peeking boolean lifted just enough for the TGI Pulse, no focus
----@field peekUntil? number game time the peek ends; nil = held (a call is going on)
----@field doNotDisturb boolean mirrors the phone setting (notifications do not lift the phone)
----@field callOngoing boolean a call is ringing or active on this phone (closing drops to the peek instead)
----@field appCallOngoing boolean another resource's phone app has a call going (SetAppCall), kept in view the same way
----@field opening boolean a requestOpen is in flight
----@field preloading? boolean a background load (preload) is in flight; opening the phone does not wait for it
----@field disabled boolean SetPhoneDisabled(true): the phone cannot be opened or lifted
----@field phoneNumber? string number of the phone in use, known once the phone state was loaded
----@field email? string account email of the phone in use
----@field settings PhoneSettings last known settings of the phone in use
----@field isDead boolean mirrors tgiLib:playerdead
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 local PhoneController = Class("PhoneController")
 
 ---Ended call keeps the lifted phone up for a beat before it drops back.

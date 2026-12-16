@@ -7,8 +7,32 @@ import { SocialPolls } from './polls'
 
 import { SocialApp } from './app'
 
----@class SocialPosts
-export local SocialPosts = {}
+interface SocialPosts {
+    SELECT: string,
+    PAGE_SIZE: integer,
+    page: (fun(app: string, rows: SocialPostRow[], viewerId: number?): SocialPost[], boolean),
+    before: fun(sql: string, params: any[], column: string, before: any): string,
+    getRow: fun(app: string, id: number): SocialPostRow?,
+    toPayload: fun(row: SocialPostRow, viewerId: number?): SocialPost,
+    cursor: fun(value: any): integer?,
+    getRowAny: fun(app: string, id: number): SocialPostRow?,
+    getRowsAny: fun(app: string, ids: number[]): table<number, SocialPostRow>,
+    get: fun(app: string, id: number, viewerId: number?): SocialPost?,
+    byIds: fun(app: string, ids: number[], viewerId: number?): table<number, SocialPost>,
+    listByProfile: (fun(app: string, profileId: number, viewerId: number?, before: any): SocialPost[], boolean),
+    feed: (fun(app: string, viewerId: number?, mode: "foryou"|"following", before: any): SocialPost[], boolean),
+    replies: (fun(app: string, parentId: number, viewerId: number?, after: any): SocialPost[], boolean),
+    reacted: (fun(app: string, profileId: number, kind: "bookmark"|"like", before: any): SocialPost[], boolean),
+    countsOf: fun(app: string, ids: number[]): table<number, SocialPostCounts>,
+    addViews: fun(app: string, profileId: number, ids: number[]): number[],
+    repostOf: fun(app: string, profileId: number, postId: number): number?,
+    bump: fun(app: string, column: string, id: number?, delta: integer),
+    create: (fun(app: string, profileId: number, data: SocialCreateInput): SocialPost?, string?),
+    delete: (fun(app: string, id: number, byProfileId: number): SocialPostRow?, string?),
+    adminDelete: fun(app: string, id: number): SocialPostRow?,
+    edit: (fun(app: string, id: number, byProfileId: number, body: any): SocialPost?, string?),
+}
+export local SocialPosts = {} as SocialPosts
 
 local PAGE_SIZE = 20
 local TAG_MAX = 40

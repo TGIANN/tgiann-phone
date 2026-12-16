@@ -6,8 +6,16 @@ import { SocialBlocks } from './blocks'
 
 import { SocialApp } from './app'
 
----@class SocialFollows
-export local SocialFollows = {}
+interface SocialFollows {
+    isFollowing: fun(app: string, followerId: number, followeeId: number): boolean,
+    follow: (fun(app: string, followerId: number, followeeId: number): boolean, string?, boolean?),
+    remove: fun(app: string, followerId: number, followeeId: number),
+    unfollow: (fun(app: string, followerId: number, followeeId: number): boolean, string?),
+    followers: (fun(app: string, id: number, viewerId: number?, offset: any): SocialFollowItem[], boolean),
+    following: (fun(app: string, id: number, viewerId: number?, offset: any): SocialFollowItem[], boolean),
+    followersAmong: fun(app: string, followeeId: number, profileIds: number[]): number[],
+}
+export local SocialFollows = {} as SocialFollows
 
 local PAGE_SIZE = 25
 local COOLDOWN = 1000
