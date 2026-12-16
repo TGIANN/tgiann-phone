@@ -10,6 +10,7 @@ PhoneApps.BUILTIN = {
     "health",
 }
 
+---@type table<string, PhoneAppMeta>
 PhoneApps.META = {
     phone = { category = "communication", size = 18420, developer = "TGIANN", addedAt = 1756684800000 },
     messages = { category = "communication", size = 24310, developer = "TGIANN", addedAt = 1756684800000 },
