@@ -20,6 +20,7 @@ function FormatMoney(amount)
     local value = tonumber(amount) or 0
     local english = locale:sub(1, 2):lower() == "en"
     local whole, fraction = ("%." .. decimals .. "f"):format(math.abs(value)):match("^(%d+)%.?(%d*)$")
+    ---@type string
     local digits = whole:reverse():gsub("(%d%d%d)", "%1" .. (english and "," or ".")):reverse():gsub("^[,.]", "")
     if (tonumber(fraction) or 0) > 0 then digits = digits .. (english and "." or ",") .. fraction end
     local sign = value < 0 and "-" or ""
