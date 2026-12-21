@@ -1,6 +1,7 @@
 ---@class (exact) UiLoadData
 ---@field moneyLocale string tgiann-lib config.locale.moneyLocale
 ---@field moneyCurrency string tgiann-lib config.locale.moneyCurrency
+---@field moneyDecimals integer tgiann-lib config.locale.moneyDecimals
 ---@field lang table<string, string>
 ---@field currentLang string
 ---@field languages string[]

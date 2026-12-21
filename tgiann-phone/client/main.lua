@@ -130,6 +130,7 @@ local function loadUiData()
     local uiData = {
         moneyLocale = config.locale and config.locale.moneyLocale or "en-US",
         moneyCurrency = config.locale and config.locale.moneyCurrency or "USD",
+        moneyDecimals = config.locale and config.locale.moneyDecimals or 2,
         lang = GetLang(),
         currentLang = config.lang,
         languages = languages,

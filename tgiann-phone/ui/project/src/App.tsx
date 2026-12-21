@@ -181,7 +181,7 @@ export default function App() {
   useNuiEvent<LoadUiDataPayload>(
     "loadUiData",
     (data) => {
-      setMoneyLocale(data?.moneyLocale, data?.moneyCurrency);
+      setMoneyLocale(data?.moneyLocale, data?.moneyCurrency, data?.moneyDecimals);
       if (data?.lang) {
         dispatch(
           setLang({ dict: data.lang, currentLang: data.currentLang ?? null }),

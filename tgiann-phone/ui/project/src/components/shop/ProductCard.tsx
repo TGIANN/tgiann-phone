@@ -4,7 +4,7 @@ import { useAppDispatch, useAppSelector } from "@/app/hooks";
 import { addToCart, cartKey } from "@/store/shopSlice";
 import { useLang } from "@/hooks/useLang";
 import { cn } from "@/lib/utils";
-import { formatMoney } from "@/components/shop/useShop";
+import { formatMoney } from "@/lib/money";
 import { SHOP_SHIFT_MULTIPLIER, shopButtonClass, shopCardClass, shopWellClass } from "@/components/shop/shopTuning";
 
 interface ProductCardProps {

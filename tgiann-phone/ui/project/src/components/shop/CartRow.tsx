@@ -5,7 +5,7 @@ import { setCartCount, type CartLine } from "@/store/shopSlice";
 import { cn } from "@/lib/utils";
 import SimArt from "@/components/shop/SimArt";
 import { PhoneArt } from "@/components/shop/ProductCard";
-import { formatMoney } from "@/components/shop/useShop";
+import { formatMoney } from "@/lib/money";
 import { SHOP_MAX_LINE_COUNT, SHOP_SHIFT_MULTIPLIER, shopCardClass, shopWellClass } from "@/components/shop/shopTuning";
 
 const stepButton =

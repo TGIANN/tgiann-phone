@@ -53,8 +53,3 @@ export function useShop() {
     },
   };
 }
-
-/** Whole dollars, US grouping (the store has no locale data of its own). */
-export function formatMoney(amount: number): string {
-  return `$${Math.round(amount).toLocaleString("en-US")}`;
-}

@@ -6,7 +6,8 @@ import { cn } from "@/lib/utils";
 import VirtualList from "@/components/VirtualList";
 import GreenCircle from "@/components/shop/GreenCircle";
 import CartRow from "@/components/shop/CartRow";
-import { formatMoney, useShop } from "@/components/shop/useShop";
+import { useShop } from "@/components/shop/useShop";
+import { formatMoney } from "@/lib/money";
 import type { ShopMoneyType } from "@/components/shop/shopApi";
 import { SHOP_CART_ROW_GAP, SHOP_CART_ROW_HEIGHT, U_PER_VH, shopButtonClass, shopPanelClass, shopPrimaryButtonClass } from "@/components/shop/shopTuning";
 

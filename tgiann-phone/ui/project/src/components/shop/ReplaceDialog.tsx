@@ -5,7 +5,8 @@ import { useAnim } from "@/lib/anim";
 import { useLang } from "@/hooks/useLang";
 import { formatPhoneNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { formatMoney, useShop } from "@/components/shop/useShop";
+import { useShop } from "@/components/shop/useShop";
+import { formatMoney } from "@/lib/money";
 import type { ShopMoneyType } from "@/components/shop/shopApi";
 import { shopButtonClass, shopPanelClass, shopPrimaryButtonClass } from "@/components/shop/shopTuning";
 

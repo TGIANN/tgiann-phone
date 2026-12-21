@@ -6,6 +6,8 @@ import type { AppConfigPayload } from "@/types/apps";
 export interface LoadUiDataPayload {
   moneyLocale?: string;
   moneyCurrency?: string;
+  /** Decimals of amounts that are not whole; none from a tgiann-lib older than 5.7 */
+  moneyDecimals?: number;
   lang?: Record<string, string>;
   currentLang?: string;
   languages?: string[];

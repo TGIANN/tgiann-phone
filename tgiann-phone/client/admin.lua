@@ -128,8 +128,8 @@ local function editPhoneProp(data, open)
     end
     if not result then return nil end
     local copy = lib.table.deepclone(v)
-    copy[offsetKey] = roundVec(result.pos, 3)
-    copy[rotationKey] = roundVec(result.rot, 1)
+    copy[open and "openOffset" or "offset"] = roundVec(result.pos, 3)
+    copy[open and "openRotation" or "rotation"] = roundVec(result.rot, 1)
     return copy
 end
 
