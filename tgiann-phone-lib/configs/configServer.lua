@@ -43,4 +43,3 @@ config.liveKit = {
     apiKey = "",    -- API key
     apiSecret = "", -- API secret, stays on the server
 }
--- built from configServer.tlua by cfx-lua-ls

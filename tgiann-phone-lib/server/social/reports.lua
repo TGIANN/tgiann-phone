@@ -1,23 +1,16 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social/reports'] = __tlua_m; ---Reports on posts, profiles and direct messages. Social apps address DMs as "<app>:<profileId>".
-local SocialProfiles = __tlua['tgiann-phone-lib/server/social/profiles'].SocialProfiles;
+---Reports on posts, profiles and direct messages. Social apps address DMs as "<app>:<profileId>".
 
-;
-
-local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
-local SocialPosts = __tlua['tgiann-phone-lib/server/social/posts'].SocialPosts;
-
-
-
-
-
-
-
-
-
-
-
-
-local SocialReports = {} __tlua_m.SocialReports = SocialReports;
+---@class (exact) SocialReports
+---@field add fun(app: string, reporterId: number, kind: any, targetId: any, reason: any, note: any):number?, string|false|nil, string?
+---@field listOpen fun(app: string, before: any):SocialReport[], boolean
+---@field listClosed fun(app: string, before: any):SocialReport[], boolean
+---@field resolve fun(app: string, id: number, by: string, status: "dismissed"|"removed"|"banned"):boolean
+---@field closePost fun(app: string, postId: number, by: string, status: "dismissed"|"removed"|"banned"):number[]
+---@field closeProfile fun(app: string, profileId: number, by: string, status: "dismissed"|"removed"|"banned"):number[]
+---@field subjectOf fun(app: string, report: { kind: SocialReportKind, target_id: number }):number?
+---@field countOpen fun(app: string):number
+---@field get fun(app: string, id: number):{ id: number, kind: SocialReportKind, target_id: number, status: string }?
+SocialReports = {} --@as SocialReports
 
 local PAGE_SIZE = 20
 local NOTE_MAX = 200
@@ -27,10 +20,16 @@ local CLOSED = { dismissed = true, removed = true, banned = true }
 ---Tells the admin panels (server event, same machine) that reports opened or closed, so their badge and open list follow.
 ---`opened`: the new report id.
 ---`closed`: the closed report ids.
+---@param app string
+---@param opened number?
+---@param closed number[]?
 local function changed(app, opened, closed)
     TriggerEvent("tgiann-phone-lib:social:reports", app, { opened = opened, closed = closed })
 end
 
+---@param app string
+---@param reason any
+---@return boolean
 local function validReason(app, reason)
     if type(reason) ~= "string" then return false end
     local def = SocialApp.get(app)
@@ -44,6 +43,11 @@ end
 
 ---Checks the target and returns a one-line description of it for logs.
 ---Returns `summary`.
+---@param app string
+---@param reporterId number
+---@param kind SocialReportKind
+---@param targetId number
+---@return string?
 local function describeTarget(app, reporterId, kind, targetId)
     if kind == "post" then
         local row = SocialPosts.getRow(app, targetId)
@@ -71,6 +75,13 @@ end
 
 ---Returns `id`, `error` ("UI_SOCIAL_MSG_REPORTED_ALREADY" for a duplicate open report; false on success), `summary` (target description for logs; after a false, not a nil: values after a nil are lost when
 ---another resource calls this through the Social() table).
+---@param app string
+---@param reporterId number
+---@param kind any
+---@param targetId any
+---@param reason any
+---@param note any
+---@return number?, string|false|nil, string?
 function SocialReports.add(app, reporterId, kind, targetId, reason, note)
     targetId = SocialPosts.cursor(targetId)
     if not KINDS[kind] or not targetId then return nil, "UI_SOCIAL_MSG_FAILED" end
@@ -94,12 +105,16 @@ function SocialReports.add(app, reporterId, kind, targetId, reason, note)
     )
     if not id then return nil, "UI_SOCIAL_MSG_FAILED" end
     changed(app, id, nil)
-    __tlua['tgiann-phone-lib/server/social/autoModeration'].SocialAutoModeration.check(app, kind, targetId)
+    SocialAutoModeration.check(app, kind, targetId)
     return id, false, summary
 end
 
 ---`before`: report id cursor.
 ---Returns `items`, `hasMore`.
+---@param app string
+---@param before any
+---@param closed boolean
+---@return SocialReport[], boolean
 local function list(app, before, closed)
     local params = { app }
     local sql = ([[
@@ -115,6 +130,7 @@ local function list(app, before, closed)
         params[#params + 1] = cursor
     end
     params[#params + 1] = PAGE_SIZE + 1
+    ---@type table<string, any>[]
     local rows = MySQL.query.await(sql .. " ORDER BY r.id DESC LIMIT ?", params) or {}
     local hasMore = #rows > PAGE_SIZE
     local items = {}
@@ -141,6 +157,9 @@ end
 ---Open reports, newest first.
 ---`before`: report id cursor.
 ---Returns `items`, `hasMore`.
+---@param app string
+---@param before any
+---@return SocialReport[], boolean
 function SocialReports.listOpen(app, before)
     return list(app, before, false)
 end
@@ -148,11 +167,19 @@ end
 ---Closed reports, newest first. Legacy "resolved" rows come back as "dismissed".
 ---`before`: report id cursor.
 ---Returns `items`, `hasMore`.
+---@param app string
+---@param before any
+---@return SocialReport[], boolean
 function SocialReports.listClosed(app, before)
     return list(app, before, true)
 end
 
 ---`by`: who closed it (admin name / identifier).
+---@param app string
+---@param id number
+---@param by string
+---@param status "dismissed"|"removed"|"banned"
+---@return boolean
 function SocialReports.resolve(app, id, by, status)
     if not CLOSED[status] then return false end
     local affected = MySQL.update.await(
@@ -166,6 +193,11 @@ end
 
 ---Closes every open report on a post.
 ---Returns `ids` (the closed report ids).
+---@param app string
+---@param postId number
+---@param by string
+---@param status "dismissed"|"removed"|"banned"
+---@return number[]
 function SocialReports.closePost(app, postId, by, status)
     if not CLOSED[status] then return {} end
     local rows = MySQL.query.await(
@@ -185,6 +217,11 @@ end
 
 ---Closes every open report whose subject is the profile: reports on it, on its posts and on messages it sent.
 ---Returns `ids` (the closed report ids).
+---@param app string
+---@param profileId number
+---@param by string
+---@param status "dismissed"|"removed"|"banned"
+---@return number[]
 function SocialReports.closeProfile(app, profileId, by, status)
     if not CLOSED[status] then return {} end
     local rows = MySQL.query.await([[
@@ -211,6 +248,9 @@ function SocialReports.closeProfile(app, profileId, by, status)
 end
 
 ---Profile the report is about: the reported profile, the post author or the message sender.
+---@param app string
+---@param report { kind: SocialReportKind, target_id: number }
+---@return number?
 function SocialReports.subjectOf(app, report)
     if report.kind == "profile" then return report.target_id end
     if report.kind == "post" then
@@ -225,11 +265,15 @@ function SocialReports.subjectOf(app, report)
     return type(sender) == "string" and SocialPosts.cursor(sender:match("^" .. app .. ":(%d+)$")) or nil
 end
 
+---@param app string
+---@return number
 function SocialReports.countOpen(app)
     return tonumber(MySQL.scalar.await("SELECT COUNT(*) FROM tgiann_phone_social_reports WHERE app = ? AND status = 'open'", { app })) or 0
 end
 
+---@param app string
+---@param id number
+---@return { id: number, kind: SocialReportKind, target_id: number, status: string }?
 function SocialReports.get(app, id)
     return MySQL.single.await("SELECT id, kind, target_id, status FROM tgiann_phone_social_reports WHERE app = ? AND id = ?", { app, id })
 end
--- built from reports.tlua by cfx-lua-ls

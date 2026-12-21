@@ -1,16 +1,19 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social/reactions'] = __tlua_m; ---Likes and bookmarks on posts; keeps the post counters in sync.
-local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
-local SocialPosts = __tlua['tgiann-phone-lib/server/social/posts'].SocialPosts;
+---Likes and bookmarks on posts; keeps the post counters in sync.
 
+---@class (exact) SocialReactions
+---@field has fun(app: string, profileId: number, postId: number, kind: SocialReactionKind):boolean
+---@field set fun(app: string, profileId: number, postId: number, kind: SocialReactionKind, on: boolean):boolean?, number, boolean
+---@field toggle fun(app: string, profileId: number, postId: number, kind: SocialReactionKind):boolean?, number, boolean
+SocialReactions = {} --@as SocialReactions
 
-
-
-
-
-local SocialReactions = {} __tlua_m.SocialReactions = SocialReactions;
-
+---@type table<SocialReactionKind, string>
 local COLUMNS = { like = "like_count", bookmark = "bookmark_count" }
 
+---@param app string
+---@param profileId number
+---@param postId number
+---@param kind SocialReactionKind
+---@return boolean
 function SocialReactions.has(app, profileId, postId, kind)
     return MySQL.scalar.await(
         "SELECT 1 FROM tgiann_phone_social_reactions WHERE app = ? AND post_id = ? AND profile_id = ? AND kind = ?",
@@ -20,6 +23,12 @@ end
 
 ---Idempotent set.
 ---Returns `on` (nil when the post does not exist), `count` (counter after the change), `changed`.
+---@param app string
+---@param profileId number
+---@param postId number
+---@param kind SocialReactionKind
+---@param on boolean
+---@return boolean?, number, boolean
 function SocialReactions.set(app, profileId, postId, kind, on)
     local column = COLUMNS[kind]
     local row = column and SocialPosts.getRow(app, postId)
@@ -43,7 +52,11 @@ function SocialReactions.set(app, profileId, postId, kind, on)
 end
 
 ---Returns `on`, `count`, `changed`.
+---@param app string
+---@param profileId number
+---@param postId number
+---@param kind SocialReactionKind
+---@return boolean?, number, boolean
 function SocialReactions.toggle(app, profileId, postId, kind)
     return SocialReactions.set(app, profileId, postId, kind, not SocialReactions.has(app, profileId, postId, kind))
 end
--- built from reactions.tlua by cfx-lua-ls

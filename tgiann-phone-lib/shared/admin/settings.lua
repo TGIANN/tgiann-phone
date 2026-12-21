@@ -1,19 +1,25 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/shared/admin/settings'] = __tlua_m; -- Settings of this lib in the phone admin panel (/phoneadmin; this lib runs the panel, tgiann-phone and
+-- Settings of this lib in the phone admin panel (/phoneadmin; this lib runs the panel, tgiann-phone and
 -- tgiann-phone-apps add their tabs to it). Every section is config.<section> (adminPanel/live.lua): code reads
 -- config.camera, config.weather, config.socialAuth, config.reportModeration and config.admin as before.
 
-
-
-
-
-
-local PhoneLibPanel = { files = {}, tabs = {}, options = {} } __tlua_m.PhoneLibPanel = PhoneLibPanel;
+---@class (exact) PhoneLibAdminSchemaParts
+---@field files table<string, PhoneAdminFileSchema>
+---@field tabs table[]
+---@field options table<string, { value: any, label?: string, text?: string }[]>
+---@type PhoneLibAdminSchemaParts
+PhoneLibPanel = { files = {}, tabs = {}, options = {} }
 
 local BOOL = { type = "bool" }
 local OFFSET = { type = "vec3", limit = 1 }
 
+---@param min number
+---@param max number
+---@return table
 local function int(min, max) return { type = "number", min = min, max = max, integer = true } end
 
+---@param min number
+---@param max number
+---@return table
 local function num(min, max) return { type = "number", min = min, max = max } end
 
 -- ------------------------------------------------------------------------------------------------ camera and weather
@@ -191,7 +197,15 @@ local PROP_ON = { path = "camera.tripod.prop", notEquals = false, ["and"] = TRIP
 local XYZ = { { key = "x", label = "X" }, { key = "y", label = "Y" }, { key = "z", label = "Z" } }
 
 ---`opts`: extra field keys (unit, step, decimals, advanced, showIf).
+---@param path string
+---@param min number
+---@param max number
+---@param label string
+---@param hint? string
+---@param opts? table<string, any>
+---@return table
 local function number(path, min, max, label, hint, opts)
+    ---@type table<string, any>
     local field = { widget = "number", path = path, min = min, max = max, label = label, hint = hint }
     for k, v in pairs(opts or {}) do field[k] = v end
     return field
@@ -256,8 +270,13 @@ local BAN_ON = { path = "banAccount.enabled", equals = true }
 local BAN_DAYS = { path = "banAccount.permanent", equals = false, ["and"] = BAN_ON }
 
 ---Rule fields of auto moderation, under `base` ("reportModeration." or "" inside a per-app row).
+---@param base string
+---@return table[]
 local function ruleFields(base)
+    ---@param cond { path: string, equals: any, ["and"]?: { path: string, equals: any } }
+    ---@return table
     local function at(cond)
+        ---@type { path: string, equals: any, ["and"]?: { path: string, equals: any } }
         local out = { path = base .. cond.path, equals = cond.equals }
         if cond["and"] then out["and"] = { path = base .. cond["and"].path, equals = cond["and"].equals } end
         return out
@@ -306,4 +325,3 @@ PhoneLibPanel.tabs[#PhoneLibPanel.tabs + 1] = {
         } },
     },
 }
--- built from settings.tlua by cfx-lua-ls

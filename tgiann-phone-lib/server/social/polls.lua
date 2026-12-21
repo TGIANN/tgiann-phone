@@ -1,19 +1,18 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social/polls'] = __tlua_m; ---Polls attached to posts: the options live in posts.poll (JSON), one vote per profile in poll_votes.
-local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
-local SocialPosts = __tlua['tgiann-phone-lib/server/social/posts'].SocialPosts;
+---Polls attached to posts: the options live in posts.poll (JSON), one vote per profile in poll_votes.
 
-
-
-
-
-
-
-
-local SocialPolls = {} __tlua_m.SocialPolls = SocialPolls;
+---@class (exact) SocialPolls
+---@field decode fun(raw: string?):SocialPollStored?
+---@field clean fun(app: string, raw: any):SocialPollStored?, string?
+---@field payloadsOf fun(app: string, rows: SocialPostRow[], viewerId: number?):table<number, SocialPoll>
+---@field payload fun(app: string, row: SocialPostRow, viewerId: number?):SocialPoll?
+---@field vote fun(app: string, profileId: number, postId: number, choice: any):SocialPoll?, string?, boolean?
+SocialPolls = {} --@as SocialPolls
 
 local OPTION_MAX = 25
 local MIN_MINUTES = 5
 
+---@param raw string?
+---@return SocialPollStored?
 function SocialPolls.decode(raw)
     if type(raw) ~= "string" or raw == "" then return nil end
     local poll = json.decode(raw)
@@ -24,13 +23,17 @@ end
 ---Validated poll ready to store.
 ---`raw`: { options: string[], durationMinutes: number }.
 ---Returns `poll`, `error`.
+---@param app string
+---@param raw any
+---@return SocialPollStored?, string?
 function SocialPolls.clean(app, raw)
     if type(raw) ~= "table" or type(raw.options) ~= "table" then return nil, "UI_SOCIAL_MSG_POLL_INVALID" end
     local limits = SocialApp.limitsOf(app)
     local maxOptions = limits.pollMaxOptions or 4
     if #raw.options < 2 or #raw.options > maxOptions then return nil, "UI_SOCIAL_MSG_POLL_INVALID" end
+    ---@type table<integer, string>
     local options = {}
-    for i, value in ipairs(raw.options) do
+    for i, value in ipairs(raw.options --[=[@as any[]]=]) do
         local text = SocialApp.trim(value)
         local length = text and SocialApp.length(text)
         if not length or length < 1 or length > OPTION_MAX then return nil, "UI_SOCIAL_MSG_POLL_INVALID" end
@@ -42,7 +45,12 @@ function SocialPolls.clean(app, raw)
 end
 
 ---Vote tallies and the viewer's choice keyed by post id, one query for every post.
+---@param app string
+---@param postIds number[]
+---@param viewerId number?
+---@return table<number, { votes: table<integer, integer>, mine?: integer }>
 local function talliesOf(app, postIds, viewerId)
+    ---@type table<number, { votes: table<integer, integer>, mine?: integer }>
     local map = {}
     if #postIds == 0 then return map end
     local params = { viewerId or 0, app }
@@ -63,6 +71,9 @@ local function talliesOf(app, postIds, viewerId)
     return map
 end
 
+---@param stored SocialPollStored
+---@param tally? { votes: table<integer, integer>, mine?: integer }
+---@return SocialPoll
 local function build(stored, tally)
     local options, total = {}, 0
     for i, text in ipairs(stored.options) do
@@ -81,7 +92,12 @@ local function build(stored, tally)
 end
 
 ---Poll payloads keyed by post id for the rows that carry a poll.
+---@param app string
+---@param rows SocialPostRow[]
+---@param viewerId number?
+---@return table<number, SocialPoll>
 function SocialPolls.payloadsOf(app, rows, viewerId)
+    ---@type table<number, SocialPoll>, table<number, SocialPollStored>, number[]
     local map, stored, ids = {}, {}, {}
     for _, row in ipairs(rows) do
         local poll = SocialPolls.decode(row.poll)
@@ -96,6 +112,10 @@ function SocialPolls.payloadsOf(app, rows, viewerId)
     return map
 end
 
+---@param app string
+---@param row SocialPostRow
+---@param viewerId number?
+---@return SocialPoll?
 function SocialPolls.payload(app, row, viewerId)
     return SocialPolls.payloadsOf(app, { row }, viewerId)[row.id]
 end
@@ -103,6 +123,11 @@ end
 ---One vote per profile, no change afterwards.
 ---`choice`: zero-based option index.
 ---Returns `poll` (with myVote), `error`, `counted` (false when the profile had already voted).
+---@param app string
+---@param profileId number
+---@param postId number
+---@param choice any
+---@return SocialPoll?, string?, boolean?
 function SocialPolls.vote(app, profileId, postId, choice)
     local row = SocialPosts.getRow(app, postId)
     local stored = row and SocialPolls.decode(row.poll)
@@ -116,4 +141,3 @@ function SocialPolls.vote(app, profileId, postId, choice)
     )
     return SocialPolls.payload(app, row, profileId), nil, affected ~= nil and affected > 0
 end
--- built from polls.tlua by cfx-lua-ls

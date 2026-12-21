@@ -1,9 +1,8 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/utilty/money'] = __tlua_m;
-
-
-
-
-local MoneyUtility = {} __tlua_m.MoneyUtility = MoneyUtility;
+---@class (exact) MoneyUtility
+---@field chargeBank fun(citizenid: string, amount: number, reason: string, note?: string, channel?: string):boolean
+---@field payBank fun(citizenid: string, amount: number, reason: string, note?: string, channel?: string):boolean
+---@field chargeAccount fun(citizenid: string, account: string, amount: number):boolean
+MoneyUtility = {} --@as MoneyUtility
 
 local BANK = "tgiann-bank"
 
@@ -11,6 +10,12 @@ local BANK = "tgiann-bank"
 ---`reason`: bank history text.
 ---`note`: bank history note.
 ---`channel`: bank history channel.
+---@param citizenid string
+---@param amount number
+---@param reason string
+---@param note? string
+---@param channel? string
+---@return boolean
 function MoneyUtility.chargeBank(citizenid, amount, reason, note, channel)
     if amount <= 0 then return true end
     if IsResourceStarted(BANK) then
@@ -31,6 +36,12 @@ end
 ---`reason`: bank history text.
 ---`note`: bank history note.
 ---`channel`: bank history channel.
+---@param citizenid string
+---@param amount number
+---@param reason string
+---@param note? string
+---@param channel? string
+---@return boolean
 function MoneyUtility.payBank(citizenid, amount, reason, note, channel)
     if amount <= 0 then return true end
     if IsResourceStarted(BANK) then
@@ -48,6 +59,10 @@ end
 
 ---Takes the whole amount from an online citizen's cash or framework money account, or nothing.
 ---`account`: "cash" or the framework account name.
+---@param citizenid string
+---@param account string
+---@param amount number
+---@return boolean
 function MoneyUtility.chargeAccount(citizenid, account, amount)
     if amount <= 0 then return true end
     if account == "" then return false end
@@ -56,4 +71,3 @@ function MoneyUtility.chargeAccount(citizenid, account, amount)
     if (tonumber(tgiLib.getMoney(xPlayer, account)) or 0) < amount then return false end
     return tgiLib.removeMoney(xPlayer, account, amount) and true or false
 end
--- built from money.tlua by cfx-lua-ls

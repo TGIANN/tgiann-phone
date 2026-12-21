@@ -1,33 +1,29 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social/accounts'] = __tlua_m; ---Account flows every social app shares: sign up with a password, log in to any profile with its
+---Account flows every social app shares: sign up with a password, log in to any profile with its
 ---password, switch between remembered profiles, sign out, forget, change the password, delete.
 ---`accountId` is whatever the consumer owns accounts by (phone account id, lib owner id of a character).
-local SocialProfiles = __tlua['tgiann-phone-lib/server/social/profiles'].SocialProfiles;
 
-local SocialBans = __tlua['tgiann-phone-lib/server/social/bans'].SocialBans;
-
-local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
-local SocialLogins = __tlua['tgiann-phone-lib/server/social/logins'].SocialLogins;
-
-
-
-
-
-
-
-
-
-
-
-
-
-local SocialAccounts = {} __tlua_m.SocialAccounts = SocialAccounts;
+---@class (exact) SocialAccounts
+---@field list fun(app: string, accountId: number):SocialLoginAccount[]
+---@field active fun(app: string, accountId: number):SocialProfileRow?
+---@field state fun(app: string, accountId: number, maxOwned: number):{ profile: SocialProfileRow?, owned: boolean, accounts: SocialLoginAccount[], canCreate: boolean, limit: number, ban: SocialBan? }
+---@field signup fun(app: string, accountId: number, data: { handle: string, displayName: string, password: string, avatarUrl?: string, bio?: string }, maxOwned: number):SocialProfileRow?, string?
+---@field login fun(app: string, accountId: number, handle: any, password: any, key: string, opts?: { attempts?: number, waitSeconds?: number }):SocialProfileRow?, string?
+---@field switch fun(app: string, accountId: number, profileId: any):SocialProfileRow?, string?
+---@field signOut fun(app: string, accountId: number)
+---@field forget fun(app: string, accountId: number, profileId: any):boolean
+---@field setPassword fun(app: string, accountId: number, profileId: number, password: any):number[]?, string?
+---@field delete fun(app: string, accountId: number, profileId: number, password: any):boolean, string?, number[]?
+SocialAccounts = {} --@as SocialAccounts
 
 local FAIL_MAX = 5
 local FAIL_WAIT_MS = 60000
 
 ---key -> { count, blockedUntil }
+---@type table<string, { count: number, blockedUntil?: number }>
 local fails = {}
 
+---@param key string
+---@return boolean
 local function blocked(key)
     local entry = fails[key]
     if not entry or not entry.blockedUntil then return false end
@@ -37,6 +33,10 @@ local function blocked(key)
 end
 
 ---Returns `error`.
+---@param key string
+---@param max number
+---@param waitMs number
+---@return string
 local function failed(key, max, waitMs)
     local entry = fails[key] or { count = 0 }
     entry.count = entry.count + 1
@@ -48,10 +48,14 @@ local function failed(key, max, waitMs)
 end
 
 ---Remembered profiles of the account for the switcher.
+---@param app string
+---@param accountId number
+---@return SocialLoginAccount[]
 function SocialAccounts.list(app, accountId)
+    ---@type table<integer, SocialLoginAccount>
     local list = {}
     for i, row in ipairs(SocialLogins.rowsOf(app, accountId)) do
-        local item = SocialProfiles.toSummary(row)
+        local item = SocialProfiles.toSummary(row) --@as SocialLoginAccount
         item.owned = row.account_id == accountId
         item.active = SocialApp.bool(row.active)
         list[i] = item
@@ -60,11 +64,18 @@ function SocialAccounts.list(app, accountId)
 end
 
 ---Signed-in profile row of the account (nil = signed out).
+---@param app string
+---@param accountId number
+---@return SocialProfileRow?
 function SocialAccounts.active(app, accountId)
     local id = SocialLogins.activeOf(app, accountId)
     return id and SocialProfiles.getById(app, id) or nil
 end
 
+---@param app string
+---@param accountId number
+---@param maxOwned number
+---@return { profile: SocialProfileRow?, owned: boolean, accounts: SocialLoginAccount[], canCreate: boolean, limit: number, ban: SocialBan? }
 function SocialAccounts.state(app, accountId, maxOwned)
     local profile = SocialAccounts.active(app, accountId)
     local ban = profile and SocialBans.get(app, profile.id) or nil
@@ -80,6 +91,11 @@ end
 
 ---New profile owned by the account, signed in right away.
 ---Returns `row`, `error`.
+---@param app string
+---@param accountId number
+---@param data { handle: string, displayName: string, password: string, avatarUrl?: string, bio?: string }
+---@param maxOwned number
+---@return SocialProfileRow?, string?
 function SocialAccounts.signup(app, accountId, data, maxOwned)
     if type(data) ~= "table" then return nil, "UI_SOCIAL_MSG_FAILED" end
     if SocialProfiles.countByAccount(app, accountId) >= maxOwned then return nil, "UI_SOCIAL_MSG_PROFILE_LIMIT" end
@@ -103,6 +119,13 @@ end
 ---`handle`: handle with or without @, or the profile e-mail.
 ---`key`: rate limit key (player source).
 ---Returns `row`, `error`.
+---@param app string
+---@param accountId number
+---@param handle any
+---@param password any
+---@param key string
+---@param opts? { attempts?: number, waitSeconds?: number }
+---@return SocialProfileRow?, string?
 function SocialAccounts.login(app, accountId, handle, password, key, opts)
     local limitKey = ("%s:%s"):format(app, key)
     if blocked(limitKey) then return nil, "UI_SOCIAL_MSG_TOO_MANY_ATTEMPTS" end
@@ -126,6 +149,10 @@ end
 
 ---Switches to a remembered profile.
 ---Returns `row`, `error`.
+---@param app string
+---@param accountId number
+---@param profileId any
+---@return SocialProfileRow?, string?
 function SocialAccounts.switch(app, accountId, profileId)
     profileId = tonumber(profileId)
     if not profileId or not SocialLogins.isRemembered(app, accountId, profileId) then return nil, "UI_SOCIAL_MSG_NOT_FOUND" end
@@ -135,11 +162,17 @@ function SocialAccounts.switch(app, accountId, profileId)
     return row
 end
 
+---@param app string
+---@param accountId number
 function SocialAccounts.signOut(app, accountId)
     SocialLogins.deactivate(app, accountId)
 end
 
 ---Removes a remembered profile from the switcher (owned profiles cannot be forgotten).
+---@param app string
+---@param accountId number
+---@param profileId any
+---@return boolean
 function SocialAccounts.forget(app, accountId, profileId)
     profileId = tonumber(profileId)
     local row = profileId and SocialProfiles.getById(app, profileId)
@@ -150,6 +183,11 @@ end
 
 ---Owner changes the password; every other account signed into the profile is dropped.
 ---Returns `dropped` (accounts that lost the profile, nil when refused), `error`.
+---@param app string
+---@param accountId number
+---@param profileId number
+---@param password any
+---@return number[]?, string?
 function SocialAccounts.setPassword(app, accountId, profileId, password)
     local row = SocialProfiles.getById(app, profileId)
     if not row or row.account_id ~= accountId then return nil, "UI_SOCIAL_MSG_OWNER_ONLY" end
@@ -162,6 +200,11 @@ end
 ---Owner deletes the profile for good (posts, follows, logins...).
 ---`password`: the profile password, asked again before deleting.
 ---Returns `ok`, `error`, `counterparts` (profiles whose counters changed).
+---@param app string
+---@param accountId number
+---@param profileId number
+---@param password any
+---@return boolean, string?, number[]?
 function SocialAccounts.delete(app, accountId, profileId, password)
     local row = SocialProfiles.getById(app, profileId)
     if not row or row.account_id ~= accountId then return false, "UI_SOCIAL_MSG_OWNER_ONLY" end
@@ -177,4 +220,3 @@ AddEventHandler("playerDropped", function()
         if key:sub(-#prefix) == prefix then fails[key] = nil end
     end
 end)
--- built from accounts.tlua by cfx-lua-ls

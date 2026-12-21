@@ -61,4 +61,3 @@ MySQL.ready(function()
     migrateSocialProfilesIndex()
     migrateSocialProfilesEmailIndex()
 end)
--- built from database.tlua by cfx-lua-ls

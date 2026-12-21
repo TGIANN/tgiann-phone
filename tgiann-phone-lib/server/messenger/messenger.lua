@@ -1,72 +1,67 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/messenger/messenger'] = __tlua_m; local CleanText, ClipText = __tlua['tgiann-phone-lib/server/utilty/text'].CleanText, __tlua['tgiann-phone-lib/server/utilty/text'].ClipText;
-
 ---App-agnostic messaging core. Every chat app (sms, kiwitter, whatsup...) creates its own instance:
 ---conversations and messages share the same tables, separated by the `app` column. Addresses are
 ---app-specific identities (sms: raw phone number, a social app: "app:<profileId>").
 ---Direct chats are keyed by the two sorted addresses; groups get a generated key and member roles.
+---@class (exact) Messenger : OxClass
+---@field instances table<string, Messenger> every messenger by app name
+---@field app string
+---@field hooks MessengerHooks
+---@field events MessengerEvents
+---@field owner string resource that created the instance
+---@field systemLine fun(self: Messenger, conversationId: number, by: string, key: string, extra?: table)
+---@field createGroup fun(self: Messenger, ownerAddress: string, data: { title: string, avatarUrl?: string, description?: string, members?: string[] }):number?, string?
+---@field updateGroup fun(self: Messenger, address: string, conversationId: number, data: { title?: string, avatarUrl?: string, description?: string }):boolean
+---@field addMembers fun(self: Messenger, address: string, conversationId: number, targets: string[]):boolean, string?
+---@field join fun(self: Messenger, address: string, conversationId: number):boolean, string?
+---@field removeMember fun(self: Messenger, address: string, conversationId: number, target: string?):boolean
+---@field setAdmin fun(self: Messenger, address: string, conversationId: number, target: string, admin: boolean):boolean
+---@field handleConversations fun(self: Messenger, source: number, data: { offset?: number }):ChatConversationsResult
+---@field handleMessages fun(self: Messenger, source: number, data: { conversationId: number, offset?: number }):ChatMessagesResult
+---@field handleSend fun(self: Messenger, source: number, data: { conversationId?: number, to?: string, body?: string, media?: string[], attachment?: table, replyTo?: number, forwarded?: boolean }):ChatSendResult
+---@field handleEdit fun(self: Messenger, source: number, data: { messageId: number, body?: string, attachment?: table }):ChatSendResult
+---@field handleDelete fun(self: Messenger, source: number, data: { messageId: number }):ChatSendResult
+---@field handleReact fun(self: Messenger, source: number, data: { messageId: number, emoji?: string }):ChatSendResult
+---@field handleMarkRead fun(self: Messenger, source: number, data: { conversationId: number }):boolean
+---@field handlePrefs fun(self: Messenger, source: number, data: { conversationId: number, pinned?: boolean, archived?: boolean, mutedUntil?: number, clear?: boolean }):{ ok: boolean }
+---@field handleTtl fun(self: Messenger, source: number, data: { conversationId: number, ttl: number }):{ ok: boolean }
+---@field handleCreateGroup fun(self: Messenger, source: number, data: { title: string, avatarUrl?: string, description?: string, members: string[] }):{ ok: boolean, conversation?: PhoneConversation, error?: string }
+---@field handleGroup fun(self: Messenger, source: number, data: { conversationId: number, action: string, title?: string, avatarUrl?: string, description?: string, members?: string[], member?: string, admin?: boolean }):{ ok: boolean, error?: string, members?: table[] }
+---@field constructor fun(self: Messenger, app: string, hooks: MessengerHooks, events: MessengerEvents, owner: string)
+---@field get fun(app: string):Messenger?
+---@field setActive fun(source: number, app: string?, conversationId: number?)
+---@field conversationRow fun(conversationId: number):table?
+---@field addressOf fun(self: Messenger, source: number):string?
+---@field sourcesOf fun(self: Messenger, address: string):number[]
+---@field getOrCreateConversation fun(self: Messenger, a: string, b: string):number
+---@field isMember fun(self: Messenger, address: string, conversationId: number):boolean
+---@field roleOf fun(self: Messenger, address: string, conversationId: number):string?
+---@field getOtherMember fun(self: Messenger, address: string, conversationId: number):string?
+---@field membersOf fun(self: Messenger, conversationId: number):string[]
+---@field memberList fun(self: Messenger, conversationId: number):{ address: string, role: string, joinedAt: number }[]
+---@field getConversations fun(self: Messenger, address: string, offset: number):PhoneConversation[], boolean
+---@field getConversation fun(self: Messenger, address: string, conversationId: number):PhoneConversation?
+---@field getMessages fun(self: Messenger, address: string, conversationId: number, offset: number):PhoneMessage[]?, boolean
+---@field isViewing fun(self: Messenger, address: string, conversationId: number):boolean
+---@field post fun(self: Messenger, fromAddress: string, conversationId: number, data: { body?: string, media?: string[], attachment?: table, replyTo?: number, forwarded?: boolean, kind?: string, silent?: boolean, trusted?: boolean }, toAddress?: string):PhoneMessage?
+---@field send fun(self: Messenger, fromAddress: string, toAddress: string, data: { body?: string, media?: string[], attachment?: table, conversationId?: number, replyTo?: number, forwarded?: boolean, silent?: boolean }):PhoneMessage?
+---@field deliver fun(self: Messenger, address: string, message: PhoneMessage)
+---@field deliverUpdate fun(self: Messenger, message: PhoneMessage)
+---@field deliverConversation fun(self: Messenger, conversationId: number, addresses: string[])
+---@field getMessage fun(self: Messenger, messageId: number):PhoneMessage?
+---@field setAttachment fun(self: Messenger, messageId: number, attachment: table):PhoneMessage?
+---@field edit fun(self: Messenger, address: string, messageId: number, data: { body?: string, attachment?: table }):PhoneMessage?
+---@field delete fun(self: Messenger, address: string, messageId: number):PhoneMessage?
+---@field react fun(self: Messenger, address: string, messageId: number, emoji: string?):PhoneMessage?
+---@field showsReads fun(self: Messenger, address: string):boolean
+---@field markRead fun(self: Messenger, address: string, conversationId: number)
+---@field setPrefs fun(self: Messenger, address: string, conversationId: number, prefs: { pinned?: boolean, archived?: boolean, mutedUntil?: number, clear?: boolean }):boolean
+---@field setTtl fun(self: Messenger, address: string, conversationId: number, ttl: number):boolean
+---@field hasAddress fun(self: Messenger, address: string):boolean
+---@field peersOf fun(self: Messenger, address: string):string[]
+---@field renameQueries fun(self: Messenger, old: string, new: string):{ query: string, values: any[] }[]
+Messenger = Class("Messenger") --@as Messenger
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-local Messenger = Class("Messenger") __tlua_m.Messenger = Messenger;
-
-Messenger.instances = {}
+Messenger.instances = {} --@as table<string, Messenger>
 
 local PAGE_SIZE = 20
 local CONVERSATION_PAGE_SIZE = 25
@@ -78,10 +73,15 @@ local MAX_ATTACH_BODY = 10000
 local MAX_EMOJI = 16
 
 ---source -> { app, conversationId } the open phone is looking at
+---@type table<number, { app: string, conversationId: number }>
 local activeBySource = {}
 
 ---`app`: unique app id, becomes the `app` column.
 ---`events`: client event names the deliveries use.
+---@param app string
+---@param hooks MessengerHooks
+---@param events MessengerEvents
+---@param owner string
 function Messenger:constructor(app, hooks, events, owner)
     self.app = app
     self.hooks = hooks
@@ -90,10 +90,15 @@ function Messenger:constructor(app, hooks, events, owner)
     Messenger.instances[app] = self
 end
 
+---@param app string
+---@return Messenger?
 function Messenger.get(app)
     return Messenger.instances[app]
 end
 
+---@param source number
+---@param app string?
+---@param conversationId number?
 function Messenger.setActive(source, app, conversationId)
     if type(app) == "string" and type(conversationId) == "number" then
         activeBySource[source] = { app = app, conversationId = conversationId }
@@ -113,21 +118,29 @@ AddEventHandler("onResourceStop", function(resource)
 end)
 
 ---Stable 1-on-1 conversation key: both addresses sorted.
+---@param a string
+---@param b string
+---@return string
 local function convKey(a, b)
     if a > b then a, b = b, a end
     return ("%s:%s"):format(a, b)
 end
 
 ---Returns `epoch` (ms).
+---@return number
 local function now()
     return os.time() * 1000
 end
 
+---@param value any
+---@return boolean
 local function bool(value)
     return value == true or value == 1
 end
 
 ---Media column holds a JSON url list (older rows: one bare url).
+---@param raw string?
+---@return string[]?
 local function decodeMedia(raw)
     if type(raw) ~= "string" or raw == "" then return nil end
     if raw:sub(1, 1) == "[" then
@@ -138,11 +151,14 @@ local function decodeMedia(raw)
 end
 
 ---Keeps only valid http(s) urls, capped in count and length.
+---@param media any
+---@return string[]?
 local function sanitizeMedia(media)
     if type(media) == "string" then media = { media } end
     if type(media) ~= "table" then return nil end
+    ---@type string[]
     local list = {}
-    for _, url in ipairs(media) do
+    for _, url in ipairs(media --[=[@as any[]]=]) do
         if type(url) == "string" and #url <= MAX_MEDIA_URL and url:match("^https?://") then
             list[#list + 1] = url
             if #list >= MAX_MEDIA_COUNT then break end
@@ -154,6 +170,8 @@ end
 local MAX_COORD = 20000
 local MAX_LOCATION_LABEL = 60
 
+---@param value any
+---@return number?
 local function mapCoord(value)
     value = tonumber(value)
     if not value or value ~= value or math.abs(value) >= MAX_COORD then return nil end
@@ -161,19 +179,23 @@ local function mapCoord(value)
 end
 
 ---Map point shared in a chat message or over TDrop: finite x/y inside the map, optional short label.
-local function SanitizeMapLocation(data)
+---@param data any
+---@return { x: number, y: number, label?: string }?
+function SanitizeMapLocation(data)
     if type(data) ~= "table" then return nil end
     local x, y = mapCoord(data.x), mapCoord(data.y)
     if not x or not y then return nil end
     local label = type(data.label) == "string" and CleanText((data.label:gsub("%c", "")), MAX_LOCATION_LABEL) or nil
     if label == "" then label = nil end
     return { x = x, y = y, label = label }
-end __tlua_m.SanitizeMapLocation = SanitizeMapLocation;
+end
 
 local MONEY_MODES = { send = true, request = true }
 local MONEY_STATUS = { paid = true, pending = true, declined = true, cancelled = true }
 
 ---Money card (sent money / money request). Only the server writes these: a client sent card is dropped.
+---@param data table<string, any>
+---@return PhoneMessageAttachment?
 local function sanitizeMoney(data)
     local amount = tonumber(data.amount)
     if not MONEY_MODES[data.mode] or not MONEY_STATUS[data.status] or not amount or amount < 1 then return nil end
@@ -184,8 +206,12 @@ end
 
 ---Shared contact / note / voice / location / sticker / poll card carried by a message.
 ---`trusted`: written by server code (money cards are only accepted then).
+---@param input any
+---@param trusted? boolean
+---@return PhoneMessageAttachment?
 local function sanitizeAttachment(input, trusted)
     if type(input) ~= "table" then return nil end
+    ---@type table<string, any>
     local data = input
     if data.type == "money" then return trusted and sanitizeMoney(data) or nil end
     if data.type == "location" or data.kind == "location" then
@@ -246,6 +272,8 @@ local function sanitizeAttachment(input, trusted)
     return nil
 end
 
+---@param raw string?
+---@return table?
 local function decodeJson(raw)
     if type(raw) ~= "string" or raw == "" then return nil end
     local data = json.decode(raw)
@@ -253,6 +281,8 @@ local function decodeJson(raw)
 end
 
 ---Short preview of a message for a reply quote.
+---@param row table
+---@return PhoneMessageReplyTo
 local function replyPreview(row)
     local attachment = decodeJson(row.attachment)
     return {
@@ -265,6 +295,9 @@ local function replyPreview(row)
     }
 end
 
+---@param row table
+---@param replyRows? table<number, table>
+---@return PhoneMessage
 local function toMessage(row, replyRows)
     local reply = row.reply_to and replyRows and replyRows[row.reply_to]
     return {
@@ -284,11 +317,15 @@ local function toMessage(row, replyRows)
     }
 end
 
+---@param count integer
+---@return string
 local function placeholders(count)
     return ("?, "):rep(count):sub(1, -3)
 end
 
 ---Messages of a page of rows with their reply quotes and reactions.
+---@param rows table[]
+---@return PhoneMessage[]
 local function buildMessages(rows)
     if #rows == 0 then return {} end
     local replyIds, ids = {}, {}
@@ -296,11 +333,13 @@ local function buildMessages(rows)
         ids[#ids + 1] = row.id
         if row.reply_to then replyIds[#replyIds + 1] = row.reply_to end
     end
+    ---@type table<number, table>
     local replyRows = {}
     if #replyIds > 0 then
         local found = MySQL.query.await(("SELECT * FROM tgiann_phone_messages WHERE id IN (%s)"):format(placeholders(#replyIds)), replyIds) or {}
         for _, reply in ipairs(found) do replyRows[reply.id] = reply end
     end
+    ---@type table<integer, { address: string, emoji: string }[]>
     local reactions = {}
     local reactionRows = MySQL.query.await(
         ("SELECT message_id, address, emoji FROM tgiann_phone_message_reactions WHERE message_id IN (%s) ORDER BY created_at"):format(placeholders(#ids)),
@@ -311,6 +350,7 @@ local function buildMessages(rows)
         list[#list + 1] = { address = reaction.address, emoji = reaction.emoji }
         reactions[reaction.message_id] = list
     end
+    ---@type table<integer, PhoneMessage>
     local messages = {}
     for i, row in ipairs(rows) do
         local message = toMessage(row, replyRows)
@@ -320,26 +360,37 @@ local function buildMessages(rows)
     return messages
 end
 
+---@param id number
+---@return PhoneMessage?
 local function messageById(id)
     local row = MySQL.single.await("SELECT * FROM tgiann_phone_messages WHERE id = ?", { id })
     return row and buildMessages({ row })[1] or nil
 end
 
+---@param conversationId number
+---@return table?
 function Messenger.conversationRow(conversationId)
     return MySQL.single.await("SELECT * FROM tgiann_phone_conversations WHERE id = ?", { conversationId })
 end
 
 ---Address of the player inside this app (nil = the app is unavailable for them).
+---@param source number
+---@return string?
 function Messenger:addressOf(source)
     return self.hooks.resolveAddress(source)
 end
 
+---@param address string
+---@return number[]
 function Messenger:sourcesOf(address)
     return self.hooks.sourcesOf and self.hooks.sourcesOf(address) or {}
 end
 
 ---Finds or creates the 1-on-1 conversation between two addresses.
 ---Returns `conversationId`.
+---@param a string
+---@param b string
+---@return number
 function Messenger:getOrCreateConversation(a, b)
     local key = convKey(a, b)
     local id = MySQL.scalar.await("SELECT id FROM tgiann_phone_conversations WHERE app = ? AND conv_key = ?", { self.app, key })
@@ -354,6 +405,9 @@ function Messenger:getOrCreateConversation(a, b)
     return id
 end
 
+---@param address string
+---@param conversationId number
+---@return boolean
 function Messenger:isMember(address, conversationId)
     local found = MySQL.scalar.await(
         "SELECT 1 FROM tgiann_phone_conversation_members WHERE conversation_id = ? AND address = ?",
@@ -363,6 +417,9 @@ function Messenger:isMember(address, conversationId)
 end
 
 ---"owner", "admin" or "member"; nil when not a member.
+---@param address string
+---@param conversationId number
+---@return string?
 function Messenger:roleOf(address, conversationId)
     return MySQL.scalar.await(
         "SELECT role FROM tgiann_phone_conversation_members WHERE conversation_id = ? AND address = ?",
@@ -371,6 +428,9 @@ function Messenger:roleOf(address, conversationId)
 end
 
 ---The other member of a 1-on-1 conversation.
+---@param address string
+---@param conversationId number
+---@return string?
 function Messenger:getOtherMember(address, conversationId)
     return MySQL.scalar.await(
         "SELECT address FROM tgiann_phone_conversation_members WHERE conversation_id = ? AND address != ? LIMIT 1",
@@ -378,6 +438,8 @@ function Messenger:getOtherMember(address, conversationId)
     )
 end
 
+---@param conversationId number
+---@return string[]
 function Messenger:membersOf(conversationId)
     local rows = MySQL.query.await("SELECT address FROM tgiann_phone_conversation_members WHERE conversation_id = ?", { conversationId }) or {}
     local list = {}
@@ -386,6 +448,8 @@ function Messenger:membersOf(conversationId)
 end
 
 ---Group member list with roles: owner, admins, then members by join time.
+---@param conversationId number
+---@return { address: string, role: string, joinedAt: number }[]
 function Messenger:memberList(conversationId)
     local rows = MySQL.query.await(
         "SELECT address, role, joined_at FROM tgiann_phone_conversation_members WHERE conversation_id = ? ORDER BY FIELD(role, 'owner', 'admin', 'member'), joined_at",
@@ -397,6 +461,9 @@ function Messenger:memberList(conversationId)
 end
 
 ---`row`: conversation row joined with the caller's member row.
+---@param row table
+---@param address string
+---@return PhoneConversation
 local function conversationOf(row, address)
     local group = row.kind == "group"
     local mutedUntil = tonumber(row.muted_until) or 0
@@ -436,6 +503,9 @@ local CONVERSATION_SELECT = [[
 ---One page of conversation summaries for an address: pinned first, then newest activity. Groups show up
 ---even before their first message.
 ---Returns `conversations`, `hasMore`.
+---@param address string
+---@param offset number
+---@return PhoneConversation[], boolean
 function Messenger:getConversations(address, offset)
     -- The page is picked from stored columns first: the per-row counts below then run for one page only, not for
     -- every chat the address ever had (a job line collects one chat per caller)
@@ -451,6 +521,7 @@ function Messenger:getConversations(address, offset)
     if hasMore then page[#page] = nil end
     if #page == 0 then return {}, false end
 
+    ---@type number[], table<number, integer>
     local ids, position = {}, {}
     for i, row in ipairs(page) do
         ids[i] = row.conversation_id
@@ -458,8 +529,13 @@ function Messenger:getConversations(address, offset)
     end
     local rows = MySQL.query.await(CONVERSATION_SELECT .. " WHERE cm.address = ? AND cm.conversation_id IN (?)",
         { address, address, address, address, ids }) or {}
-    table.sort(rows, function(a, b) return position[a.conversation_id] < position[b.conversation_id] end)
+    table.sort(rows,
+        ---@param a table
+        ---@param b table
+        ---@return boolean
+        function(a, b) return position[a.conversation_id] < position[b.conversation_id] end)
 
+    ---@type PhoneConversation[]
     local conversations = {}
     local hideReads = not self:showsReads(address)
     for _, row in ipairs(rows) do
@@ -474,6 +550,9 @@ function Messenger:getConversations(address, offset)
 end
 
 ---One conversation summary for an address (nil = not a member).
+---@param address string
+---@param conversationId number
+---@return PhoneConversation?
 function Messenger:getConversation(address, conversationId)
     local row = MySQL.single.await(CONVERSATION_SELECT .. " WHERE cm.address = ? AND cm.conversation_id = ? AND c.app = ?", {
         address, address, address, address, conversationId, self.app,
@@ -489,6 +568,10 @@ end
 
 ---Paged messages of a conversation, oldest first within the page window (the caller's cleared history skipped).
 ---Returns `messages`, `hasMore`.
+---@param address string
+---@param conversationId number
+---@param offset number
+---@return PhoneMessage[]?, boolean
 function Messenger:getMessages(address, conversationId, offset)
     local clearedId = MySQL.scalar.await(
         "SELECT cleared_id FROM tgiann_phone_conversation_members WHERE conversation_id = ? AND address = ?",
@@ -504,12 +587,16 @@ function Messenger:getMessages(address, conversationId, offset)
     local hasMore = #rows > PAGE_SIZE
     if hasMore then rows[#rows] = nil end
 
+    ---@type table<string, any>[]
     local ordered = {}
     for i = #rows, 1, -1 do ordered[#ordered + 1] = rows[i] end
     return buildMessages(ordered), hasMore
 end
 
 ---Is one of the address' open phones looking at this conversation right now?
+---@param address string
+---@param conversationId number
+---@return boolean
 function Messenger:isViewing(address, conversationId)
     for _, source in ipairs(self:sourcesOf(address)) do
         local active = activeBySource[source]
@@ -520,6 +607,9 @@ function Messenger:isViewing(address, conversationId)
     return false
 end
 
+---@param address string
+---@param conversationId number
+---@return boolean
 local function isMuted(address, conversationId)
     local mutedUntil = tonumber(MySQL.scalar.await(
         "SELECT muted_until FROM tgiann_phone_conversation_members WHERE conversation_id = ? AND address = ?",
@@ -531,6 +621,11 @@ end
 ---Stores a message in a conversation, delivers it live to every other member and notifies the ones not
 ---looking at it (muted members and system lines never notify).
 ---`toAddress`: the direct peer (for hooks).
+---@param fromAddress string
+---@param conversationId number
+---@param data { body?: string, media?: string[], attachment?: table, replyTo?: number, forwarded?: boolean, kind?: string, silent?: boolean, trusted?: boolean }
+---@param toAddress? string
+---@return PhoneMessage?
 function Messenger:post(fromAddress, conversationId, data, toAddress)
     local system = data.kind == "system"
     local body = type(data.body) == "string" and data.body:sub(1, MAX_BODY) or nil
@@ -589,6 +684,10 @@ end
 
 ---Sends a message from one address to another (creates the direct conversation on first contact).
 ---Returns `message` (nil when the payload is empty/invalid).
+---@param fromAddress string
+---@param toAddress string
+---@param data { body?: string, media?: string[], attachment?: table, conversationId?: number, replyTo?: number, forwarded?: boolean, silent?: boolean }
+---@return PhoneMessage?
 function Messenger:send(fromAddress, toAddress, data)
     local conversationId = data.conversationId
     if conversationId then
@@ -600,6 +699,8 @@ function Messenger:send(fromAddress, toAddress, data)
 end
 
 ---Pushes a live message to every open phone answering to the address.
+---@param address string
+---@param message PhoneMessage
 function Messenger:deliver(address, message)
     for _, source in ipairs(self:sourcesOf(address)) do
         TriggerClientEvent(self.events.message, source, self.app, message)
@@ -607,6 +708,7 @@ function Messenger:deliver(address, message)
 end
 
 ---Pushes a changed message (edit / delete / reaction) to every member's open phones.
+---@param message PhoneMessage
 function Messenger:deliverUpdate(message)
     local members = self:membersOf(message.conversationId)
     for _, member in ipairs(members) do
@@ -618,6 +720,8 @@ function Messenger:deliverUpdate(message)
 end
 
 ---Pushes a changed conversation (group info, members, removal) to the given addresses' open phones.
+---@param conversationId number
+---@param addresses string[]
 function Messenger:deliverConversation(conversationId, addresses)
     if not self.events.conversation then return end
     for _, address in ipairs(addresses) do
@@ -629,6 +733,8 @@ function Messenger:deliverConversation(conversationId, addresses)
 end
 
 ---One message as members see it (nil when missing or deleted).
+---@param messageId number
+---@return PhoneMessage?
 function Messenger:getMessage(messageId)
     local message = messageById(tonumber(messageId) or 0)
     if not message or message.deleted then return nil end
@@ -636,6 +742,9 @@ function Messenger:getMessage(messageId)
 end
 
 ---Server side card update (a money request getting paid...): replaces the card and pushes it to every member.
+---@param messageId number
+---@param attachment table
+---@return PhoneMessage?
 function Messenger:setAttachment(messageId, attachment)
     local clean = sanitizeAttachment(attachment, true)
     if not clean then return nil end
@@ -646,6 +755,10 @@ function Messenger:setAttachment(messageId, attachment)
 end
 
 ---Sender rewrites the text or swaps the card of their own message.
+---@param address string
+---@param messageId number
+---@param data { body?: string, attachment?: table }
+---@return PhoneMessage?
 function Messenger:edit(address, messageId, data)
     local row = MySQL.single.await("SELECT * FROM tgiann_phone_messages WHERE id = ?", { messageId })
     if not row or row.sender ~= address or bool(row.deleted) or row.kind == "system" then return nil end
@@ -666,6 +779,9 @@ function Messenger:edit(address, messageId, data)
 end
 
 ---Sender (or a group owner/admin) removes a message for everyone; a placeholder stays in the thread.
+---@param address string
+---@param messageId number
+---@return PhoneMessage?
 function Messenger:delete(address, messageId)
     local row = MySQL.single.await("SELECT * FROM tgiann_phone_messages WHERE id = ?", { messageId })
     if not row or row.kind == "system" then return nil end
@@ -684,6 +800,10 @@ function Messenger:delete(address, messageId)
 end
 
 ---Sets, swaps or (same emoji again / empty) removes the address' reaction on a message.
+---@param address string
+---@param messageId number
+---@param emoji string?
+---@return PhoneMessage?
 function Messenger:react(address, messageId, emoji)
     local row = MySQL.single.await("SELECT conversation_id, deleted, kind FROM tgiann_phone_messages WHERE id = ?", { messageId })
     if not row or bool(row.deleted) or row.kind == "system" or not self:isMember(address, row.conversation_id) then return nil end
@@ -703,6 +823,8 @@ function Messenger:react(address, messageId, emoji)
 end
 
 ---Read receipts setting of an address (MessengerHooks.readReceipts, on when the app has no such setting).
+---@param address string
+---@return boolean
 function Messenger:showsReads(address)
     if not self.hooks.readReceipts then return true end
     return self.hooks.readReceipts(address) ~= false
@@ -710,6 +832,8 @@ end
 
 ---Marks every message of a conversation as read for an address. The read point other members see
 ---(shown_read_id) only moves when the reader shares read receipts; groups always share them.
+---@param address string
+---@param conversationId number
 function Messenger:markRead(address, conversationId)
     local group = MySQL.scalar.await("SELECT kind FROM tgiann_phone_conversations WHERE id = ?", { conversationId }) == "group"
     local shown = group or self:showsReads(address)
@@ -734,6 +858,10 @@ function Messenger:markRead(address, conversationId)
 end
 
 ---Per-member chat list preferences: pin, archive, mute (-1 = always, epoch ms = until, 0 = off), clear history.
+---@param address string
+---@param conversationId number
+---@param prefs { pinned?: boolean, archived?: boolean, mutedUntil?: number, clear?: boolean }
+---@return boolean
 function Messenger:setPrefs(address, conversationId, prefs)
     if not self:isMember(address, conversationId) then return false end
     if prefs.pinned ~= nil then
@@ -759,6 +887,10 @@ end
 
 ---Disappearing messages: new messages of the conversation expire after `ttl` seconds (0 = off).
 ---Group: owner/admins only.
+---@param address string
+---@param conversationId number
+---@param ttl number
+---@return boolean
 function Messenger:setTtl(address, conversationId, ttl)
     local conversation = Messenger.conversationRow(conversationId)
     if not conversation or conversation.app ~= self.app then return false end
@@ -772,6 +904,8 @@ function Messenger:setTtl(address, conversationId, ttl)
 end
 
 ---Any conversation of this app has the address as a member (an address taken before it is given to someone).
+---@param address string
+---@return boolean
 function Messenger:hasAddress(address)
     return MySQL.scalar.await(
         "SELECT 1 FROM tgiann_phone_conversation_members m JOIN tgiann_phone_conversations c ON c.id = m.conversation_id WHERE c.app = ? AND m.address = ? LIMIT 1",
@@ -780,6 +914,8 @@ function Messenger:hasAddress(address)
 end
 
 ---Addresses that share a chat of the app with this one: the phones whose chat lists show it.
+---@param address string
+---@return string[]
 function Messenger:peersOf(address)
     local rows = MySQL.query.await([[SELECT DISTINCT o.address FROM tgiann_phone_conversation_members m
         JOIN tgiann_phone_conversations c ON c.id = m.conversation_id AND c.app = ?
@@ -797,6 +933,9 @@ local KEY_OTHER = "IF(SUBSTRING_INDEX(c.conv_key, ':', 1) = ?, SUBSTRING_INDEX(c
 ---chats, the messages and reactions it sent, groups it made and its memberships. They are run by the caller in one
 ---transaction with the rest of the number's data. Only chats it is still in are reached (their indexed member
 ---rows); the new address must not be in a chat of this app yet (hasAddress).
+---@param old string
+---@param new string
+---@return { query: string, values: any[] }[]
 function Messenger:renameQueries(old, new)
     return {
         -- a chat with itself keeps both sides
@@ -862,4 +1001,3 @@ MySQL.ready(function()
         end
     end)
 end)
--- built from messenger.tlua by cfx-lua-ls

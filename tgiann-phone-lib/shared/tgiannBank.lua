@@ -3,24 +3,20 @@
 ---(each call is made only while it runs).
 
 ---An account as tgiann-bank gives it to the character's client.
+---@class (exact) TgiannBankAccount
+---@field iban string
+---@field type string "player_main", "shared", "ownable", ...
+---@field name? string
+---@field balance? number
+---@field hideBalance? boolean
+---@field frozen? boolean
+---@field owner? string
+---@field perms? table<string, boolean> the character's permissions on a shared account
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+---@export tgiann-bank.GetPlayerAccounts fun(citizenid: string):TgiannBankAccount[]
 ---the balance left, false when the account is missing or short
-
+---@export tgiann-bank.RemoveMoney fun(iban: string, amount: number, reason?: string, note?: string, channel?: string):number|false
 ---the new balance, false or nil when the account is missing or the amount invalid
-
+---@export tgiann-bank.AddMoney fun(iban: string, amount: number, reason?: string, note?: string, channel?: string):number|false|nil
 ---the job's account iban, false when the job has none
-
--- built from tgiannBank.tlua by cfx-lua-ls
+---@export tgiann-bank.GetJobIbanFromName fun(jobName: string):string|false

@@ -6,37 +6,28 @@
 --   client_scripts: "@tgiann-phone-lib/adminPanel/social/client.lua"
 -- A schema file of the script calls PhoneSocialAdmin.add(spec) before AdminPanel.Define.
 
+---@class (exact) PhoneSocialAdminApp
+---@field app string
+---@field label string language key of the app name
+---@field icon? string
 
+---@class (exact) PhoneSocialAdminSpec
+---@field id string prefix of the files, tabs and actions ("kiwitter", "social")
+---@field apps PhoneSocialAdminApp[]
+---@field order number sidebar place of the first tab, the other two follow
+---@field files table<string, table> the script's schema files
+---@field tab fun(order: number, tab: table) adds a tab to the script's schema
+---@field labels? { reports?: string, history?: string, accounts?: string } tab names (language keys)
+---@field badges? boolean the government and business badge switches (Kiwitter)
+---@field accountFields? table[] more fields on the account's badge card (Kiwitter premium)
+---@field actions? string[] app actions those fields run (def.actions of RegisterSocialAdminModule)
+---@field stats? boolean fill the socialStats lookup (key = app) for a notice field of the script
+---@field appSet? table<string, PhoneSocialAdminApp>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-PhoneSocialAdmin = { specs = {} }
+-- A global: tgiann-phone loads this file too (@tgiann-phone-lib/adminPanel/social/schema.lua).
+---@type PhoneSocialAdminTable
+PhoneSocialAdmin = { specs = {} --[=[@as PhoneSocialAdminSpec[]]=] }
+---@alias PhoneSocialAdminTable typeof PhoneSocialAdmin
 
 -- The texts of these tabs live in tgiann-phone-lib; keys the script does not have join its languages.
 -- rawget: a language table writes "[KEY] Missing translation" for a key it lacks
@@ -56,6 +47,8 @@ end
 
 local KEY = { keyMax = 60, keyPattern = "^[%w_]+:%d+$" }
 
+---@param max? number
+---@return table
 local function text(max) return { type = "text", max = max or 200, optional = true } end
 local NUMBER = { type = "number", optional = true }
 local BOOL = { type = "bool", optional = true }
@@ -79,13 +72,18 @@ local ACCOUNT_SECTIONS = {
     hasPassword = BOOL, otherLogins = NUMBER, passwordText = text(160),
 }
 
+---@param base table<string, any>
+---@return table
 local function file(base)
+    ---@type table<string, any>
     local out = { store = "remote", keyMax = KEY.keyMax, keyPattern = KEY.keyPattern }
     for key, value in pairs(base) do out[key] = value end
     return out
 end
 
 ---The ban form of a report and of an account.
+---@param action string
+---@return table
 local function banButton(action)
     return {
         widget = "action", path = "id", action = action, button = "UI_ADMIN_SOCIAL_BAN", icon = "ban", tone = "danger", hint = "UI_ADMIN_SOCIAL_BAN_ANY_HINT",
@@ -107,6 +105,9 @@ local function banButton(action)
 end
 
 ---Returns `cards`.
+---@param spec PhoneSocialAdminSpec
+---@param open boolean
+---@return table[]
 local function reportCards(spec, open)
     local multi = #spec.apps > 1
     local facts = {}
@@ -144,6 +145,8 @@ local function reportCards(spec, open)
 end
 
 ---Returns `cards`.
+---@param spec PhoneSocialAdminSpec
+---@return table[]
 local function accountCards(spec)
     local facts = {
         { label = "UI_ADMIN_SOCIAL_HANDLE", path = "handle", mono = true },
@@ -188,6 +191,7 @@ local function accountCards(spec)
 end
 
 ---Adds the reports, closed reports and accounts files and tabs of some social apps to the script's schema.
+---@param spec PhoneSocialAdminSpec
 function PhoneSocialAdmin.add(spec)
     assert(type(spec.id) == "string" and spec.id:match("^%a%w*$"), "PhoneSocialAdmin.add: id must be letters and digits")
     assert(type(spec.apps) == "table" and #spec.apps > 0, "PhoneSocialAdmin.add: apps required")
@@ -205,7 +209,10 @@ function PhoneSocialAdmin.add(spec)
     end
     local multi = #spec.apps > 1
     ---Returns `the` (row lines, the app name only when there are several apps).
+    ---@param ... string|false
+    ---@return string[]
     local function sub(...)
+        ---@type string[]
         local out = {}
         for _, line in ipairs({ ... }) do
             if line == "{appText}" and not multi then line = false end
@@ -266,4 +273,3 @@ function PhoneSocialAdmin.add(spec)
         cards = accountCards(spec),
     })
 end
--- built from schema.tlua by cfx-lua-ls

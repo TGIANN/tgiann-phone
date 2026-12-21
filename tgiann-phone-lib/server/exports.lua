@@ -1,28 +1,3 @@
-local SanitizeMapLocation = __tlua['tgiann-phone-lib/server/messenger/messenger'].SanitizeMapLocation;
-local CleanText, ClipText, TrimText = __tlua['tgiann-phone-lib/server/utilty/text'].CleanText, __tlua['tgiann-phone-lib/server/utilty/text'].ClipText, __tlua['tgiann-phone-lib/server/utilty/text'].TrimText;
-
-local Messenger = __tlua['tgiann-phone-lib/server/messenger/messenger'].Messenger;
-local SocialProfiles = __tlua['tgiann-phone-lib/server/social/profiles'].SocialProfiles;
-
-local SocialBans = __tlua['tgiann-phone-lib/server/social/bans'].SocialBans;
-local SocialBlocks = __tlua['tgiann-phone-lib/server/social/blocks'].SocialBlocks;
-local SocialPlans = __tlua['tgiann-phone-lib/server/social/plans'].SocialPlans;
-local SocialPolls = __tlua['tgiann-phone-lib/server/social/polls'].SocialPolls;
-
-local PhoneLibAdmin = __tlua['tgiann-phone-lib/server/admin/main'].PhoneLibAdmin;
-local SocialAccounts = __tlua['tgiann-phone-lib/server/social/accounts'].SocialAccounts;
-local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
-local SocialAuthCodes = __tlua['tgiann-phone-lib/server/social/authCodes'].SocialAuthCodes;
-local SocialAuthFlow = __tlua['tgiann-phone-lib/server/social/authFlow'].SocialAuthFlow;
-local SocialDiscovery = __tlua['tgiann-phone-lib/server/social/discovery'].SocialDiscovery;
-local SocialFollows = __tlua['tgiann-phone-lib/server/social/follows'].SocialFollows;
-local SocialLogins = __tlua['tgiann-phone-lib/server/social/logins'].SocialLogins;
-local SocialNotifications = __tlua['tgiann-phone-lib/server/social/notifications'].SocialNotifications;
-local SocialPosts = __tlua['tgiann-phone-lib/server/social/posts'].SocialPosts;
-local SocialReactions = __tlua['tgiann-phone-lib/server/social/reactions'].SocialReactions;
-local SocialReports = __tlua['tgiann-phone-lib/server/social/reports'].SocialReports;
-local MoneyUtility = __tlua['tgiann-phone-lib/server/utilty/money'].MoneyUtility;
-
 tgiLib.VersionCheck('tgiann-lib', '5.0.0')
 
 ---Service API of the lib. Consumers (tgiann-phone, tgiann-phone-apps) never load lib files: they fetch
@@ -30,60 +5,62 @@ tgiLib.VersionCheck('tgiann-lib', '5.0.0')
 ---Returned tables are copies: everything is call-based, no live data fields.
 
 ---A messaging app of the lib for another resource (CreateMessenger / GetMessenger).
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+---@class (exact) PhoneLibMessengerApi
+---@field app string
+---@field addressOf fun(source: number):string?
+---@field hasAddress fun(address: string):boolean
+---@field peersOf fun(address: string):string[]
+---@field renameQueries fun(old: string, new: string):{ query: string, values: any[] }[]
+---@field sourcesOf fun(address: string):number[]
+---@field getOrCreateConversation fun(a: string, b: string):number
+---@field isMember fun(address: string, conversationId: number):boolean
+---@field roleOf fun(address: string, conversationId: number):string?
+---@field getOtherMember fun(address: string, conversationId: number):string?
+---@field membersOf fun(conversationId: number):string[]
+---@field memberList fun(conversationId: number):{ address: string, role: string, joinedAt: number }[]
+---@field getConversations fun(address: string, offset: number):PhoneConversation[], boolean
+---@field getConversation fun(address: string, conversationId: number):PhoneConversation?
+---@field getMessages fun(address: string, conversationId: number, offset: number):PhoneMessage[]?, boolean
+---@field isViewing fun(address: string, conversationId: number):boolean
+---@field post fun(fromAddress: string, conversationId: number, data: { body?: string, media?: string[], attachment?: table, replyTo?: number, forwarded?: boolean, kind?: string, silent?: boolean, trusted?: boolean }, toAddress?: string):PhoneMessage?
+---@field send fun(fromAddress: string, toAddress: string, data: { body?: string, media?: string[], attachment?: table, conversationId?: number, replyTo?: number, forwarded?: boolean, silent?: boolean }):PhoneMessage?
+---@field deliver fun(address: string, message: PhoneMessage)
+---@field deliverUpdate fun(message: PhoneMessage)
+---@field deliverConversation fun(conversationId: number, addresses: string[])
+---@field edit fun(address: string, messageId: number, data: { body?: string, attachment?: table }):PhoneMessage?
+---@field delete fun(address: string, messageId: number):PhoneMessage?
+---@field react fun(address: string, messageId: number, emoji: string?):PhoneMessage?
+---@field getMessage fun(messageId: number):PhoneMessage?
+---@field setAttachment fun(messageId: number, attachment: table):PhoneMessage?
+---@field markRead fun(address: string, conversationId: number)
+---@field setPrefs fun(address: string, conversationId: number, prefs: { pinned?: boolean, archived?: boolean, mutedUntil?: number, clear?: boolean }):boolean
+---@field setTtl fun(address: string, conversationId: number, ttl: number):boolean
+---@field systemLine fun(conversationId: number, by: string, key: string, extra?: table)
+---@field createGroup fun(ownerAddress: string, data: { title: string, avatarUrl?: string, description?: string, members?: string[] }):number?, string?
+---@field updateGroup fun(address: string, conversationId: number, data: { title?: string, avatarUrl?: string, description?: string }):boolean
+---@field addMembers fun(address: string, conversationId: number, targets: string[]):boolean, string?
+---@field join fun(address: string, conversationId: number):boolean, string?
+---@field removeMember fun(address: string, conversationId: number, target?: string):boolean
+---@field setAdmin fun(address: string, conversationId: number, target: string, admin: boolean):boolean
+---@field handleConversations fun(source: number, data: { offset?: number }):ChatConversationsResult
+---@field handleMessages fun(source: number, data: { conversationId: number, offset?: number }):ChatMessagesResult
+---@field handleSend fun(source: number, data: { conversationId?: number, to?: string, body?: string, media?: string[], attachment?: table, replyTo?: number, forwarded?: boolean }):ChatSendResult
+---@field handleEdit fun(source: number, data: { messageId: number, body?: string, attachment?: table }):ChatSendResult
+---@field handleDelete fun(source: number, data: { messageId: number }):ChatSendResult
+---@field handleReact fun(source: number, data: { messageId: number, emoji?: string }):ChatSendResult
+---@field handleMarkRead fun(source: number, data: { conversationId: number }):boolean
+---@field handlePrefs fun(source: number, data: { conversationId: number, pinned?: boolean, archived?: boolean, mutedUntil?: number, clear?: boolean }):{ ok: boolean }
+---@field handleTtl fun(source: number, data: { conversationId: number, ttl: number }):{ ok: boolean }
+---@field handleCreateGroup fun(source: number, data: { title: string, avatarUrl?: string, description?: string, members: string[] }):{ ok: boolean, conversation?: PhoneConversation, error?: string }
+---@field handleGroup fun(source: number, data: { conversationId: number, action: string, title?: string, avatarUrl?: string, description?: string, members?: string[], member?: string, admin?: boolean }):{ ok: boolean, error?: string, members?: table[] }
+---@field setActive fun(source: number, conversationId: integer?)
 
 ---Methods bound to one instance, callable without `self` from another resource: each passes its arguments on, so its
 ---types are the method's own.
+---@param instance Messenger
+---@return PhoneLibMessengerApi
 local function bindMessenger(instance)
+    ---@type PhoneLibMessengerApi
     local api = {
         app = instance.app,
         addressOf = function(source) return instance:addressOf(source) end,
@@ -141,25 +118,37 @@ end
 
 ---Creates (or replaces after a consumer restart) a messaging app.
 ---Returns `api`.
-exports("CreateMessenger", function(app, hooks, events)
-    assert(type(app) == "string" and app ~= "", "CreateMessenger: app id required")
-    assert(type(events) == "table" and events.message and events.updated and events.read, "CreateMessenger: message/updated/read event names required")
-    local instance = Messenger:new(app, hooks or {}, events, GetInvokingResource() or cache.resource)
-    return bindMessenger(instance)
-end)
+exports("CreateMessenger",
+    ---@param app string
+    ---@param hooks MessengerHooks
+    ---@param events MessengerEvents
+    ---@return PhoneLibMessengerApi
+    function(app, hooks, events)
+        assert(type(app) == "string" and app ~= "", "CreateMessenger: app id required")
+        assert(type(events) == "table" and events.message and events.updated and events.read, "CreateMessenger: message/updated/read event names required")
+        local instance = Messenger:new(app, hooks or {}, events, GetInvokingResource() or cache.resource)
+        return bindMessenger(instance)
+    end)
 
 ---Bound API of an existing messaging app (another resource reading or sending into it).
-exports("GetMessenger", function(app)
-    local instance = Messenger.get(app)
-    return instance and bindMessenger(instance) or nil
-end)
+exports("GetMessenger",
+    ---@param app string
+    ---@return PhoneLibMessengerApi?
+    function(app)
+        local instance = Messenger.get(app)
+        return instance and bindMessenger(instance) or nil
+    end)
 
 ---Registers a social app's hooks (limits, notify, plans, report reasons...).
-exports("RegisterSocialApp", function(app, hooks)
-    assert(type(app) == "string" and app ~= "", "RegisterSocialApp: app id required")
-    SocialApp:new(app, hooks or {}, GetInvokingResource() or cache.resource)
-    return true
-end)
+exports("RegisterSocialApp",
+    ---@param app string
+    ---@param hooks SocialHooks
+    ---@return boolean
+    function(app, hooks)
+        assert(type(app) == "string" and app ~= "", "RegisterSocialApp: app id required")
+        SocialApp:new(app, hooks or {}, GetInvokingResource() or cache.resource)
+        return true
+    end)
 
 ---The `app` part of Social(): SocialApp's static helpers.
 local socialAppApi = {
@@ -171,26 +160,25 @@ local socialAppApi = {
     limitsOf = SocialApp.limitsOf,
     notify = SocialApp.notifyProfile,
 }
-
+---@alias PhoneLibSocialAppApi typeof socialAppApi
 
 ---What Social() returns: every social core module (all take the app id first).
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+---@class (exact) PhoneLibSocialApi
+---@field app PhoneLibSocialAppApi
+---@field profiles SocialProfiles
+---@field follows SocialFollows
+---@field posts SocialPosts
+---@field reactions SocialReactions
+---@field polls SocialPolls
+---@field notifications SocialNotifications
+---@field blocks SocialBlocks
+---@field reports SocialReports
+---@field discovery SocialDiscovery
+---@field plans SocialPlans
+---@field bans SocialBans
+---@field logins SocialLogins
+---@field authCodes SocialAuthCodes
+---@field accounts SocialAccounts
 
 ---What Utils() returns.
 local utilsApi = {
@@ -205,8 +193,9 @@ local utilsApi = {
     ownableRuleMatches = PhoneLibAdmin.ownableRuleMatches,
     adminTexts = PhoneLibAdmin.texts,
 }
+---@alias PhoneLibUtilsApi typeof utilsApi
 
-
+---@type PhoneLibSocialApi
 local socialApi = {
     app = socialAppApi,
     profiles = SocialProfiles,
@@ -226,20 +215,27 @@ local socialApi = {
 }
 
 ---Every social core module as a function table (all take the app id first).
-exports("Social", function()
-    return socialApi
-end)
+exports("Social",
+    ---@return PhoneLibSocialApi
+    function()
+        return socialApi
+    end)
 
 ---Shared e-mail account flow (sign up code, reset, e-mail change); the app registers its adapter first.
-exports("AuthFlow", function()
-    return SocialAuthFlow
-end)
+exports("AuthFlow",
+    ---@return SocialAuthFlow
+    function()
+        return SocialAuthFlow
+    end)
 
-exports("Money", function()
-    return MoneyUtility
-end)
+exports("Money",
+    ---@return MoneyUtility
+    function()
+        return MoneyUtility
+    end)
 
-exports("Utils", function()
-    return utilsApi
-end)
--- built from exports.tlua by cfx-lua-ls
+exports("Utils",
+    ---@return PhoneLibUtilsApi
+    function()
+        return utilsApi
+    end)

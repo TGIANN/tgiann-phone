@@ -1,5 +1,4 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social/profileRemoval'] = __tlua_m; ---Permanent removal of a social profile and everything that points at it.
-local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
+---Permanent removal of a social profile and everything that points at it.
 
 local POSTS = "tgiann_phone_social_posts"
 local AFFECTED_MAX = 200
@@ -7,6 +6,11 @@ local AFFECTED_MAX = 200
 ---Counter drop on the posts the removed profile's live posts / reactions pointed at.
 ---`column`: counter column on the target post.
 ---`source`: subquery returning (target id, amount).
+---@param app string
+---@param id number
+---@param column string
+---@param source string
+---@return table
 local function dropCounter(app, id, column, source)
     return {
         query = ("UPDATE %s t JOIN (%s) x ON x.target = t.id SET t.%s = GREATEST(t.%s - x.amount, 0) WHERE t.app = ?"):format(POSTS, source, column, column),
@@ -15,17 +19,25 @@ local function dropCounter(app, id, column, source)
 end
 
 ---`column`: parent_id / quote_id.
+---@param kind string
+---@param column string
+---@return string
 local function ownKind(kind, column)
     return ("SELECT %s AS target, COUNT(*) AS amount FROM %s WHERE app = ? AND profile_id = ? AND deleted = 0 AND kind = '%s' AND %s IS NOT NULL GROUP BY %s")
         :format(column, POSTS, kind, column, column)
 end
 
+---@param kind string
+---@return string
 local function ownReaction(kind)
     return ("SELECT post_id AS target, COUNT(*) AS amount FROM tgiann_phone_social_reactions WHERE app = ? AND profile_id = ? AND kind = '%s' GROUP BY post_id")
         :format(kind)
 end
 
 ---Profiles whose follower / following counters change when `id` goes away.
+---@param app string
+---@param id number
+---@return number[]
 local function followCounterparts(app, id)
     local rows = MySQL.query.await(
         "SELECT followee_id AS id FROM tgiann_phone_social_follows WHERE app = ? AND follower_id = ? UNION SELECT follower_id AS id FROM tgiann_phone_social_follows WHERE app = ? AND followee_id = ?",
@@ -37,6 +49,9 @@ local function followCounterparts(app, id)
 end
 
 ---Live posts of other profiles whose counters the profile's posts / likes / bookmarks feed.
+---@param app string
+---@param id number
+---@return number[]
 local function affectedPosts(app, id)
     local rows = MySQL.query.await(([[
         SELECT x.target FROM (
@@ -51,11 +66,14 @@ local function affectedPosts(app, id)
     return ids
 end
 
-local SocialProfileRemoval = {} __tlua_m.SocialProfileRemoval = SocialProfileRemoval;
+SocialProfileRemoval = {}
 
 ---Soft deletes every post, drops follows (fixing the other side's counters), reactions, votes, blocks,
 ---DM requests, the ban, notifications, hashtag / mention rows, then the profile row. Conversations stay.
 ---Returns `ok`, `counterparts` (profiles whose follow counters changed), `affected` (posts whose counters changed (capped)).
+---@param app string
+---@param id number
+---@return boolean, number[], number[]
 function SocialProfileRemoval.remove(app, id)
     local counterparts = followCounterparts(app, id)
     local affected = affectedPosts(app, id)
@@ -105,6 +123,12 @@ end
 ---Counter drop on the posts that the listed posts of one kind pointed at.
 ---`column`: counter column on the target post.
 ---`target`: parent_id / quote_id.
+---@param app string
+---@param ids number[]
+---@param column string
+---@param kind string
+---@param target string
+---@return table
 local function dropFor(app, ids, column, kind, target)
     local values = { app }
     for _, postId in ipairs(ids) do values[#values + 1] = postId end
@@ -119,12 +143,17 @@ end
 ---Moderator purge: soft deletes the newest `max` live posts of the profile in one transaction,
 ---fixing the reply / quote / repost counters they fed and the profile's post count.
 ---Returns `rows` (the deleted rows).
+---@param app string
+---@param id number
+---@param max number
+---@return { id: number, kind: SocialPostKind, parent_id: number?, quote_id: number? }[]
 function SocialProfileRemoval.purgePosts(app, id, max)
     local rows = MySQL.query.await(
         ("SELECT id, kind, parent_id, quote_id FROM %s WHERE app = ? AND profile_id = ? AND deleted = 0 ORDER BY id DESC LIMIT %d"):format(POSTS, max),
         { app, id }
     ) or {}
     if #rows == 0 then return rows end
+    ---@type number[]
     local ids = {}
     for i, row in ipairs(rows) do ids[i] = row.id end
     local byIds = { app }
@@ -142,4 +171,3 @@ function SocialProfileRemoval.purgePosts(app, id, max)
     end
     return rows
 end
--- built from profileRemoval.tlua by cfx-lua-ls

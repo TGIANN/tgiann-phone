@@ -1,11 +1,14 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/admin/main'] = __tlua_m; ---Admin helpers of the phone resources. The panel itself is the tgiann-lib admin lib (shared/admin/*.lua, /phoneadmin);
+---Admin helpers of the phone resources. The panel itself is the tgiann-lib admin lib (shared/admin/*.lua, /phoneadmin);
 ---this file keeps the admin check, the business pickers' helpers and the "waiting work" notice.
 
-local PhoneLibAdmin = {} __tlua_m.PhoneLibAdmin = PhoneLibAdmin;
+PhoneLibAdmin = {
 
----Waiting work of the panel (the social apps' open reports, tgiann-phone logo requests): name -> { label(), count() }
-PhoneLibAdmin.pendingExtra = {}
+    ---Waiting work of the panel (the social apps' open reports, tgiann-phone logo requests): name -> { label(), count() }
+    pendingExtra = {} --[[@as table<string, { label: fun():string, count: fun():number, resource: string? }>]],
+}
 
+---@param src number
+---@return boolean
 function PhoneLibAdmin.isAdmin(src)
     return Editable.isAdmin(src)
 end
@@ -15,9 +18,14 @@ AdminPanel.IsAdmin = PhoneLibAdmin.isAdmin
 
 ---Texts of a module for every language: the keys of `langs` (a resource's config.langs) that start with one of the prefixes.
 ---Returns `code` (-> key -> text).
+---@param langs table<string, table<string, string>>
+---@param prefixes string[]
+---@return table<string, table<string, string>>
 function PhoneLibAdmin.texts(langs, prefixes)
+    ---@type table<string, table<string, string>>
     local out = {}
     for code, texts in pairs(langs) do
+        ---@type table<string, string>
         local picked = {}
         for key, value in pairs(texts) do
             for _, prefix in ipairs(prefixes) do
@@ -34,6 +42,10 @@ end
 
 ---Ownable business rules of the admin lists: an exact key name, "prefix*" for a group, or "@resource" for every
 ---business of one script.
+---@param rule string
+---@param keyName string
+---@param ownerResource? string
+---@return boolean
 function PhoneLibAdmin.ownableRuleMatches(rule, keyName, ownerResource)
     if rule == keyName then return true end
     if rule:sub(1, 1) == "@" then return ownerResource ~= nil and rule:sub(2) == ownerResource end
@@ -42,29 +54,45 @@ function PhoneLibAdmin.ownableRuleMatches(rule, keyName, ownerResource)
 end
 
 ---Every tgiann-lib ownable business for the admin pickers, named in the server language.
+---@return { keyName: string, label: string, resource: string? }[]
 function PhoneLibAdmin.ownableBusinesses()
     local list = {}
     if not IsResourceStarted("tgiann-lib") then return list end
+    ---@type table<string, any>
     local panels = exports["tgiann-lib"]:GetAllControlPanels() or {}
     for keyName, panel in pairs(panels) do
+        ---@type any
         local name = panel.tgiannShopData and panel.tgiannShopData.name
         if type(name) == "table" then name = name[config.lang] or name.en or select(2, next(name)) end
         list[#list + 1] = { keyName = keyName, label = type(name) == "string" and name or keyName, resource = panel.ownerResource }
     end
-    table.sort(list, function(a, b) return a.keyName < b.keyName end)
+    table.sort(list,
+        ---@param a { keyName: string }
+        ---@param b { keyName: string }
+        ---@return boolean
+        function(a, b) return a.keyName < b.keyName end)
     return list
 end
 
 ---Phone admin check (/phoneadmin, moderation tools inside the apps).
-exports("IsAdmin", function(src)
-    return PhoneLibAdmin.isAdmin(src)
-end)
+exports("IsAdmin",
+    ---@param src number
+    ---@return boolean
+    function(src)
+        return PhoneLibAdmin.isAdmin(src)
+    end)
 
 ---Waiting work of another phone resource in the login notice (tgiann-phone logo requests); gone when it stops.
 ---`label`: shown name, already in the server language.
-exports("RegisterAdminPending", function(name, label, count)
-    PhoneLibAdmin.pendingExtra[name] = { label = function() return label end, count = count, resource = GetInvokingResource() }
-end)
+exports("RegisterAdminPending",
+    ---@param name string
+    ---@param label string
+    ---@param count fun():number
+    function(name, label, count)
+        PhoneLibAdmin.pendingExtra[name] = { label =
+            ---@return string
+            function() return label end, count = count, resource = GetInvokingResource() }
+    end)
 
 AddEventHandler("onResourceStop", function(resource)
     for name, extra in pairs(PhoneLibAdmin.pendingExtra) do
@@ -73,6 +101,7 @@ AddEventHandler("onResourceStop", function(resource)
 end)
 
 ---Pending work: told to an admin once, a few seconds after their character loads.
+---@type table<number, boolean>
 local notified = {}
 
 RegisterNetEvent("tgiann-phone-lib:admin:playerLoaded", function()
@@ -80,6 +109,7 @@ RegisterNetEvent("tgiann-phone-lib:admin:playerLoaded", function()
     if notified[src] or not PhoneLibAdmin.isAdmin(src) then return end
     notified[src] = true
     SetTimeout(config.admin.noticeDelay, function()
+        ---@type string[]
         local parts = {}
         for _, extra in pairs(PhoneLibAdmin.pendingExtra) do
             local ok, count = pcall(extra.count)
@@ -94,4 +124,3 @@ end)
 AddEventHandler("playerDropped", function()
     notified[source] = nil
 end)
--- built from main.tlua by cfx-lua-ls

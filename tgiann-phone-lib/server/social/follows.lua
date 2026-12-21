@@ -1,28 +1,25 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social/follows'] = __tlua_m; ---Follow graph between social profiles; keeps the profile counters in sync.
-local SocialProfiles = __tlua['tgiann-phone-lib/server/social/profiles'].SocialProfiles;
+---Follow graph between social profiles; keeps the profile counters in sync.
 
-;
-;
-
-local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
-
-
-
-
-
-
-
-
-
-
-local SocialFollows = {} __tlua_m.SocialFollows = SocialFollows;
+---@class (exact) SocialFollows
+---@field isFollowing fun(app: string, followerId: number, followeeId: number):boolean
+---@field follow fun(app: string, followerId: number, followeeId: number):boolean, string?, boolean?
+---@field remove fun(app: string, followerId: number, followeeId: number)
+---@field unfollow fun(app: string, followerId: number, followeeId: number):boolean, string?
+---@field followers fun(app: string, id: number, viewerId: number?, offset: any):SocialFollowItem[], boolean
+---@field following fun(app: string, id: number, viewerId: number?, offset: any):SocialFollowItem[], boolean
+---@field followersAmong fun(app: string, followeeId: number, profileIds: number[]):number[]
+SocialFollows = {} --@as SocialFollows
 
 local PAGE_SIZE = 25
 local COOLDOWN = 1000
 
 ---"app:profileId" -> GetGameTimer of the last follow change.
+---@type table<string, number>
 local lastChange = {}
 
+---@param app string
+---@param followerId number
+---@return boolean
 local function coolingDown(app, followerId)
     local key = app .. ":" .. followerId
     local time = GetGameTimer()
@@ -31,6 +28,10 @@ local function coolingDown(app, followerId)
     return false
 end
 
+---@param app string
+---@param followerId number
+---@param followeeId number
+---@param delta 1|-1
 local function bumpCounters(app, followerId, followeeId, delta)
     MySQL.update.await(
         "UPDATE tgiann_phone_social_profiles SET following_count = GREATEST(following_count + ?, 0) WHERE app = ? AND id = ?",
@@ -42,6 +43,10 @@ local function bumpCounters(app, followerId, followeeId, delta)
     )
 end
 
+---@param app string
+---@param followerId number
+---@param followeeId number
+---@return boolean
 function SocialFollows.isFollowing(app, followerId, followeeId)
     return MySQL.scalar.await(
         "SELECT 1 FROM tgiann_phone_social_follows WHERE app = ? AND follower_id = ? AND followee_id = ?",
@@ -50,10 +55,14 @@ function SocialFollows.isFollowing(app, followerId, followeeId)
 end
 
 ---Returns `ok`, `error`, `added` (false when the follow already existed).
+---@param app string
+---@param followerId number
+---@param followeeId number
+---@return boolean, string?, boolean?
 function SocialFollows.follow(app, followerId, followeeId)
     if followerId == followeeId then return false, "UI_SOCIAL_MSG_FAILED" end
     if not SocialProfiles.getById(app, followeeId) then return false, "UI_SOCIAL_MSG_NOT_FOUND" end
-    if __tlua['tgiann-phone-lib/server/social/blocks'].SocialBlocks.eitherBlocked(app, followerId, followeeId) then return false, "UI_SOCIAL_MSG_BLOCKED" end
+    if SocialBlocks.eitherBlocked(app, followerId, followeeId) then return false, "UI_SOCIAL_MSG_BLOCKED" end
     if coolingDown(app, followerId) then return false, "UI_SOCIAL_MSG_COOLDOWN" end
     local affected = MySQL.update.await(
         "INSERT IGNORE INTO tgiann_phone_social_follows (app, follower_id, followee_id, created_at) VALUES (?, ?, ?, ?)",
@@ -65,6 +74,9 @@ function SocialFollows.follow(app, followerId, followeeId)
 end
 
 ---Removes a follow without the rate limit (blocks).
+---@param app string
+---@param followerId number
+---@param followeeId number
 function SocialFollows.remove(app, followerId, followeeId)
     local affected = MySQL.update.await(
         "DELETE FROM tgiann_phone_social_follows WHERE app = ? AND follower_id = ? AND followee_id = ?",
@@ -74,6 +86,10 @@ function SocialFollows.remove(app, followerId, followeeId)
 end
 
 ---Returns `ok`, `error`.
+---@param app string
+---@param followerId number
+---@param followeeId number
+---@return boolean, string?
 function SocialFollows.unfollow(app, followerId, followeeId)
     if coolingDown(app, followerId) then return false, "UI_SOCIAL_MSG_COOLDOWN" end
     SocialFollows.remove(app, followerId, followeeId)
@@ -83,6 +99,13 @@ end
 ---`joinColumn`: follows column holding the listed profile.
 ---`whereColumn`: follows column holding the profile whose list it is.
 ---Returns `items`, `hasMore`.
+---@param app string
+---@param joinColumn string
+---@param whereColumn string
+---@param id number
+---@param viewerId number?
+---@param offset any
+---@return SocialFollowItem[], boolean
 local function page(app, joinColumn, whereColumn, id, viewerId, offset)
     local params = { app, viewerId or 0, app, app, id }
     local sql = ([[
@@ -93,15 +116,16 @@ local function page(app, joinColumn, whereColumn, id, viewerId, offset)
         JOIN tgiann_phone_social_profiles p ON p.app = ? AND p.id = f.%s
         WHERE f.app = ? AND f.%s = ?
     ]]):format(joinColumn, whereColumn)
-    sql = __tlua['tgiann-phone-lib/server/social/blocks'].SocialBlocks.apply(sql, params, app, viewerId, "p.id")
-    sql = __tlua['tgiann-phone-lib/server/social/bans'].SocialBans.apply(sql, params, app, "p.id")
+    sql = SocialBlocks.apply(sql, params, app, viewerId, "p.id")
+    sql = SocialBans.apply(sql, params, app, "p.id")
     params[#params + 1] = PAGE_SIZE + 1
     params[#params + 1] = math.max(0, math.floor(tonumber(offset) or 0))
     local rows = MySQL.query.await(sql .. " ORDER BY f.created_at DESC LIMIT ? OFFSET ?", params) or {}
     local hasMore = #rows > PAGE_SIZE
+    ---@type table<integer, SocialFollowItem>
     local items = {}
     for i = 1, math.min(#rows, PAGE_SIZE) do
-        local item = SocialProfiles.toSummary(rows[i])
+        local item = SocialProfiles.toSummary(rows[i]) --@as SocialFollowItem
         item.following = SocialApp.bool(rows[i].viewer_following)
         items[i] = item
     end
@@ -109,16 +133,30 @@ local function page(app, joinColumn, whereColumn, id, viewerId, offset)
 end
 
 ---Returns `items`, `hasMore`.
+---@param app string
+---@param id number
+---@param viewerId number?
+---@param offset any
+---@return SocialFollowItem[], boolean
 function SocialFollows.followers(app, id, viewerId, offset)
     return page(app, "follower_id", "followee_id", id, viewerId, offset)
 end
 
 ---Returns `items`, `hasMore`.
+---@param app string
+---@param id number
+---@param viewerId number?
+---@param offset any
+---@return SocialFollowItem[], boolean
 function SocialFollows.following(app, id, viewerId, offset)
     return page(app, "followee_id", "follower_id", id, viewerId, offset)
 end
 
 ---Followers of the profile among the given profile ids (online pushes).
+---@param app string
+---@param followeeId number
+---@param profileIds number[]
+---@return number[]
 function SocialFollows.followersAmong(app, followeeId, profileIds)
     if #profileIds == 0 then return {} end
     local params = { app, followeeId }
@@ -131,4 +169,3 @@ function SocialFollows.followersAmong(app, followeeId, profileIds)
     for i, row in ipairs(rows) do list[i] = row.follower_id end
     return list
 end
--- built from follows.tlua by cfx-lua-ls

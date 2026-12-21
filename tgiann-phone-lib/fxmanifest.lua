@@ -1,7 +1,7 @@
 fx_version "cerulean"
 games { "gta5", "gta5enhanced" }
 lua54 "yes"
-version '1.2.1'
+version '1.2.2'
 author 'TGIANN'
 description 'Shared services of tgiann-phone and tgiann-phone-apps: messaging, social core, money, video calls, the phone camera, the phone admin panel'
 
@@ -31,7 +31,10 @@ shared_scripts {
 	"configs/config.lua",
 	"languages/*.lua",
 	"@tgiann-lib/lib/lang.lua",
-	"shared/*.lua",
+	"shared/adminTexts.lua",
+	"shared/lang.lua",
+	"shared/tgiannBank.lua",
+	"shared/type.lua",
 	"@tgiann-lib/adminPanel/init.lua",
 	"adminPanel/live.lua",
 	"shared/admin/settings.lua",
@@ -40,8 +43,8 @@ shared_scripts {
 
 client_scripts {
 	"@tgiann-lib/lib/events.lua",
-	"client/admin.lua",
 	"client/camera.lua",
+	"client/admin.lua",
 	"client/world.lua",
 }
 
@@ -51,34 +54,35 @@ server_scripts {
 	"configs/configServer.lua",
 	"server/database.lua",
 	"server/editable.lua",
-	"server/utilty/*.lua",
+	"server/utilty/money.lua",
+	"server/utilty/text.lua",
 	"server/owners.lua",
 	"server/messenger/messenger.lua",
 	"server/messenger/groups.lua",
 	"server/messenger/handlers.lua",
-	"server/social/app.lua",
-	"server/social/profiles.lua",
-	"server/social/follows.lua",
-	"server/social/posts.lua",
-	"server/social/reactions.lua",
-	"server/social/polls.lua",
-	"server/social/notifications.lua",
-	"server/social/blocks.lua",
-	"server/social/reports.lua",
-	"server/social/discovery.lua",
-	"server/social/plans.lua",
-	"server/social/bans.lua",
-	"server/social/profileRemoval.lua",
-	"server/social/logins.lua",
-	"server/social/authCodes.lua",
-	"server/social/accounts.lua",
-	"server/social/authFlow.lua",
 	"server/admin/main.lua",
-	"server/admin/social.lua",
-	"server/social/autoModeration.lua",
 	"server/video/hmac.js",
 	"server/video/sessions.lua",
 	"server/video/relay.lua",
 	"server/video/live.lua",
+	"server/social/app.lua",
+	"server/social/plans.lua",
+	"server/social/bans.lua",
+	"server/social/profileRemoval.lua",
+	"server/social/profiles.lua",
+	"server/social/logins.lua",
+	"server/social/authCodes.lua",
+	"server/social/accounts.lua",
+	"server/social/authFlow.lua",
+	"server/social/follows.lua",
+	"server/social/blocks.lua",
+	"server/social/posts.lua",
+	"server/social/reactions.lua",
+	"server/social/polls.lua",
+	"server/social/notifications.lua",
+	"server/social/discovery.lua",
+	"server/social/reports.lua",
+	"server/social/autoModeration.lua",
+	"server/admin/social.lua",
 	"server/exports.lua",
 }

@@ -1,21 +1,13 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone-lib/server/social/notifications'] = __tlua_m; ---In-app social notifications (likes, replies, reposts, quotes, mentions, follows).
-local SocialProfiles = __tlua['tgiann-phone-lib/server/social/profiles'].SocialProfiles;
+---In-app social notifications (likes, replies, reposts, quotes, mentions, follows).
 
-;
-;
-
-local SocialApp = __tlua['tgiann-phone-lib/server/social/app'].SocialApp;
-local SocialPosts = __tlua['tgiann-phone-lib/server/social/posts'].SocialPosts;
-
-
-
-
-
-
-
-
-
-local SocialNotifications = {} __tlua_m.SocialNotifications = SocialNotifications;
+---@class (exact) SocialNotifications
+---@field add fun(app: string, receiverId: number, kind: SocialNotificationKind, actorId: number, postId?: number):number?
+---@field list fun(app: string, profileId: number, before: any):SocialNotification[], boolean
+---@field get fun(app: string, profileId: number, id: number):SocialNotification?
+---@field unread fun(app: string, profileId: number):number
+---@field markSeen fun(app: string, profileId: number)
+---@field clear fun(app: string, profileId: number)
+SocialNotifications = {} --@as SocialNotifications
 
 local PAGE_SIZE = 20
 local DEDUPED = { like = true, repost = true, follow = true }
@@ -31,6 +23,12 @@ local SELECT_NOTIF = [[
 
 ---Stores a notification; nil when skipped (self or duplicate).
 ---Returns `id`.
+---@param app string
+---@param receiverId number
+---@param kind SocialNotificationKind
+---@param actorId number
+---@param postId? number
+---@return number?
 function SocialNotifications.add(app, receiverId, kind, actorId, postId)
     if receiverId == actorId then return nil end
     if DEDUPED[kind] then
@@ -46,7 +44,12 @@ function SocialNotifications.add(app, receiverId, kind, actorId, postId)
     )
 end
 
+---@param app string
+---@param profileId number
+---@param rows table<string, any>[]
+---@return SocialNotification[]
 local function toItems(app, profileId, rows)
+    ---@type number[], table<number, true>
     local postIds, seen = {}, {}
     for _, row in ipairs(rows) do
         local id = row.notif_post_id
@@ -76,10 +79,14 @@ end
 ---Newest first.
 ---`before`: notification id cursor.
 ---Returns `items`, `hasMore`.
+---@param app string
+---@param profileId number
+---@param before any
+---@return SocialNotification[], boolean
 function SocialNotifications.list(app, profileId, before)
     local params = { app, profileId }
-    local sql = __tlua['tgiann-phone-lib/server/social/blocks'].SocialBlocks.apply(SELECT_NOTIF, params, app, profileId, "n.actor_id")
-    sql = __tlua['tgiann-phone-lib/server/social/bans'].SocialBans.apply(sql, params, app, "n.actor_id")
+    local sql = SocialBlocks.apply(SELECT_NOTIF, params, app, profileId, "n.actor_id")
+    sql = SocialBans.apply(sql, params, app, "n.actor_id")
     local cursor = SocialPosts.cursor(before)
     if cursor then
         sql = sql .. " AND n.id < ?"
@@ -92,11 +99,18 @@ function SocialNotifications.list(app, profileId, before)
     return toItems(app, profileId, rows), hasMore
 end
 
+---@param app string
+---@param profileId number
+---@param id number
+---@return SocialNotification?
 function SocialNotifications.get(app, profileId, id)
     local rows = MySQL.query.await(SELECT_NOTIF .. " AND n.id = ?", { app, profileId, id }) or {}
     return toItems(app, profileId, rows)[1]
 end
 
+---@param app string
+---@param profileId number
+---@return number
 function SocialNotifications.unread(app, profileId)
     return MySQL.scalar.await(
         "SELECT COUNT(*) FROM tgiann_phone_social_notifications WHERE app = ? AND profile_id = ? AND seen = 0",
@@ -104,6 +118,8 @@ function SocialNotifications.unread(app, profileId)
     ) or 0
 end
 
+---@param app string
+---@param profileId number
 function SocialNotifications.markSeen(app, profileId)
     MySQL.update.await(
         "UPDATE tgiann_phone_social_notifications SET seen = 1 WHERE app = ? AND profile_id = ? AND seen = 0",
@@ -111,7 +127,8 @@ function SocialNotifications.markSeen(app, profileId)
     )
 end
 
+---@param app string
+---@param profileId number
 function SocialNotifications.clear(app, profileId)
     MySQL.update.await("DELETE FROM tgiann_phone_social_notifications WHERE app = ? AND profile_id = ?", { app, profileId })
 end
--- built from notifications.tlua by cfx-lua-ls
