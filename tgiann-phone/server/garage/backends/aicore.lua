@@ -49,10 +49,10 @@ end
 ---`citizenid`: ai-core's citizenid is the character id.
 ---@diagnostic disable-next-line: unused-local
 ---@param citizenid string
----@param _job? string
+---@param _? string
 ---@param from? vector3
 ---@return GarageEntry[]
-function GarageAiCore.list(citizenid, _job, from)
+function GarageAiCore.list(citizenid, _, from)
     ---@type any[]
     local owned = exports[VEHICLES]:GetVehicles({ type = "character", id = tostring(citizenid) }) or {}
     ---@type GarageEntry[]

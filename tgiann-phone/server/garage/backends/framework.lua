@@ -122,10 +122,10 @@ end
 
 ---@diagnostic disable-next-line: unused-local
 ---@param citizenid string
----@param _job? string
+---@param _? string
 ---@param from? vector3
 ---@return GarageEntry[]
-function GarageFramework.list(citizenid, _job, from)
+function GarageFramework.list(citizenid, _, from)
     local tableName, ownerColumn = tableOf()
     local rows = MySQL.query.await(("SELECT * FROM `%s` WHERE `%s` = ?"):format(tableName, ownerColumn), { citizenid }) or {}
     local jg = jgActive()

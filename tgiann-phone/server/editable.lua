@@ -1,3 +1,4 @@
+---@diagnostic disable: unused-local
 Editable = {}
 
 -- Called after a new phone account row is created
