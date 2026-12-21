@@ -39,4 +39,3 @@ config.compat = {
     -- The provide 'lb-phone' line in fxmanifest.lua stays even when this is false: delete that line there if you also run the real lb-phone
     lbPhone = true,
 }
--- built from config.tlua by cfx-lua-ls

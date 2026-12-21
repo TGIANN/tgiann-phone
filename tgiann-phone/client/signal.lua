@@ -2,10 +2,6 @@
 ---minus the interior penalty or the highest dead zone penalty the player stands in. config.signal.active turns it on;
 ---towers and zones are admin lib records (shared/admin/signal.lua) kept up to date by the lib (snapshot + deltas).
 ---No signal drops the call in progress. The panel's map editor (ui ?adminEmbed=signal) runs the "signal" action here.
-local Phone = __tlua['tgiann-phone/client/classes/phoneController'].Phone;
-
-local JammerClient = __tlua['tgiann-phone/client/jammer'].JammerClient;
-local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 
 local TOWERS, ZONES = "signalTowers", "signalZones"
 local MLO_MATCH = 1.0
@@ -28,22 +24,41 @@ local PhoneSignal = {
 -- while tgiann-voice runs it measures the bars from this phone's towers (server/voiceBridge.lua), jammers included
 local VOICE = "tgiann-voice"
 
+---@return boolean
 local function voiceRunning()
     return GetResourceState(VOICE) == "started"
 end
 
+---@class (exact) SignalTower
+---@field x number
+---@field y number
+---@field z number
+---@field full number
+---@field max number
+---@class (exact) SignalZone
+---@field type string
+---@field x number
+---@field y number
+---@field z number
+---@field radius? number
+---@field penalty number
 
-
-
+---@type { interiorPenalty: number, towers: SignalTower[], zones: SignalZone[] }
 local settings = { interiorPenalty = 1, towers = {}, zones = {} }
 
 ---Ring radius where the bars drop below `bars`
 ---`bars`: 1-4.
+---@param tower { full: number, max: number }
+---@param bars number
+---@return number
 local function ringRadius(tower, bars)
     return tower.full + (tower.max - tower.full) * (4 - bars) / 3
 end
 
 ---Returns `bars` (0-4).
+---@param distance number
+---@param tower { full: number, max: number }
+---@return number
 local function towerBars(distance, tower)
     if distance <= tower.full then return 4 end
     if distance >= tower.max then return 0 end
@@ -51,6 +66,7 @@ local function towerBars(distance, tower)
 end
 
 ---Returns `origin` (of the interior the player is in).
+---@return vector3?
 local function interiorOrigin()
     local interior = GetInteriorFromEntity(cache.ped)
     if interior == 0 then return nil end
@@ -59,6 +75,7 @@ local function interiorOrigin()
 end
 
 ---Returns `bars` (0-4).
+---@return number
 local function measure()
     local coords = GetEntityCoords(cache.ped)
     local best = 0
@@ -86,6 +103,7 @@ local function measure()
 end
 
 ---The phone shows and checks the signal: the panel's switch, or a jammer cut it with the switch off
+---@return boolean
 local function signalOn()
     return config.signal.active == true or PhoneSignal.bars < 4
 end
@@ -94,10 +112,12 @@ local function send()
     UiUtility.sendNuiMessageAsync("signal", { active = signalOn(), bars = PhoneSignal.bars })
 end
 
+---@return boolean
 function PhoneSignal.noService()
     return signalOn() and PhoneSignal.bars <= 0
 end
 
+---@param bars number
 local function setBars(bars)
     if bars == PhoneSignal.bars then return end
     PhoneSignal.bars = bars
@@ -118,6 +138,7 @@ end)
 
 -- Admin panel: in-game preview (map blips + world markers) and helpers for the map editor
 
+---@type { on: boolean, blips: number[], build: number }
 local preview = { on = false, blips = {}, build = 0 }
 
 local function clearPreviewBlips()
@@ -125,6 +146,8 @@ local function clearPreviewBlips()
     preview.blips = {}
 end
 
+---@param blip number
+---@param label string
 local function nameBlip(blip, label)
     BeginTextCommandSetBlipName("STRING")
     AddTextComponentSubstringPlayerName(label)
@@ -133,6 +156,10 @@ end
 
 ---`x`: left edge.
 ---`y`: cell centre.
+---@param x number
+---@param y number
+---@param width number
+---@param bars number
 local function addCoverageRun(x, y, width, bars)
     local blip = AddBlipForArea(x + width / 2, y, 0.0, width, COVERAGE_CELL)
     SetBlipColour(blip, BAR_COLORS[bars].blip)
@@ -144,10 +171,12 @@ end
 
 ---Best tower bars of every pause map square; each tower only walks the squares inside its range
 ---Returns `best` (bars by square index), `cols`, `rows`.
+---@return table<number, number>, number, number
 local function coverageGrid()
     local area = COVERAGE_AREA
     local cols = math.ceil((area.maxX - area.minX) / COVERAGE_CELL)
     local rows = math.ceil((area.maxY - area.minY) / COVERAGE_CELL)
+    ---@type table<integer, number>
     local best = {}
     for _, tower in ipairs(settings.towers) do
         local c0 = math.max(0, math.floor((tower.x - tower.max - area.minX) / COVERAGE_CELL))
@@ -219,22 +248,41 @@ local function buildPreviewBlips()
     CreateThread(buildCoverageBlips)
 end
 
+---@param x number
+---@param y number
+---@param z number
+---@param scale number
+---@param height number
+---@param rgb number[]
+---@param alpha number
 local function drawCylinder(x, y, z, scale, height, rgb, alpha)
     DrawMarker(1, x, y, z, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, scale, scale, height, rgb[1], rgb[2], rgb[3], alpha, false, false, 2, false, nil, nil, false)
 end
 
+---@param x number
+---@param y number
+---@param z number
+---@param radius number
+---@param rgb number[]
+---@param alpha number
 local function drawSphere(x, y, z, radius, rgb, alpha)
     DrawMarker(28, x, y, z, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, radius, radius, radius, rgb[1], rgb[2], rgb[3], alpha, false, false, 2, false, nil, nil, false)
 end
 
 ---Closest towers that reach the player and the dead zones around, rebuilt every PREVIEW_REFRESH_MS
+---@param coords vector3
+---@return { towers: SignalTower[], zones: SignalZone[] }
 local function previewScene(coords)
     local reaching = {}
     for _, tower in ipairs(settings.towers) do
         local distance = #(coords.xy - vector2(tower.x, tower.y))
         if distance <= tower.max then reaching[#reaching + 1] = { tower = tower, distance = distance } end
     end
-    table.sort(reaching, function(a, b) return a.distance < b.distance end)
+    table.sort(reaching,
+        ---@param a { distance: number }
+        ---@param b { distance: number }
+        ---@return boolean
+        function(a, b) return a.distance < b.distance end)
     local scene = { towers = {}, zones = {} }
     for index = 1, math.min(PREVIEW_TOWERS, #reaching) do scene.towers[index] = reaching[index].tower end
     for _, zone in ipairs(settings.zones) do
@@ -267,6 +315,7 @@ local function previewLoop()
     end
 end
 
+---@param on boolean
 local function setPreview(on)
     if on == preview.on then return end
     preview.on = on
@@ -312,8 +361,9 @@ end
 ---export call fails, and the bars are measured here
 local function remeasure()
     if voiceRunning() then
+        ---@type boolean, any
         local ok, bars = pcall(function() return exports[VOICE]:getSignal("phone") end)
-        if ok and tonumber(bars) then return setBars(tonumber(bars)) end
+        if ok and tonumber(bars) then return setBars(tonumber(bars) --[[@as number]]) end
     end
     measureHere()
 end
@@ -338,10 +388,13 @@ JammerClient.onChange(function(kind)
     if kind == "phone" and measuring then remeasure() end
 end)
 
-AddEventHandler("tgiann-voice:signalChanged", function(kind, bars)
-    local level = tonumber(bars)
-    if kind == "phone" and measuring and level then setBars(level) end
-end)
+AddEventHandler("tgiann-voice:signalChanged",
+    ---@param kind string
+    ---@param bars integer
+    function(kind, bars)
+        local level = tonumber(bars)
+        if kind == "phone" and measuring and level then setBars(level) end
+    end)
 
 AddEventHandler("onClientResourceStart", function(resource)
     if resource == VOICE and measuring then remeasure() end
@@ -352,17 +405,23 @@ AddEventHandler("onClientResourceStop", function(resource)
 end)
 
 for _, file in ipairs({ TOWERS, ZONES, "signal" }) do
-    AdminPanel.OnChange(file, nil, function(_, patch)
-        if file ~= "signal" then applied = applied + 1 end
-        if file == "signal" and patch and patch.section == "active" then
-            if measuring then remeasure() end
-            return send()
-        end
-        if file == "signal" and patch and patch.section and patch.section ~= "interiorPenalty" then return end
-        rebuild()
-    end)
+    AdminPanel.OnChange(file, nil,
+        ---@param _ any
+        ---@param patch? AdminPanelPatch
+        function(_, patch)
+            if file ~= "signal" then applied = applied + 1 end
+            if file == "signal" and patch and patch.section == "active" then
+                if measuring then remeasure() end
+                return send()
+            end
+            if file == "signal" and patch and patch.section and patch.section ~= "interiorPenalty" then return end
+            rebuild()
+        end)
 end
 
+---@param x number
+---@param y number
+---@param z number
 local function teleport(x, y, z)
     local ped = cache.ped
     RequestCollisionAtCoord(x, y, z)
@@ -379,12 +438,19 @@ local function teleport(x, y, z)
 end
 
 ---Ground height under a map point, 0.0 when that spot is not loaded in this game.
+---@param x number
+---@param y number
+---@return number
 local function groundZ(x, y)
     local found, ground = GetGroundZFor_3dCoord(x + 0.0, y + 0.0, 1000.0, false)
     return found and ground or 0.0
 end
 
 ---"Street, Area" of a point, only the area when no street is known there
+---@param x number
+---@param y number
+---@param z number
+---@return string
 local function placeName(x, y, z)
     local area = GetFilenameForAudioConversation(GetNameOfZone(x, y, z))
     if area == "NULL" then area = "" end
@@ -395,7 +461,9 @@ local function placeName(x, y, z)
 end
 
 ---Texts of the map editor page (it has no language of its own)
+---@return table<string, string>
 local function editorTexts()
+    ---@type table<string, string>
     local texts, lang = {}, GetLang()
     for key, text in pairs(config.langs.en) do
         if key:find("^UI_ADMIN_SIGNAL_") then texts[key] = rawget(lang, key) or text end
@@ -405,10 +473,16 @@ end
 
 ---The point a write puts its place at, read in this game (ground height, interior, street name)
 ---Returns `payload`.
+---@param values table
+---@return table
 local function writePayload(values)
     local payload = {
         key = values.key, kind = values.kind, type = values.type, label = values.label,
         fullRange = values.fullRange, maxRange = values.maxRange, radius = values.radius, penalty = values.penalty,
+        interior = nil --[[@as { x: number, y: number, z: number }?]],
+        here = nil --[[@as boolean?]],
+        x = nil --[[@as number?]], y = nil --[[@as number?]], z = nil --[[@as number?]],
+        name = nil --[[@as string?]],
     }
     local origin = interiorOrigin()
     if origin then payload.interior = { x = origin.x, y = origin.y, z = origin.z } end
@@ -432,41 +506,45 @@ end
 
 local WRITES = { addTower = true, addZone = true, update = true, move = true, remove = true }
 
-AdminPanel.OnAction("signal", function(data)
-    local values = type(data.values) == "table" and data.values or {}
-    local op = values.op
-    if op == "status" then
-        local coords = GetEntityCoords(cache.ped)
-        -- measured now: the interval's value lags a teleport or an edit by up to config.signal.checkInterval
-        return { ok = true, value = {
-            x = coords.x, y = coords.y, bars = config.signal.active and measure() or 0, active = config.signal.active == true, preview = preview.on,
-            tileUrl = config.maps.tileUrl ~= "" and config.maps.tileUrl or nil, maxNativeZoom = config.maps.maxNativeZoom or 5, texts = values.texts and editorTexts() or nil,
-        } }
-    end
-    if op == "preview" then
-        setPreview(values.on == true)
-        return { ok = true, value = { preview = preview.on } }
-    end
-    if op == "teleport" then
-        local x, y = tonumber(values.x), tonumber(values.y)
-        if not x or not y then return { ok = false } end
-        local z = tonumber(values.z) or groundZ(x, y)
-        teleport(x + 0.0, y + 0.0, z + 0.0)
-        return { ok = true, value = { x = x, y = y } }
-    end
-    if not WRITES[op] then return { ok = false } end
-    local before = applied
-    local result = lib.callback.await("tgiann-phone:admin:signal", false, op, writePayload(values))
-    if type(result) ~= "table" then return { ok = false } end
-    -- the patch comes as a latent event, the answer as a normal one: their order is not promised. Waiting for the
-    -- patch lets the editor measure the bars and open the new record right after (1 s at most; core holds one action at a time)
-    if result.ok and not result.same then
-        local deadline = GetGameTimer() + 1000
-        while applied == before and GetGameTimer() < deadline do Wait(0) end
-    end
-    return { ok = result.ok == true, value = result }
-end)
+AdminPanel.OnAction("signal",
+    ---@param data table
+    function(data)
+        local values = type(data.values) == "table" and data.values or {}
+        ---@type any
+        local op = values.op
+        if op == "status" then
+            local coords = GetEntityCoords(cache.ped)
+            -- measured now: the interval's value lags a teleport or an edit by up to config.signal.checkInterval
+            return { ok = true, value = {
+                x = coords.x, y = coords.y, bars = config.signal.active and measure() or 0, active = config.signal.active == true, preview = preview.on,
+                tileUrl = config.maps.tileUrl ~= "" and config.maps.tileUrl or nil, maxNativeZoom = config.maps.maxNativeZoom or 5, texts = values.texts and editorTexts() or nil,
+            } }
+        end
+        if op == "preview" then
+            setPreview(values.on == true)
+            return { ok = true, value = { preview = preview.on } }
+        end
+        if op == "teleport" then
+            local x, y = tonumber(values.x), tonumber(values.y)
+            if not x or not y then return { ok = false } end
+            local z = tonumber(values.z) or groundZ(x, y)
+            teleport(x + 0.0, y + 0.0, z + 0.0)
+            return { ok = true, value = { x = x, y = y } }
+        end
+        if not WRITES[op] then return { ok = false } end
+        local before = applied
+        local result = lib.callback.await("tgiann-phone:admin:signal", false, op, writePayload(values))
+        if type(result) ~= "table" then return { ok = false } end
+        -- the patch comes as a latent event, the answer as a normal one: their order is not promised. Waiting for the
+        -- patch lets the editor measure the bars and open the new record right after (1 s at most; core holds one action at a time)
+        if result.ok and not result.same then
+            local deadline = GetGameTimer() + 1000
+            while applied == before and GetGameTimer() < deadline do Wait(0) end
+        end
+        return { ok = result.ok == true, value = result }
+    end)
 
-Export("GetSignalBars", function() return signalOn() and PhoneSignal.bars or 4 end)
+Export("GetSignalBars",
+    ---@return integer
+    function() return signalOn() and PhoneSignal.bars or 4 end)
 Export("HasNoSignal", PhoneSignal.noService)
--- built from signal.tlua by cfx-lua-ls

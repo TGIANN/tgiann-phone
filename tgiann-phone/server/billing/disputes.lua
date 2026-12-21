@@ -1,19 +1,14 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/billing/disputes'] = __tlua_m; ---Disputes: the receiver pauses an unpaid invoice, the issuer, a business manager or a resolver job settles it.
-local FormatMoney = __tlua['tgiann-phone/shared/main'].FormatMoney;
-
-local BillingService = __tlua['tgiann-phone/server/billing/service'].BillingService;
-local BillingStore = __tlua['tgiann-phone/server/billing/store'].BillingStore;
-
-local BillingRefunds = __tlua['tgiann-phone/server/billing/refunds'].BillingRefunds;
-
-local BillingAuth = __tlua['tgiann-phone/server/billing/auth'].BillingAuth;
+---Disputes: the receiver pauses an unpaid invoice, the issuer, a business manager or a resolver job settles it.
 
 local RESOLUTIONS = { rejected = true, reduced = true, cancelled = true }
 local NOTE_MAX = 200
 local LIST_MAX = 50
 
-local BillingDisputes = {} __tlua_m.BillingDisputes = BillingDisputes;
+BillingDisputes = {}
 
+---@param id number
+---@param reason string
+---@return boolean
 function BillingDisputes.openDispute(id, reason)
     local time = BillingStore.now()
     return (MySQL.update.await("UPDATE tgiann_phone_invoices SET status = 'disputed', dispute_reason = ?, disputed_at = ?, updated_at = ? WHERE id = ? AND status = 'unpaid' AND dispute_reason IS NULL", {
@@ -21,6 +16,11 @@ function BillingDisputes.openDispute(id, reason)
     }) or 0) == 1
 end
 
+---@param id number
+---@param resolution "rejected"|"reduced"|"cancelled"
+---@param note? string
+---@param resolverCitizenid string
+---@param resolverName string
 function BillingDisputes.closeDispute(id, resolution, note, resolverCitizenid, resolverName)
     local time = BillingStore.now()
     MySQL.update.await("UPDATE tgiann_phone_invoices SET dispute_resolution = ?, dispute_note = NULLIF(?, ''), dispute_resolved_at = ?, dispute_resolver_citizenid = ?, dispute_resolver_name = ?, updated_at = ? WHERE id = ?", {
@@ -29,6 +29,8 @@ function BillingDisputes.closeDispute(id, resolution, note, resolverCitizenid, r
 end
 
 ---Lowers the total of an invoice, VAT and commission scale with it; open parts shrink from the last one.
+---@param invoice BillingInvoice
+---@param newTotal number
 function BillingDisputes.reduceTotal(invoice, newTotal)
     local total = invoice.total
     local vat = total > 0 and math.floor(invoice.vat * newTotal / total) or 0
@@ -52,12 +54,17 @@ function BillingDisputes.reduceTotal(invoice, newTotal)
     end
 end
 
+---@return BillingInvoice[]
 function BillingDisputes.openDisputes()
     local rows = MySQL.query.await("SELECT * FROM tgiann_phone_invoices WHERE status = 'disputed' ORDER BY disputed_at DESC LIMIT ?", { LIST_MAX }) or {}
     return BillingStore.hydrate(rows)
 end
 
 ---Returns `result`.
+---@param session PhoneSession
+---@param id any
+---@param reason any
+---@return table
 function BillingDisputes.dispute(session, id, reason)
     local settings = config.billing.disputes
     if not settings or not settings.active then return { ok = false, error = "UI_BILLING_UNAVAILABLE" } end
@@ -79,6 +86,7 @@ function BillingDisputes.dispute(session, id, reason)
     return { ok = true, message = "UI_BILLING_MSG_DISPUTED" }
 end
 
+---@param invoice BillingInvoice
 local function resumeDue(invoice)
     local shift = BillingStore.now() - (invoice.dispute and invoice.dispute.openedAt or BillingStore.now())
     if shift > 0 then BillingStore.shiftDue(invoice.id, shift) end
@@ -86,6 +94,11 @@ end
 
 ---Applies the outcome. Money moves first, so a failed refund leaves the dispute open.
 ---Returns `ok`, `errorKey`.
+---@param session PhoneSession
+---@param invoice BillingInvoice
+---@param resolution "rejected"|"reduced"|"cancelled"
+---@param newTotal? number
+---@return boolean, string?
 local function settle(session, invoice, resolution, newTotal)
     if resolution == "rejected" then
         if not BillingStore.transition(invoice.id, "unpaid", { "disputed" }) then return false, "UI_BILLING_MSG_NOT_PENDING" end
@@ -116,6 +129,12 @@ local function settle(session, invoice, resolution, newTotal)
 end
 
 ---Returns `result`.
+---@param session PhoneSession
+---@param id any
+---@param resolution any
+---@param note any
+---@param newTotal any
+---@return table
 function BillingDisputes.resolveDispute(session, id, resolution, note, newTotal)
     if not RESOLUTIONS[resolution] then return { ok = false, error = "UI_BILLING_MSG_RESOLVE_INVALID" } end
     local total = tonumber(newTotal)
@@ -143,7 +162,7 @@ function BillingDisputes.resolveDispute(session, id, resolution, note, newTotal)
     if resolution == "rejected" then
         message = t("BILLING_NOTIF_DISPUTE_REJECTED", invoice.ref)
     elseif resolution == "reduced" then
-        message = t("BILLING_NOTIF_DISPUTE_REDUCED", invoice.ref, FormatMoney(math.floor(total)))
+        message = t("BILLING_NOTIF_DISPUTE_REDUCED", invoice.ref, FormatMoney(math.floor(total --[[@as number]])))
     else
         message = t("BILLING_NOTIF_DISPUTE_CANCELLED", invoice.ref)
     end
@@ -152,8 +171,9 @@ function BillingDisputes.resolveDispute(session, id, resolution, note, newTotal)
 end
 
 ---Returns `result`.
+---@param session PhoneSession
+---@return table
 function BillingDisputes.disputes(session)
     if not BillingAuth.isResolver(session) then return { ok = false, error = "UI_BILLING_MSG_NOT_ALLOWED" } end
     return { ok = true, invoices = BillingDisputes.openDisputes() }
 end
--- built from disputes.tlua by cfx-lua-ls

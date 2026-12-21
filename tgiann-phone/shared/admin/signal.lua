@@ -2,7 +2,6 @@
 -- every player as snapshot + deltas and client/signal.lua measures the bars from them. The map editor is a page of
 -- this resource's UI (ui ?adminEmbed=signal) inside the tab; it edits through the "signal" action
 -- (client/signal.lua -> server/signal.lua), never through panel patches. The settings are plain panel fields.
-local PhoneAdmin = __tlua['tgiann-phone/shared/admin/main'].PhoneAdmin;
 
 local COORD = { type = "number", min = -20000, max = 20000 }
 local HEIGHT = { type = "number", min = -1000, max = 3000 }
@@ -37,15 +36,18 @@ config.jammer = { active = true, radius = 30, duration = 30, perPlayer = 1 }
 -- config.signal = { active, checkInterval } from the panel, the same table refilled on every edit
 ---@type PhoneSignalConfig
 config.signal = { active = true, checkInterval = 2000 }
-AdminPanel.OnApply("signal", function(_, record)
-    if not record then return end
-    config.signal.active = record.active ~= false
-    config.signal.checkInterval = tonumber(record.checkInterval) or 2000
-    config.jammer.active = record.jammer ~= false
-    config.jammer.radius = tonumber(record.jammerRadius) or 30
-    config.jammer.duration = tonumber(record.jammerDuration) or 30
-    config.jammer.perPlayer = tonumber(record.jammerPerPlayer) or 1
-end)
+AdminPanel.OnApply("signal",
+    ---@param _ string
+    ---@param record? table
+    function(_, record)
+        if not record then return end
+        config.signal.active = record.active ~= false
+        config.signal.checkInterval = tonumber(record.checkInterval) or 2000
+        config.jammer.active = record.jammer ~= false
+        config.jammer.radius = tonumber(record.jammerRadius) or 30
+        config.jammer.duration = tonumber(record.jammerDuration) or 30
+        config.jammer.perPlayer = tonumber(record.jammerPerPlayer) or 1
+    end)
 
 PhoneAdmin.files.signalTowers = {
     path = "data/signalTowers.json",
@@ -107,4 +109,3 @@ PhoneAdmin.tab(45, {
         } },
     },
 })
--- built from signal.tlua by cfx-lua-ls

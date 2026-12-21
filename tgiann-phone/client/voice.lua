@@ -15,13 +15,17 @@ local SPATIAL_TICK_MS = 100
 local VOICE = "tgiann-voice"
 local SPATIAL_EPSILON = 0.02
 
+---@type table<number, PhoneVoiceHear>
 local hearing = {}
+---@type { call?: integer, speaker?: integer }
 local submixes = {}
 ---speaker phone source the bystander voices come out of.
+---@type number?
 local spatialHolder = nil
 local spatialThread = false
 local lastLeft, lastRight = -1.0, -1.0
 ---players my voice reaches (the last send set).
+---@type number[]
 local sending = {}
 
 local RADIO_FX_PARAMS = {
@@ -35,11 +39,15 @@ local RADIO_FX_PARAMS = {
 }
 
 -- the band a turned off phone filter falls back to on a submix that already has the radio effect (sounds plain)
+---@type table<string, number>
 local OPEN_BAND = { freq_low = 20.0, freq_hi = 20000.0, rm_mix = 0.0, fudge = 0.0 }
 ---submixes the radio effect was put on.
+---@type table<number, true>
 local withFx = {}
 
 ---Puts the phone filter on a submix (again after a panel edit).
+---@param id number
+---@param fx? PhoneCallVoiceEffect
 local function applyEffect(id, fx)
     local on = fx and fx.active ~= false
     if not on and not withFx[id] then return end
@@ -48,6 +56,7 @@ local function applyEffect(id, fx)
         SetAudioSubmixEffectParamInt(id, 0, joaat("default"), 1)
         withFx[id] = true
     end
+    ---@type table<string, any>
     local params = on and fx or OPEN_BAND
     for param, value in pairs(params) do
         if RADIO_FX_PARAMS[param] and type(value) == "number" then
@@ -56,6 +65,9 @@ local function applyEffect(id, fx)
     end
 end
 
+---@param name string
+---@param fx? PhoneCallVoiceEffect
+---@return integer
 local function createSubmix(name, fx)
     local id = CreateAudioSubmix(name)
     applyEffect(id, fx)
@@ -65,12 +77,15 @@ local function createSubmix(name, fx)
 end
 
 ---Phone band on the speaker submix: the call effect with the loudspeaker overrides on top.
+---@return PhoneCallVoiceEffect?
 local function speakerEffect()
     local voice = config.calls.voice
     local base = voice.effect
     local settings = voice.speakerSettings
     if not base or base.active == false or settings.effect == false then return nil end
+    ---@type table<string, any>
     local fx = {}
+    ---@type table<string, any>
     local baseParams = base
     for param, value in pairs(baseParams) do fx[param] = value end
     for param, value in pairs(settings.effectOverride or {}) do fx[param] = value end
@@ -92,6 +107,8 @@ end)
 ---Left/right output of the speaker phone for this listener: distance falloff,
 ---then a balance pan from the camera heading towards the phone.
 ---Returns `left`, `right`.
+---@param holder number
+---@return number, number
 local function spatialVolumes(holder)
     local voice = config.calls.voice
     local settings = voice.speakerSettings
@@ -117,6 +134,8 @@ local function spatialVolumes(holder)
     return left, right
 end
 
+---@param left number
+---@param right number
 local function setSpatialVolumes(left, right)
     if not submixes.speaker then return end
     if math.abs(left - lastLeft) < SPATIAL_EPSILON and math.abs(right - lastRight) < SPATIAL_EPSILON then return end
@@ -137,12 +156,15 @@ local function startSpatial()
     end)
 end
 
+---@param source number
 local function resetHearing(source)
     MumbleSetVolumeOverrideByServerId(source, -1.0)
     MumbleSetSubmixForServerId(source, -1)
 end
 
+---@param data { send?: number[], hear?: table<number, PhoneVoiceHear> }
 local function applyVoice(data)
+    ---@type table<number, PhoneVoiceHear>
     local newHearing = {}
     local holder = nil
     for source, entry in pairs(data.hear or {}) do
@@ -169,6 +191,7 @@ local function applyVoice(data)
         exports[VOICE]:setVoiceTargets(sending)
         return
     end
+    ---@type table<number, boolean>
     local targets = {}
     for _, source in ipairs(sending) do
         targets[source] = true
@@ -192,4 +215,3 @@ AddEventHandler("onResourceStop", function(resource)
     if resource ~= cache.resource then return end
     applyVoice({})
 end)
--- built from voice.tlua by cfx-lua-ls

@@ -1,11 +1,9 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/notification'] = __tlua_m; ---Client-side notification: TRANSIENT only (not saved to the account).
+---Client-side notification: TRANSIENT only (not saved to the account).
 ---For persistent notifications use the SERVER exports AddNotification /
 ---AddNotificationToNumber — they store to the database and survive restarts.
-local Phone = __tlua['tgiann-phone/client/classes/phoneController'].Phone;
 
-local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
-
-local function AddPhoneNotification(data)
+---@param data PhoneNotificationData
+function AddPhoneNotification(data)
     -- Pocketed phone: lift it for the pulse banner first, so the UI is there to show it
     if not Phone.isOpen then
         local holdMs = (data.actions and math.max(15, config.notifications.peek.seconds) or config.notifications.peek.seconds) * 1000
@@ -20,12 +18,14 @@ local function AddPhoneNotification(data)
         return
     end
     UiUtility.sendNuiMessage("addNotification", data)
-end __tlua_m.AddPhoneNotification = AddPhoneNotification;
+end
 
-local function RemovePhoneNotification(id)
+---@param id number
+function RemovePhoneNotification(id)
     UiUtility.sendNuiMessage("removeNotification", id)
-end __tlua_m.RemovePhoneNotification = RemovePhoneNotification;
+end
 
+---@param list PhoneNotificationData[]
 local function setPhoneNotifications(list)
     UiUtility.sendNuiMessage("setNotifications", list)
 end
@@ -47,6 +47,7 @@ end)
 
 ---Accept/decline button on an actions banner (data = full notification + action "accept"|"decline")
 RegisterNuiCallback("notificationAction", function(data, cb)
+    ---@type any
     local click = data and data.clickData
     if type(click) == "table" and click.type == "tdrop" then
         lib.callback.await("tgiann-phone:tdropRespond", false, {
@@ -77,4 +78,3 @@ RegisterNuiCallback("notificationDismissed", function(data, cb)
     Editable.onNotificationDismissed(data.app, data.ids)
     cb("ok")
 end)
--- built from notification.tlua by cfx-lua-ls

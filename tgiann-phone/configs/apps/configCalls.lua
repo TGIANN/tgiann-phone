@@ -9,4 +9,3 @@ config.calls = {
         decline = { key = "BACK", command = "phonedecline" },  -- Declines an incoming call, hangs up an ongoing one
     },
 }
--- built from configCalls.tlua by cfx-lua-ls

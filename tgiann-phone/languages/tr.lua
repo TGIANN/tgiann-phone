@@ -4347,4 +4347,3 @@ config.langs.tr = {
     UI_ADMIN_PHONE_NUMBER_MIN_HINT = "Bir telefon numarasının en az kaç haneli olabileceği. Arama, mesaj, rehber ve admin panelinden verilen numaralar buna uyar. Numara en fazla 15 hane olur.",
     UI_ADMIN_LINES_ERR_ONE_MESSAGES = "Bu mesleklerden biri mesaj alan başka bir hatta zaten var. Bir meslek yalnızca tek mesaj hattında olabilir",
 }
--- built from tr.tlua by cfx-lua-ls

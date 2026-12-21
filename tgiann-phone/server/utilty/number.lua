@@ -1,14 +1,4 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/utilty/number'] = __tlua_m; ;
-
-local DebugLog = __tlua['tgiann-phone/shared/main'].DebugLog;
-
-;
-
-;
-;
-;
-
-local NumberUtility = {} __tlua_m.NumberUtility = NumberUtility;
+NumberUtility = {}
 
 local MAX_ATTEMPTS = 50
 local MAX_LENGTH = 15
@@ -19,10 +9,14 @@ end
 
 ---Whether digits can be a phone number: a job line (911...) of any length, else from the admin panel's shortest
 ---number length up to 15 digits
+---@param digits string
+---@return boolean
 function NumberUtility.isNumber(digits)
-    return (#digits >= config.numberMinLength and #digits <= MAX_LENGTH) or __tlua['tgiann-phone/server/classes/call'].Calls.fixedLine(digits) ~= nil
+    return (#digits >= config.numberMinLength and #digits <= MAX_LENGTH) or Calls.fixedLine(digits) ~= nil
 end
 
+---@param row table
+---@return PhoneNumberInfo
 local function fromRow(row)
     return {
         number = row.number,
@@ -42,6 +36,9 @@ end
 ---`ownerCitizenid`: character the number belongs to (SIM purchase / first activation).
 ---`ownerName`: character name at purchase.
 ---Returns `number` (nil when no free number could be found).
+---@param ownerCitizenid? string
+---@param ownerName? string
+---@return string?
 function NumberUtility.generate(ownerCitizenid, ownerName)
     if type(config.phoneNumberPrefixes) ~= "table" or #config.phoneNumberPrefixes == 0 then return nil end
     for _ = 1, MAX_ATTEMPTS do
@@ -69,11 +66,14 @@ function NumberUtility.generate(ownerCitizenid, ownerName)
 end
 
 ---Frees a freshly generated number whose flow failed before anything used it.
+---@param number string
 function NumberUtility.release(number)
     MySQL.update.await("DELETE FROM tgiann_phone_numbers WHERE number = ? AND holder_citizenid IS NULL", { number })
 end
 
 ---Numbers minted before the registry existed get a row on first touch.
+---@param number string
+---@return PhoneNumberInfo
 function NumberUtility.getInfo(number)
     local row = MySQL.single.await("SELECT * FROM tgiann_phone_numbers WHERE number = ?", { number })
     if not row then
@@ -85,12 +85,18 @@ end
 
 ---A SIM card copy is valid while its generation matches the registry.
 ---`simGen`: generation written on the SIM item (nil = minted before generations, counts as 1).
+---@param info PhoneNumberInfo
+---@param simGen? number
+---@return boolean
 function NumberUtility.isGenerationValid(info, simGen)
     return (simGen or 1) == info.generation
 end
 
 ---The character whose phone runs the number right now (bank transfers by number resolve here).
 ---`name`: phone profile name (character name when the profile has none).
+---@param number string
+---@param citizenid string
+---@param name string
 function NumberUtility.setHolder(number, citizenid, name)
     MySQL.update.await(
         "UPDATE tgiann_phone_numbers SET holder_citizenid = ?, holder_name = ?, last_used_at = NOW() WHERE number = ?",
@@ -100,6 +106,9 @@ end
 
 ---Blank SIMs activated in a phone belong to whoever inserted them first.
 ---`name`: character name.
+---@param number string
+---@param citizenid string
+---@param name string
 function NumberUtility.setOwnerIfEmpty(number, citizenid, name)
     MySQL.update.await(
         "UPDATE tgiann_phone_numbers SET owner_citizenid = ?, owner_name = ?, purchased_at = NOW() WHERE number = ? AND owner_citizenid IS NULL",
@@ -109,16 +118,21 @@ end
 
 ---Replacing a lost SIM: every copy carrying the old generation stops working.
 ---Returns `generation` (the new SIM generation).
+---@param number string
+---@return number
 function NumberUtility.bumpGeneration(number)
     MySQL.update.await("UPDATE tgiann_phone_numbers SET generation = generation + 1 WHERE number = ?", { number })
     return MySQL.scalar.await("SELECT generation FROM tgiann_phone_numbers WHERE number = ?", { number }) or 1
 end
 
+---@param citizenid string
+---@return PhoneNumberInfo[]
 function NumberUtility.listOwned(citizenid)
     local rows = MySQL.query.await(
         "SELECT * FROM tgiann_phone_numbers WHERE owner_citizenid = ? ORDER BY created_at ASC",
         { citizenid }
     ) or {}
+    ---@type table<integer, PhoneNumberInfo>
     local list = {}
     for i = 1, #rows do
         list[i] = fromRow(rows[i])
@@ -129,13 +143,15 @@ end
 ---The character a payment to the number reaches: whoever ran it last, else the phone running it right now (a number
 ---no phone marked yet, SIM cards off), else the character that bought it.
 ---Returns `citizenid`, `name`, `lastUsedAt` (epoch ms).
+---@param number string
+---@return string?, string?, number?
 function NumberUtility.resolveHolder(number)
     if type(number) ~= "string" then return nil end
     number = number:gsub("%D", "")
     if not NumberUtility.isNumber(number) then return nil end
     local row = MySQL.single.await("SELECT holder_citizenid, holder_name, owner_citizenid, owner_name, last_used_at FROM tgiann_phone_numbers WHERE number = ?", { number })
     if row and row.holder_citizenid then return row.holder_citizenid, row.holder_name, row.last_used_at end
-    for _, session in pairs(__tlua['tgiann-phone/server/classes/session'].Sessions.bySource) do
+    for _, session in pairs(Sessions.bySource) do
         if session.status == "ready" and session:getNumber() == number then return session.citizenid, session:getDisplayName() end
     end
     if row and row.owner_citizenid then return row.owner_citizenid, row.owner_name end
@@ -143,31 +159,38 @@ function NumberUtility.resolveHolder(number)
 end
 
 -- accounts whose number is being changed right now: true, then the claimed new number once it is claimed
+---@type table<number, true|string>
 local changing = {}
 
 -- a random number nobody's chat already uses (any number can be texted, so a free registry row is not enough)
 local RANDOM_TRIES = 5
 
 ---A call or a voicemail recording still uses the number
+---@param account PhoneAccount
+---@param number string
+---@return boolean
 local function numberInUse(account, number)
-    if __tlua['tgiann-phone/server/classes/call'].Calls.byNumber[number] then return true end
-    for _, call in pairs(__tlua['tgiann-phone/server/classes/call'].Calls.byId) do
+    if Calls.byNumber[number] then return true end
+    for _, call in pairs(Calls.byId) do
         if call.voicemail and call.voicemail["for"] == number then return true end
     end
     local inCall = false
-    __tlua['tgiann-phone/server/classes/session'].Sessions.forEachOfAccount(account.id, function(session)
-        if __tlua['tgiann-phone/server/classes/call'].Calls.bySource(session.source) then inCall = true end
+    Sessions.forEachOfAccount(account.id, function(session)
+        if Calls.bySource(session.source) then inCall = true end
     end)
     return inCall
 end
 
 ---Returns `new` (claimed in the registry), `errKey`.
+---@param old string
+---@param wanted string?
+---@return string?, string?
 local function claimNumber(old, wanted)
     if wanted and wanted ~= "" then
         if not wanted:match("^%d+$") or not NumberUtility.isNumber(wanted) then return nil, "UI_ADMIN_PEOPLE_ERR_NUMBER_FORMAT" end
         if wanted == old then return nil, "UI_ADMIN_PEOPLE_ERR_NUMBER_SAME" end
         -- a job line, an account or any chat already answers to it
-        if __tlua['tgiann-phone/server/classes/call'].Calls.fixedLine(wanted) or __tlua['tgiann-phone/server/sms'].SmsMessenger.hasAddress(wanted)
+        if Calls.fixedLine(wanted) or SmsMessenger.hasAddress(wanted)
             or MySQL.scalar.await("SELECT 1 FROM tgiann_phone_accounts WHERE phone_number = ? OR sim_number = ? LIMIT 1", { wanted, wanted }) then
             return nil, "UI_ADMIN_PEOPLE_ERR_NUMBER_TAKEN"
         end
@@ -180,7 +203,7 @@ local function claimNumber(old, wanted)
     for _ = 1, RANDOM_TRIES do
         local candidate = NumberUtility.generate()
         if not candidate then break end
-        if not __tlua['tgiann-phone/server/sms'].SmsMessenger.hasAddress(candidate) then return candidate end
+        if not SmsMessenger.hasAddress(candidate) then return candidate end
         -- someone once texted it: the next one is tried
         NumberUtility.release(candidate)
     end
@@ -190,18 +213,23 @@ end
 ---Other phones that show the old number (a contact, a call, a block, a voicemail, a chat) get it renamed in place.
 ---Read after the commit: their rows hold the new number now.
 ---`accountId`: the account that changed, its own phones got the new number already.
+---@param old string
+---@param new string
+---@param accountId number
 local function pushRename(old, new, accountId)
+    ---@type table<string, true>
     local numbers = {}
     local rows = MySQL.query.await([[SELECT number FROM tgiann_phone_calls WHERE other_number = ?
         UNION SELECT number FROM tgiann_phone_blocked WHERE blocked = ?
         UNION SELECT number FROM tgiann_phone_voicemails WHERE from_number = ?]], { new, new, new }) or {}
     for _, row in ipairs(rows) do numbers[row.number] = true end
-    for _, address in ipairs(__tlua['tgiann-phone/server/sms'].SmsMessenger.peersOf(new)) do numbers[address] = true end
+    for _, address in ipairs(SmsMessenger.peersOf(new)) do numbers[address] = true end
+    ---@type table<string, true>
     local owners = {}
     rows = MySQL.query.await("SELECT DISTINCT owner_type, owner_key FROM tgiann_phone_contacts WHERE number = ?", { new }) or {}
     for _, row in ipairs(rows) do owners[row.owner_type .. ":" .. row.owner_key] = true end
 
-    for source, session in pairs(__tlua['tgiann-phone/server/classes/session'].Sessions.bySource) do
+    for source, session in pairs(Sessions.bySource) do
         if session.status == "ready" and session.account and session.account.id ~= accountId then
             local shows = numbers[session:getNumber() or ""]
             if not shows then
@@ -210,7 +238,7 @@ local function pushRename(old, new, accountId)
                 end
             end
             if shows then
-                __tlua['tgiann-phone/server/contactPhotos'].ContactPhotos.forgetViewer(source)
+                ContactPhotos.forgetViewer(source)
                 TriggerClientEvent("tgiann-phone:numberRenamed", source, old, new)
             end
         end
@@ -218,6 +246,9 @@ local function pushRename(old, new, accountId)
 end
 
 ---Returns `new`, `errKey`.
+---@param account PhoneAccount
+---@param wanted string?
+---@return string?, string?
 local function moveAccountNumber(account, wanted)
     local old = account.phoneNumber
     if config.simCard.active or not old then return nil, "UI_ADMIN_PEOPLE_ERR_NUMBER_SIM" end
@@ -255,7 +286,7 @@ local function moveAccountNumber(account, wanted)
         { query = "UPDATE tgiann_phone_contacts SET number = ? WHERE number = ?", values = { new, old } },
         { query = "UPDATE tgiann_phone_device_lost SET number = ? WHERE number = ?", values = { new, old } },
     }
-    for _, q in ipairs(__tlua['tgiann-phone/server/sms'].SmsMessenger.renameQueries(old, new)) do queries[#queries + 1] = q end
+    for _, q in ipairs(SmsMessenger.renameQueries(old, new)) do queries[#queries + 1] = q end
     -- other resources add the queries that move their rows: everything moves in one transaction or nothing does
     -- (a handler adds synchronously; a key that collides, e.g. a WhatsUp profile at the new number, rolls it all back)
     local collecting = true
@@ -266,6 +297,7 @@ local function moveAccountNumber(account, wanted)
             return
         end
         if type(list) ~= "table" then return end
+        ---@type any[]
         local added = list
         for _, q in ipairs(added) do
             if type(q) == "table" and type(q.query) == "string" then queries[#queries + 1] = q end
@@ -285,10 +317,10 @@ local function moveAccountNumber(account, wanted)
 
     -- no wait between the commit and these: the phone, its chats and other resources answer to the new number at once
     account.phoneNumber = new
-    __tlua['tgiann-phone/server/mapsDevices'].MapsDevices.numberMoved(old, new)
-    __tlua['tgiann-phone/server/contactPhotos'].ContactPhotos.numberMoved(old, new)
+    MapsDevices.numberMoved(old, new)
+    ContactPhotos.numberMoved(old, new)
     TriggerEvent("tgiann-phone:hook:numberChanged", old, new, account.id, info.ownerCitizenid)
-    __tlua['tgiann-phone/server/classes/session'].Sessions.forEachOfAccount(account.id, function(session)
+    Sessions.forEachOfAccount(account.id, function(session)
         TriggerClientEvent("tgiann-phone:phoneNumber", session.source, new)
         TriggerEvent("tgiann-phone:hook:sessionChanged", session.source)
     end)
@@ -303,6 +335,9 @@ end
 ---old number leaves the registry: anyone may get it after.
 ---`wanted`: digits; empty = a random free number.
 ---Returns `number` (the new number, nil on refusal), `errKey`.
+---@param account PhoneAccount
+---@param wanted string?
+---@return string?, string?
 function NumberUtility.changeAccountNumber(account, wanted)
     if changing[account.id] then return nil, "UI_ADMIN_PEOPLE_ERR_NUMBER_BUSY" end
     changing[account.id] = true
@@ -319,11 +354,15 @@ function NumberUtility.changeAccountNumber(account, wanted)
 end
 
 ---Returns `citizenid`, `name`, `lastUsedAt` (epoch ms).
+---@param number string
+---@return string?, string?, number?
 local function getHolder(number)
     return NumberUtility.resolveHolder(number)
 end
 
 ---Returns `citizenid`, `name`, `purchasedAt` (epoch ms).
+---@param number string
+---@return string?, string?, number?
 local function getOwner(number)
     if type(number) ~= "string" then return nil end
     local row = MySQL.single.await("SELECT owner_citizenid, owner_name, purchased_at FROM tgiann_phone_numbers WHERE number = ?", { number })
@@ -333,4 +372,3 @@ end
 
 Export("GetNumberHolder", getHolder)
 Export("GetNumberOwner", getOwner)
--- built from number.tlua by cfx-lua-ls

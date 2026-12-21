@@ -1,7 +1,6 @@
 -- People in the phone admin panel: find a character by name, citizen id, phone number, account e-mail or @handle and
 -- manage their numbers and phone accounts. Database rows read one page at a time (store = "remote",
 -- server/admin/people.lua); nothing here is edited by hand, every change is a button.
-local PhoneAdmin = __tlua['tgiann-phone/shared/admin/main'].PhoneAdmin;
 
 PhoneAdmin.files.people = {
     store = "remote",
@@ -82,4 +81,3 @@ PhoneAdmin.tab(5, {
         } },
     },
 })
--- built from people.tlua by cfx-lua-ls

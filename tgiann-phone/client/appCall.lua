@@ -1,13 +1,12 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/appCall'] = __tlua_m; ---Calls of other resources' phone apps (tgiann-phone-apps WhatsUp...): the TGI Pulse shows them like the phone's own
+---Calls of other resources' phone apps (tgiann-phone-apps WhatsUp...): the TGI Pulse shows them like the phone's own
 ---calls and putting the phone away keeps them in the peek. The owning resource sets the state with the SetAppCall
 ---export and does the work when the pulse fires the local event tgiann-phone:appCallAction(app, id, action, on).
-local Phone = __tlua['tgiann-phone/client/classes/phoneController'].Phone;
 
-local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
-
+---@type PhoneAppCall?
 local appCall = nil
 
-local function SetAppCall(call)
+---@param call PhoneAppCall?
+function SetAppCall(call)
     if type(call) ~= "table" or type(call.app) ~= "string" or call.id == nil then
         local had = appCall ~= nil
         appCall = nil
@@ -37,11 +36,13 @@ local function SetAppCall(call)
         Phone:holdPeek(nil)
     end
     UiUtility.sendNuiMessageAsync("appCall", appCall)
-end __tlua_m.SetAppCall = SetAppCall;
+end
 
 ---Answer / decline keys of the phone for an app call (the phone's own call comes first).
 ---Returns `handled`.
-local function AppCallKey(key)
+---@param key "accept"|"decline"
+---@return boolean
+function AppCallKey(key)
     if not appCall then return false end
     local ringing = appCall.status == "ringing" and appCall.direction == "incoming"
     local action
@@ -57,7 +58,7 @@ local function AppCallKey(key)
     end
     TriggerEvent("tgiann-phone:appCallAction", appCall.app, appCall.id, action, false)
     return true
-end __tlua_m.AppCallKey = AppCallKey;
+end
 
 RegisterNuiCallback("appCallAction", function(data, cb)
     cb(true)
@@ -67,6 +68,7 @@ end)
 
 ---Petto pet living in the TGI Pulse in place of the pulse pet (nil hands the pulse back). Set by
 ---tgiann-phone-apps; kept so it is sent again once the phone is ready.
+---@type table|false
 local pulsePetto = false
 
 AddEventHandler("tgiann-phone:hook:phoneState", function(payload)
@@ -75,21 +77,22 @@ AddEventHandler("tgiann-phone:hook:phoneState", function(payload)
     end
 end)
 
-Export("SetPulsePetto", function(data)
-    if type(data) ~= "table" or type(data.genome) ~= "string" then
-        pulsePetto = false
-    else
-        pulsePetto = {
-            name = type(data.name) == "string" and data.name or "",
-            genome = data.genome,
-            stage = type(data.stage) == "string" and data.stage or "baby",
-            form = type(data.form) == "string" and data.form or "plain",
-            accessories = type(data.accessories) == "table" and data.accessories or {},
-            moods = type(data.moods) == "table" and data.moods or {},
-            walking = data.walking == true,
-            steps = tonumber(data.steps) or 0,
-        }
-    end
-    UiUtility.sendNuiMessageAsync("pulsePetto", pulsePetto)
-end)
--- built from appCall.tlua by cfx-lua-ls
+Export("SetPulsePetto",
+    ---@param data? { name: string, genome: string, stage: string, form?: string, accessories?: string[], moods?: string[], walking?: boolean, steps?: number }
+    function(data)
+        if type(data) ~= "table" or type(data.genome) ~= "string" then
+            pulsePetto = false
+        else
+            pulsePetto = {
+                name = type(data.name) == "string" and data.name or "",
+                genome = data.genome,
+                stage = type(data.stage) == "string" and data.stage or "baby",
+                form = type(data.form) == "string" and data.form or "plain",
+                accessories = type(data.accessories) == "table" and data.accessories or {},
+                moods = type(data.moods) == "table" and data.moods or {},
+                walking = data.walking == true,
+                steps = tonumber(data.steps) or 0,
+            }
+        end
+        UiUtility.sendNuiMessageAsync("pulsePetto", pulsePetto)
+    end)

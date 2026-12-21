@@ -1,16 +1,11 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/exports/camera'] = __tlua_m; local Phone = __tlua['tgiann-phone/client/classes/phoneController'].Phone;
-
-local PhoneCamera = __tlua['tgiann-phone/client/camera'].PhoneCamera;
-
-local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
-local AppExports = __tlua['tgiann-phone/client/exports/apps'].AppExports;
-
 ---Returns `open` (the phone camera is in use).
+---@return boolean
 local function isPhoneCameraOpen()
     return PhoneCamera.active == true
 end
 
 ---Returns `selfie` (the phone camera is in use with the front lens).
+---@return boolean
 local function isPhoneSelfieCam()
     return PhoneCamera.active == true and PhoneCamera.front == true
 end
@@ -29,6 +24,7 @@ local function closePhoneCamera()
 end
 
 ---Camera of another resource's video call (tgiann-phone-apps calls): the phone's own lens, prop and poses.
+---@param open boolean
 local function setVideoCamera(open)
     PhoneCamera.setStreaming(GetInvokingResource() or "export", open == true)
 end
@@ -37,6 +33,8 @@ local VIDEO_EXTENSIONS = { "%.mp4", "%.webm", "%.mov", "%.m4v" }
 
 ---`url`: https link of an image or video.
 ---Returns `saved`.
+---@param url string
+---@return boolean
 local function saveToPhoneGallery(url)
     if type(url) ~= "string" then return false end
     local lower = url:lower()
@@ -56,7 +54,7 @@ local function saveToPhoneGallery(url)
     return saved ~= nil
 end
 
-local CameraExports = {} __tlua_m.CameraExports = CameraExports;
+CameraExports = {}
 
 CameraExports.isPhoneCameraOpen = isPhoneCameraOpen
 CameraExports.isPhoneSelfieCam = isPhoneSelfieCam
@@ -71,4 +69,3 @@ Export("OpenPhoneCamera", openPhoneCamera)
 Export("ClosePhoneCamera", closePhoneCamera)
 Export("SaveToPhoneGallery", saveToPhoneGallery)
 Export("SetVideoCamera", setVideoCamera)
--- built from camera.tlua by cfx-lua-ls

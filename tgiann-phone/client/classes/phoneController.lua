@@ -1,64 +1,43 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/classes/phoneController'] = __tlua_m; ---Client-side phone lifecycle: open/close, the pocket peek and the server-resolved phone state.
-;
-;
-;
-;
-;
+---Client-side phone lifecycle: open/close, the pocket peek and the server-resolved phone state.
 
-local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-local PhoneController = Class("PhoneController")
+---@class (exact) PhoneController : OxClass
+---@field isOpen boolean fully open, the UI has focus
+---@field peeking boolean lifted just enough for the TGI Pulse, no focus
+---@field peekUntil? number game time the peek ends; nil = held (a call is going on)
+---@field doNotDisturb boolean mirrors the phone setting (notifications do not lift the phone)
+---@field callOngoing boolean a call is ringing or active on this phone (closing drops to the peek instead)
+---@field appCallOngoing boolean another resource's phone app has a call going (SetAppCall), kept in view the same way
+---@field opening boolean a requestOpen is in flight
+---@field preloading? boolean a background load (preload) is in flight; opening the phone does not wait for it
+---@field disabled boolean SetPhoneDisabled(true): the phone cannot be opened or lifted
+---@field phoneNumber? string number of the phone in use, known once the phone state was loaded
+---@field email? string account email of the phone in use
+---@field settings PhoneSettings last known settings of the phone in use
+---@field isDead boolean mirrors tgiLib:playerdead
+---@field constructor fun(self: PhoneController)
+---@field blockedByDeath fun(self: PhoneController):boolean
+---@field blockedByWeapon fun(self: PhoneController):boolean
+---@field answerBlocked fun(self: PhoneController):boolean
+---@field readSettings fun(self: PhoneController, payload: table)
+---@field emitVisibility fun(self: PhoneController)
+---@field open fun(self: PhoneController, silent?: boolean)
+---@field preload fun(self: PhoneController, tries?: number)
+---@field keepsCallInView fun(self: PhoneController):boolean
+---@field peekFromOpen fun(self: PhoneController)
+---@field close fun(self: PhoneController)
+---@field onUiClosed fun(self: PhoneController)
+---@field peek fun(self: PhoneController, holdMs?: number, reason: "notification"|"call")
+---@field holdPeek fun(self: PhoneController, holdMs?: number)
+---@field releasePeek fun(self: PhoneController)
+---@field endPeek fun(self: PhoneController)
+---@field watchPeek fun(self: PhoneController)
+---@field applySettings fun(self: PhoneController, patch: table<string, any>)
+---@field setDisabled fun(self: PhoneController, disabled: boolean)
+---@field onDeviceLocked fun(self: PhoneController, email: string, hasSim: boolean, lostMode: { message: string, number?: string }?)
+---@field reload fun(self: PhoneController)
+---@field forceClose fun(self: PhoneController)
+---@field setDead fun(self: PhoneController, dead: boolean)
+local PhoneController = Class("PhoneController") --@as PhoneController
 
 ---Ended call keeps the lifted phone up for a beat before it drops back.
 local PEEK_AFTER_CALL_MS = 3000
@@ -78,19 +57,23 @@ function PhoneController:constructor()
     self.isDead = false
 end
 
+---@return boolean
 function PhoneController:blockedByDeath()
     return self.isDead and config.dead.blockPhone == true
 end
 
 ---A weapon in hand keeps the phone shut (weapons.blockArmed).
+---@return boolean
 function PhoneController:blockedByWeapon()
     return cache.weapon and config.weapons.blockArmed == true or false
 end
 
+---@return boolean
 function PhoneController:answerBlocked()
     return self.isDead and config.dead.blockAnswer == true
 end
 
+---@param payload table
 function PhoneController:readSettings(payload)
     local ready = payload.status == "ready"
     self.email = ready and payload.email or nil
@@ -108,18 +91,19 @@ function PhoneController:emitVisibility()
 end
 
 ---`silent`: no notification when death blocks it (the phone was not opened by the player).
+---@param silent? boolean
 function PhoneController:open(silent)
     if self.isOpen or self.opening or self.disabled then return end
     if self:blockedByDeath() then
         if not silent then Notify("PHONE_DEAD_BLOCKED", "error") end
         return
     end
-    if __tlua['tgiann-phone/client/battery'].PhoneBattery and __tlua['tgiann-phone/client/battery'].PhoneBattery.isDead() then
+    if PhoneBattery and PhoneBattery.isDead() then
         if not silent then Notify("PHONE_BATTERY_DEAD", "error") end
         return
     end
-    if __tlua['tgiann-phone/client/shop'].Shop and __tlua['tgiann-phone/client/shop'].Shop.isOpen then return end
-    if __tlua['tgiann-phone/client/main'].ClientState.posOpen or __tlua['tgiann-phone/client/main'].ClientState.paperOpen then return end
+    if Shop and Shop.isOpen then return end
+    if ClientState.posOpen or ClientState.paperOpen then return end
     if not Editable.canOpenPhone() then return end
     if self:blockedByWeapon() then
         if not silent then Notify("PHONE_ARMED_BLOCKED", "error") end
@@ -148,20 +132,22 @@ function PhoneController:open(silent)
     self:readSettings(payload)
     UiUtility.sendNuiMessage("phoneState", payload)
     UiUtility.open()
-    if __tlua['tgiann-phone/client/camera'].PhoneCamera.streaming then __tlua['tgiann-phone/client/camera'].PhoneCamera.start() end
-    __tlua['tgiann-phone/client/homeWidgets'].HomeWidgets.start()
+    if PhoneCamera.streaming then PhoneCamera.start() end
+    HomeWidgets.start()
     self:emitVisibility()
 end
 
 ---Loads the phone's data without showing it (the first phone the player carries when the item mode picks one):
 ---calls, messages and notifications reach a phone that was never opened since joining.
 ---`tries`: attempts 3 s apart while the server finds no phone (the inventory can load after the character).
+---@param tries? number
 function PhoneController:preload(tries)
     if self.preloading then return end
     self.preloading = true
     tries = tries or 1
     for attempt = 1, tries do
         if self.isOpen or self.peeking then break end
+        ---@type boolean, PhoneStatePayload?
         local ok, payload = pcall(lib.callback.await, "tgiann-phone:requestOpen", false, true)
         if ok and payload then
             -- a real open or peek that landed meanwhile already sent its own state
@@ -178,6 +164,7 @@ end
 
 ---Putting the phone away during a call keeps the call in view: the phone
 ---drops to the peek strip (pulse) instead of leaving the screen.
+---@return boolean
 function PhoneController:keepsCallInView()
     return (self.callOngoing or self.appCallOngoing) and config.notifications.peek.active
 end
@@ -197,7 +184,7 @@ function PhoneController:close()
     end
     if not self.isOpen then return end
     self.isOpen = false
-    __tlua['tgiann-phone/client/camera'].PhoneCamera.stop()
+    PhoneCamera.stop()
     UiUtility.closed()
     if self:keepsCallInView() then
         self:peekFromOpen()
@@ -210,7 +197,7 @@ end
 ---UI closed itself (ESC): release focus; with a call going on the UI waits for the peek.
 function PhoneController:onUiClosed()
     self.isOpen = false
-    __tlua['tgiann-phone/client/camera'].PhoneCamera.stop()
+    PhoneCamera.stop()
     UiUtility.closed()
     if self:keepsCallInView() then
         self:peekFromOpen()
@@ -223,11 +210,13 @@ end
 
 ---Lifts the pocketed phone so the pulse shows (no focus, the player keeps
 ---playing). holdMs nil = stays up until endPeek / holdPeek says otherwise.
+---@param holdMs? number
+---@param reason "notification"|"call"
 function PhoneController:peek(holdMs, reason)
     if self.isOpen or not config.notifications.peek.active then return end
     if reason == "notification" and self.doNotDisturb then return end
     if self:blockedByDeath() then return end
-    if __tlua['tgiann-phone/client/battery'].PhoneBattery and __tlua['tgiann-phone/client/battery'].PhoneBattery.isDead() then return end
+    if PhoneBattery and PhoneBattery.isDead() then return end
     if not self.peeking then
         if self.opening or self.disabled or not Editable.canOpenPhone() or self:blockedByWeapon() then return end
         self.opening = true
@@ -245,6 +234,7 @@ function PhoneController:peek(holdMs, reason)
 end
 
 ---Extends (holdMs) or pins (nil) the current peek.
+---@param holdMs? number
 function PhoneController:holdPeek(holdMs)
     if not self.peeking then return end
     if holdMs == nil then
@@ -282,18 +272,23 @@ function PhoneController:watchPeek()
 end
 
 ---`patch`: settings the player just changed.
+---@param patch table<string, any>
 function PhoneController:applySettings(patch)
     for key, value in pairs(patch) do
         self.settings[key] = value
     end
 end
 
+---@param disabled boolean
 function PhoneController:setDisabled(disabled)
     self.disabled = disabled
     if disabled then self:forceClose() end
 end
 
 ---Another phone logged into this phone's account: show the locked screen live.
+---@param email string
+---@param hasSim boolean
+---@param lostMode { message: string, number?: string }?
 function PhoneController:onDeviceLocked(email, hasSim, lostMode)
     if not self.isOpen and not self.peeking then return end
     UiUtility.sendNuiMessage("phoneState", { status = "locked", lockedBy = email, hasSim = hasSim, lostMode = type(lostMode) == "table" and lostMode or nil })
@@ -318,15 +313,16 @@ function PhoneController:forceClose()
     local wasVisible = self.isOpen or self.peeking
     if self.isOpen then
         self.isOpen = false
-        __tlua['tgiann-phone/client/camera'].PhoneCamera.stop()
+        PhoneCamera.stop()
         UiUtility.closed()
     end
     self.peeking = false
     self.peekUntil = nil
-    if wasVisible and __tlua['tgiann-phone/client/main'].ClientState.uiLoaded then UiUtility.sendNuiMessage("close") end
+    if wasVisible and ClientState.uiLoaded then UiUtility.sendNuiMessage("close") end
     self:emitVisibility()
 end
 
+---@param dead boolean
 function PhoneController:setDead(dead)
     if self.isDead == dead then return end
     self.isDead = dead
@@ -334,7 +330,8 @@ function PhoneController:setDead(dead)
     TriggerEvent("tgiann-phone:deadChanged", dead)
 end
 
-local Phone = PhoneController:new() __tlua_m.Phone = Phone;
+---@type PhoneController
+Phone = PhoneController:new()
 
 -- a weapon drawn while the phone is open (hotbar keys still reach the game): it goes back, or the phone closes
 lib.onCache("weapon", function(weapon)
@@ -351,10 +348,12 @@ end)
 
 local deadEvents = 0
 
-AddEventHandler("tgiLib:playerdead", function(dead)
-    deadEvents = deadEvents + 1
-    Phone:setDead(dead and true or false)
-end)
+AddEventHandler("tgiLib:playerdead",
+    ---@param dead boolean
+    function(dead)
+        deadEvents = deadEvents + 1
+        Phone:setDead(dead and true or false)
+    end)
 
 OnPlayerLoaded(function()
     local seen = deadEvents
@@ -366,4 +365,3 @@ end)
 OnPlayerLogout(function()
     Phone.isDead = false
 end)
--- built from phoneController.tlua by cfx-lua-ls

@@ -1,77 +1,58 @@
 ---The global `config`: tgiann-lib's config table (getConfig) with the phone's configs/*.lua and the admin panel
 ---sections (data/*.json, written by tgiann-phone-lib adminPanel/live.lua) on top. Typed in configs/config.lua.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
--- built from config.tlua by cfx-lua-ls
+---@class (exact) PhoneConfig : TgiannLibConfig
+---@field frameworkConfig? { qbScriptName?: string }
+---@field langs table<string, table<string, string>>
+---@field debug boolean
+---@field devPanel boolean
+---@field emailDomain string domain part of phone account emails
+---@field usePhoneItem boolean players need a phone item to open the phone
+---@field usePhoneAsMetadata boolean with usePhoneItem: the account lives on the item's metadata
+---@field phoneItemNames string[] inventory items that work as a phone
+---@field simCard PhoneSimCardConfig
+---@field compat? { lbPhone: boolean }
+---@field customApps? table<string, PhoneCustomAppConfig>
+---@field calls PhoneCallsConfig
+---@field logs table<string, LogChannel>
+---@field webhooks PhoneWebhooksConfig
+---@field giphy? { apiKey: string, rating: string, lang: string, requestsPerHour: number, searchCacheHours: number, trendingCacheMinutes: number }
+---@field simOperator string
+---@field locationSharing boolean
+---@field tDrop PhoneTDropConfig
+---@field showPhoneNearby { active: boolean, range: number, maxViewers: integer }
+---@field openPhoneKey string
+---@field foldPhoneKey string
+---@field lookWhileOpen PhoneLookWhileOpenConfig
+---@field displayDefaults { motionLevel: "full"|"reduced"|"off", glassQuality: "auto"|"high"|"low"|"off" }
+---@field tgiKeyDefaults? table<string, { action: string, camera?: string, control?: string, app?: string }>
+---@field notifications PhoneNotificationsConfig
+---@field dead PhoneDeadConfig
+---@field weapons PhoneWeaponsConfig
+---@field battery PhoneBatteryConfig
+---@field ringtones { id: string, label: string }[]
+---@field textTones { id: string, label: string }[]
+---@field avatarUrlBlacklist string[]
+---@field phoneNumberPrefixes string[] generated numbers start with one of these
+---@field numberMinLength integer shortest phone number the phone accepts
+---@field disabledApps string[]
+---@field marketOnlyApps string[]
+---@field blacklistedWords? string[]
+---@field money { maxTransfer: number }
+---@field animations PhoneAnimationsConfig
+---@field appMarket PhoneAppMarketConfig
+---@field billing PhoneBillingConfig
+---@field calendar CalendarConfig
+---@field camera PhoneCameraConfig
+---@field clock PhoneClockConfig
+---@field garage PhoneGarageConfig
+---@field health PhoneHealthConfig
+---@field jammer { active: boolean, radius: number, duration: number, perPlayer: number }
+---@field mail MailConfig
+---@field maps PhoneMapsConfig
+---@field shop PhoneShopConfig
+---@field shopLocations table<string, PhoneShopLocation>
+---@field signal PhoneSignalConfig
+---@field videoCalls PhoneVideoCallsConfig
+---@field voiceRecorder PhoneVoiceRecorderConfig
+---@field socialAuth SocialAuthConfig
+---@field ["tgiann-inventory"] boolean?

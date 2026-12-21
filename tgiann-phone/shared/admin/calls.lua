@@ -1,9 +1,6 @@
 -- Calls in the admin panel (data/calls.json, every player reads it): ringing, call sounds, call audio, voicemail,
 -- call recording and video calls. The sections are config.calls / config.videoCalls (shared/admin/live.lua);
 -- config.calls.keys stays in configs/apps/configCalls.lua (key binds are registered once at start).
-local PhoneAdmin = __tlua['tgiann-phone/shared/admin/main'].PhoneAdmin;
-
-local AdminLive = __tlua['tgiann-phone/shared/admin/live'].AdminLive;
 
 local BOOL = { type = "bool" }
 local VOLUME = { type = "number", min = 0, max = 1 }
@@ -14,6 +11,7 @@ local SOUND_FILE = { type = "name", max = 64, pattern = "^[%w_%-]+%.ogg$", err =
 -- sound effects with a file of sounds/ (the ringtone itself is the player's pick)
 local SOUNDS = { "ringback", "connect", "ended", "busy", "operatorBusy", "operatorUnavailable", "voicemailGreeting", "voicemailBeep" }
 
+---@type table<string, { type: string, fields: table<string, table> }>
 local soundFields = { ringtone = { type = "object", fields = { active = BOOL, volume = VOLUME } } }
 for _, name in ipairs(SOUNDS) do
     soundFields[name] = { type = "object", fields = { active = BOOL, file = SOUND_FILE, volume = VOLUME } }
@@ -117,18 +115,31 @@ PhoneAdmin.files.calls = {
 
 AdminLive.live("calls")
 
+---@param path string
+---@param label string
+---@param hint? string
+---@param showIf? table
+---@return table
 local function volume(path, label, hint, showIf)
     return { widget = "number", path = path, min = 0, max = 1, step = 0.05, decimals = 2, label = label, hint = hint, showIf = showIf }
 end
 
+---@param path string
+---@param label string
+---@param showIf? table
+---@return table
 local function hz(path, label, showIf)
     return { widget = "number", path = path, min = 20, max = 20000, step = 50, decimals = 0, unit = "Hz", label = label, showIf = showIf }
 end
 
+---@param path string
+---@param showIf? table
+---@return table
 local function bitrate(path, showIf)
     return { widget = "number", path = path, min = 6000, max = 128000, step = 1000, integer = true, unit = "bps", label = "UI_ADMIN_CALLS_BITRATE", hint = "UI_ADMIN_CALLS_BITRATE_HINT", showIf = showIf }
 end
 
+---@return table[]
 local function soundCardFields()
     local fields = {
         { widget = "switch", path = "calls.sounds.ringtone.active", label = "UI_ADMIN_CALLS_SOUND_RINGTONE", hint = "UI_ADMIN_CALLS_SOUND_RINGTONE_HINT" },
@@ -221,4 +232,3 @@ PhoneAdmin.tab(7, {
         } },
     },
 })
--- built from calls.tlua by cfx-lua-ls

@@ -1,12 +1,8 @@
-local OnPhoneKeybinds, PhoneKeybindName, SetPhoneKeybind, ShippedPhoneKey = __tlua['tgiann-phone/client/utilty/keybinds'].OnPhoneKeybinds, __tlua['tgiann-phone/client/utilty/keybinds'].PhoneKeybindName, __tlua['tgiann-phone/client/utilty/keybinds'].SetPhoneKeybind, __tlua['tgiann-phone/client/utilty/keybinds'].ShippedPhoneKey;
-
-local PhoneCamera = __tlua['tgiann-phone/client/camera'].PhoneCamera;
-
-local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
-
 local HEADING_PER_PX, PITCH_PER_PX = 0.15, 0.15
 local MIN_PITCH, MAX_PITCH = -65.0, 45.0
 
+---@param value number
+---@return number
 local function wrapHeading(value)
     return (value + 180.0) % 360.0 - 180.0
 end
@@ -20,6 +16,8 @@ local PhoneLook = {}
 local tracked = { heading = 0.0, pitch = 0.0, at = 0 }
 
 ---Turns the camera app lens when it is live, otherwise the gameplay cam, by a pixel-scale delta.
+---@param dx number
+---@param dy number
 function PhoneLook.apply(dx, dy)
     if math.abs(dx) < DEADZONE_PX then dx = 0.0 end
     if math.abs(dy) < DEADZONE_PX then dy = 0.0 end
@@ -75,6 +73,8 @@ local BUTTON_KEYS = {
 }
 
 ---Key the player bound to a keybind of this script right now, nil when the game can't name it
+---@param name string
+---@return string?
 local function boundKey(name)
     local raw = GetControlInstructionalButton(0, joaat("+" .. name) | 0x80000000, true) or ""
     local kind, value = raw:match("^(%a)_(.+)$")
@@ -97,4 +97,3 @@ RegisterNuiCallback("phoneKeys", function(_, cb)
         fold = fold and boundKey(fold) or config.foldPhoneKey,
     })
 end)
--- built from look.tlua by cfx-lua-ls

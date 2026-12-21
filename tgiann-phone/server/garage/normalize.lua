@@ -1,9 +1,9 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/garage/normalize'] = __tlua_m; ---Builds the PhoneVehicle shape every backend returns.
-local GarageModels = __tlua['tgiann-phone/server/garage/models'].GarageModels;
-local GarageUtil = __tlua['tgiann-phone/server/garage/util'].GarageUtil;
+---Builds the PhoneVehicle shape every backend returns.
 
-local GarageNormalize = {} __tlua_m.GarageNormalize = GarageNormalize;
+GarageNormalize = {}
 
+---@param value any
+---@return number[]?
 local function rgb(value)
     if type(value) ~= "table" then return nil end
     local r = tonumber(value.r or value[1])
@@ -13,31 +13,27 @@ local function rgb(value)
     return { math.floor(GarageUtil.clamp(r, 0, 255)), math.floor(GarageUtil.clamp(g, 0, 255)), math.floor(GarageUtil.clamp(b, 0, 255)) }
 end
 
+---@param props table
+---@return { primary: number[] }?
 local function colorsOf(props)
     local primary = rgb(props.customPrimaryColor) or rgb(props.color1)
     return primary and { primary = primary } or nil
 end
 
+---@class (exact) GarageVehicleInput
+---@field plate string normalised plate
+---@field props table decoded vehicle properties
+---@field state PhoneVehicleState
+---@field spawnName? string spawn name column (qb/qbx)
+---@field hash? number hash column
+---@field fuel? number fuel column 0-100
+---@field engine? number engine column 0-1000
+---@field body? number body column 0-1000
+---@field mileage? number
+---@field job? string
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+---@param input GarageVehicleInput
+---@return PhoneVehicle
 function GarageNormalize.vehicle(input)
     local props = input.props or {}
     local hash, model, label, brand = GarageModels.resolve(input.hash or props.model, input.spawnName)
@@ -63,6 +59,8 @@ function GarageNormalize.vehicle(input)
 end
 
 ---Live stats of a vehicle that is out in the world.
+---@param vehicle PhoneVehicle
+---@param entity number
 function GarageNormalize.applyLive(vehicle, entity)
     vehicle.state = "out"
     vehicle.engine = GarageUtil.health(GetVehicleEngineHealth(entity), vehicle.engine)
@@ -73,8 +71,12 @@ function GarageNormalize.applyLive(vehicle, entity)
 end
 
 ---Props for spawning: DB columns win over stale prop values.
+---@param entry GarageEntry
+---@return table
 function GarageNormalize.spawnProps(entry)
+    ---@type table<string, any>
     local props = {}
+    ---@type table<string, any>
     local stored = entry.props or {}
     for key, value in pairs(stored) do props[key] = value end
     props.plate = entry.vehicle.plate
@@ -84,4 +86,3 @@ function GarageNormalize.spawnProps(entry)
     props.bodyHealth = entry.vehicle.body * 10
     return props
 end
--- built from normalize.tlua by cfx-lua-ls

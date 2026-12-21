@@ -1,9 +1,0 @@
--- The Phone resource's settings files that stand in for config tables (@tgiann-phone-lib/adminPanel/live.lua).
-import { PhoneAdmin } from './main'
-
-export local AdminLive = {}
-
----`file`: a settings file of PhoneAdmin.files whose sections are config tables.
-function AdminLive.live(file: string)
-    PhoneAdminLive(PhoneAdmin.files, file)
-end

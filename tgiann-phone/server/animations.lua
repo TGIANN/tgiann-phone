@@ -1,5 +1,7 @@
 ---Hand props of phone animations: removed when their owner drops or the resource stops.
 
+---@param model string|number
+---@return number
 local function modelKey(model)
     local hash = type(model) == "string" and joaat(model) or model
     return hash % 0x100000000
@@ -7,6 +9,7 @@ end
 
 ---every phone model a hand prop was made of since the start (kept after a panel edit,
 ---so props made before it are still cleaned up)
+---@type table<number, boolean>
 local propModels = {}
 
 -- the selfie stick parts the phone hangs on (client/animations.lua)
@@ -29,9 +32,13 @@ AdminPanel.OnReady(addModels)
 AdminPanel.OnApplied("animations", addModels)
 
 ---source -> net ids of the phone prop (and the selfie stick it hangs on).
+---@type table<number, number[]>
 local props = {}
 
 ---Returns `entity` (a phone prop this player made).
+---@param netId number
+---@param source number
+---@return number?
 local function ownProp(netId, source)
     local entity = NetworkGetEntityFromNetworkId(netId)
     if entity == 0 or not DoesEntityExist(entity) then return nil end
@@ -39,6 +46,7 @@ local function ownProp(netId, source)
     return entity
 end
 
+---@param source number
 local function deleteProp(source)
     local netIds = props[source]
     props[source] = nil
@@ -49,27 +57,29 @@ local function deleteProp(source)
     end
 end
 
-RegisterNetEvent("tgiann-phone:animProp", function(list)
-    local source = source
-    if type(list) ~= "table" then
-        props[source] = nil
-        return
-    end
-    local netIds = {}
-    for i = 1, math.min(#list, MAX_PROPS) do
-        if math.type(list[i]) ~= "integer" or list[i] <= 0 or list[i] >= 65536 then return end
-        netIds[i] = list[i]
-    end
-    if #netIds == 0 then
-        props[source] = nil
-        return
-    end
-    local known = props[source]
-    if known and #known == #netIds and table.concat(known, ",") == table.concat(netIds, ",") then return end
-    -- the client only names the ids, often before the entities reach the server: deleteProp checks each one with
-    -- ownProp when it deletes, so someone else's entity is never touched
-    props[source] = netIds
-end)
+RegisterNetEvent("tgiann-phone:animProp",
+    ---@param list any
+    function(list)
+        local source = source
+        if type(list) ~= "table" then
+            props[source] = nil
+            return
+        end
+        local netIds = {}
+        for i = 1, math.min(#list, MAX_PROPS) do
+            if math.type(list[i]) ~= "integer" or list[i] <= 0 or list[i] >= 65536 then return end
+            netIds[i] = list[i]
+        end
+        if #netIds == 0 then
+            props[source] = nil
+            return
+        end
+        local known = props[source]
+        if known and #known == #netIds and table.concat(known, ",") == table.concat(netIds, ",") then return end
+        -- the client only names the ids, often before the entities reach the server: deleteProp checks each one with
+        -- ownProp when it deletes, so someone else's entity is never touched
+        props[source] = netIds
+    end)
 
 AddEventHandler("playerDropped", function()
     deleteProp(source)
@@ -81,4 +91,3 @@ AddEventHandler("onResourceStop", function(resourceName)
         deleteProp(source)
     end
 end)
--- built from animations.tlua by cfx-lua-ls

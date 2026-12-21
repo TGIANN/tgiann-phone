@@ -1,25 +1,23 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/battery'] = __tlua_m; ---Battery of the phone in use: drains by the minute (pocket / open / call), charges from an export or a powerbank,
+---Battery of the phone in use: drains by the minute (pocket / open / call), charges from an export or a powerbank,
 ---turns the phone off at 0%. The server keeps the level per physical phone (server/battery.lua).
-local Phone = __tlua['tgiann-phone/client/classes/phoneController'].Phone;
-
-local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 
 local TICK_MS = 60000
 local cfg = config.battery
 
-local PhoneBattery = {
+PhoneBattery = {
     level = 100.0,
     charging = false,
     ---game time a timed charge (powerbank) ends.
-    chargeUntil = nil,
+    chargeUntil = nil --[[@as number?]],
     known = false,
-} __tlua_m.PhoneBattery = PhoneBattery;
+}
 
 local function send()
     UiUtility.sendNuiMessageAsync("battery", { active = cfg.active, level = math.floor(PhoneBattery.level + 0.5), charging = PhoneBattery.charging })
 end
 
 ---Returns `dead` (the battery is on and empty).
+---@return boolean
 function PhoneBattery.isDead()
     return cfg.active and PhoneBattery.known and PhoneBattery.level <= 0
 end
@@ -37,6 +35,8 @@ end
 
 ---`level`: percent.
 ---`report`: also tell the server.
+---@param level number
+---@param report? boolean
 function PhoneBattery.set(level, report)
     local before = PhoneBattery.level
     local wasDead = PhoneBattery.isDead()
@@ -60,6 +60,8 @@ function PhoneBattery.set(level, report)
 end
 
 ---`minutes`: stops by itself after this long.
+---@param charging boolean
+---@param minutes? number
 function PhoneBattery.setCharging(charging, minutes)
     charging = charging == true
     PhoneBattery.chargeUntil = charging and minutes and GetGameTimer() + minutes * 60000 or nil
@@ -102,12 +104,15 @@ AdminPanel.OnReady(function()
     wasActive = cfg.active
     send()
 end)
-AdminPanel.OnChange("phone", nil, function(_, patch)
-    if patch and patch.section and patch.section ~= "battery" then return end
-    send()
-    if cfg.active and not wasActive and PhoneBattery.isDead() then died() end
-    wasActive = cfg.active
-end)
+AdminPanel.OnChange("phone", nil,
+    ---@param _ any
+    ---@param patch? AdminPanelPatch
+    function(_, patch)
+        if patch and patch.section and patch.section ~= "battery" then return end
+        send()
+        if cfg.active and not wasActive and PhoneBattery.isDead() then died() end
+        wasActive = cfg.active
+    end)
 
 -- A dead phone does not ring: incoming calls are turned down at once
 AddEventHandler("tgiann-phone:hook:callState", function(view)
@@ -123,11 +128,18 @@ AddEventHandler("tgiann-phone:hook:phoneState", function(payload)
     if type(payload) == "table" and payload.status == "ready" then send() end
 end)
 
-Export("GetPhoneBattery", function() return cfg.active and math.floor(PhoneBattery.level + 0.5) or 100 end)
-Export("SetPhoneBattery", function(level)
-    if tonumber(level) then PhoneBattery.set(tonumber(level), true) end
-end)
+Export("GetPhoneBattery",
+    ---@return integer
+    function() return cfg.active and math.floor(PhoneBattery.level + 0.5) or 100 end)
+Export("SetPhoneBattery",
+    ---@param level any
+    function(level)
+        if tonumber(level) then PhoneBattery.set(tonumber(level) --[[@as number]], true) end
+    end)
 Export("IsPhoneBatteryDead", PhoneBattery.isDead)
-Export("SetPhoneCharging", function(charging) PhoneBattery.setCharging(charging == true) end)
-Export("IsPhoneCharging", function() return PhoneBattery.charging end)
--- built from battery.tlua by cfx-lua-ls
+Export("SetPhoneCharging",
+    ---@param charging any
+    function(charging) PhoneBattery.setCharging(charging == true) end)
+Export("IsPhoneCharging",
+    ---@return boolean
+    function() return PhoneBattery.charging end)

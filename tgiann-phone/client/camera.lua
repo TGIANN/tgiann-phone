@@ -1,22 +1,18 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/camera'] = __tlua_m; ;
-
-local PhoneLib, UiUtility = __tlua['tgiann-phone/client/utilty/ui'].PhoneLib, __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
-
 local ANCHOR_CHECK_MS = 200
 
 ---The selfie / back lens camera runs in tgiann-phone-lib. This mirrors its state for the phone's animations
 ---and input (whoever started it, a phone-apps call too) and keeps the phone prop in the hand as its front lens anchor.
-local PhoneCamera = {
+PhoneCamera = {
     active = false,
     streaming = false, -- a video call or live stream feeds from the camera (setStreaming)
     ---who streams: "call" (phone video call) or the resource that asked (SetVideoCamera).
-    streamers = {},
+    streamers = {} --[[@as table<string, true>]],
     front = true,
     -- Set down on a tripod: the phone leaves the hand while the lens stays in the world
     tripod = false,
     -- Selfie stick length of the front lens, 0 = none (the phone sits on the stick, client/animations.lua)
     stick = 0,
-} __tlua_m.PhoneCamera = PhoneCamera;
+}
 
 ---The camera page buttons: the tripod and the selfie stick, with whether each is offered.
 local function sendCameraButtons()
@@ -26,7 +22,7 @@ local function sendCameraButtons()
     local stickOffered = state.stickEnabled and PhoneCamera.front and not PhoneCamera.tripod
     UiUtility.sendNuiMessageAsync("cameraStick", { level = PhoneCamera.stick, enabled = stickOffered })
     -- selfie poses: the front lens on foot, the phone in hand (client/animations.lua)
-    local available, poses, pose = __tlua['tgiann-phone/client/animations'].PhoneAnimations.selfiePoses()
+    local available, poses, pose = PhoneAnimations.selfiePoses()
     local poseOffered = available and PhoneCamera.front and not PhoneCamera.tripod and not cache.vehicle
     UiUtility.sendNuiMessageAsync("cameraPose", { enabled = poseOffered, pose = pose or "", poses = poses })
 end
@@ -57,8 +53,9 @@ AddEventHandler("onClientResourceStart", function(resource)
     if resource == "tgiann-phone-lib" then offerStick() end
 end)
 
+---@return number|false
 local function propAnchor()
-    return __tlua['tgiann-phone/client/animations'].PhoneAnimations and __tlua['tgiann-phone/client/animations'].PhoneAnimations.propEntity() or false
+    return PhoneAnimations and PhoneAnimations.propEntity() or false
 end
 
 local function followAnchor()
@@ -114,6 +111,8 @@ end
 ---camera (PhoneController close paths); picking it up brings it back while the stream runs (PhoneController:open),
 ---or the stream would show the third-person view.
 ---Each streamer is tracked on its own: one ending does not drop the camera another still streams from.
+---@param owner string
+---@param on boolean
 function PhoneCamera.setStreaming(owner, on)
     PhoneCamera.streamers[owner] = on or nil
     PhoneCamera.streaming = next(PhoneCamera.streamers) ~= nil
@@ -129,6 +128,8 @@ AddEventHandler("onClientResourceStop", function(resource)
     if PhoneCamera.streamers[resource] then PhoneCamera.setStreaming(resource, false) end
 end)
 
+---@param dx number
+---@param dy number
 function PhoneCamera.look(dx, dy)
     PhoneLib:CameraLook(dx, dy)
 end
@@ -158,7 +159,7 @@ RegisterNuiCallback("cameraTripod", function(_, cb)
 end)
 
 RegisterNuiCallback("cameraPose", function(data, cb)
-    cb({ pose = __tlua['tgiann-phone/client/animations'].PhoneAnimations.setSelfiePose(type(data) == "table" and data.pose) or "" })
+    cb({ pose = PhoneAnimations.setSelfiePose(type(data) == "table" and data.pose) or "" })
 end)
 
 -- step -1 (right click) makes it one step shorter, anything else one step longer (and away after the longest)
@@ -205,6 +206,7 @@ RegisterNuiCallback("camLog", function(data, cb)
 end)
 
 -- Photos and videos: the NUI streams the file up in base64 chunks, the server stores it with tgiann-media-lib
+---@type { chunks: string[], promises: table<number, promise>, counter: number }
 local serverUpload = {
     chunks = {},
     promises = {},
@@ -226,6 +228,7 @@ RegisterNuiCallback("serverUploadFinish", function(data, cb)
     serverUpload.promises[id] = p
 
     tgiLib.TriggerLatentServerEvent("tgiann-phone:serverUpload", id, data.kind, data.filename, base64)
+    ---@type string?
     local url = Citizen.Await(p)
     serverUpload.promises[id] = nil
     cb({ url = url })
@@ -267,4 +270,3 @@ AddEventHandler("onResourceStop", function(resourceName)
     if resourceName ~= cache.resource then return end
     PhoneCamera.stop()
 end)
--- built from camera.tlua by cfx-lua-ls

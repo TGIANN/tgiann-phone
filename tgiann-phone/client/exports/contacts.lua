@@ -1,19 +1,21 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/exports/contacts'] = __tlua_m; local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
-local PhoneExports = __tlua['tgiann-phone/client/exports/phone'].PhoneExports;
-
 local digits = PhoneExports.digits
 
+---@param value any
+---@return string?
 local function optString(value)
     if type(value) == "string" and value ~= "" then return value end
     return nil
 end
 
+---@return PhoneContact[]
 local function contactList()
     local result = lib.callback.await("tgiann-phone:contactsList", false)
     return type(result) == "table" and result.ok and result.contacts or {}
 end
 
 ---Returns `contact` (nil when no contact has this number).
+---@param number string|number
+---@return PhoneContact?
 local function getContact(number)
     local wanted = digits(number)
     if wanted == "" then return nil end
@@ -24,6 +26,8 @@ local function getContact(number)
 end
 
 ---Returns `ok`, `errKey`.
+---@param payload table
+---@return boolean, string?
 local function saveContact(payload)
     local result = lib.callback.await("tgiann-phone:contactSave", false, payload)
     if type(result) ~= "table" or not result.ok then
@@ -35,6 +39,8 @@ end
 
 ---`data`: saved to the account's contacts, name falls back to the number.
 ---Returns `ok`, `errKey`.
+---@param data { name?: string, number: string|number, email?: string, notes?: string }
+---@return boolean, string?
 local function addContact(data)
     if type(data) ~= "table" or digits(data.number) == "" then return false, "UI_CT_SAVE_FAILED" end
     local number = digits(data.number)
@@ -50,12 +56,16 @@ end
 ---`number`: number of the contact to change.
 ---`data`: fields left out keep their value.
 ---Returns `ok`, `errKey`.
+---@param number string|number
+---@param data { name?: string, number?: string|number, email?: string, notes?: string }
+---@return boolean, string?
 local function updateContact(number, data)
     if type(data) ~= "table" then return false, "UI_CT_SAVE_FAILED" end
     local contact = getContact(number)
     if not contact then return false, "UI_CT_SAVE_FAILED" end
+    ---@type table<string, any>
     local payload = {}
-    for key, value in pairs(contact) do
+    for key, value in pairs(contact --[[@as table<string, any>]]) do
         payload[key] = value
     end
     if optString(data.name) then payload.name = data.name end
@@ -66,6 +76,8 @@ local function updateContact(number, data)
 end
 
 ---Returns `ok`.
+---@param number string|number
+---@return boolean
 local function removeContact(number)
     local contact = getContact(number)
     if not contact then return false end
@@ -73,7 +85,7 @@ local function removeContact(number)
     return type(result) == "table" and result.ok == true
 end
 
-local ContactExports = {} __tlua_m.ContactExports = ContactExports;
+ContactExports = {}
 
 ContactExports.getContact = getContact
 ContactExports.addContact = addContact
@@ -84,4 +96,3 @@ Export("GetContact", getContact)
 Export("AddContact", addContact)
 Export("UpdateContact", updateContact)
 Export("RemoveContact", removeContact)
--- built from contacts.tlua by cfx-lua-ls

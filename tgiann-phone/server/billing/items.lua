@@ -1,24 +1,22 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/billing/items'] = __tlua_m; ---Printed invoices: issuers hand out a paper item, whoever uses it may open the invoice on the phone for a while.
-local SetUseableItem = __tlua['tgiann-phone/server/utilty/useableItems'].SetUseableItem;
-local FormatMoney = __tlua['tgiann-phone/shared/main'].FormatMoney;
+---Printed invoices: issuers hand out a paper item, whoever uses it may open the invoice on the phone for a while.
 
-local BillingStore = __tlua['tgiann-phone/server/billing/store'].BillingStore;
-
-local BillingAuth = __tlua['tgiann-phone/server/billing/auth'].BillingAuth;
-local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
-;
-local AddPhoneNotification = __tlua['tgiann-phone/server/notification'].AddPhoneNotification;
-
-local BillingItems = {} __tlua_m.BillingItems = BillingItems;
+BillingItems = {}
 
 ---citizenid -> invoice id -> GetGameTimer when the view ends.
+---@type table<string, table<number, number>>
 local views = {}
 
+---@param citizenid string
+---@param invoiceId number
+---@param minutes number
 function BillingItems.grantView(citizenid, invoiceId, minutes)
     views[citizenid] = views[citizenid] or {}
     views[citizenid][invoiceId] = GetGameTimer() + math.max(1, minutes) * 60000
 end
 
+---@param citizenid string
+---@param invoiceId number
+---@return boolean
 function BillingItems.viewGranted(citizenid, invoiceId)
     local list = views[citizenid]
     local expiresAt = list and list[invoiceId]
@@ -30,6 +28,9 @@ function BillingItems.viewGranted(citizenid, invoiceId)
 end
 
 ---Returns `result`.
+---@param session PhoneSession
+---@param id any
+---@return table
 function BillingItems.print(session, id)
     local paper = config.billing.paperItem
     if not paper or not paper.active then return { ok = false, error = "UI_BILLING_MSG_NOT_ALLOWED" } end
@@ -66,8 +67,7 @@ function BillingItems.bind()
         BillingItems.grantView(tostring(xPlayer:getCid()), invoiceId, tonumber(config.billing.paperItem.viewMinutes) or 10)
         local invoice = BillingStore.get(invoiceId)
         if not invoice then return end
-        invoice.refunds = __tlua['tgiann-phone/server/billing/refunds'].BillingRefunds.refundsOf and __tlua['tgiann-phone/server/billing/refunds'].BillingRefunds.refundsOf(invoiceId) or {}
+        invoice.refunds = BillingRefunds.refundsOf and BillingRefunds.refundsOf(invoiceId) or {}
         TriggerClientEvent("tgiann-phone:showPaper", source, invoice, invoice.receiverCitizenid == tostring(xPlayer:getCid()))
     end)
 end
--- built from items.tlua by cfx-lua-ls

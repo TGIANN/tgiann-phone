@@ -1,25 +1,27 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/garage/models'] = __tlua_m; ---Vehicle model hash -> spawn name, label and brand from the framework's vehicle list.
-local GarageUtil = __tlua['tgiann-phone/server/garage/util'].GarageUtil;
+---Vehicle model hash -> spawn name, label and brand from the framework's vehicle list.
 
-local GarageModels = {} __tlua_m.GarageModels = GarageModels;
+GarageModels = {}
 
+---@class (exact) GarageModelInfo
+---@field model string spawn name
+---@field label? string
+---@field brand? string
+---@field type? string CreateVehicleServerSetter type when the framework knows it
 
-
-
-
-
-
-
-
-
-
-
-
-
+---@class (exact) GarageModelIndex
+---@field byHash table<number, GarageModelInfo>
+---@field byName table<string, GarageModelInfo>
 
 ---Built on first use, dropped when the framework restarts (its vehicle list may change).
+---@type GarageModelIndex?
 local index = nil
 
+---@param idx GarageModelIndex
+---@param name any
+---@param label any
+---@param brand any
+---@param hash any
+---@param vehicleType any
 local function add(idx, name, label, brand, hash, vehicleType)
     if type(name) ~= "string" or name == "" then return end
     local info = {
@@ -33,24 +35,30 @@ local function add(idx, name, label, brand, hash, vehicleType)
     if key then idx.byHash[key] = info end
 end
 
+---@param idx GarageModelIndex
 local function loadQbx(idx)
     if not HasExport("qbx_core", "GetVehiclesByName") then return end
+    ---@type table<string, any>
     local vehicles = exports.qbx_core:GetVehiclesByName() or {}
     for name, data in pairs(vehicles) do
         add(idx, data.model or name, data.name, data.brand, data.hash, data.type)
     end
 end
 
+---@param idx GarageModelIndex
 local function loadQb(idx)
     local qbName = config.frameworkConfig and config.frameworkConfig.qbScriptName or "qb-core"
     if not HasExport(qbName, "GetCoreObject") then return end
+    ---@type any
     local core = exports[qbName]:GetCoreObject()
+    ---@type table<string, any>
     local vehicles = core and core.Shared and core.Shared.Vehicles or {}
     for name, data in pairs(vehicles) do
         add(idx, data.model or name, data.name, data.brand, data.hash, data.type)
     end
 end
 
+---@param idx GarageModelIndex
 local function loadEsx(idx)
     if not GarageUtil.tableExists("vehicles") then return end
     local rows = MySQL.query.await("SELECT `model`, `name` FROM `vehicles`") or {}
@@ -59,8 +67,10 @@ local function loadEsx(idx)
     end
 end
 
+---@return GarageModelIndex
 local function ensure()
     if index then return index end
+    ---@type GarageModelIndex
     local built = { byHash = {}, byName = {} }
     index = built
     -- ai-core answers qbx_core's vehicle exports from its bridge
@@ -77,6 +87,9 @@ end
 ---`hash`: model hash from props or a hash column.
 ---`nameHint`: spawn name column when the framework stores it.
 ---Returns `hash`, `model`, `label`, `brand`.
+---@param hash any
+---@param nameHint? string
+---@return number?, string, string?, string?
 function GarageModels.resolve(hash, nameHint)
     local idx = ensure()
     local info
@@ -92,6 +105,8 @@ function GarageModels.resolve(hash, nameHint)
 end
 
 ---Returns `vehicleType`.
+---@param hash any
+---@return string
 function GarageModels.spawnType(hash)
     local info = ensure().byHash[GarageUtil.hash(hash) or 0]
     return info and info.type or "automobile"
@@ -101,6 +116,8 @@ local AIR = { heli = true, plane = true, blimp = true }
 local WATER = { boat = true, submarine = true }
 
 ---Impound price group of a model: car, air or boat.
+---@param hash any
+---@return "car"|"air"|"boat"
 function GarageModels.kind(hash)
     local spawnType = GarageModels.spawnType(hash)
     if AIR[spawnType] then return "air" end
@@ -113,4 +130,3 @@ AddEventHandler("onResourceStart", function(resource)
         index = nil
     end
 end)
--- built from models.tlua by cfx-lua-ls

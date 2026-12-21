@@ -1,96 +1,84 @@
+---@class (exact) PhoneHealthHeartRateConfig
+---@field rest number
+---@field vehicle number
+---@field walk number
+---@field run number
+---@field sprint number
+---@field swim number
+---@field cycleBase number
+---@field cyclePerMs number
+---@field fatigue number
+---@field injured number
+---@field max number
 
+---@class (exact) PhoneHealthGoals
+---@field move number active kcal
+---@field exercise number minutes
+---@field stand number hours
+---@field steps number
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+---@class (exact) PhoneHealthConfig
+---@field flushSeconds number
+---@field strideWalk number
+---@field strideRun number
+---@field bodyWeight number
+---@field heartRate PhoneHealthHeartRateConfig
+---@field goals PhoneHealthGoals
+---@field keepDays number
+---@field leaderboardSize number
 
 ---A day of the Health app as the UI reads it (hours only for today).
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+---@class (exact) PhoneHealthDay
+---@field day string
+---@field steps integer
+---@field walk integer
+---@field cycle integer
+---@field swim integer
+---@field climb integer
+---@field kcal integer
+---@field exercise integer
+---@field standHours integer
+---@field hrMin integer
+---@field hrMax integer
+---@field hrAvg integer
+---@field hrRest integer
+---@field hours? PhoneHealthHour[]
 
 ---One hour of today: steps, kcal and the heart rate min / max / sum / sample count.
+---@class (exact) PhoneHealthHour
+---@field s number
+---@field k number
+---@field n number
+---@field x number
+---@field a number
+---@field c number
 
+---@class (exact) PhoneHealthProfile
+---@field goals PhoneHealthGoals
+---@field hidden boolean
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+---@class (exact) PhoneHealthData
+---@field today PhoneHealthDay
+---@field history PhoneHealthDay[]
+---@field goals PhoneHealthGoals
+---@field hidden boolean
+---@field hour integer
+---@field awards table<string, { count: number, first: number, last: number }>
+---@field pending? PhoneHealthMinute
 
 ---What the client counted since its last upload (added to the server's data on the client).
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
--- built from health.tlua by cfx-lua-ls
+---@class (exact) PhoneHealthMinute
+---@field steps number
+---@field walk number
+---@field cycle number
+---@field swim number
+---@field climb number
+---@field kcal number
+---@field exercise number
+---@field stand number
+---@field hrMin number
+---@field hrMax number
+---@field hrSum number
+---@field hrCount number
+---@field restSum number
+---@field restCount number

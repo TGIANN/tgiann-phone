@@ -1,13 +1,13 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/exports/flashlight'] = __tlua_m; local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
-
 local HAND_BONE = 57005
 local DRAW_RANGE = 60.0
 
 ---server ids with the flashlight on.
+---@type table<number, true>
 local lit = {}
 local drawInterval = nil
 local flashlightOn = false
 ---what the server was last asked to show other players.
+---@type boolean
 local published = false
 
 local function drawLights()
@@ -37,6 +37,8 @@ local function refreshDrawing()
     end
 end
 
+---@param serverId number
+---@param on boolean
 local function setLit(serverId, on)
     lit[serverId] = on or nil
     refreshDrawing()
@@ -48,6 +50,7 @@ AddStateBagChangeHandler("flashlight", nil, function(bagName, _, value)
     setLit(serverId, value == true)
 end)
 
+---@param on boolean
 local function publish(on)
     if published == on then return end
     published = on
@@ -55,6 +58,7 @@ local function publish(on)
 end
 
 ---`on`: true lights the phone flashlight (nearby players see it too).
+---@param on boolean
 local function setPhoneFlashlight(on)
     flashlightOn = on == true
     publish(flashlightOn)
@@ -63,6 +67,7 @@ local function setPhoneFlashlight(on)
 end
 
 ---Returns `on` (the phone flashlight is on).
+---@return boolean
 local function isPhoneFlashlightOn()
     return flashlightOn
 end
@@ -80,11 +85,10 @@ OnPlayerLogout(function()
     setPhoneFlashlight(false)
 end)
 
-local FlashlightExports = {} __tlua_m.FlashlightExports = FlashlightExports;
+FlashlightExports = {}
 
 FlashlightExports.setPhoneFlashlight = setPhoneFlashlight
 FlashlightExports.isPhoneFlashlightOn = isPhoneFlashlightOn
 
 Export("SetPhoneFlashlight", setPhoneFlashlight)
 Export("IsPhoneFlashlightOn", isPhoneFlashlightOn)
--- built from flashlight.tlua by cfx-lua-ls

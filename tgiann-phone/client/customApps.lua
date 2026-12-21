@@ -1,16 +1,11 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/customApps'] = __tlua_m; local Phone = __tlua['tgiann-phone/client/classes/phoneController'].Phone;
-
-local ClientState = __tlua['tgiann-phone/client/main'].ClientState;
-
-local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
-local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
-
-local CustomApps = {} __tlua_m.CustomApps = CustomApps;
+CustomApps = {}
 
 local MAX_ID_LENGTH = 40
 local HANDLER_KEYS = { "onUse", "onOpen", "onClose", "onInstall", "onDelete" }
 
+---@type table<string, PhoneCustomApp>
 local apps = {}
+---@type table<string, boolean>
 local builtinIds = {}
 for _, id in ipairs(PhoneApps.BUILTIN) do
     builtinIds[id] = true
@@ -18,17 +13,23 @@ end
 
 local sessionReady = false
 
+---@param value any
+---@return string?
 local function optString(value)
     if type(value) == "string" and value ~= "" then return value end
     return nil
 end
 
+---@param path string
+---@return string
 local function toUrl(path)
     if path:find("http", 1, true) then return path end
     return "https://cfx-nui-" .. path:gsub("^/+", "")
 end
 
 ---`ui`: raw ui value of a config app.
+---@param ui? string
+---@return string?
 local function resourceFromUi(ui)
     if not ui then return nil end
     local host = ui:match("cfx%-nui%-([^/]+)")
@@ -37,15 +38,20 @@ local function resourceFromUi(ui)
     return ui:match("^/*([^/]+)/")
 end
 
+---@param value any
+---@return string?
 local function hexColor(value)
     return type(value) == "string" and value:match("^#%x%x%x%x%x%x$") or nil
 end
 
 ---Background stops (top to bottom) and the Dark look glyph color of a glyph icon.
+---@param colors any
+---@return { background: string[], accent?: string }?
 local function iconColors(colors)
     if type(colors) ~= "table" or type(colors.background) ~= "table" then return nil end
+    ---@type string[]
     local background = {}
-    for _, value in ipairs(colors.background) do
+    for _, value in ipairs(colors.background --[=[@as any[]]=]) do
         local color = hexColor(value)
         if color and #background < 4 then background[#background + 1] = color end
     end
@@ -53,19 +59,24 @@ local function iconColors(colors)
     return { background = background, accent = hexColor(colors.accent) }
 end
 
+---@param images any
+---@return string[]?
 local function imageList(images)
     if type(images) ~= "table" then return nil end
+    ---@type string[]
     local list = {}
-    for _, image in ipairs(images) do
+    for _, image in ipairs(images --[=[@as any[]]=]) do
         if optString(image) then list[#list + 1] = toUrl(image) end
     end
     return #list > 0 and list or nil
 end
 
+---@param list any
+---@return { id: string, label: string }[]?
 local function notifCategories(list)
     if type(list) ~= "table" then return nil end
     local out = {}
-    for _, item in ipairs(list) do
+    for _, item in ipairs(list --[=[@as any[]]=]) do
         local id = type(item) == "table" and optString(item.id)
         local label = type(item) == "table" and optString(item.label)
         if id and label and #id <= 24 then out[#out + 1] = { id = id, label = label:sub(1, 40) } end
@@ -74,6 +85,11 @@ local function notifCategories(list)
     return #out > 0 and out or nil
 end
 
+---@param app PhoneCustomAppInput
+---@param source PhoneAppSource
+---@param owner? string
+---@param addedAt number
+---@return PhoneAppEntry
 local function buildEntry(app, source, owner, addedAt)
     local ui = optString(app.ui)
     local removable = app.defaultApp ~= true
@@ -107,6 +123,8 @@ local function buildEntry(app, source, owner, addedAt)
 end
 
 ---Price and removable state of an app as the server's App Market keeps them; the phone shows these, not its own.
+---@param id string
+---@param market any
 local function applyMarket(id, market)
     local app = apps[id]
     if not app or app.entry.source == "config" or type(market) ~= "table" then return end
@@ -118,12 +136,15 @@ local function applyMarket(id, market)
     if ClientState.uiLoaded then UiUtility.sendNuiMessageAsync("customAppAdded", entry) end
 end
 
+---@param app PhoneCustomApp
 local function registerOnServer(app)
     if app.entry.source == "config" then return end
     local entry = app.entry
-    lib.callback("tgiann-phone:appMarketRegister", false, function(market)
-        applyMarket(entry.id, market)
-    end, {
+    lib.callback("tgiann-phone:appMarketRegister", false,
+        ---@param market? table
+        function(market)
+            applyMarket(entry.id, market)
+        end, {
         id = entry.id,
         name = entry.label,
         game = entry.game,
@@ -131,18 +152,27 @@ local function registerOnServer(app)
     })
 end
 
+---@param id string
+---@return PhoneCustomApp?
 function CustomApps.get(id)
     return apps[id]
 end
 
+---@param id string
+---@return boolean
 function CustomApps.isBuiltin(id)
     return builtinIds[id] == true
 end
 
 ---`owner`: resource that adds the app, nil for config.customApps.
 ---Returns `ok`, `err`.
+---@param app any
+---@param owner? string
+---@param source? PhoneAppSource
+---@return boolean, string?
 function CustomApps.add(app, owner, source)
     if type(app) ~= "table" then return false, "missing identifier" end
+    ---@type any
     local id = app.identifier
     if type(id) ~= "string" or id == "" then return false, "missing identifier" end
     if #id > MAX_ID_LENGTH or not id:match("^[%w_%-%.]+$") then return false, "invalid identifier" end
@@ -155,12 +185,14 @@ function CustomApps.add(app, owner, source)
         return false, "app already exists"
     end
 
+    ---@type PhoneCustomApp['handlers']
     local handlers = {}
     for _, key in ipairs(HANDLER_KEYS) do
         if app[key] ~= nil then handlers[key] = app[key] end
     end
 
     local addedAt = existing and existing.entry.addedAt or GetCloudTimeAsInt() * 1000
+    ---@type PhoneCustomApp
     local entry = {
         entry = buildEntry(app, source, owner, addedAt),
         owner = owner,
@@ -175,6 +207,9 @@ end
 
 ---`owner`: only this resource's app is removed.
 ---Returns `ok`, `err`.
+---@param id any
+---@param owner? string
+---@return boolean, string?
 function CustomApps.remove(id, owner)
     if type(id) ~= "string" or id == "" then return false, "missing identifier" end
     local app = apps[id]
@@ -187,6 +222,9 @@ end
 ---`id`: app id, "any" for every custom app.
 ---`message`: passed to the app unchanged.
 ---Returns `ok`, `err`.
+---@param id any
+---@param message any
+---@return boolean, string?
 function CustomApps.sendMessage(id, message)
     if type(id) ~= "string" or id == "" then return false, "missing identifier" end
     if id ~= "any" and not apps[id] then return false, "app not found" end
@@ -196,12 +234,18 @@ function CustomApps.sendMessage(id, message)
     return true
 end
 
+---@return PhoneAppEntry[]
 function CustomApps.entries()
+    ---@type PhoneAppEntry[]
     local list = {}
     for _, app in pairs(apps) do
         list[#list + 1] = app.entry
     end
-    table.sort(list, function(a, b) return a.addedAt < b.addedAt end)
+    table.sort(list,
+        ---@param a { addedAt: number }
+        ---@param b { addedAt: number }
+        ---@return boolean
+        function(a, b) return a.addedAt < b.addedAt end)
     return list
 end
 
@@ -210,6 +254,8 @@ function CustomApps.sync()
 end
 
 ---`...`: handler keys, called in order.
+---@param app PhoneCustomApp
+---@param ... string
 local function runHandlers(app, ...)
     local keys = { ... }
     CreateThread(function()
@@ -220,6 +266,8 @@ local function runHandlers(app, ...)
     end)
 end
 
+---@param id string
+---@param app PhoneCustomApp
 local function useAppWithoutUi(id, app)
     if app.entry.source == "config" then
         lib.callback("tgiann-phone:customAppServerUse", false, function() end, { id = id })
@@ -236,6 +284,7 @@ RegisterNuiCallback("customAppLifecycle", function(data, cb)
     if type(data) ~= "table" or type(data.id) ~= "string" then return end
     local app = apps[data.id]
     if not app then return end
+    ---@type any
     local action = data.action
     if action == "open" then
         runHandlers(app, "onOpen", "onUse")
@@ -280,4 +329,3 @@ for id, app in pairs(config.customApps or {}) do
         if not ok then print(("^1[tgiann-phone] config.customApps[\"%s\"]: %s^7"):format(tostring(id), err)) end
     end
 end
--- built from customApps.tlua by cfx-lua-ls

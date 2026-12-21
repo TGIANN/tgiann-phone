@@ -2,176 +2,166 @@
 -- parameters and checks them: a declaration types what an honest client sends, never what arrives.
 -- A payload Lua only forwards to the UI is a `table` here: its shape is the UI's type.
 
+---@class (exact) PhoneCallTalking
+---@field number string
+---@field talking boolean
 
+---@class (exact) PhoneGalleryItem
+---@field id number
+---@field url string
+---@field type string
+---@field orientation? string
+---@field createdAt number
 
+---@class (exact) PhonePosOpen
+---@field senders table
+---@field timeout number
 
+---@class (exact) PhonePosResult
+---@field requestId number
+---@field status string
+---@field error? string
 
+---@class (exact) PhoneScreenShareState
+---@field on boolean
+---@field viewers number[]
 
+---@class (exact) PhoneScreenShareView
+---@field owner number
+---@field on boolean
+---@field name? string
+---@field frame? string
 
+---@class (exact) PhoneSocialOpenReset
+---@field app string
+---@field login string
+---@field code string
 
+---@class (exact) PhoneTDropResult
+---@field requestId number
+---@field status TDropResultStatus
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+---@class (exact) PhoneChatRead
+---@field conversationId number
+---@field readId number
 
 -- phone UI state (client, local)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+---@event tgiann-phone:hook:phoneState fun(payload: PhoneStatePayload)
+---@event tgiann-phone:hook:visibility fun(isOpen: boolean, onScreen: boolean)
+---@event tgiann-phone:hook:landscape fun(landscape: boolean)
+---@event tgiann-phone:hook:fold fun(unfolded: boolean)
+---@event tgiann-phone:hook:typing fun(focused: boolean)
+---@event tgiann-phone:hook:settingsUpdated fun(patch: table)
+---@event tgiann-phone:hook:callState fun(view: PhoneCallView)
+---@event tgiann-phone:hook:cameraToggled fun(active: boolean)
+---@event tgiann-phone:hook:cameraTripod fun(tripod: boolean)
+---@event tgiann-phone:hook:cameraStick fun(level: integer)
+---@event tgiann-phone:hook:cameraLens fun(front: boolean)
+---@event tgiann-phone:deadChanged fun(dead: boolean)
+---@event tgiann-phone:phoneDied fun()
+---@event tgiann-phone:callState fun(view: PhoneCallView)
+---@event tgiann-phone:appCallAction fun(app: string, id: string|number, action: string, on: boolean)
+---@event tgiann-phone:openInvoice fun(id?: number)
+---@event tgiann-phone:signalChanged fun(bars: integer)
+---@event tgiann-phone:voiceTargets fun(targets: table)
+---@event tgiann-phone:companyCallBack fun(number: string)
+---@event tgiann-phone:companyWaypoint fun(point: table)
+---@event tgiann-phone:socialOpenReset fun(data: PhoneSocialOpenReset)
 
 -- server to client
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+---@event tgiann-phone:addNotification fun(data: PhoneNotificationData)
+---@event tgiann-phone:removeNotification fun(id: number)
+---@event tgiann-phone:appInstallsChanged fun(installedState: table)
+---@event tgiann-phone:appMarketCatalog fun(id: string, market?: table)
+---@event tgiann-phone:bankDelta fun(delta: table)
+---@event tgiann-phone:battery fun(level: number)
+---@event tgiann-phone:batteryCharge fun(minutes: number)
+---@event tgiann-phone:billingDelta fun(delta: table)
+---@event tgiann-phone:calendarDelta fun(delta: CalendarDelta)
+---@event tgiann-phone:callRecordingNotice fun(byNumber: string)
+---@event tgiann-phone:chatMessage fun(app: string, message: PhoneMessage)
+---@event tgiann-phone:chatMessageUpdated fun(app: string, message: PhoneMessage)
+---@event tgiann-phone:chatRead fun(app: string, data: PhoneChatRead)
+---@event tgiann-phone:clearUiStorage fun()
+---@event tgiann-phone:clockState fun(state: table|false)
+---@event tgiann-phone:contactAvatarChanged fun(data: table)
+---@event tgiann-phone:contactUpserted fun(contact: PhoneContact)
+---@event tgiann-phone:deviceLocked fun(email?: string, hasSim: boolean, lostMode?: PhoneDeviceLostMode)
+---@event tgiann-phone:forceClose fun()
+---@event tgiann-phone:galleryAdded fun(item: PhoneGalleryItem)
+---@event tgiann-phone:garageApplyVehicle fun(netId: integer, props: table, fuel?: number)
+---@event tgiann-phone:garageRemoteFx fun(netId: integer, action: string, state?: boolean)
+---@event tgiann-phone:kiwitterDelta fun(delta: table)
+---@event tgiann-phone:lbCustomForward fun()
+---@event tgiann-phone:lostModeChanged fun(lostMode?: PhoneDeviceLostMode)
+---@event tgiann-phone:mailDelta fun(delta: MailDelta)
+---@event tgiann-phone:mapsDeviceSound fun()
+---@event tgiann-phone:mapsPeople fun(people: table)
+---@event tgiann-phone:mapsSharesChanged fun()
+---@event tgiann-phone:noteUpserted fun(note: PhoneNote)
+---@event tgiann-phone:numberRenamed fun(old: string, new: string)
+---@event tgiann-phone:openFromItem fun(changed: boolean)
+---@event tgiann-phone:phoneNumber fun(number: string)
+---@event tgiann-phone:posOpen fun(data: PhonePosOpen)
+---@event tgiann-phone:posResult fun(data: PhonePosResult)
+---@event tgiann-phone:screenShareState fun(data: PhoneScreenShareState)
+---@event tgiann-phone:screenShareView fun(data: PhoneScreenShareView)
+---@event tgiann-phone:serverUploadResult fun(id: number, url?: string)
+---@event tgiann-phone:showPaper fun(invoice: BillingInvoice, mine: boolean)
+---@event tgiann-phone:simState fun(sim?: table)
+---@event tgiann-phone:tdropResult fun(result: PhoneTDropResult)
+---@event tgiann-phone:videoVoice fun(data: string)
+---@event tgiann-phone:voiceFileData fun(data: string)
+---@event tgiann-phone:voiceMemoAdded fun(memo: PhoneVoiceMemo)
+---@event tgiann-phone:voiceSync fun(data: table)
 
 -- client to server (the server handler takes `any` and checks it)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+---@event tgiann-phone:animProp fun(list: number[]|false)
+---@event tgiann-phone:batteryReport fun(level: number)
+---@event tgiann-phone:characterUnloaded fun()
+---@event tgiann-phone:chatActive fun(data?: table)
+---@event tgiann-phone:companyCalls fun(enabled: boolean)
+---@event tgiann-phone:garageGiveKeys fun(netId: integer)
+---@event tgiann-phone:healthFlush fun(data: table)
+---@event tgiann-phone:lbCompat:setState fun(key: string, value: boolean|number|string)
+---@event tgiann-phone:lbCustomAnswered fun()
+---@event tgiann-phone:lbCustomCall fun(number: string|false)
+---@event tgiann-phone:phoneItemChanged fun()
+---@event tgiann-phone:playerLoaded fun()
+---@event tgiann-phone:server:setFlashlight fun(on: boolean)
+---@event tgiann-phone:serverUpload fun(id: number, kind: string, filename?: string, base64: string)
+---@event tgiann-phone:signal fun(bars: integer)
 
 -- both ways: the client sends its own state, the server sends the call's
-
-
+---@event tgiann-phone:callTalking fun(data: boolean|PhoneCallTalking)
+---@event tgiann-phone:screenEvents fun(data: table)
 
 -- server hooks (local events other resources listen to)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
--- built from events.tlua by cfx-lua-ls
+---@event tgiann-phone:hook:sessionChanged fun(playerId: integer)
+---@event tgiann-phone:hook:sessionDestroyed fun(playerId: integer)
+---@event tgiann-phone:hook:factoryReset fun(playerId: integer, phoneNumber?: string)
+---@event tgiann-phone:hook:phoneReset fun(playerId: integer, accountId: number, kind: string)
+---@event tgiann-phone:hook:callStarted fun(callId: number)
+---@event tgiann-phone:hook:callAnswered fun(callId: number, playerId: integer)
+---@event tgiann-phone:hook:callUpdated fun(callId: number)
+---@event tgiann-phone:hook:callEnded fun(callId: number, leaver?: integer)
+---@event tgiann-phone:hook:galleryDeleted fun(playerId: integer, number: string?, links: string[])
+---@event tgiann-phone:hook:healthUpdated fun(playerId: integer, accountId: number, row: table)
+---@event tgiann-phone:hook:mailSent fun(mail: MailRecord)
+---@event tgiann-phone:hook:messageSent fun(app: string, fromAddress: string, toAddress: string|number, message: PhoneMessage)
+---@event tgiann-phone:hook:numberChanged fun(old: string, new: string, accountId: number, citizenid?: string)
+---@event tgiann-phone:hook:numberGenerated fun(number: string, citizenid?: string)
+---@event tgiann-phone:hook:numberMoveQueries fun(old: string, new: string, add: fun(list: table))
+---@event tgiann-phone:hook:socialPostCheck fun(app: string, playerId: integer, handle: string, body?: string, media?: table)
+---@event tgiann-phone:hook:socialPostCreated fun(app: string, post: SocialPost)
+---@event tgiann-phone:hook:socialPostUpdated fun(app: string, post: SocialPost)
+---@event tgiann-phone:hook:socialPostDeleted fun(app: string, postId: number)
+---@event tgiann-phone:hook:socialProfileBanned fun(app: string, profileId: number)
+---@event tgiann-phone:hook:socialProfileRemoved fun(app: string, profileId: number)
+---@event tgiann-phone:hook:socialVerified fun(app: string, handle: string, verified: boolean)
+---@event tgiann-phone:newCompanyMessage fun(message: table)
+---@event tgiann-phone:toggleVerified fun(app: string, handle: string, verified: boolean)
+---@event tgiann-phone:invoiceCreated fun(invoice: BillingInvoice)
+---@event tgiann-phone:invoicePaid fun(invoice: BillingInvoice, citizenid?: string)
+---@event tgiann-phone:invoiceCancelled fun(invoice: BillingInvoice)
+---@event tgiann-phone:invoiceRefunded fun(invoice: BillingInvoice, amount: number)

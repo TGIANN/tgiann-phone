@@ -1,9 +1,5 @@
 -- Built-in apps (data/apps.json): which ones the server turns off and which ones new phones do not get on the home
 -- screen. Read where an app is used (PhoneApps.isEnabled), so an edit works at once; the UI gets the new lists.
-local PhoneAdmin = __tlua['tgiann-phone/shared/admin/main'].PhoneAdmin;
-
-local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
-local AdminLive = __tlua['tgiann-phone/shared/admin/live'].AdminLive;
 
 local turnOff, marketOnly, turnOffIds, marketOnlyIds = {}, {}, {}, {}
 for _, id in ipairs(PhoneApps.BUILTIN) do
@@ -51,4 +47,3 @@ PhoneAdmin.tab(2, {
         } },
     },
 })
--- built from apps.tlua by cfx-lua-ls

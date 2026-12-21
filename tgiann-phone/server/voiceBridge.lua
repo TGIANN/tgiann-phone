@@ -1,34 +1,43 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/voiceBridge'] = __tlua_m; ---TGIANN Voice support. While tgiann-voice runs it measures the cell signal for calls from this phone's towers, dead
+---TGIANN Voice support. While tgiann-voice runs it measures the cell signal for calls from this phone's towers, dead
 ---zones and signal settings (pushed here, again on every panel edit and whenever tgiann-voice starts), its jammers
 ---included; SignalStore reads the bars from it. The phone keeps its own call effect and routing.
 
 local VOICE = "tgiann-voice"
 local TOWERS, ZONES = "signalTowers", "signalZones"
 
-local PhoneVoice = {} __tlua_m.PhoneVoice = PhoneVoice;
+PhoneVoice = {}
 
+---@return boolean
 function PhoneVoice.running()
     return GetResourceState(VOICE) == "started"
 end
 
 ---Returns `bars` (0-4).
+---@param source number
+---@return number
 function PhoneVoice.bars(source)
+    ---@type boolean, any
     local ok, bars = pcall(function() return exports[VOICE]:getPlayerSignal(source, "phone") end)
     return ok and tonumber(bars) or 4
 end
 
 ---Voice settings as they ran before the phone set them, given back when the phone stops
+---@type table<string, any>?
 local saved
 ---What the phone set last: a setting someone changed since keeps their value when the phone stops
+---@type table<string, any>
 local pushed = {}
 local ready = false
 
 ---A setting as tgiann-voice runs it (checked, with its default)
+---@param key string
+---@return any
 local function voiceSetting(key)
     return GlobalState[("%s:setting:%s"):format(VOICE, key)]
 end
 
 ---The phone's towers and zones, for calls only: the radio keeps tgiann-voice's own map
+---@return { towers: table[], zones: table[] }
 local function signalSet()
     local towers, zones = {}, {}
     for _, row in pairs(AdminPanel.All(TOWERS)) do
@@ -94,6 +103,7 @@ end)
 
 AddEventHandler("onResourceStop", function(resource)
     if resource ~= cache.resource or not saved or not PhoneVoice.running() then return end
+    ---@type table<string, any>
     local restore, any = {}, false
     for key, value in pairs(saved) do
         if value ~= nil and voiceSetting(key) == pushed[key] then
@@ -103,4 +113,3 @@ AddEventHandler("onResourceStop", function(resource)
     end
     if any then pcall(function() exports[VOICE]:setConfig({ settings = restore }) end) end
 end)
--- built from voiceBridge.tlua by cfx-lua-ls

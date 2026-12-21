@@ -1,17 +1,16 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/appMarket'] = __tlua_m; local CustomApps = __tlua['tgiann-phone/client/customApps'].CustomApps;
-
-local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
-local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
-
-local AppMarket = {} __tlua_m.AppMarket = AppMarket;
+AppMarket = {}
 
 ---Explicit install choices of the phone in use; ids missing here follow the default rule.
+---@type table<string, boolean>
 local installs = {}
 
+---@param state any
 function AppMarket.setInstalls(state)
     installs = type(state) == "table" and state or {}
 end
 
+---@param id string
+---@return boolean
 function AppMarket.isInstalled(id)
     if PhoneApps.CORE[id] then return true end
     local app = CustomApps.get(id)
@@ -24,6 +23,7 @@ function AppMarket.isInstalled(id)
     return PhoneApps.isDefaultInstalled(id)
 end
 
+---@param result PhoneAppInstallResult?
 local function applyInstallResult(result)
     if type(result) == "table" and type(result.installedState) == "table" then
         AppMarket.setInstalls(result.installedState)
@@ -31,6 +31,9 @@ local function applyInstallResult(result)
 end
 
 ---Returns `ok`, `errKey`.
+---@param id string
+---@param installed boolean
+---@return boolean, string?
 function AppMarket.setInstalled(id, installed)
     local result
     if installed then
@@ -90,4 +93,3 @@ end)
 RegisterNuiCallback("appMarketRate", function(data, cb)
     cb(lib.callback.await("tgiann-phone:appMarketRate", false, data))
 end)
--- built from appMarket.tlua by cfx-lua-ls

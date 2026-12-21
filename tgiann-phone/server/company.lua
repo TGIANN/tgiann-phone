@@ -1,17 +1,13 @@
 ---Company messages: a player writes to a company (a fixed line of configCalls.lua, by job or label), every reachable
 ---phone of that line gets it as a notification with call back / waypoint buttons. Workers can turn the line's calls off.
-local FormatPhoneNumber = __tlua['tgiann-phone/shared/number'].FormatPhoneNumber;
-
-local Calls = __tlua['tgiann-phone/server/classes/call'].Calls;
-
-local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
-local AddPhoneNotification = __tlua['tgiann-phone/server/notification'].AddPhoneNotification;
 
 local nextMessageId = 0
 
 local PhoneCompany = {}
 
 ---`company`: job or label of a fixed line.
+---@param company any
+---@return PhoneFixedLine?
 function PhoneCompany.lineOf(company)
     if type(company) ~= "string" or company == "" then return nil end
     local name = company:lower()
@@ -25,6 +21,12 @@ function PhoneCompany.lineOf(company)
 end
 
 ---Returns `messageId` (nil when the company has no fixed line or nobody gets it).
+---@param source number
+---@param company string
+---@param message? string
+---@param coords? vector2|vector3|table
+---@param anonymous? boolean
+---@return number?
 function PhoneCompany.send(source, company, message, coords, anonymous)
     local line = PhoneCompany.lineOf(company)
     local session = Sessions.getReady(source)
@@ -67,17 +69,26 @@ function PhoneCompany.send(source, company, message, coords, anonymous)
     return id
 end
 
+---@param source number
+---@param enabled boolean
 function PhoneCompany.setCalls(source, enabled)
     Calls.lineCallsOff[source] = not enabled or nil
 end
 
-lib.callback.register("tgiann-phone:companyMessage", function(source, company, message, coords, anonymous)
-    return PhoneCompany.send(source, company, message, coords, anonymous)
-end)
+lib.callback.register("tgiann-phone:companyMessage",
+    ---@param company any
+    ---@param message any
+    ---@param coords any
+    ---@param anonymous any
+    function(source, company, message, coords, anonymous)
+        return PhoneCompany.send(source, company, message, coords, anonymous)
+    end)
 
-RegisterNetEvent("tgiann-phone:companyCalls", function(enabled)
-    PhoneCompany.setCalls(source, enabled == true)
-end)
+RegisterNetEvent("tgiann-phone:companyCalls",
+    ---@param enabled any
+    function(enabled)
+        PhoneCompany.setCalls(source, enabled == true)
+    end)
 
 AddEventHandler("playerDropped", function()
     Calls.lineCallsOff[source] = nil
@@ -85,5 +96,7 @@ end)
 
 Export("SendCompanyMessage", PhoneCompany.send)
 Export("SetCompanyCalls", PhoneCompany.setCalls)
-Export("GetCompanyCallsStatus", function(source) return not Calls.lineCallsOff[source] end)
--- built from company.tlua by cfx-lua-ls
+Export("GetCompanyCallsStatus",
+    ---@param source any
+    ---@return boolean
+    function(source) return not Calls.lineCallsOff[source] end)

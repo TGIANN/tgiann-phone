@@ -1,10 +1,3 @@
-local TrimText = __tlua['tgiann-phone/server/phoneLib'].TrimText;
-local Notifications = __tlua['tgiann-phone/server/classes/notifications'].Notifications;
-local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
-
-local Accounts = __tlua['tgiann-phone/server/classes/accounts'].Accounts;
-local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
-
 local MAX_TITLE = 80
 local MAX_DESCRIPTION = 1000
 local MAX_LOCATION = 80
@@ -37,11 +30,15 @@ local EVENT_ERRORS = {
 }
 local PERSONAL_COLUMNS = "id, title, description, start_at, end_at, all_day, location, coords, category, reminder"
 
+---@type table<number, boolean>
 local loadedSources = {}
 
+---@type table<number, boolean>
 local reminderSet = {}
 local maxReminder = 0
+---@type table<string, boolean>
 local categorySet = {}
+---@type table<string, string>
 local categoryColor = {}
 
 ---Lookups of the Calendar settings (admin panel, App settings), built again after every edit there.
@@ -60,6 +57,9 @@ buildSets()
 AdminPanel.OnReady(buildSets)
 AdminPanel.OnApplied("appSettings", buildSets)
 
+---@param label string|table<string, string>|nil
+---@param id string
+---@return string
 local function resolveTypeLabel(label, id)
     if type(label) == "string" and label ~= "" then return label end
     if type(label) == "table" then
@@ -68,42 +68,59 @@ local function resolveTypeLabel(label, id)
     return id
 end
 
+---@return boolean
 local function eventsEnabled()
     return config.calendar.useTgiannEvent and IsResourceStarted("tgiann-event")
 end
 
+---@param value any
+---@return boolean
 local function isBool(value)
     return value == true or value == 1
 end
 
+---@param value any
+---@return boolean
 local function isFiniteNumber(value)
     return type(value) == "number" and value == value and value > -math.huge and value < math.huge
 end
 
+---@param value any
+---@return CalendarCoords?
 local function sanitizeCoords(value)
     if type(value) ~= "table" then return nil end
-    local x, y, z = (value.x), (value.y), (value.z)
+    local x, y, z = (value.x --[[@as any]]), (value.y --[[@as any]]), (value.z --[[@as any]])
     if not isFiniteNumber(x) or not isFiniteNumber(y) or not isFiniteNumber(z) then return nil end
     if math.abs(x) > 100000 or math.abs(y) > 100000 or math.abs(z) > 100000 then return nil end
     return { x = x + 0.0, y = y + 0.0, z = z + 0.0 }
 end
 
+---@param value any
+---@return string
 local function trim(value)
     return TrimText(value) or ""
 end
 
+---@param text string
+---@return integer?
 local function charCount(text)
     return utf8.len(text)
 end
 
+---@param errorKey string?
+---@return string
 local function mapEventError(errorKey)
     return EVENT_ERRORS[errorKey] or "UI_CAL_ERR_FAILED"
 end
 
+---@param errorKey string
+---@return CalendarResult
 local function fail(errorKey)
     return { ok = false, error = errorKey }
 end
 
+---@param key any
+---@return "p"|"e"|nil, integer?
 local function parseKey(key)
     if type(key) ~= "string" then return nil end
     local kind, id = key:match("^([pe]):(%d+)$")
@@ -111,6 +128,8 @@ local function parseKey(key)
     return kind, tonumber(id)
 end
 
+---@param row table
+---@return CalendarEvent
 local function toPersonal(row)
     local coords = type(row.coords) == "string" and row.coords ~= "" and json.decode(row.coords) or nil
     return {
@@ -131,6 +150,9 @@ local function toPersonal(row)
     }
 end
 
+---@param record TgiannEventRecord
+---@param citizenId string
+---@return CalendarEvent
 local function toPublic(record, citizenId)
     return {
         key = "e:" .. record.id,
@@ -151,14 +173,21 @@ local function toPublic(record, citizenId)
     }
 end
 
+---@param source number
+---@return boolean
 local function isEventAdmin(source)
     return exports["tgiann-event"]:IsAdmin(source) == true
 end
 
+---@param source number
+---@param delta CalendarDelta
 local function pushDelta(source, delta)
     TriggerClientEvent("tgiann-phone:calendarDelta", source, delta)
 end
 
+---@param accountId number
+---@param exceptSource number
+---@param delta CalendarDelta
 local function pushToAccount(accountId, exceptSource, delta)
     Sessions.forEachOfAccount(accountId, function(session)
         if session.source ~= exceptSource and loadedSources[session.source] then
@@ -167,16 +196,24 @@ local function pushToAccount(accountId, exceptSource, delta)
     end)
 end
 
+---@param source number
+---@return PhoneSession?
 local function readySession(source)
     if not PhoneApps.isEnabled("calendar") then return nil end
     return Sessions.getReady(source)
 end
 
+---@param session PhoneSession
+---@param filter TgiannEventFilter
+---@return TgiannEventRecord[]
 local function fetchPublic(session, filter)
     filter.includePending = isEventAdmin(session.source)
     return exports["tgiann-event"]:GetEvents(filter) or {}
 end
 
+---@param account PhoneAccount
+---@param record TgiannEventRecord
+---@param messageKey string
 local function notifyEventOwner(account, record, messageKey)
     Notifications.add(account, {
         app = "calendar",
@@ -188,12 +225,18 @@ end
 
 ---`now`: epoch ms.
 ---`start`: epoch ms.
+---@param now number
+---@param start number
+---@param reminder number?
+---@return integer
 local function reminderState(now, start, reminder)
     if reminder == nil or start < now then return 1 end
     return 0
 end
 
 ---Returns `payload` (or an error key).
+---@param data CalendarSavePayload
+---@return table|string
 local function sanitizeSave(data)
     local title = trim(data.title)
     local titleLength = charCount(title)
@@ -247,6 +290,7 @@ lib.callback.register("tgiann-phone:calendarBoot", function(source)
         }
     end
 
+    ---@type CalendarBoot
     local boot = {
         eventsEnabled = false,
         isAdmin = false,
@@ -276,256 +320,280 @@ lib.callback.register("tgiann-phone:calendarBoot", function(source)
     return boot
 end)
 
-lib.callback.register("tgiann-phone:calendarMonth", function(source, data)
-    local session = readySession(source)
-    if not session or type(data) ~= "table" or not isFiniteNumber(data.from) or not isFiniteNumber(data.to) then
-        return { events = {} }
-    end
-    loadedSources[source] = true
-
-    local from = math.floor(data.from)
-    local to = math.floor(data.to)
-    if to < from then return { events = {} } end
-    if to - from > MAX_RANGE_MS then to = from + MAX_RANGE_MS end
-
-    local events = {}
-    local rows = MySQL.query.await(
-        "SELECT " .. PERSONAL_COLUMNS .. " FROM tgiann_phone_calendar_events WHERE account_id = ? AND start_at <= ? AND end_at >= ? ORDER BY start_at LIMIT ?",
-        { session.account.id, to, from, config.calendar.maxPersonalEvents }
-    )
-    for i = 1, #rows do
-        events[#events + 1] = toPersonal(rows[i])
-    end
-
-    if eventsEnabled() then
-        local records = fetchPublic(session, { from = math.floor(from / 1000), to = math.floor(to / 1000) })
-        for i = 1, #records do
-            events[#events + 1] = toPublic(records[i], session.citizenid)
+lib.callback.register("tgiann-phone:calendarMonth",
+    ---@param data any
+    function(source, data)
+        local session = readySession(source)
+        if not session or type(data) ~= "table" or not isFiniteNumber(data.from) or not isFiniteNumber(data.to) then
+            return { events = {} }
         end
-    end
-    return { events = events }
-end)
+        loadedSources[source] = true
 
-lib.callback.register("tgiann-phone:calendarSave", function(source, data)
-    local session = readySession(source)
-    if not session or type(data) ~= "table" then return fail("UI_CAL_ERR_FAILED") end
+        local from = math.floor(data.from)
+        local to = math.floor(data.to)
+        if to < from then return { events = {} } end
+        if to - from > MAX_RANGE_MS then to = from + MAX_RANGE_MS end
 
-    local clean = sanitizeSave(data)
-    if type(clean) == "string" then return fail(clean) end
-
-    local accountId = session.account.id
-    local now = os.time() * 1000
-    local coordsJson = clean.coords and json.encode(clean.coords) or nil
-    local id
-
-    if data.id ~= nil then
-        if not isFiniteNumber(data.id) then return fail("UI_CAL_ERR_NOT_FOUND") end
-        id = math.floor(data.id)
-        local old = MySQL.single.await(
-            "SELECT start_at, reminder, reminded FROM tgiann_phone_calendar_events WHERE account_id = ? AND id = ?",
-            { accountId, id }
+        ---@type CalendarEvent[]
+        local events = {}
+        local rows = MySQL.query.await(
+            "SELECT " .. PERSONAL_COLUMNS .. " FROM tgiann_phone_calendar_events WHERE account_id = ? AND start_at <= ? AND end_at >= ? ORDER BY start_at LIMIT ?",
+            { session.account.id, to, from, config.calendar.maxPersonalEvents }
         )
-        if not old then return fail("UI_CAL_ERR_NOT_FOUND") end
-
-        local reminded = reminderState(now, clean.start, clean.reminder)
-        if old.start_at == clean.start and old.reminder == clean.reminder then
-            reminded = isBool(old.reminded) and 1 or 0
+        for i = 1, #rows do
+            events[#events + 1] = toPersonal(rows[i])
         end
-        MySQL.update.await(
-            "UPDATE tgiann_phone_calendar_events SET title = ?, description = ?, start_at = ?, end_at = ?, all_day = ?, location = ?, coords = ?, category = ?, reminder = ?, reminded = ?, updated_at = ? WHERE account_id = ? AND id = ?",
-            { clean.title, clean.description, clean.start, clean.finish, clean.allDay and 1 or 0, clean.location, coordsJson, clean.category, clean.reminder, reminded, now, accountId, id }
-        )
-    else
-        local count = MySQL.scalar.await("SELECT COUNT(*) FROM tgiann_phone_calendar_events WHERE account_id = ?", { accountId })
-        if count >= config.calendar.maxPersonalEvents then return fail("UI_CAL_ERR_LIMIT") end
 
-        id = MySQL.insert.await(
-            "INSERT INTO tgiann_phone_calendar_events (account_id, title, description, start_at, end_at, all_day, location, coords, category, reminder, reminded, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            { accountId, clean.title, clean.description, clean.start, clean.finish, clean.allDay and 1 or 0, clean.location, coordsJson, clean.category, clean.reminder, reminderState(now, clean.start, clean.reminder), now, now }
-        )
-        if not id then return fail("UI_CAL_ERR_FAILED") end
-    end
+        if eventsEnabled() then
+            local records = fetchPublic(session, { from = math.floor(from / 1000), to = math.floor(to / 1000) })
+            for i = 1, #records do
+                events[#events + 1] = toPublic(records[i], session.citizenid)
+            end
+        end
+        return { events = events }
+    end)
 
-    local event = toPersonal({
-        id = id,
-        title = clean.title,
-        description = clean.description,
-        start_at = clean.start,
-        end_at = clean.finish,
-        all_day = clean.allDay,
-        location = clean.location,
-        coords = coordsJson,
-        category = clean.category,
-        reminder = clean.reminder,
-    })
-    pushToAccount(accountId, source, { type = "upsert", event = event })
-    return { ok = true, event = event }
-end)
+lib.callback.register("tgiann-phone:calendarSave",
+    ---@param data any
+    function(source, data)
+        local session = readySession(source)
+        if not session or type(data) ~= "table" then return fail("UI_CAL_ERR_FAILED") end
 
-lib.callback.register("tgiann-phone:calendarDelete", function(source, data)
-    local session = readySession(source)
-    if not session or type(data) ~= "table" then return fail("UI_CAL_ERR_FAILED") end
+        local clean = sanitizeSave(data)
+        if type(clean) == "string" then return fail(clean) end
 
-    local kind, id = parseKey(data.key)
-    if not kind or not id then return fail("UI_CAL_ERR_NOT_FOUND") end
+        local accountId = session.account.id
+        local now = os.time() * 1000
+        local coordsJson = clean.coords and json.encode(clean.coords) or nil
+        local id
 
-    if kind == "p" then
-        local affected = MySQL.update.await(
-            "DELETE FROM tgiann_phone_calendar_events WHERE account_id = ? AND id = ?",
-            { session.account.id, id }
-        )
-        if affected == 0 then return fail("UI_CAL_ERR_NOT_FOUND") end
-        pushToAccount(session.account.id, source, { type = "remove", key = data.key })
+        if data.id ~= nil then
+            if not isFiniteNumber(data.id) then return fail("UI_CAL_ERR_NOT_FOUND") end
+            id = math.floor(data.id)
+            local old = MySQL.single.await(
+                "SELECT start_at, reminder, reminded FROM tgiann_phone_calendar_events WHERE account_id = ? AND id = ?",
+                { accountId, id }
+            )
+            if not old then return fail("UI_CAL_ERR_NOT_FOUND") end
+
+            local reminded = reminderState(now, clean.start, clean.reminder)
+            if old.start_at == clean.start and old.reminder == clean.reminder then
+                reminded = isBool(old.reminded) and 1 or 0
+            end
+            MySQL.update.await(
+                "UPDATE tgiann_phone_calendar_events SET title = ?, description = ?, start_at = ?, end_at = ?, all_day = ?, location = ?, coords = ?, category = ?, reminder = ?, reminded = ?, updated_at = ? WHERE account_id = ? AND id = ?",
+                { clean.title, clean.description, clean.start, clean.finish, clean.allDay and 1 or 0, clean.location, coordsJson, clean.category, clean.reminder, reminded, now, accountId, id }
+            )
+        else
+            local count = MySQL.scalar.await("SELECT COUNT(*) FROM tgiann_phone_calendar_events WHERE account_id = ?", { accountId })
+            if count >= config.calendar.maxPersonalEvents then return fail("UI_CAL_ERR_LIMIT") end
+
+            id = MySQL.insert.await(
+                "INSERT INTO tgiann_phone_calendar_events (account_id, title, description, start_at, end_at, all_day, location, coords, category, reminder, reminded, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                { accountId, clean.title, clean.description, clean.start, clean.finish, clean.allDay and 1 or 0, clean.location, coordsJson, clean.category, clean.reminder, reminderState(now, clean.start, clean.reminder), now, now }
+            )
+            if not id then return fail("UI_CAL_ERR_FAILED") end
+        end
+
+        ---@type CalendarEvent
+        local event = toPersonal({
+            id = id,
+            title = clean.title,
+            description = clean.description,
+            start_at = clean.start,
+            end_at = clean.finish,
+            all_day = clean.allDay,
+            location = clean.location,
+            coords = coordsJson,
+            category = clean.category,
+            reminder = clean.reminder,
+        })
+        pushToAccount(accountId, source, { type = "upsert", event = event })
+        return { ok = true, event = event }
+    end)
+
+lib.callback.register("tgiann-phone:calendarDelete",
+    ---@param data any
+    function(source, data)
+        local session = readySession(source)
+        if not session or type(data) ~= "table" then return fail("UI_CAL_ERR_FAILED") end
+
+        local kind, id = parseKey(data.key)
+        if not kind or not id then return fail("UI_CAL_ERR_NOT_FOUND") end
+
+        if kind == "p" then
+            local affected = MySQL.update.await(
+                "DELETE FROM tgiann_phone_calendar_events WHERE account_id = ? AND id = ?",
+                { session.account.id, id }
+            )
+            if affected == 0 then return fail("UI_CAL_ERR_NOT_FOUND") end
+            pushToAccount(session.account.id, source, { type = "remove", key = data.key })
+            return { ok = true }
+        end
+
+        if not eventsEnabled() then return fail("UI_CAL_ERR_EVENTS_OFF") end
+        local ok, errorKey = exports["tgiann-event"]:DeleteEvent(source, id)
+        if not ok then return fail(mapEventError(errorKey)) end
         return { ok = true }
-    end
+    end)
 
-    if not eventsEnabled() then return fail("UI_CAL_ERR_EVENTS_OFF") end
-    local ok, errorKey = exports["tgiann-event"]:DeleteEvent(source, id)
-    if not ok then return fail(mapEventError(errorKey)) end
-    return { ok = true }
-end)
+lib.callback.register("tgiann-phone:calendarPublish",
+    ---@param data any
+    function(source, data)
+        local session = readySession(source)
+        if not session or type(data) ~= "table" then return fail("UI_CAL_ERR_FAILED") end
+        if not eventsEnabled() then return fail("UI_CAL_ERR_EVENTS_OFF") end
 
-lib.callback.register("tgiann-phone:calendarPublish", function(source, data)
-    local session = readySession(source)
-    if not session or type(data) ~= "table" then return fail("UI_CAL_ERR_FAILED") end
-    if not eventsEnabled() then return fail("UI_CAL_ERR_EVENTS_OFF") end
+        if type(data.title) ~= "string" then return fail("UI_CAL_ERR_TITLE") end
+        if type(data.description) ~= "string" then return fail("UI_CAL_ERR_DESCRIPTION") end
+        if type(data.image) ~= "string" then return fail("UI_CAL_ERR_IMAGE") end
+        if not isFiniteNumber(data.start) then return fail("UI_CAL_ERR_DATE") end
+        if type(data.category) ~= "string" then return fail("UI_CAL_ERR_CATEGORY") end
+        local coords = sanitizeCoords(data.coords)
+        if not coords then return fail("UI_CAL_ERR_COORDS") end
 
-    if type(data.title) ~= "string" then return fail("UI_CAL_ERR_TITLE") end
-    if type(data.description) ~= "string" then return fail("UI_CAL_ERR_DESCRIPTION") end
-    if type(data.image) ~= "string" then return fail("UI_CAL_ERR_IMAGE") end
-    if not isFiniteNumber(data.start) then return fail("UI_CAL_ERR_DATE") end
-    if type(data.category) ~= "string" then return fail("UI_CAL_ERR_CATEGORY") end
-    local coords = sanitizeCoords(data.coords)
-    if not coords then return fail("UI_CAL_ERR_COORDS") end
+        local eventApi = exports["tgiann-event"]
+        local id, errorKey = eventApi:CreateEvent(source, {
+            eventName = trim(data.title),
+            imgUrl = trim(data.image),
+            date = math.floor(data.start),
+            selectedEventType = data.category,
+            description = data.description,
+            coords = coords,
+        })
+        if not id then return fail(mapEventError(errorKey)) end
 
-    local eventApi = exports["tgiann-event"]
-    local id, errorKey = eventApi:CreateEvent(source, {
-        eventName = trim(data.title),
-        imgUrl = trim(data.image),
-        date = math.floor(data.start),
-        selectedEventType = data.category,
-        description = data.description,
-        coords = coords,
-    })
-    if not id then return fail(mapEventError(errorKey)) end
-
-    local record = eventApi:GetEvent(id)
-    if not record then return { ok = true } end
-    if record.approved ~= true then
-        notifyEventOwner(session.account, record, "CALENDAR_EVENT_SUBMITTED")
-        if not isEventAdmin(source) then return { ok = true } end
-    end
-    return { ok = true, event = toPublic(record, session.citizenid) }
-end)
-
-lib.callback.register("tgiann-phone:calendarApprove", function(source, data)
-    local session = readySession(source)
-    if not session or type(data) ~= "table" or not isFiniteNumber(data.id) then return fail("UI_CAL_ERR_FAILED") end
-    if not eventsEnabled() then return fail("UI_CAL_ERR_EVENTS_OFF") end
-
-    local id = math.floor(data.id)
-    local eventApi = exports["tgiann-event"]
-    local ok, errorKey = eventApi:ApproveEvent(source, id)
-    if not ok then return fail(mapEventError(errorKey)) end
-
-    local record = eventApi:GetEvent(id)
-    if not record then return { ok = true } end
-    return { ok = true, event = toPublic(record, session.citizenid) }
-end)
-
-lib.callback.register("tgiann-phone:calendarBrowse", function(source, data)
-    local session = readySession(source)
-    if not session or type(data) ~= "table" or not eventsEnabled() then return { events = {} } end
-
-    local nowSec = os.time()
-    local mode = data.filter
-    if mode == "pending" and not isEventAdmin(source) then return { events = {} } end
-    local filter = {}
-    if mode == "today" then
-        local date = os.date("*t", nowSec)
-        local dayStart = os.time({ year = date.year, month = date.month, day = date.day, hour = 0, min = 0, sec = 0 })
-        filter.from = dayStart
-        filter.to = dayStart + 86399
-    elseif mode == "upcoming" then
-        filter.from = nowSec
-    elseif mode == "expired" then
-        filter.to = nowSec
-    elseif mode ~= "mine" and mode ~= "pending" then
-        return { events = {} }
-    end
-
-    local typeSet
-    if type(data.types) == "table" and #data.types > 0 then
-        typeSet = {}
-        for i = 1, math.min(#data.types, 64) do
-            if type(data.types[i]) == "string" then typeSet[data.types[i]] = true end
+        local record = eventApi:GetEvent(id)
+        if not record then return { ok = true } end
+        if record.approved ~= true then
+            notifyEventOwner(session.account, record, "CALENDAR_EVENT_SUBMITTED")
+            if not isEventAdmin(source) then return { ok = true } end
         end
-    end
+        return { ok = true, event = toPublic(record, session.citizenid) }
+    end)
 
-    local query = type(data.query) == "string" and trim(data.query):sub(1, MAX_QUERY):lower() or ""
+lib.callback.register("tgiann-phone:calendarApprove",
+    ---@param data any
+    function(source, data)
+        local session = readySession(source)
+        if not session or type(data) ~= "table" or not isFiniteNumber(data.id) then return fail("UI_CAL_ERR_FAILED") end
+        if not eventsEnabled() then return fail("UI_CAL_ERR_EVENTS_OFF") end
 
-    local records = fetchPublic(session, filter)
-    local first, last, step = 1, #records, 1
-    if mode == "expired" then first, last, step = #records, 1, -1 end
+        local id = math.floor(data.id)
+        local eventApi = exports["tgiann-event"]
+        local ok, errorKey = eventApi:ApproveEvent(source, id)
+        if not ok then return fail(mapEventError(errorKey)) end
 
-    local events = {}
-    for i = first, last, step do
-        local record = records[i]
-        local visible = (mode ~= "mine" or record.creatorCitizenId == tostring(session.citizenid))
-            and (mode ~= "pending" or record.approved ~= true)
-            and (not typeSet or typeSet[record.type])
-            and (query == "" or (record.title or ""):lower():find(query, 1, true) ~= nil)
-        if visible then
-            events[#events + 1] = toPublic(record, session.citizenid)
-            if #events >= MAX_BROWSE then break end
+        local record = eventApi:GetEvent(id)
+        if not record then return { ok = true } end
+        return { ok = true, event = toPublic(record, session.citizenid) }
+    end)
+
+lib.callback.register("tgiann-phone:calendarBrowse",
+    ---@param data any
+    function(source, data)
+        local session = readySession(source)
+        if not session or type(data) ~= "table" or not eventsEnabled() then return { events = {} } end
+
+        local nowSec = os.time()
+        ---@type any
+        local mode = data.filter
+        if mode == "pending" and not isEventAdmin(source) then return { events = {} } end
+        ---@type TgiannEventFilter
+        local filter = {}
+        if mode == "today" then
+            local date = os.date("*t", nowSec)
+            local dayStart = os.time({ year = date.year, month = date.month, day = date.day, hour = 0, min = 0, sec = 0 })
+            filter.from = dayStart
+            filter.to = dayStart + 86399
+        elseif mode == "upcoming" then
+            filter.from = nowSec
+        elseif mode == "expired" then
+            filter.to = nowSec
+        elseif mode ~= "mine" and mode ~= "pending" then
+            return { events = {} }
         end
-    end
-    return { events = events }
-end)
 
-lib.callback.register("tgiann-phone:calendarStats", function(source, data)
-    local session = readySession(source)
-    if not session or type(data) ~= "table" or not eventsEnabled() then return { ok = false } end
-    if not STAT_PERIODS[data.period] then return { ok = false } end
-    local stats = exports["tgiann-event"]:GetStats(data.period)
-    if type(stats) ~= "table" then return { ok = false } end
-    if not isEventAdmin(source) then stats.pending = nil end
-    return stats
-end)
+        local typeSet
+        if type(data.types) == "table" and #data.types > 0 then
+            typeSet = {}
+            for i = 1, math.min(#data.types, 64) do
+                if type(data.types[i]) == "string" then typeSet[data.types[i]] = true end
+            end
+        end
 
-AddEventHandler("tgiann-event:server:eventChanged", function(action, record)
-    if not PhoneApps.isEnabled("calendar") or not config.calendar.useTgiannEvent then return end
-    if type(record) ~= "table" or not isFiniteNumber(record.id) then return end
+        local query = type(data.query) == "string" and trim(data.query):sub(1, MAX_QUERY):lower() or ""
 
-    if action == "deleted" then
-        local delta = { type = "remove", key = "e:" .. record.id }
+        local records = fetchPublic(session, filter)
+        local first, last, step = 1, #records, 1
+        if mode == "expired" then first, last, step = #records, 1, -1 end
+
+        ---@type CalendarEvent[]
+        local events = {}
+        for i = first, last, step do
+            local record = records[i]
+            local visible = (mode ~= "mine" or record.creatorCitizenId == tostring(session.citizenid))
+                and (mode ~= "pending" or record.approved ~= true)
+                and (not typeSet or typeSet[record.type])
+                and (query == "" or (record.title or ""):lower():find(query, 1, true) ~= nil)
+            if visible then
+                events[#events + 1] = toPublic(record, session.citizenid)
+                if #events >= MAX_BROWSE then break end
+            end
+        end
+        return { events = events }
+    end)
+
+lib.callback.register("tgiann-phone:calendarStats",
+    ---@param data any
+    function(source, data)
+        local session = readySession(source)
+        if not session or type(data) ~= "table" or not eventsEnabled() then return { ok = false } end
+        if not STAT_PERIODS[data.period] then return { ok = false } end
+        local stats = exports["tgiann-event"]:GetStats(data.period)
+        if type(stats) ~= "table" then return { ok = false } end
+        if not isEventAdmin(source) then stats.pending = nil end
+        return stats
+    end)
+
+AddEventHandler("tgiann-event:server:eventChanged",
+    ---@param action "created"|"approved"|"deleted"
+    ---@param record TgiannEventRecord
+    function(action, record)
+        if not PhoneApps.isEnabled("calendar") or not config.calendar.useTgiannEvent then return end
+        if type(record) ~= "table" or not isFiniteNumber(record.id) then return end
+
+        if action == "deleted" then
+            local delta = { type = "remove", key = "e:" .. record.id }
+            for source, session in pairs(Sessions.bySource) do
+                if loadedSources[source] and session.status == "ready" and session.account then
+                    pushDelta(source, delta)
+                end
+            end
+            return
+        end
+
+        if action ~= "created" and action ~= "approved" then return end
+        local ownerNotified = action ~= "approved"
         for source, session in pairs(Sessions.bySource) do
-            if loadedSources[source] and session.status == "ready" and session.account then
-                pushDelta(source, delta)
+            if session.status == "ready" and session.account then
+                if loadedSources[source] and (record.approved == true or isEventAdmin(source)) then
+                    pushDelta(source, { type = "upsert", event = toPublic(record, session.citizenid) })
+                end
+                if not ownerNotified and tostring(session.citizenid) == record.creatorCitizenId then
+                    ownerNotified = true
+                    notifyEventOwner(session.account, record, "CALENDAR_EVENT_APPROVED")
+                end
             end
         end
-        return
-    end
-
-    if action ~= "created" and action ~= "approved" then return end
-    local ownerNotified = action ~= "approved"
-    for source, session in pairs(Sessions.bySource) do
-        if session.status == "ready" and session.account then
-            if loadedSources[source] and (record.approved == true or isEventAdmin(source)) then
-                pushDelta(source, { type = "upsert", event = toPublic(record, session.citizenid) })
-            end
-            if not ownerNotified and tostring(session.citizenid) == record.creatorCitizenId then
-                ownerNotified = true
-                notifyEventOwner(session.account, record, "CALENDAR_EVENT_APPROVED")
-            end
-        end
-    end
-end)
+    end)
 
 AddEventHandler("playerDropped", function()
     loadedSources[source] = nil
 end)
 
+---@param remainingMs number
+---@return string
 local function reminderMessage(remainingMs)
     local minutes = math.ceil(remainingMs / 60000)
     if minutes <= 0 then return t("CALENDAR_REMINDER_NOW") end
@@ -561,6 +629,7 @@ local function processReminders()
             if account then
                 local location = row.location ~= "" and row.location or nil
                 local message = reminderMessage(row.start_at - now)
+                ---@type CalendarReminderClickData
                 local clickData = {
                     type = "calendar",
                     key = "p:" .. row.id,
@@ -596,4 +665,3 @@ CreateThread(function()
         if PhoneApps.isEnabled("calendar") then processReminders() end
     end
 end)
--- built from calendar.tlua by cfx-lua-ls

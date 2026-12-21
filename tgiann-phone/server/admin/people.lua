@@ -1,33 +1,41 @@
 ---People tab of the phone admin panel: database rows asked for one page at a time (AdminPanel.OnQuery / OnFetch),
 ---the buttons run through tgiann-phone:admin:people. Only the asking admin sees answers.
-local GetCharacterNames, SearchCharacters, TrimText = __tlua['tgiann-phone/server/phoneLib'].GetCharacterNames, __tlua['tgiann-phone/server/phoneLib'].SearchCharacters, __tlua['tgiann-phone/server/phoneLib'].TrimText;
-
-local Accounts = __tlua['tgiann-phone/server/classes/accounts'].Accounts;
-local NumberUtility = __tlua['tgiann-phone/server/utilty/number'].NumberUtility;
 
 local LIMIT = 25
 
 ---A panel text ("Owned by {0}") in the server language, for row lines the panel shows as they are.
+---@param key string
+---@param ... any
+---@return string
 local function uiText(key, ...)
     local text = GetLang()[key] or key
     local args = { ... }
-    return (text:gsub("{(%d+)}", function(i) return tostring(args[(tonumber(i) or 0) + 1] or "") end))
+    return (text:gsub("{(%d+)}",
+        ---@param i string
+        ---@return string
+        function(i) return tostring(args[(tonumber(i) or 0) + 1] or "") end))
 end
 
 ---One pass over the players per request instead of one per looked-up character
 ---Returns `citizenid` (-> source of every online character).
+---@return table<string, number>
 local function onlineSources()
+    ---@type table<string, number>
     local map = {}
     for _, src in ipairs(GetPlayers()) do
-        local id = tonumber(src)
+        local id = tonumber(src) --@as number
         local xPlayer = tgiLib.getPlayer(id)
         if xPlayer then map[tostring(xPlayer:getCid())] = id end
     end
     return map
 end
 
+---@alias AdminPersonEntry { citizenid: string, name?: string, numbers: string[] }
 
-
+---@param list table<string, AdminPersonEntry>
+---@param citizenid string?
+---@param name string?
+---@return AdminPersonEntry?
 local function person(list, citizenid, name)
     if not citizenid or citizenid == "" then return nil end
     local entry = list[citizenid]
@@ -41,7 +49,10 @@ local function person(list, citizenid, name)
 end
 
 ---Returns `rows` ({ key, record } for the panel list).
+---@param query string
+---@return table[]
 local function search(query)
+    ---@type table<string, AdminPersonEntry>
     local found = {}
     local like = "%" .. query .. "%"
     local digits = query:gsub("%D", "")
@@ -78,6 +89,7 @@ local function search(query)
         end
     end
 
+    ---@type string[]
     local missing = {}
     for citizenid, entry in pairs(found) do
         if not entry.name then missing[#missing + 1] = citizenid end
@@ -91,17 +103,24 @@ local function search(query)
             record = { citizenid = citizenid, name = entry.name or names[citizenid] or citizenid, online = online[citizenid] ~= nil, numbersText = table.concat(entry.numbers, ", ") },
         }
     end
-    table.sort(list, function(a, b)
-        if a.record.online ~= b.record.online then return a.record.online end
-        return tostring(a.record.name) < tostring(b.record.name)
-    end)
+    table.sort(list,
+        ---@param a { record: { online: boolean, name: any } }
+        ---@param b { record: { online: boolean, name: any } }
+        ---@return boolean
+        function(a, b)
+            if a.record.online ~= b.record.online then return a.record.online end
+            return tostring(a.record.name) < tostring(b.record.name)
+        end)
     while #list > LIMIT do table.remove(list) end
     return list
 end
 
 ---App accounts of several phone accounts in one query, as the lines the panel shows ("kiwitter @sam, Banned")
 ---Returns `account` (id -> its app accounts).
+---@param accountIds number[]
+---@return table<number, string[]>
 local function appsOf(accountIds)
+    ---@type table<number, string[]>
     local byAccount = {}
     for _, row in ipairs(MySQL.query.await(
         "SELECT l.account_id, p.app, p.handle, l.active, (SELECT 1 FROM tgiann_phone_social_bans b WHERE b.app = p.app AND b.profile_id = p.id LIMIT 1) AS banned FROM tgiann_phone_social_logins l JOIN tgiann_phone_social_profiles p ON p.id = l.profile_id WHERE l.account_id IN (?) ORDER BY p.app",
@@ -121,6 +140,8 @@ local function appsOf(accountIds)
 end
 
 ---Returns `record`.
+---@param citizenid string
+---@return table|nil
 local function detail(citizenid)
     local names = GetCharacterNames({ citizenid }) or {}
     local numbers, numberList = {}, {}
@@ -148,6 +169,7 @@ local function detail(citizenid)
     if #numbers == 0 and #rows == 0 and not names[citizenid] then return nil end
     local ids = {}
     for i = 1, #rows do ids[i] = rows[i].id end
+    ---@type table<number, string[]>, table<number, string[]>
     local mailsOf, apps = {}, {}
     if #ids > 0 then
         for _, mail in ipairs(MySQL.query.await("SELECT account_id, address FROM tgiann_phone_mail_logins WHERE account_id IN (?)", { ids }) or {}) do
@@ -180,39 +202,52 @@ local function detail(citizenid)
     }
 end
 
-AdminPanel.OnQuery("people", function(_, query)
-    local text = TrimText(query.search) or ""
-    if #text < 2 then return { rows = {} } end
-    return { rows = search(text) }
-end)
+AdminPanel.OnQuery("people",
+    ---@param _ number
+    ---@param query AdminPanelQuery
+    function(_, query)
+        local text = TrimText(query.search) or ""
+        if #text < 2 then return { rows = {} } end
+        return { rows = search(text) }
+    end)
 
-AdminPanel.OnFetch("people", function(_, key)
-    return detail(key)
-end)
+AdminPanel.OnFetch("people",
+    ---@param _ number
+    ---@param key string
+    function(_, key)
+        return detail(key)
+    end)
 
 -- every change is a button: nothing is typed into a person
 AdminPanel.Rule("people", function()
     return false, "ADMIN_ERR_INVALID", "people are changed with the buttons only"
 end)
 
+---@param data table
+---@return number?
 local function accountIdOf(data)
     local id = math.floor(tonumber(data.accountId) or 0)
     return id > 0 and id or nil
 end
 
+---@param data table
+---@return string?
 local function numberOf(data)
     local number = type(data.number) == "string" and data.number:gsub("%D", "") or ""
     return NumberUtility.isNumber(number) and number or nil
 end
 
 ---After a button changed a person: open panels get the fresh record.
+---@param citizenid any
 local function refresh(citizenid)
     if type(citizenid) ~= "string" or not AdminPanel.Get("people", citizenid) then return end
     local record = detail(citizenid)
     if record then AdminPanel.Commit({ file = "people", action = "create", key = citizenid, value = record }) end
 end
 
+---@type table<string, fun(data: table):PhoneAdminPeopleResult>
 local ACTIONS = {
+    ---@param data table
     revealPassword = function(data)
         local id = accountIdOf(data)
         local password = id and MySQL.scalar.await("SELECT password FROM tgiann_phone_accounts WHERE id = ?", { id })
@@ -220,6 +255,7 @@ local ACTIONS = {
         -- only the asking admin sees it: the answer of the button, shown in that admin's panel only
         return { ok = true, password = password }
     end,
+    ---@param data table
     setPassword = function(data)
         local id = accountIdOf(data)
         local password = type(data.password) == "string" and data.password or ""
@@ -230,6 +266,7 @@ local ACTIONS = {
         return { ok = true, msgKey = "UI_ADMIN_PEOPLE_PASSWORD_SAVED" }
     end,
     -- Every phone signed in to the account shows "signed in on another phone" and asks for the password again
+    ---@param data table
     signOut = function(data)
         local id = accountIdOf(data)
         local account = id and Accounts.getById(id)
@@ -237,6 +274,7 @@ local ACTIONS = {
         account:bumpDevice()
         return { ok = true, msgKey = "UI_ADMIN_PEOPLE_SIGNED_OUT" }
     end,
+    ---@param data table
     changeNumber = function(data)
         local id = accountIdOf(data)
         local account = id and Accounts.getById(id)
@@ -250,6 +288,7 @@ local ACTIONS = {
         refresh(data.citizenid)
         return { ok = true, msgKey = "UI_ADMIN_PEOPLE_NUMBER_CHANGED" }
     end,
+    ---@param data table
     cancelSim = function(data)
         local number = numberOf(data)
         if not number then return { ok = false, errKey = "ADMIN_ERR_INVALID" } end
@@ -257,6 +296,7 @@ local ACTIONS = {
         refresh(data.citizenid)
         return { ok = true, msgKey = "UI_ADMIN_PEOPLE_SIM_CANCELLED" }
     end,
+    ---@param data table
     giveSim = function(data)
         local number = numberOf(data)
         local citizenid = type(data.citizenid) == "string" and data.citizenid or nil
@@ -272,14 +312,17 @@ local ACTIONS = {
     end,
 }
 
-lib.callback.register("tgiann-phone:admin:people", function(source, name, data)
-    if not AdminPanel.IsAdmin(source) then return { ok = false, errKey = "ADMIN_ERR_NO_PERM" } end
-    local action = ACTIONS[name]
-    if not action or type(data) ~= "table" then return { ok = false, errKey = "ADMIN_ERR_INVALID" } end
-    local result = action(data)
-    if result.ok and name ~= "revealPassword" then
-        print(("^3[tgiann-phone] admin %s (%s) people:%s %s^7"):format(GetPlayerName(source) or source, source, name, json.encode({ accountId = data.accountId, number = data.number, newNumber = data.newNumber, citizenid = data.citizenid })))
-    end
-    return result
-end)
--- built from people.tlua by cfx-lua-ls
+lib.callback.register("tgiann-phone:admin:people",
+    ---@param name any
+    ---@param data any
+    ---@return PhoneAdminPeopleResult
+    function(source, name, data)
+        if not AdminPanel.IsAdmin(source) then return { ok = false, errKey = "ADMIN_ERR_NO_PERM" } end
+        local action = ACTIONS[name]
+        if not action or type(data) ~= "table" then return { ok = false, errKey = "ADMIN_ERR_INVALID" } end
+        local result = action(data)
+        if result.ok and name ~= "revealPassword" then
+            print(("^3[tgiann-phone] admin %s (%s) people:%s %s^7"):format(GetPlayerName(source) or source, source, name, json.encode({ accountId = data.accountId, number = data.number, newNumber = data.newNumber, citizenid = data.citizenid })))
+        end
+        return result
+    end)

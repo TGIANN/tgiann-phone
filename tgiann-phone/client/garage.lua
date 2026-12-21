@@ -1,5 +1,5 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/garage'] = __tlua_m; ---Garage: NUI bridge to the garage callbacks, valet spawn point and model labels.
-local Garage = {} __tlua_m.Garage = Garage;
+---Garage: NUI bridge to the garage callbacks, valet spawn point and model labels.
+Garage = {}
 
 local CALLBACKS = {
     "garageList", "garageLocate", "garageValetQuote", "garageValet", "garageRemote",
@@ -26,10 +26,15 @@ for _, name in ipairs(CALLBACKS) do
     end)
 end
 
+---@return PhoneGarageConfig
 function Garage.config()
     return config.garage or {}
 end
 
+---@param x number
+---@param y number
+---@param z number
+---@return boolean
 local function isHidden(x, y, z)
     if not IsSphereVisible(x, y, z + 1.0, 2.5) then return true end
     local cam = GetFinalRenderedCamCoord()
@@ -38,6 +43,9 @@ local function isHidden(x, y, z)
     return hit == 1
 end
 
+---@param pos vector3
+---@param heading number
+---@return { x: number, y: number, z: number, h: number }
 local function toPoint(pos, heading)
     return { x = pos.x, y = pos.y, z = pos.z, h = heading }
 end
@@ -46,6 +54,9 @@ end
 ---curb by half a car width, facing the traffic direction. nil when the road has no usable side.
 ---`pos`: road node.
 ---`heading`: traffic direction of the node.
+---@param pos vector3
+---@param heading number
+---@return vector3?
 local function curbside(pos, heading)
     local found, side = GetRoadBoundaryUsingHeading(pos.x, pos.y, pos.z, heading)
     if not found or not side or #(side - pos) < 0.5 then
@@ -60,9 +71,13 @@ local function curbside(pos, heading)
     return vector3(spot.x, spot.y, hasGround and groundZ or spot.z)
 end
 
+---@param minDist number
+---@param maxDist number
+---@return { x: number, y: number, z: number, h: number }?
 function Garage.findSpawnPoint(minDist, maxDist)
     local origin = GetEntityCoords(cache.ped)
     local offset = math.random() * math.pi * 2
+    ---@type { x: number, y: number, z: number, h: number }?, { x: number, y: number, z: number, h: number }?
     local fallback, roadFallback
     for i = 0, SPAWN_SAMPLES - 1 do
         local angle = offset + i * (math.pi * 2 / SPAWN_SAMPLES)
@@ -90,17 +105,22 @@ function Garage.findSpawnPoint(minDist, maxDist)
 end
 
 ---GTA vehicle class of a model (the server has no model data on every framework).
-lib.callback.register("tgiann-phone:garageModelClass", function(hash)
-    hash = tonumber(hash)
-    if not hash or not IsModelInCdimage(hash) or not IsModelAVehicle(hash) then return false end
-    return GetVehicleClassFromName(hash)
-end)
+lib.callback.register("tgiann-phone:garageModelClass",
+    ---@param hash any
+    ---@return integer|false
+    function(hash)
+        hash = tonumber(hash)
+        if not hash or not IsModelInCdimage(hash) or not IsModelAVehicle(hash) then return false end
+        return GetVehicleClassFromName(hash)
+    end)
 
 lib.callback.register("tgiann-phone:garageSpawnPoint", function()
     local valet = Garage.config().valet or {}
     return Garage.findSpawnPoint(valet.spawnDistanceMin or 30.0, valet.spawnDistanceMax or 80.0) or false
 end)
 
+---@param text string?
+---@return string?
 local function labelOrKey(text)
     if not text or text == "" or text == "CARNOTFOUND" then return nil end
     local label = GetFilenameForAudioConversation(text)
@@ -108,6 +128,8 @@ local function labelOrKey(text)
     return label
 end
 
+---@param hash number
+---@return { label: string?, brand: string?, class: string?, classId: number }?
 function Garage.modelLabels(hash)
     if not IsModelInCdimage(hash) then return nil end
     local classId = GetVehicleClassFromName(hash)
@@ -122,8 +144,10 @@ end
 
 RegisterNuiCallback("garageLabels", function(data, cb)
     local hashes = type(data) == "table" and data.hashes
+    ---@type table<string, { label: string?, brand: string?, class: string?, classId: number }?>
     local result = {}
     if type(hashes) == "table" then
+        ---@type any[]
         local list = hashes
         for i = 1, math.min(#list, LABEL_LIMIT) do
             local raw = list[i]
@@ -135,4 +159,3 @@ RegisterNuiCallback("garageLabels", function(data, cb)
     end
     cb(result)
 end)
--- built from garage.tlua by cfx-lua-ls

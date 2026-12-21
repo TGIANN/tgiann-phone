@@ -4,8 +4,11 @@ local SWITCH_ONS = 6
 local WINDOW_MS = 2000
 
 ---}> source -> switch-ons in the current window.
+---@type table<number, { count: number, ends: number }>
 local windows = {}
 
+---@param src number
+---@return boolean
 local function allowOn(src)
     local now = GetGameTimer()
     local w = windows[src]
@@ -18,16 +21,18 @@ local function allowOn(src)
     return true
 end
 
-RegisterNetEvent("tgiann-phone:server:setFlashlight", function(on)
-    local src = source
-    local state = Player(src).state
-    if on ~= true then
-        -- switching off is always taken, so a limited switch-on never leaves the light on
-        if state.flashlight then state:set("flashlight", false, true) end
-        return
-    end
-    if not state.flashlight and allowOn(src) then state:set("flashlight", true, true) end
-end)
+RegisterNetEvent("tgiann-phone:server:setFlashlight",
+    ---@param on any
+    function(on)
+        local src = source
+        local state = Player(src).state
+        if on ~= true then
+            -- switching off is always taken, so a limited switch-on never leaves the light on
+            if state.flashlight then state:set("flashlight", false, true) end
+            return
+        end
+        if not state.flashlight and allowOn(src) then state:set("flashlight", true, true) end
+    end)
 
 AddEventHandler("playerDropped", function()
     windows[source] = nil
@@ -41,4 +46,3 @@ AddEventHandler("onResourceStop", function(resource)
         if state.flashlight then state:set("flashlight", false, true) end
     end
 end)
--- built from flashlight.tlua by cfx-lua-ls

@@ -1,17 +1,16 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/garage/valet'] = __tlua_m; ---Garage valet: rules, price quote, cooldown and refunds. The delivery itself lives in valetSpawn.lua.
-local GarageServer = __tlua['tgiann-phone/server/garage/callbacks'].GarageServer;
-local GarageData = __tlua['tgiann-phone/server/garage/data'].GarageData;
-local GarageLocations = __tlua['tgiann-phone/server/garage/locations'].GarageLocations;
-local GarageUtil = __tlua['tgiann-phone/server/garage/util'].GarageUtil;
+---Garage valet: rules, price quote, cooldown and refunds. The delivery itself lives in valetSpawn.lua.
 
-local GarageValet = {} __tlua_m.GarageValet = GarageValet;
+GarageValet = {}
 
 local BANK = "tgiann-bank"
 
 ---citizenid -> os.time() the cooldown ends.
+---@type table<string, number>
 local cooldowns = {}
 
 ---Returns `seconds`.
+---@param citizenid string
+---@return number
 function GarageValet.cooldownLeft(citizenid)
     local ends = cooldowns[citizenid]
     if not ends then return 0 end
@@ -23,19 +22,26 @@ function GarageValet.cooldownLeft(citizenid)
     return left
 end
 
+---@param citizenid string
 function GarageValet.startCooldown(citizenid)
     local seconds = tonumber(config.garage.valet.cooldownSeconds) or 0
     if seconds > 0 then cooldowns[citizenid] = os.time() + seconds end
 end
 
+---@param entry GarageEntry
+---@return { x: number, y: number }?
 local function originOf(entry)
     local vehicle = entry.vehicle
     if vehicle.state == "impounded" then return vehicle.impound and vehicle.impound.garage or nil end
     return entry.parked or vehicle.garage or entry.lastCoords
 end
 
+---@param session PhoneSession
+---@param entry GarageEntry
+---@return boolean
 local function jobAllowed(session, entry)
     local job = tgiLib.getJob(session.xPlayer)
+    ---@type string?
     local jobName = job and job.name
     if entry.vehicle.job and entry.vehicle.job ~= jobName then return false end
     local garage = entry.vehicle.garage
@@ -55,6 +61,9 @@ local NON_LAND_CLASSES = { [14] = true, [15] = true, [16] = true, [21] = true }
 
 ---`plate`: normalised plate.
 ---Returns `entry`, `price`, `distance` (meters), `error`.
+---@param session PhoneSession
+---@param plate string
+---@return GarageEntry?, number, number, string?
 function GarageValet.validate(session, plate)
     local valet = config.garage.valet
     if valet.enabled ~= true or not GarageData.backend().canTakeOut() then return nil, 0, 0, "valet_disabled" end
@@ -90,6 +99,8 @@ function GarageValet.validate(session, plate)
 end
 
 ---Gives a valet charge back (tgiann-bank main account when it runs, else the framework bank).
+---@param citizenid string
+---@param amount number
 function GarageValet.refund(citizenid, amount)
     if amount <= 0 then return end
     if IsResourceStarted(BANK) then
@@ -100,11 +111,12 @@ function GarageValet.refund(citizenid, amount)
     if xPlayer then tgiLib.addMoney(xPlayer, "bank", amount) end
 end
 
-lib.callback.register("tgiann-phone:garageValetQuote", function(source, data)
-    local session, plate = GarageServer.request(source, data)
-    if not session or not plate then return { ok = false, error = "failed", price = 0, distance = 0 } end
-    local entry, price, distance, err = GarageValet.validate(session, plate)
-    if not entry then return { ok = false, error = err, price = price, distance = distance } end
-    return { ok = true, price = price, distance = distance }
-end)
--- built from valet.tlua by cfx-lua-ls
+lib.callback.register("tgiann-phone:garageValetQuote",
+    ---@param data any
+    function(source, data)
+        local session, plate = GarageServer.request(source, data)
+        if not session or not plate then return { ok = false, error = "failed", price = 0, distance = 0 } end
+        local entry, price, distance, err = GarageValet.validate(session, plate)
+        if not entry then return { ok = false, error = err, price = price, distance = distance } end
+        return { ok = true, price = price, distance = distance }
+    end)

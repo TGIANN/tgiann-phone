@@ -1,16 +1,19 @@
 -- Settings of the built-in apps in the admin panel (data/appSettings.json, every player reads it): Camera, Voice
 -- Recorder, Calendar, Mail, Maps, Clock, Health, money transfers, App Market, Garage and the e-mail codes of social
 -- app accounts. The sections are config.<app> (shared/admin/live.lua), read where they are used.
-local PhoneAdmin = __tlua['tgiann-phone/shared/admin/main'].PhoneAdmin;
-
-local AdminLive = __tlua['tgiann-phone/shared/admin/live'].AdminLive;
 
 local BOOL = { type = "bool" }
 local VOLUME = { type = "number", min = 0, max = 1 }
 local BITRATE = { type = "number", min = 6000, max = 128000, integer = true }
 
+---@param min number
+---@param max number
+---@return table
 local function int(min, max) return { type = "number", min = min, max = max, integer = true } end
 
+---@param min number
+---@param max number
+---@return table
 local function num(min, max) return { type = "number", min = min, max = max } end
 
 -- reminder choices of Calendar events, minutes before the start
@@ -198,21 +201,37 @@ PhoneAdmin.files.appSettings = {
 AdminLive.live("appSettings")
 
 -- your own map pictures need the {z} {x} {y} spots, else the map stays empty
-AdminPanel.Rule("appSettings", function(record)
-    local url = record and record.maps and record.maps.tileUrl
-    if type(url) ~= "string" or url == "" then return true end
-    if not url:match("^https?://") or not url:find("{z}", 1, true) or not url:find("{x}", 1, true) or not url:find("{y}", 1, true) then
-        return false, "UI_ADMIN_APPSET_ERR_TILE_URL"
-    end
-    return true
-end)
+AdminPanel.Rule("appSettings",
+    ---@param record? table
+    function(record)
+        ---@type any
+        local url = record and record.maps and record.maps.tileUrl
+        if type(url) ~= "string" or url == "" then return true end
+        if not url:match("^https?://") or not url:find("{z}", 1, true) or not url:find("{x}", 1, true) or not url:find("{y}", 1, true) then
+            return false, "UI_ADMIN_APPSET_ERR_TILE_URL"
+        end
+        return true
+    end)
 
+---@param path string
+---@param label string
+---@param hint? string
+---@param showIf? table
+---@return table
 local function switch(path, label, hint, showIf)
     return { widget = "switch", path = path, label = label, hint = hint, showIf = showIf }
 end
 
 ---`extra`: unit, step, decimals, showIf.
+---@param path string
+---@param min number
+---@param max number
+---@param label string
+---@param hint? string
+---@param extra? table<string, any>
+---@return table
 local function number(path, min, max, label, hint, extra)
+    ---@type table<string, any>
     local field = { widget = "number", path = path, min = min, max = max, integer = true, label = label, hint = hint }
     for k, v in pairs(extra or {}) do field[k] = v end
     if field.decimals then field.integer = nil end
@@ -222,10 +241,17 @@ end
 local SECONDS = { unit = "UI_ADMIN_UNIT_SECONDS" }
 local MINUTES = { unit = "UI_ADMIN_UNIT_MINUTES" }
 
+---@param path string
+---@param showIf? table
+---@return table
 local function bitrate(path, showIf)
     return { widget = "number", path = path, min = 6000, max = 128000, step = 1000, integer = true, unit = "bps", label = "UI_ADMIN_CALLS_BITRATE", hint = "UI_ADMIN_CALLS_BITRATE_HINT", showIf = showIf }
 end
 
+---@param path string
+---@param label string
+---@param hint? string
+---@return table
 local function bpm(path, label, hint)
     return number(path, 30, 230, label, hint, { unit = "bpm" })
 end
@@ -419,4 +445,3 @@ PhoneAdmin.tab(8, {
         } },
     },
 })
--- built from appSettings.tlua by cfx-lua-ls

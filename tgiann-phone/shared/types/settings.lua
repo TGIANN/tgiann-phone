@@ -1,139 +1,89 @@
-
-
-
-
-
-
-
-
-
-
-
-
-
+---@class (exact) PhoneHomeItem
+---@field type "app"|"folder"|"widget"
+---@field id string app id, folder id or widget kind
+---@field cell number grid cell index: page * cellsPerPage + row * cols + col
+---@field name? string folder display name
+---@field apps? string[] app ids inside a folder
+---@field size? "small"|"medium"|"large" widget size
 
 ---Small user preferences stored as JSON in tgiann_phone_accounts.settings.
 ---Home layout data lives in its own columns (home_layout, hidden_apps, hidden_widgets).
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+---@class (exact) PhoneSettings
+---@field frameColor? string RRGGBB
+---@field kiwitterAllPosts? boolean Kiwitter: new posts of profiles not followed notify too (nil = config.kiwitter.notifyAllPosts)
+---@field pin? string 4-digit lock pin
+---@field language? string
+---@field theme? "dark"|"light"
+---@field lockScreens? table[] lock screens: wallpaper, paired home screen, clock style, widget ids
+---@field lockScreenId? string the active lock screen
+---@field hideNotifContentOnLock? boolean
+---@field motionLevel? "full"|"reduced"|"off"
+---@field brightness? number screen dim level, 0.25 to 1
+---@field phoneScale? number phone height as vh percent, 50 to 95
+---@field phonePos? { right: number, bottom: number } phone offset from screen edges, vh units
+---@field volumes? table<string, number> media/ringtone/notification/alarm, 0 to 1
+---@field vibration? boolean
+---@field appNotifPrefs? table<string, boolean> per-app notification permission
+---@field appNotifOptions? table<string, { sound: boolean, badge: boolean, muted: string[] }> per-app sound / badge and muted notification types
+---@field flightMode? boolean calls/messages blocked while enabled
+---@field doNotDisturb? boolean notifications arrive silently
+---@field dndAllowCalls? "everyone"|"favorites"|"nobody" whose calls still ring during Do Not Disturb
+---@field dndRepeatedCalls? boolean a second call within 3 minutes rings during Do Not Disturb
+---@field tDropEnabled? boolean discoverable by nearby players for TDrop
+---@field ringtoneId? string selected ringtone id from config.ringtones
+---@field profileName? string display name shown in settings
+---@field avatarUrl? string profile picture url, checked against config.avatarUrlBlacklist
+---@field photoSharing? "everyone"|"off" who sees the profile picture on their phone (nil = everyone)
+---@field contactStore? PhoneContactStore where new contacts are saved (nil = sim)
+---@field tgiFaces? PhoneTgiFace[] registered faces — server-managed, never written from the NUI
+---@field setupDone? boolean false until the setup wizard finished (nil on older accounts = done)
+---@field blurEffects? boolean glass blur on the phone UI
+---@field showKeyHints? boolean phone keys shown beside the phone
+---@field appOrder? string[] home grid app order
+---@field mapsShowPlaces? boolean Maps shows map places
+---@field mapsHiddenCategories? string[] Maps place categories the player hid
+---@field glassQuality? "auto"|"high"|"low"|"off" look of the glass panels (nil = config.displayDefaults.glassQuality)
+---@field iconStyle? "default"|"dark"|"clear"|"tinted"
+---@field iconVariant? "light"|"dark"
+---@field iconTint? string #RRGGBB of tinted icons
+---@field showAppLabels? boolean
+---@field tgiAvatar? string TGI Avatar code ("" = none)
+---@field tgiKey? PhoneTgiKey TGI Key gestures (nil = config.tgiKeyDefaults)
+---@field volumeButtonsRinger? boolean the volume keys change the ringer volume
+---@field streamerMode? PhoneStreamerMode
+---@field pulsePet? PhonePulsePet
 
 ---Streamer mode: on / off and what it hides while on.
-
-
-
-
-
-
-
-
-
-
+---@class (exact) PhoneStreamerMode
+---@field on boolean
+---@field photos boolean
+---@field numbers boolean
+---@field notifications boolean
+---@field messages boolean
+---@field emails boolean
+---@field bank boolean
+---@field location boolean
 
 ---Pet living in the TGI Pulse, id "" = none.
-
-
-
-
+---@class (exact) PhonePulsePet
+---@field id string
+---@field name string
 
 ---What one TGI Key gesture does.
-
-
-
-
-
-
-
+---@class (exact) PhoneTgiKeySlot
+---@field action "silent"|"camera"|"flashlight"|"voiceMemo"|"controls"|"openApp"|"none"
+---@field camera "photo"|"selfie"|"video"|"square"
+---@field control "flight"|"tDrop"|"darkMode"|"showNearby"
+---@field app? string app opened by the openApp action
 
 ---One action per gesture: single press, double press, hold.
-
-
-
-
-
+---@class (exact) PhoneTgiKey
+---@field press PhoneTgiKeySlot
+---@field double PhoneTgiKeySlot
+---@field hold PhoneTgiKeySlot
 
 ---A registered face: the phone auto-unlocks for these characters.
-
-
-
-
-
-
-
-
--- built from settings.tlua by cfx-lua-ls
+---@class (exact) PhoneTgiFace
+---@field id string citizenid
+---@field name string character name at enroll time
+---@field addedAt number epoch ms

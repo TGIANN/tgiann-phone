@@ -1,9 +1,6 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/homeWidgets'] = __tlua_m; ---Home screen widget feed: game weather and clock pushed to the UI while the phone is open.
-local Phone = __tlua['tgiann-phone/client/classes/phoneController'].Phone;
+---Home screen widget feed: game weather and clock pushed to the UI while the phone is open.
 
-local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
-
-local HomeWidgets = {} __tlua_m.HomeWidgets = HomeWidgets;
+HomeWidgets = {}
 
 local REFRESH_MS = 30000
 local CHECK_MS = 500
@@ -27,4 +24,3 @@ function HomeWidgets.start()
         end
     end)
 end
--- built from homeWidgets.tlua by cfx-lua-ls

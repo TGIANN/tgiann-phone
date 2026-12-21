@@ -1,5 +1,4 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/garageVehicle'] = __tlua_m; ---Garage: valet vehicle setup (props, fuel, keys) and remote effects on the entity owner.
-local Garage = __tlua['tgiann-phone/client/garage'].Garage;
+---Garage: valet vehicle setup (props, fuel, keys) and remote effects on the entity owner.
 
 local ENTITY_TIMEOUT = 10000
 local CONTROL_TIMEOUT = 5000
@@ -8,22 +7,35 @@ local FLASH_STEP = 250
 local KEY_ORDER = { "tgiann-hotwire", "qbx_vehiclekeys", "qb-vehiclekeys", "wasabi_carlock" }
 
 local KEY_SYSTEMS = {
-    ["tgiann-hotwire"] = function(vehicle)
-        exports["tgiann-hotwire"]:CheckKeyInIgnitionWhenSpawn(vehicle)
-    end,
-    ["qbx_vehiclekeys"] = function(_, _, netId)
-        TriggerServerEvent("tgiann-phone:garageGiveKeys", netId)
-    end,
-    ["qb-vehiclekeys"] = function(_, plate)
-        TriggerEvent("vehiclekeys:client:SetOwner", plate)
-    end,
-    ["wasabi_carlock"] = function(_, plate)
-        exports["wasabi_carlock"]:GiveKey(plate)
-    end,
+    ["tgiann-hotwire"] =
+        ---@param vehicle integer
+        function(vehicle)
+            exports["tgiann-hotwire"]:CheckKeyInIgnitionWhenSpawn(vehicle)
+        end,
+    ["qbx_vehiclekeys"] =
+        ---@param _ integer
+        ---@param netId integer
+        function(_, _, netId)
+            TriggerServerEvent("tgiann-phone:garageGiveKeys", netId)
+        end,
+    ["qb-vehiclekeys"] =
+        ---@param _ integer
+        ---@param plate string
+        function(_, plate)
+            TriggerEvent("vehiclekeys:client:SetOwner", plate)
+        end,
+    ["wasabi_carlock"] =
+        ---@param _ integer
+        ---@param plate string
+        function(_, plate)
+            exports["wasabi_carlock"]:GiveKey(plate)
+        end,
 }
 
-local GarageKeySystem = {} __tlua_m.GarageKeySystem = GarageKeySystem;
+GarageKeySystem = {}
 
+---@param setting? string
+---@return string?
 function GarageKeySystem.resolveKeySystem(setting)
     setting = setting or "auto"
     if setting == "none" then return nil end
@@ -37,6 +49,8 @@ function GarageKeySystem.resolveKeySystem(setting)
     return nil
 end
 
+---@param vehicle number
+---@param netId number
 local function giveKeys(vehicle, netId)
     local system = GarageKeySystem.resolveKeySystem(Garage.config().keys)
     if not system then return end
@@ -44,6 +58,9 @@ local function giveKeys(vehicle, netId)
     KEY_SYSTEMS[system](vehicle, plate, netId)
 end
 
+---@param netId number
+---@param timeout number
+---@return number?
 local function waitForNetEntity(netId, timeout)
     local deadline = GetGameTimer() + timeout
     while GetGameTimer() < deadline do
@@ -56,6 +73,9 @@ local function waitForNetEntity(netId, timeout)
     return nil
 end
 
+---@param entity number
+---@param timeout number
+---@return boolean
 local function requestControl(entity, timeout)
     local deadline = GetGameTimer() + timeout
     while not NetworkHasControlOfEntity(entity) do
@@ -66,6 +86,9 @@ local function requestControl(entity, timeout)
     return true
 end
 
+---@param netId number
+---@param props? table
+---@param fuel? number
 local function applyVehicle(netId, props, fuel)
     local vehicle = waitForNetEntity(netId, ENTITY_TIMEOUT)
     if not vehicle or not requestControl(vehicle, CONTROL_TIMEOUT) then
@@ -88,8 +111,12 @@ AddEventHandler("tgiann-phone:garageApplyVehicle", function(netId, props, fuel)
     end)
 end)
 
+---@type table<number, boolean?>
 local flashing = {}
 
+---@param vehicle number
+---@param blinks number
+---@param hornMs number
 local function flashVehicle(vehicle, blinks, hornMs)
     if flashing[vehicle] then return end
     flashing[vehicle] = true
@@ -109,6 +136,7 @@ local function flashVehicle(vehicle, blinks, hornMs)
 end
 
 ---Lock/unlock beep at the vehicle, like tgiann-hotwire's key fob.
+---@param vehicle number
 local function playLockSound(vehicle)
     local sound = ((Garage.config().remote or {}).lockSound) or {}
     if not sound.name or sound.name == "" then return end
@@ -127,6 +155,7 @@ local function playLockSound(vehicle)
 end
 
 ---Key fob flash of tgiann-hotwire: headlights and the cabin light blink twice.
+---@param vehicle number
 local function fobFlash(vehicle)
     SetVehicleInteriorlight(vehicle, true)
     SetVehicleLights(vehicle, 2)
@@ -141,6 +170,7 @@ local function fobFlash(vehicle)
     SetVehicleLights(vehicle, 0)
 end
 
+---@param vehicle number
 local function shutDoors(vehicle)
     for i = 0, GetNumberOfVehicleDoors(vehicle) - 1 do
         if GetIsDoorValid(vehicle, i) and GetVehicleDoorAngleRatio(vehicle, i) > 0.0 then
@@ -149,6 +179,9 @@ local function shutDoors(vehicle)
     end
 end
 
+---@param netId number
+---@param action "lock"|"unlock"|"lights"|"engine"
+---@param state? boolean
 local function remoteFx(netId, action, state)
     local vehicle = waitForNetEntity(netId, CONTROL_TIMEOUT)
     if not vehicle or not requestControl(vehicle, CONTROL_TIMEOUT) then return end
@@ -176,4 +209,3 @@ AddEventHandler("tgiann-phone:garageRemoteFx", function(netId, action, state)
         remoteFx(netId, action, state)
     end)
 end)
--- built from garageVehicle.tlua by cfx-lua-ls

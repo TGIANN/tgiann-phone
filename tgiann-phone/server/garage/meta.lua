@@ -1,14 +1,14 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/garage/meta'] = __tlua_m; ---Phone-side nickname and favourite of a character's vehicles.
-local CleanText = __tlua['tgiann-phone/server/phoneLib'].CleanText;
+---Phone-side nickname and favourite of a character's vehicles.
 
-local GarageUtil = __tlua['tgiann-phone/server/garage/util'].GarageUtil;
-
-local GarageMeta = {} __tlua_m.GarageMeta = GarageMeta;
+GarageMeta = {}
 
 local MAX_NICKNAME = 30
 
+---@param citizenid string
+---@return table<string, { nickname?: string, favorite: boolean }>
 function GarageMeta.of(citizenid)
     local rows = MySQL.query.await("SELECT plate, nickname, favorite FROM tgiann_phone_garage_meta WHERE citizenid = ?", { citizenid }) or {}
+    ---@type table<string, { nickname?: string, favorite: boolean }>
     local map = {}
     for i = 1, #rows do
         local plate = GarageUtil.plate(rows[i].plate)
@@ -23,12 +23,18 @@ function GarageMeta.of(citizenid)
 end
 
 ---Returns `nickname` ("" clears, nil when invalid).
+---@param value any
+---@return string?
 function GarageMeta.cleanNickname(value)
     if type(value) ~= "string" then return nil end
     return CleanText((value:gsub("%c", " ")), MAX_NICKNAME)
 end
 
 ---`nickname`: "" clears.
+---@param citizenid string
+---@param plate string
+---@param nickname? string
+---@param favorite? boolean
 function GarageMeta.set(citizenid, plate, nickname, favorite)
     local current = GarageMeta.of(citizenid)[plate] or { favorite = false }
     local nextNickname = current.nickname or ""
@@ -44,4 +50,3 @@ function GarageMeta.set(citizenid, plate, nickname, favorite)
         { citizenid, plate, nextNickname, nextFavorite and 1 or 0 }
     )
 end
--- built from meta.tlua by cfx-lua-ls

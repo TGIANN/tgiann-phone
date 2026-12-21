@@ -1,29 +1,32 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/garage/backends/framework'] = __tlua_m; ---Framework vehicle tables: qbx / qb player_vehicles, esx owned_vehicles (+ esx_garage columns),
+---Framework vehicle tables: qbx / qb player_vehicles, esx owned_vehicles (+ esx_garage columns),
 ---with jg-advancedgarages columns taking over when that garage runs.
-local GarageLocations = __tlua['tgiann-phone/server/garage/locations'].GarageLocations;
-local GarageModels = __tlua['tgiann-phone/server/garage/models'].GarageModels;
-local GarageNormalize = __tlua['tgiann-phone/server/garage/normalize'].GarageNormalize;
-local GarageUtil = __tlua['tgiann-phone/server/garage/util'].GarageUtil;
 
-local GarageFramework = {} __tlua_m.GarageFramework = GarageFramework;
+GarageFramework = {}
 
 local JG = "jg-advancedgarages"
 
 ---Returns `tableName`, `ownerColumn`, `propsColumn`.
+---@return string, string, string
 local function tableOf()
     if config.qbx or config.framework == "qb" then return "player_vehicles", "citizenid", "mods" end
     return "owned_vehicles", "owner", "vehicle"
 end
 
+---@return boolean
 local function jgActive()
     local tableName = tableOf()
     return IsResourceStarted(JG) and GarageUtil.columns(tableName).in_garage == true
 end
 
+---@param value any
+---@return boolean
 local function truthy(value)
     return value == true or tonumber(value) == 1
 end
 
+---@param row table
+---@param jg boolean
+---@return PhoneVehicleState
 local function stateOf(row, jg)
     if jg then
         if truthy(row.impound) then return "impounded" end
@@ -41,6 +44,11 @@ local function stateOf(row, jg)
     return stored == 1 and "garaged" or "out"
 end
 
+---@param row table
+---@param jg boolean
+---@param kind "car"|"air"|"boat"
+---@param from? vector3
+---@return PhoneVehicleImpound
 local function impoundOf(row, jg, kind, from)
     local location, fee, reason, untilMs
     if jg then
@@ -68,6 +76,11 @@ local function impoundOf(row, jg, kind, from)
     }
 end
 
+---@param row table
+---@param citizenid string
+---@param jg boolean
+---@param from? vector3
+---@return GarageEntry?
 local function fromRow(row, citizenid, jg, from)
     local plate = GarageUtil.plate(row.plate)
     if not plate then return nil end
@@ -108,10 +121,15 @@ local function fromRow(row, citizenid, jg, from)
 end
 
 ---@diagnostic disable-next-line: unused-local
+---@param citizenid string
+---@param _job? string
+---@param from? vector3
+---@return GarageEntry[]
 function GarageFramework.list(citizenid, _job, from)
     local tableName, ownerColumn = tableOf()
     local rows = MySQL.query.await(("SELECT * FROM `%s` WHERE `%s` = ?"):format(tableName, ownerColumn), { citizenid }) or {}
     local jg = jgActive()
+    ---@type GarageEntry[]
     local list = {}
     for i = 1, #rows do
         local entry = fromRow(rows[i], citizenid, jg, from)
@@ -120,11 +138,15 @@ function GarageFramework.list(citizenid, _job, from)
     return list
 end
 
+---@return boolean
 function GarageFramework.canTakeOut()
     return true
 end
 
 ---Marks a valet-spawned vehicle as out in the garage data.
+---@param entry GarageEntry
+---@param entity number
+---@return boolean
 function GarageFramework.takeOut(entry, entity)
     local tableName, ownerColumn = tableOf()
     local columns = GarageUtil.columns(tableName)
@@ -150,4 +172,3 @@ function GarageFramework.takeOut(entry, entity)
     end
     return true
 end
--- built from framework.tlua by cfx-lua-ls

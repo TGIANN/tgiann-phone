@@ -1,27 +1,23 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/garage/data'] = __tlua_m; ---Garage data adapter: picks the backend at call time and returns normalised vehicles.
+---Garage data adapter: picks the backend at call time and returns normalised vehicles.
 ---Backends: tgiann-realparking when it is started, else ai-vehicles on ai-core, else the framework tables
 ---(qbx / qb / esx, jg columns).
-local GarageAiCore = __tlua['tgiann-phone/server/garage/backends/aicore'].GarageAiCore;
-local GarageFramework = __tlua['tgiann-phone/server/garage/backends/framework'].GarageFramework;
-local GarageRealparking = __tlua['tgiann-phone/server/garage/backends/realparking'].GarageRealparking;
-local GarageLocations = __tlua['tgiann-phone/server/garage/locations'].GarageLocations;
-local GarageMeta = __tlua['tgiann-phone/server/garage/meta'].GarageMeta;
-local GarageModels = __tlua['tgiann-phone/server/garage/models'].GarageModels;
-local GarageNormalize = __tlua['tgiann-phone/server/garage/normalize'].GarageNormalize;
-local GarageUtil = __tlua['tgiann-phone/server/garage/util'].GarageUtil;
 
-local GarageData = {} __tlua_m.GarageData = GarageData;
+GarageData = {}
 
+---@return "realparking"|"aicore"|"framework"
 function GarageData.backendName()
     if GarageRealparking.active() then return "realparking" end
     return GarageAiCore.active() and "aicore" or "framework"
 end
 
+---@return GarageBackend
 function GarageData.backend()
     if GarageRealparking.active() then return GarageRealparking end
     return GarageAiCore.active() and GarageAiCore or GarageFramework
 end
 
+---@param entries GarageEntry[]
+---@param citizenid string
 local function applyMeta(entries, citizenid)
     local meta = GarageMeta.of(citizenid)
     for i = 1, #entries do
@@ -34,6 +30,7 @@ local function applyMeta(entries, citizenid)
     end
 end
 
+---@param entries GarageEntry[]
 local function applyLive(entries)
     local live = GarageUtil.liveVehicles()
     for i = 1, #entries do
@@ -50,6 +47,8 @@ local function applyLive(entries)
 end
 
 ---Every vehicle the character owns or has shared with them.
+---@param session PhoneSession
+---@return GarageEntry[]
 function GarageData.list(session)
     local entries = GarageData.backend().list(session.citizenid, nil, GarageUtil.playerCoords(session.source))
     applyLive(entries)
@@ -58,6 +57,9 @@ function GarageData.list(session)
 end
 
 ---`plate`: normalised plate.
+---@param session PhoneSession
+---@param plate string
+---@return GarageEntry?
 function GarageData.find(session, plate)
     local entries = GarageData.list(session)
     for i = 1, #entries do
@@ -66,18 +68,27 @@ function GarageData.find(session, plate)
     return nil
 end
 
+---@param entries GarageEntry[]
+---@return PhoneVehicle[]
 function GarageData.toPayload(entries)
+    ---@type table<integer, PhoneVehicle>
     local list = {}
     for i = 1, #entries do list[i] = entries[i].vehicle end
     return list
 end
 
 ---Whether the character owns the vehicle (shared vehicles are not owned).
+---@param entry GarageEntry
+---@param citizenid string
+---@return boolean
 function GarageData.isOwner(entry, citizenid)
     return entry.ownerCid == citizenid and entry.vehicle.shared == nil
 end
 
 ---Map point of a vehicle: live entity, parked slot, last saved position, garage or impound.
+---@param entry GarageEntry
+---@param from? vector3
+---@return { x: number, y: number, live: boolean, label?: string }?
 function GarageData.locate(entry, from)
     local vehicle = entry.vehicle
     local entity = entry.entity
@@ -97,4 +108,3 @@ function GarageData.locate(entry, from)
     if not point then return nil end
     return { x = point.x, y = point.y, live = false, label = garageLabel or vehicle.nickname or vehicle.plate }
 end
--- built from data.tlua by cfx-lua-ls

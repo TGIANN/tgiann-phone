@@ -1,16 +1,17 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/exports/customApps'] = __tlua_m; local CustomApps = __tlua['tgiann-phone/client/customApps'].CustomApps;
-
-local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
-local AppMarket = __tlua['tgiann-phone/client/appMarket'].AppMarket;
-
 ---`resource`: resource that owns the app (removed when it stops).
 ---Returns `ok`, `err`.
+---@param app PhoneCustomAppInput
+---@param resource? string
+---@return boolean, string?
 local function addPhoneApp(app, resource)
     return CustomApps.add(app, resource or cache.resource, "custom")
 end
 
 ---`resource`: only an app added by this resource is removed.
 ---Returns `ok`, `err`.
+---@param id string
+---@param resource? string
+---@return boolean, string?
 local function removePhoneApp(id, resource)
     return CustomApps.remove(id, resource or cache.resource)
 end
@@ -18,11 +19,17 @@ end
 ---`id`: app id, "any" sends to every custom app.
 ---`data`: delivered to the app unchanged (window "message" event).
 ---Returns `ok`, `err`.
+---@param id string
+---@param data any
+---@return boolean, string?
 local function sendPhoneAppMessage(id, data)
     return CustomApps.sendMessage(id, data)
 end
 
 ---Returns `ok`, `errKey`.
+---@param id string
+---@param installed boolean
+---@return boolean, string?
 local function setPhoneAppInstalled(id, installed)
     if type(id) ~= "string" or id == "" then return false, "missing identifier" end
     if not CustomApps.get(id) and not CustomApps.isBuiltin(id) then return false, "app not found" end
@@ -30,11 +37,14 @@ local function setPhoneAppInstalled(id, installed)
 end
 
 ---Returns `installed`.
+---@param id string
+---@return boolean
 local function isPhoneAppInstalled(id)
     if type(id) ~= "string" or id == "" then return false end
     return AppMarket.isInstalled(id)
 end
 
+---@return PhoneAppListItem[]
 local function getPhoneApps()
     local list = {}
     for _, id in ipairs(PhoneApps.BUILTIN) do
@@ -60,7 +70,7 @@ local function getPhoneApps()
     return list
 end
 
-local CustomAppExports = {} __tlua_m.CustomAppExports = CustomAppExports;
+CustomAppExports = {}
 
 CustomAppExports.addPhoneApp = addPhoneApp
 CustomAppExports.removePhoneApp = removePhoneApp
@@ -69,14 +79,19 @@ CustomAppExports.setPhoneAppInstalled = setPhoneAppInstalled
 CustomAppExports.isPhoneAppInstalled = isPhoneAppInstalled
 CustomAppExports.getPhoneApps = getPhoneApps
 
-Export("AddPhoneApp", function(app)
-    return addPhoneApp(app, GetInvokingResource())
-end)
-Export("RemovePhoneApp", function(id)
-    return removePhoneApp(id, GetInvokingResource())
-end)
+Export("AddPhoneApp",
+    ---@param app any
+    ---@return boolean, string?
+    function(app)
+        return addPhoneApp(app, GetInvokingResource())
+    end)
+Export("RemovePhoneApp",
+    ---@param id any
+    ---@return boolean, string?
+    function(id)
+        return removePhoneApp(id, GetInvokingResource())
+    end)
 Export("SendPhoneAppMessage", sendPhoneAppMessage)
 Export("SetPhoneAppInstalled", setPhoneAppInstalled)
 Export("IsPhoneAppInstalled", isPhoneAppInstalled)
 Export("GetPhoneApps", getPhoneApps)
--- built from customApps.tlua by cfx-lua-ls

@@ -1,9 +1,4 @@
 ---Billing inventory items: the printed invoice viewer and the POS terminal.
-local Phone = __tlua['tgiann-phone/client/classes/phoneController'].Phone;
-
-local ClientState = __tlua['tgiann-phone/client/main'].ClientState;
-
-local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 
 RegisterNetEvent("tgiann-phone:openInvoice")
 AddEventHandler("tgiann-phone:openInvoice", function(id)
@@ -89,4 +84,3 @@ RegisterNuiCallback("posCharge", function(data, cb)
     })
     cb(result or { ok = false, error = "UI_BILLING_MSG_FAILED" })
 end)
--- built from billingItems.tlua by cfx-lua-ls

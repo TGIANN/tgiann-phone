@@ -1,17 +1,21 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/exports/menus'] = __tlua_m; local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
-
 local MAX_BUTTONS = 8
 local MAX_INPUTS = 3
 
+---@type { id: number, buttons: PhoneMenuButton[], inputs: PhonePopUpInput[] }?
 local popUp = nil
+---@type { id: number, buttons: PhoneMenuButton[] }?
 local contextMenu = nil
 local menuSeq = 0
 
+---@param value any
+---@return string?
 local function optString(value)
     if type(value) == "string" and value ~= "" then return value end
     return nil
 end
 
+---@param buttons any
+---@return PhoneMenuButton[]
 local function buttonList(buttons)
     local list = {}
     if type(buttons) ~= "table" then return list end
@@ -22,6 +26,8 @@ local function buttonList(buttons)
 end
 
 ---Buttons as the UI gets them (callbacks stay here, the UI answers with the index).
+---@param buttons PhoneMenuButton[]
+---@return { title: string, color?: string, disabled: boolean, bold: boolean }[]
 local function uiButtons(buttons)
     local list = {}
     for i, button in ipairs(buttons) do
@@ -36,8 +42,11 @@ local function uiButtons(buttons)
 end
 
 ---Returns `id` (nil when data is invalid).
+---@param data PhonePopUp
+---@return number?
 local function showPhonePopUp(data)
     if type(data) ~= "table" then return nil end
+    ---@type table<string, any>[]
     local inputs = {}
     if type(data.inputs) == "table" then
         for i = 1, math.min(#data.inputs, MAX_INPUTS) do
@@ -75,6 +84,8 @@ local function closePhonePopUp()
 end
 
 ---Returns `id` (nil when data is invalid).
+---@param data PhoneContextMenu
+---@return number?
 local function showPhoneContextMenu(data)
     if type(data) ~= "table" then return nil end
     local buttons = buttonList(data.buttons)
@@ -95,6 +106,8 @@ local function closePhoneContextMenu()
 end
 
 ---`index`: 1-based, nil when dismissed.
+---@param buttons PhoneMenuButton[]
+---@param index any
 local function pressButton(buttons, index)
     local button = buttons[tonumber(index) or 0]
     if button and button.onSelect then button.onSelect() end
@@ -120,7 +133,7 @@ RegisterNuiCallback("lbContextMenuResult", function(data, cb)
     pressButton(current.buttons, data.index)
 end)
 
-local MenuExports = {} __tlua_m.MenuExports = MenuExports;
+MenuExports = {}
 
 MenuExports.showPhonePopUp = showPhonePopUp
 MenuExports.closePhonePopUp = closePhonePopUp
@@ -131,4 +144,3 @@ Export("ShowPhonePopUp", showPhonePopUp)
 Export("ClosePhonePopUp", closePhonePopUp)
 Export("ShowPhoneContextMenu", showPhoneContextMenu)
 Export("ClosePhoneContextMenu", closePhoneContextMenu)
--- built from menus.tlua by cfx-lua-ls

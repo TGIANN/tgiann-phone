@@ -1,14 +1,7 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/mapsDevices'] = __tlua_m; ---Find > Devices: phones bound to an account, their last seen position, Play Sound and Lost Mode.
+---Find > Devices: phones bound to an account, their last seen position, Play Sound and Lost Mode.
 ---A device is the physical phone (item uid) in item metadata mode, the character otherwise (PhoneSession:getDeviceId).
-local ClipText = __tlua['tgiann-phone/server/phoneLib'].ClipText;
 
-local GetItemDef = __tlua['tgiann-phone/shared/items'].GetItemDef;
-
-local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
-
-local MapsServer = __tlua['tgiann-phone/server/maps'].MapsServer;
-
-local MapsDevices = {} __tlua_m.MapsDevices = MapsDevices;
+MapsDevices = {}
 
 local TRACK_SAVE_MS = 60 * 1000
 ---A device that moved less than this since its last write is only refreshed every STILL_REFRESH_MS
@@ -20,16 +13,23 @@ local MAX_LABEL = 60
 local MAX_LOST_MESSAGE = 160
 
 ---}> source -> device its session runs on.
+---@type table<number, { deviceId: string, accountId: number, label: string, savedAt: number, x?: number, y?: number }>
 local tracked = {}
+---@type table<string, { accountId: number, message: string, number?: string }>?
 local lostByDevice = nil
 ---device id -> game timer until the next Play Sound.
+---@type table<string, number>
 local soundUntil = {}
 
+---@param value number
+---@return number
 local function round(value)
     return math.floor(value * 100 + 0.5) / 100
 end
 
 ---Returns `x`, `y`.
+---@param source number
+---@return number?, number?
 local function pedPosition(source)
     local ped = GetPlayerPed(source)
     if ped == 0 then return nil, nil end
@@ -37,10 +37,12 @@ local function pedPosition(source)
     return round(coords.x), round(coords.y)
 end
 
+---@return table<string, { accountId: number, message: string, number?: string }>
 local function loadLost()
     if lostByDevice then return lostByDevice end
     local rows = MySQL.query.await("SELECT device_id, account_id, message, number FROM tgiann_phone_device_lost") or {}
-    if lostByDevice then return lostByDevice end
+    if lostByDevice then return lostByDevice --[[@as table]] end
+    ---@type table<string, { accountId: number, message: string, number?: string }>
     local map = {}
     for _, row in ipairs(rows) do
         map[row.device_id] = { accountId = row.account_id, message = row.message or "", number = row.number }
@@ -50,6 +52,8 @@ local function loadLost()
 end
 
 ---Lost Mode shown on the device's lock screen.
+---@param deviceId string?
+---@return { message: string, number?: string }?
 function MapsDevices.getLostMode(deviceId)
     if not deviceId then return nil end
     local lost = loadLost()[deviceId]
@@ -57,18 +61,24 @@ function MapsDevices.getLostMode(deviceId)
     return { message = lost.message, number = lost.number }
 end
 
+---@param deviceId string
 local function clearLost(deviceId)
     MySQL.update.await("DELETE FROM tgiann_phone_device_lost WHERE device_id = ?", { deviceId })
     loadLost()[deviceId] = nil
 end
 
 ---Item label (or "Phone") plus the last characters of the device id.
+---@param session PhoneSession
+---@param deviceId string
+---@return string
 local function labelOf(session, deviceId)
     local def = session.itemName and GetItemDef(session.itemName) or nil
     local base = def and type(def.label) == "string" and def.label ~= "" and def.label or t("MAPS_DEVICE_PHONE")
     return ClipText(("%s %s"):format(base, deviceId:sub(-4)), MAX_LABEL)
 end
 
+---@param deviceId string
+---@param source number
 local function savePosition(deviceId, source)
     local x, y = pedPosition(source)
     if not x then return end
@@ -76,6 +86,9 @@ local function savePosition(deviceId, source)
 end
 
 ---Binds the session's device to its account and stores where it is (at most once a minute unless forced).
+---@param source number
+---@param session PhoneSession
+---@param force? boolean
 local function track(source, session, force)
     local deviceId = session:getDeviceId()
     local previous = tracked[source]
@@ -115,7 +128,12 @@ end
 
 ---Source of the player whose ready phone runs the device and still carries it.
 ---`includeLocked`: also match a phone showing the account-locked screen.
+---@param deviceId string
+---@param accountId number
+---@param includeLocked boolean?
+---@return number?
 local function holderOf(deviceId, accountId, includeLocked)
+    ---@type PhoneSession[]
     local candidates = {}
     for _, session in pairs(Sessions.bySource) do
         if (session.status == "ready" or (includeLocked and session.status == "locked")) and session.account and session.account.id == accountId and session:getDeviceId() == deviceId then
@@ -129,6 +147,8 @@ local function holderOf(deviceId, accountId, includeLocked)
 end
 
 ---A number changed (admin, SIM cards off): lock screens that ask to call it show the new one.
+---@param old string
+---@param new string
 function MapsDevices.numberMoved(old, new)
     if not lostByDevice then return end
     for deviceId, lost in pairs(lostByDevice) do
@@ -140,6 +160,9 @@ function MapsDevices.numberMoved(old, new)
     end
 end
 
+---@param deviceId string
+---@param accountId number
+---@return boolean
 local function ownsDevice(deviceId, accountId)
     return MySQL.scalar.await(
         "SELECT 1 FROM tgiann_phone_device_last WHERE device_id = ? AND account_id = ? LIMIT 1",
@@ -147,6 +170,8 @@ local function ownsDevice(deviceId, accountId)
     ) ~= nil
 end
 
+---@param data any
+---@return string?
 local function deviceIdOf(data)
     local deviceId = type(data) == "table" and data.deviceId or nil
     if type(deviceId) ~= "string" or deviceId == "" or #deviceId > 64 then return nil end
@@ -176,6 +201,7 @@ lib.callback.register("tgiann-phone:mapsDevicesBoot", function(source)
             isThis = row.device_id == thisId,
             online = holder ~= nil,
             lostMode = lostEntry and { message = lostEntry.message, number = lostEntry.number } or nil,
+            x = nil --[[@as number?]], y = nil --[[@as number?]], updatedAt = nil --[[@as number?]],
         }
         local x, y = nil, nil
         if holder then x, y = pedPosition(holder) end
@@ -189,44 +215,48 @@ lib.callback.register("tgiann-phone:mapsDevicesBoot", function(source)
     return list
 end)
 
-lib.callback.register("tgiann-phone:mapsDevicePlaySound", function(source, data)
-    local session = MapsServer.session(source)
-    local deviceId = deviceIdOf(data)
-    if not session or not deviceId then return { ok = false, error = "UI_MAPS_ERR_FAILED" } end
-    local holder = holderOf(deviceId, session.account.id)
-    if not holder then return { ok = false, error = "UI_MAPS_ERR_DEVICE_OFFLINE" } end
-    local timer = GetGameTimer()
-    if (soundUntil[deviceId] or 0) > timer then return { ok = true } end
-    soundUntil[deviceId] = timer + SOUND_COOLDOWN_MS
-    TriggerClientEvent("tgiann-phone:mapsDeviceSound", holder)
-    return { ok = true }
-end)
+lib.callback.register("tgiann-phone:mapsDevicePlaySound",
+    ---@param data any
+    function(source, data)
+        local session = MapsServer.session(source)
+        local deviceId = deviceIdOf(data)
+        if not session or not deviceId then return { ok = false, error = "UI_MAPS_ERR_FAILED" } end
+        local holder = holderOf(deviceId, session.account.id)
+        if not holder then return { ok = false, error = "UI_MAPS_ERR_DEVICE_OFFLINE" } end
+        local timer = GetGameTimer()
+        if (soundUntil[deviceId] or 0) > timer then return { ok = true } end
+        soundUntil[deviceId] = timer + SOUND_COOLDOWN_MS
+        TriggerClientEvent("tgiann-phone:mapsDeviceSound", holder)
+        return { ok = true }
+    end)
 
-lib.callback.register("tgiann-phone:mapsDeviceLostMode", function(source, data)
-    local session = MapsServer.session(source)
-    local deviceId = deviceIdOf(data)
-    if not session or not deviceId then return { ok = false, error = "UI_MAPS_ERR_FAILED" } end
-    local accountId = session.account.id
-    if not ownsDevice(deviceId, accountId) then return { ok = false, error = "UI_MAPS_ERR_FAILED" } end
+lib.callback.register("tgiann-phone:mapsDeviceLostMode",
+    ---@param data any
+    function(source, data)
+        local session = MapsServer.session(source)
+        local deviceId = deviceIdOf(data)
+        if not session or not deviceId then return { ok = false, error = "UI_MAPS_ERR_FAILED" } end
+        local accountId = session.account.id
+        if not ownsDevice(deviceId, accountId) then return { ok = false, error = "UI_MAPS_ERR_FAILED" } end
 
-    local lostMode = nil
-    if data.enabled == true then
-        local message = MapsServer.cleanText(data.message, math.min(config.maps.lostModeMessageMax, MAX_LOST_MESSAGE)) or ""
-        local number = MapsServer.number(data.number)
-        MySQL.query.await(
-            "INSERT INTO tgiann_phone_device_lost (device_id, account_id, message, number, created_at) VALUES (?, ?, ?, NULLIF(?, ''), ?) ON DUPLICATE KEY UPDATE account_id = VALUES(account_id), message = VALUES(message), number = VALUES(number)",
-            { deviceId, accountId, message, number or "", MapsServer.now() }
-        )
-        loadLost()[deviceId] = { accountId = accountId, message = message, number = number }
-        lostMode = { message = message, number = number }
-    else
-        clearLost(deviceId)
-    end
+        local lostMode = nil
+        if data.enabled == true then
+            local message = MapsServer.cleanText(data.message, math.min(config.maps.lostModeMessageMax, MAX_LOST_MESSAGE)) or ""
+            local number = MapsServer.number(data.number)
+            MySQL.query.await(
+                "INSERT INTO tgiann_phone_device_lost (device_id, account_id, message, number, created_at) VALUES (?, ?, ?, NULLIF(?, ''), ?) ON DUPLICATE KEY UPDATE account_id = VALUES(account_id), message = VALUES(message), number = VALUES(number)",
+                { deviceId, accountId, message, number or "", MapsServer.now() }
+            )
+            loadLost()[deviceId] = { accountId = accountId, message = message, number = number }
+            lostMode = { message = message, number = number }
+        else
+            clearLost(deviceId)
+        end
 
-    local holder = holderOf(deviceId, accountId, true)
-    if holder then TriggerClientEvent("tgiann-phone:lostModeChanged", holder, lostMode) end
-    return { ok = true }
-end)
+        local holder = holderOf(deviceId, accountId, true)
+        if holder then TriggerClientEvent("tgiann-phone:lostModeChanged", holder, lostMode) end
+        return { ok = true }
+    end)
 
 AddEventHandler("tgiann-phone:hook:sessionChanged", function(playerId)
     CreateThread(function()
@@ -261,11 +291,13 @@ end)
 CreateThread(function()
     while true do
         Wait(TRACK_SAVE_MS)
+        ---@type number[]
         local sources = {}
         for source in pairs(tracked) do
             sources[#sources + 1] = source
         end
         local now = MapsServer.now()
+        ---@type string[]
         local values, params = {}, {}
         for _, source in ipairs(sources) do
             local entry = tracked[source]
@@ -297,4 +329,3 @@ CreateThread(function()
         end
     end
 end)
--- built from mapsDevices.tlua by cfx-lua-ls

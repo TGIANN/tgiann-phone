@@ -1,57 +1,57 @@
 -- lb-phone exports that drive the phone itself: partial visibility, home indicator, service bars, the camera,
 -- components (gallery, camera, emoji, color, contact pickers) and the hand animations.
-local Phone = __tlua['tgiann-phone/client/classes/phoneController'].Phone;
-
-local LbPhoneCompat = __tlua['tgiann-phone/compat/lb-phone/shared'].LbPhoneCompat;
-
-local PhoneAnimations = __tlua['tgiann-phone/client/animations'].PhoneAnimations;
-local PhoneCamera = __tlua['tgiann-phone/client/camera'].PhoneCamera;
-
-local PhoneLib, UiUtility = __tlua['tgiann-phone/client/utilty/ui'].PhoneLib, __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
-local LbPhoneClient = __tlua['tgiann-phone/compat/lb-phone/client'].LbPhoneClient;
-local CameraExports = __tlua['tgiann-phone/client/exports/camera'].CameraExports;
-local PhoneExports = __tlua['tgiann-phone/client/exports/phone'].PhoneExports;
 
 local export = LbPhoneClient.export
 
-export("SetPhonePartiallyVisible", function(amount)
-    amount = tonumber(amount) or 25
-    CreateThread(function()
-        if amount <= 0 then
-            Phone:endPeek()
-            return
-        end
-        Phone:peek(nil, "call")
+export("SetPhonePartiallyVisible",
+    ---@param amount any
+    function(amount)
+        amount = tonumber(amount) or 25
+        CreateThread(function()
+            if amount <= 0 then
+                Phone:endPeek()
+                return
+            end
+            Phone:peek(nil, "call")
+        end)
     end)
-end)
 
-export("ToggleHomeIndicator", function(show)
-    UiUtility.sendNuiMessageAsync("lbHomeIndicator", show ~= false)
-end)
+export("ToggleHomeIndicator",
+    ---@param show any
+    function(show)
+        UiUtility.sendNuiMessageAsync("lbHomeIndicator", show ~= false)
+    end)
 
-export("SetServiceBars", function(bars)
-    bars = tonumber(bars)
-    UiUtility.sendNuiMessageAsync("lbServiceBars", bars and math.floor(bars) or false)
-end)
+export("SetServiceBars",
+    ---@param bars any
+    function(bars)
+        bars = tonumber(bars)
+        UiUtility.sendNuiMessageAsync("lbServiceBars", bars and math.floor(bars) or false)
+    end)
 
 -- Camera
 
+---@param selfie boolean
 local function setSelfie(selfie)
     if PhoneCamera.active and PhoneCamera.front ~= selfie then PhoneLib:CameraFlip() end
 end
 
-export("ToggleSelfieCam", function(selfieMode)
-    setSelfie(selfieMode == true)
-end)
-
-export("EnableWalkableCam", function(selfieMode)
-    CameraExports.openPhoneCamera()
-    if selfieMode == nil then return end
-    CreateThread(function()
-        local started = pcall(lib.waitFor, function() return PhoneCamera.active or nil end, nil, 5000)
-        if started then setSelfie(selfieMode == true) end
+export("ToggleSelfieCam",
+    ---@param selfieMode any
+    function(selfieMode)
+        setSelfie(selfieMode == true)
     end)
-end)
+
+export("EnableWalkableCam",
+    ---@param selfieMode any
+    function(selfieMode)
+        CameraExports.openPhoneCamera()
+        if selfieMode == nil then return end
+        CreateThread(function()
+            local started = pcall(lib.waitFor, function() return PhoneCamera.active or nil end, nil, 5000)
+            if started then setSelfie(selfieMode == true) end
+        end)
+    end)
 
 -- The camera tripod: the view stays where it is while the player moves away
 export("ToggleCameraFrozen", function()
@@ -61,9 +61,13 @@ end)
 -- Components: the phone UI answers through the same endpoints custom app pages use (fetchPhone)
 
 local fetchSeq = 0
+---@type table<number, table>
 local fetchPending = {}
 
 ---Returns `result` (nil when the player closed the picker or the phone).
+---@param event string
+---@param data any
+---@return any
 local function fetchPhone(event, data)
     fetchSeq += 1
     local id = fetchSeq
@@ -94,27 +98,35 @@ AddEventHandler("tgiann-phone:hook:visibility", function(isOpen)
 end)
 
 ---Returns `opened` (the phone was closed and this opened it).
+---@return boolean
 local function ensureOpen()
     if Phone.isOpen then return false end
     Phone:open()
     return Phone.isOpen
 end
 
-export("ShowComponent", function(options, cb)
-    if type(options) ~= "table" or type(options.component) ~= "string" then return end
-    CreateThread(function()
-        ensureOpen()
-        if not Phone.isOpen then return end
-        local result = fetchPhone("ShowComponent", options)
-        if result ~= nil and cb then cb(result) end
+export("ShowComponent",
+    ---@param options any
+    ---@param cb any
+    function(options, cb)
+        if type(options) ~= "table" or type(options.component) ~= "string" then return end
+        CreateThread(function()
+            ensureOpen()
+            if not Phone.isOpen then return end
+            local result = fetchPhone("ShowComponent", options)
+            if result ~= nil and cb then cb(result) end
+        end)
     end)
-end)
 
 ---Returns `url`.
+---@param data table?
+---@return string?
 local function takeWithCamera(data)
     local opened = ensureOpen()
     if not Phone.isOpen then return nil end
+    ---@type table<string, any>
     local request = { component = "camera" }
+    ---@type table<string, any>
     local given = type(data) == "table" and data or {}
     for key, value in pairs(given) do
         if key ~= "component" then request[key] = value end
@@ -124,32 +136,44 @@ local function takeWithCamera(data)
     return type(url) == "string" and url or nil
 end
 
-export("SetCameraComponent", function(data, cb)
-    if not cb then return takeWithCamera(data) end
-    CreateThread(function()
-        local url = takeWithCamera(data)
-        if url then cb(url) end
+export("SetCameraComponent",
+    ---@param data any
+    ---@param cb any
+    ---@return string?
+    function(data, cb)
+        if not cb then return takeWithCamera(data) end
+        CreateThread(function()
+            local url = takeWithCamera(data)
+            if url then cb(url) end
+        end)
     end)
-end)
 
-export("SetContactModal", function(phoneNumber)
-    local number = LbPhoneCompat.digits(phoneNumber)
-    if not number then return end
-    CreateThread(function()
-        ensureOpen()
-        if Phone.isOpen then fetchPhone("SetContactModal", number) end
+export("SetContactModal",
+    ---@param phoneNumber any
+    function(phoneNumber)
+        local number = LbPhoneCompat.digits(phoneNumber)
+        if not number then return end
+        CreateThread(function()
+            ensureOpen()
+            if Phone.isOpen then fetchPhone("SetContactModal", number) end
+        end)
     end)
-end)
 
 -- Animations: lb-phone presets ({ default, call, camera } x { onFoot, inVehicle } x { open, base, close })
 -- become this phone's poses; the vehicle set is used for every seat
 
 ---`group`: lb-phone PhoneAnimations.
 ---`keep`: current pose, its text transitions stay.
+---@param group any
+---@param keep PhoneAnimPoseConfig
+---@return PhoneAnimPoseConfig?
 local function toPose(group, keep)
     if type(group) ~= "table" or type(group.onFoot) ~= "table" or type(group.onFoot.base) ~= "table" then return nil end
+    ---@type any
     local onFoot = group.onFoot
+    ---@type any
     local vehicle = type(group.inVehicle) == "table" and type(group.inVehicle.base) == "table" and group.inVehicle or onFoot
+    ---@type any, any
     local footDict, vehicleDict = onFoot.base.dict, vehicle.base.dict
     if type(footDict) ~= "string" or type(onFoot.base.anim) ~= "string" then return nil end
     return {
@@ -167,17 +191,19 @@ local function toPose(group, keep)
     }
 end
 
-export("SetAnimations", function(animations)
-    if type(animations) ~= "table" or not PhoneAnimations or not PhoneAnimations.setPoses then return end
-    local poses = {}
-    poses.text = toPose(animations.default, config.animations.text)
-    poses.call = toPose(animations.call, config.animations.call)
-    poses.photo = toPose(animations.camera, config.animations.photo)
-    poses.selfie = toPose(animations.camera, config.animations.selfie)
-    PhoneAnimations.setPoses(poses)
-end)
+export("SetAnimations",
+    ---@param animations any
+    function(animations)
+        if type(animations) ~= "table" or not PhoneAnimations or not PhoneAnimations.setPoses then return end
+        ---@type { text?: PhoneAnimPoseConfig, call?: PhoneAnimPoseConfig, photo?: PhoneAnimPoseConfig, selfie?: PhoneAnimPoseConfig }
+        local poses = {}
+        poses.text = toPose(animations.default, config.animations.text)
+        poses.call = toPose(animations.call, config.animations.call)
+        poses.photo = toPose(animations.camera, config.animations.photo)
+        poses.selfie = toPose(animations.camera, config.animations.selfie)
+        PhoneAnimations.setPoses(poses)
+    end)
 
 export("ResetAnimations", function()
     if PhoneAnimations and PhoneAnimations.resetPoses then PhoneAnimations.resetPoses() end
 end)
--- built from client_phone.tlua by cfx-lua-ls

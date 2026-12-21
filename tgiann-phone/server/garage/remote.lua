@@ -1,21 +1,28 @@
 ---Garage remote key: lock, unlock, lights + horn, engine for a vehicle near the player.
-local GarageServer = __tlua['tgiann-phone/server/garage/callbacks'].GarageServer;
-local GarageData = __tlua['tgiann-phone/server/garage/data'].GarageData;
-local GarageKeys = __tlua['tgiann-phone/server/garage/keys'].GarageKeys;
-local GarageUtil = __tlua['tgiann-phone/server/garage/util'].GarageUtil;
 
 local RATE_MS = 1500
 
+---@type table<string, string>
 local ACTION_SETTING = { lock = "lock", unlock = "lock", lights = "lights", engine = "engine" }
 
 ---source -> game timer of the last action.
+---@type table<number, number>
 local lastAction = {}
 
+---@param source number
+---@param session PhoneSession
+---@param plate string
+---@param entity number
+---@return boolean
 local function canControl(source, session, plate, entity)
     if GarageData.find(session, plate) then return true end
     return GarageKeys.has(source, plate, entity)
 end
 
+---@param source number
+---@param plate string
+---@param action string
+---@return { ok: boolean, error?: string }
 local function runRemote(source, plate, action)
     local session = GarageUtil.session(source)
     local remote = config.garage.remote
@@ -50,13 +57,14 @@ local function runRemote(source, plate, action)
     return { ok = true }
 end
 
-lib.callback.register("tgiann-phone:garageRemote", function(source, data)
-    local session, plate = GarageServer.request(source, data)
-    if not session or not plate or type(data.action) ~= "string" then return { ok = false, error = "failed" } end
-    return runRemote(source, plate, data.action)
-end)
+lib.callback.register("tgiann-phone:garageRemote",
+    ---@param data any
+    function(source, data)
+        local session, plate = GarageServer.request(source, data)
+        if not session or not plate or type(data.action) ~= "string" then return { ok = false, error = "failed" } end
+        return runRemote(source, plate, data.action)
+    end)
 
 AddEventHandler("playerDropped", function()
     lastAction[source] = nil
 end)
--- built from remote.tlua by cfx-lua-ls

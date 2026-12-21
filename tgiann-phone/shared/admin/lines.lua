@@ -1,6 +1,5 @@
 -- Job lines (911, 311...): every record of data/fixedLines.json is one line, its key the dialed number. They fill
 -- config.calls.fixedLines (read where used: call routing, the contacts pin, company and line messages, lb-phone compat).
-local PhoneAdmin = __tlua['tgiann-phone/shared/admin/main'].PhoneAdmin;
 
 local JOB = { type = "name", max = 40, pattern = "^[%w_%-]+$", err = "UI_ADMIN_LINES_ERR_JOB" }
 
@@ -22,14 +21,16 @@ PhoneAdmin.files.fixedLines = {
     },
 }
 
+---@alias FixedLineRecord { jobs?: { job: string }[], messages?: boolean }
 
-
+---@type table<string, FixedLineRecord>
 local records = {}
 
 ---Rebuilt on every edit; sorted by number so the contacts pin keeps one order.
 local function rebuild()
     local list = {}
     for number, record in pairs(records) do
+        ---@type string[]
         local jobs = {}
         for _, row in ipairs(record.jobs or {}) do jobs[#jobs + 1] = row.job end
         list[#list + 1] = {
@@ -44,31 +45,43 @@ local function rebuild()
             revealNumber = record.revealNumber ~= false,
         }
     end
-    table.sort(list, function(a, b) return a.number < b.number end)
+    table.sort(list,
+        ---@param a { number: string }
+        ---@param b { number: string }
+        ---@return boolean
+        function(a, b) return a.number < b.number end)
     config.calls.fixedLines = list
 end
 
 config.calls.fixedLines = {}
-AdminPanel.OnApply("fixedLines", function(key, record)
-    records[key] = record
-    rebuild()
-end)
+AdminPanel.OnApply("fixedLines",
+    ---@param key string
+    ---@param record? table
+    function(key, record)
+        records[key] = record
+        rebuild()
+    end)
 
 -- a job sits on one messages line only: the job's messages and its line inbox belong to exactly one number
-AdminPanel.Rule("fixedLines", function(record, key)
-    if not record or record.messages == false then return true end
-    local mine = {}
-    for _, row in ipairs(record.jobs or {}) do mine[row.job] = true end
-    local lines = AdminPanel.records.fixedLines
-    for number, other in pairs(lines) do
-        if number ~= key and other.messages ~= false then
-            for _, row in ipairs(other.jobs or {}) do
-                if mine[row.job] then return false, "UI_ADMIN_LINES_ERR_ONE_MESSAGES" end
+AdminPanel.Rule("fixedLines",
+    ---@param record? FixedLineRecord
+    ---@param key string
+    function(record, key)
+        if not record or record.messages == false then return true end
+        ---@type table<string, boolean>
+        local mine = {}
+        for _, row in ipairs(record.jobs or {}) do mine[row.job] = true end
+        ---@type table<string, FixedLineRecord>
+        local lines = AdminPanel.records.fixedLines
+        for number, other in pairs(lines) do
+            if number ~= key and other.messages ~= false then
+                for _, row in ipairs(other.jobs or {}) do
+                    if mine[row.job] then return false, "UI_ADMIN_LINES_ERR_ONE_MESSAGES" end
+                end
             end
         end
-    end
-    return true
-end)
+        return true
+    end)
 
 PhoneAdmin.tab(6, {
     id = "fixedLines",
@@ -106,4 +119,3 @@ PhoneAdmin.tab(6, {
         } },
     },
 })
--- built from lines.tlua by cfx-lua-ls

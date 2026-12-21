@@ -1,8 +1,5 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/exports/calls'] = __tlua_m; local Calls = __tlua['tgiann-phone/server/classes/call'].Calls;
-
-local Voicemail = __tlua['tgiann-phone/server/voicemail'].Voicemail;
-local PhoneExports = __tlua['tgiann-phone/server/exports/phone'].PhoneExports;
-
+---@param name string
+---@return PhoneFixedLine?
 local function fixedLineOf(name)
     name = name:lower()
     for _, line in ipairs(config.calls.fixedLines) do
@@ -14,6 +11,8 @@ local function fixedLineOf(name)
     return nil
 end
 
+---@param call PhoneCall
+---@return string?
 local function calleeNumberOf(call)
     for _, number in ipairs(call.order) do
         if number ~= call.owner then return number end
@@ -21,6 +20,8 @@ local function calleeNumberOf(call)
     return nil
 end
 
+---@param call PhoneCall
+---@return PhoneCallInfo
 local function toCallInfo(call)
     local caller = call.participants[call.owner]
     local calleeNumber = calleeNumberOf(call)
@@ -55,6 +56,10 @@ end
 
 ---Starts a call from a player to a number or a fixed line, optionally under another caller number.
 ---Returns `ok`, `callIdOrError`.
+---@param playerId number|string
+---@param target string|number
+---@param options? PhoneStartCallOptions
+---@return boolean, number|string
 local function startCall(playerId, target, options)
     options = type(options) == "table" and options or {}
     local source = tonumber(playerId)
@@ -82,12 +87,14 @@ local function startCall(playerId, target, options)
     if not call then return false, err or "UI_CALL_ERR_UNAVAILABLE" end
     return true, call.id
 end
-local CallExports = {} __tlua_m.CallExports = CallExports;
+CallExports = {}
 
 CallExports.startCall = startCall
 Export("StartCall", startCall)
 
 ---Live call by id.
+---@param callId number|string
+---@return PhoneCallInfo?
 local function getCall(callId)
     local call = Calls.byId[tonumber(callId) or 0]
     return call and toCallInfo(call) or nil
@@ -97,6 +104,8 @@ Export("GetCall", getCall)
 
 ---Whether the player is in a call (ringing included).
 ---Returns `inCall`, `callId`.
+---@param source number
+---@return boolean, number?
 local function isInCall(source)
     local call = Calls.bySource(tonumber(source) or 0)
     if not call then return false end
@@ -107,6 +116,8 @@ Export("IsInCall", isInCall)
 
 ---Ends the player's call like the red button: declines, cancels or hangs up.
 ---Returns `ok`.
+---@param playerId number|string
+---@return boolean
 local function endCall(playerId)
     local source = tonumber(playerId)
     local call = source and Calls.bySource(source)
@@ -126,4 +137,3 @@ local function endCall(playerId)
 end
 CallExports.endCall = endCall
 Export("EndCall", endCall)
--- built from calls.tlua by cfx-lua-ls

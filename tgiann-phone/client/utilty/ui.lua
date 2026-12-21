@@ -1,10 +1,8 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/utilty/ui'] = __tlua_m; ---Service exports of tgiann-phone-lib (camera, admin panel).
-;
-;
+---Service exports of tgiann-phone-lib (camera, admin panel).
 
-local PhoneLib = exports["tgiann-phone-lib"] __tlua_m.PhoneLib = PhoneLib;
+PhoneLib = exports["tgiann-phone-lib"]
 
-local UiUtility = {} __tlua_m.UiUtility = UiUtility;
+UiUtility = {}
 
 ---Typing in a NUI text field: the keyboard belongs to the page, walking pauses.
 local typing = false
@@ -44,8 +42,10 @@ end
 ---Freed while hold-to-look is active so the game turns the camera itself (on foot and in vehicles).
 local LOOK_CONTROLS = { true, true, true, true, true, true }
 
+---@param action string
+---@param data? any
 function UiUtility.sendNuiMessage(action, data)
-    while not __tlua['tgiann-phone/client/main'].ClientState.uiLoaded do Wait(100) end
+    while not ClientState.uiLoaded do Wait(100) end
     SendNUIMessage({
         action = action,
         data = data == nil and json.null or data
@@ -53,6 +53,8 @@ function UiUtility.sendNuiMessage(action, data)
 end
 
 ---sendNuiMessage without blocking the caller until the UI has loaded.
+---@param action string
+---@param data? any
 function UiUtility.sendNuiMessageAsync(action, data)
     CreateThread(function()
         UiUtility.sendNuiMessage(action, data)
@@ -66,6 +68,7 @@ function UiUtility.applyKeepInput()
 end
 
 ---Hands the mouse to the game while the look key is held (the page has no focus meanwhile), or gives the cursor back.
+---@param active boolean
 local function setLookHold(active)
     if lookHolding == active then return end
     lookHolding = active
@@ -81,6 +84,7 @@ function UiUtility.releaseLookHold()
     if open then setLookHold(false) end
 end
 
+---@param down boolean
 function UiUtility.setLookKey(down)
     lookKeyDown = down and open and not typing and not adminPanel
 end
@@ -103,7 +107,7 @@ function UiUtility.open()
         while open do
             if not typing then
                 updateLookHold()
-                local freeLook = lookHolding and not __tlua['tgiann-phone/client/camera'].PhoneCamera.active
+                local freeLook = lookHolding and not PhoneCamera.active
                 for i = 1, #BLOCKED_CONTROLS do
                     local control = BLOCKED_CONTROLS[i]
                     if not (freeLook and LOOK_CONTROLS[control]) then
@@ -116,6 +120,7 @@ function UiUtility.open()
     end)
 end
 
+---@return boolean
 function UiUtility.isOpen()
     return open
 end
@@ -136,6 +141,7 @@ function UiUtility.closed()
 end
 
 ---NUI reports text-field focus changes.
+---@param focused boolean
 function UiUtility.setTyping(focused)
     typing = focused
     if focused then UiUtility.releaseLookHold() end
@@ -143,6 +149,7 @@ function UiUtility.setTyping(focused)
     TriggerEvent("tgiann-phone:hook:typing", focused)
 end
 
+---@param data table
 function UiUtility.changeUiLang(data)
     UiUtility.sendNuiMessage("changeLanguage", data)
 end
@@ -164,4 +171,3 @@ RegisterNuiCallback("inputFocus", function(data, cb)
     UiUtility.setTyping(data == true or (type(data) == "table" and data.focused == true))
     cb("ok")
 end)
--- built from ui.tlua by cfx-lua-ls

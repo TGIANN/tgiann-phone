@@ -1,10 +1,10 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/exports/messages'] = __tlua_m; ---Sends a Messages app text from one number to another (works while either side is offline).
-local SanitizeMapLocation = __tlua['tgiann-phone/server/phoneLib'].SanitizeMapLocation;
-local SmsMessenger = __tlua['tgiann-phone/server/sms'].SmsMessenger;
-
-local PhoneExports = __tlua['tgiann-phone/server/exports/phone'].PhoneExports;
+---Sends a Messages app text from one number to another (works while either side is offline).
 
 ---Returns `ok`, `resultOrError`.
+---@param fromNumber string|number
+---@param toNumber string|number
+---@param data PhoneSmsData
+---@return boolean, PhoneSmsResult|string
 local function sendSms(fromNumber, toNumber, data)
     local from, to = PhoneExports.digits(fromNumber), PhoneExports.digits(toNumber)
     if not from or not to or from == to or type(data) ~= "table" then return false, "UI_MSG_SEND_FAILED" end
@@ -17,13 +17,19 @@ local function sendSms(fromNumber, toNumber, data)
     SmsMessenger.deliver(from, sent)
     return true, { conversationId = sent.conversationId, messageId = sent.id }
 end
-local MessageExports = {} __tlua_m.MessageExports = MessageExports;
+MessageExports = {}
 
 MessageExports.sendSms = sendSms
 Export("SendSms", sendSms)
 
 ---Sends a location card (opens in Maps) as a Messages app text (works while either side is offline).
 ---Returns `ok`, `resultOrError`.
+---@param fromNumber string|number
+---@param toNumber string|number
+---@param x number
+---@param y number
+---@param label? string
+---@return boolean, PhoneSmsResult|string
 local function sendLocationMessage(fromNumber, toNumber, x, y, label)
     local from, to = PhoneExports.digits(fromNumber), PhoneExports.digits(toNumber)
     if not from or not to or from == to then return false, "UI_MSG_SEND_FAILED" end
@@ -38,4 +44,3 @@ local function sendLocationMessage(fromNumber, toNumber, x, y, label)
 end
 MessageExports.sendLocationMessage = sendLocationMessage
 Export("SendLocationMessage", sendLocationMessage)
--- built from messages.tlua by cfx-lua-ls

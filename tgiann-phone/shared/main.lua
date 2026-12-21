@@ -1,13 +1,17 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/shared/main'] = __tlua_m; local function DebugLog(...)
+---@param ... any
+function DebugLog(...)
     if not config.debug then return end
     print(...)
-end __tlua_m.DebugLog = DebugLog;
+end
 
+---@type table<string, string>
 local CURRENCY_SYMBOLS = { USD = "$", EUR = "€", GBP = "£", TRY = "₺", JPY = "¥", CNY = "¥", RUB = "₽", INR = "₹", KRW = "₩", BRL = "R$", PLN = "zł", CHF = "CHF", CAD = "$", AUD = "$" }
 
 ---Money text for server-built messages, following tgiann-lib config.locale like the UI does:
 ---English locales put the symbol first with comma grouping ("$2,500"), others after with dot grouping ("2.500 €").
-local function FormatMoney(amount)
+---@param amount number
+---@return string
+function FormatMoney(amount)
     local locale = config.locale and config.locale.moneyLocale or "en-US"
     local code = config.locale and config.locale.moneyCurrency or "USD"
     local symbol = CURRENCY_SYMBOLS[code] or code
@@ -17,5 +21,4 @@ local function FormatMoney(amount)
     local sign = value < 0 and "-" or ""
     if english then return sign .. symbol .. digits end
     return sign .. digits .. " " .. symbol
-end __tlua_m.FormatMoney = FormatMoney;
--- built from main.tlua by cfx-lua-ls
+end

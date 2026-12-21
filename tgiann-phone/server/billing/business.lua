@@ -1,27 +1,26 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/billing/business'] = __tlua_m; ---Business side of billing for jobs and ownable businesses: brand, price list, employee roles, VAT and stats.
-local CleanText, GetJobList, OwnableRuleMatches = __tlua['tgiann-phone/server/phoneLib'].CleanText, __tlua['tgiann-phone/server/phoneLib'].GetJobList, __tlua['tgiann-phone/server/phoneLib'].OwnableRuleMatches;
+---Business side of billing for jobs and ownable businesses: brand, price list, employee roles, VAT and stats.
 
-local BillingAdminLogosChanged = __tlua['tgiann-phone/server/admin/billing'].BillingAdminLogosChanged;
-local IsImageUrlAllowed = __tlua['tgiann-phone/server/main'].IsImageUrlAllowed;
-local GetItemImage = __tlua['tgiann-phone/shared/items'].GetItemImage;
-
-;
-local BillingStore = __tlua['tgiann-phone/server/billing/store'].BillingStore;
-
-;
-
-local BillingBusiness = {} __tlua_m.BillingBusiness = BillingBusiness;
+BillingBusiness = {}
 
 local MAX_ROLES = 100
+---@type table<string, number>
 local PERIODS = { day = 86400, week = 604800, month = 2592000, all = 0 }
 
+---@type table<string, BillingBusinessSettings>
 local settingsCache = {}
+---@type table<string, BillingPriceItem[]>
 local priceCache = {}
 
+---@param senderType string
+---@param senderId string
+---@return string
 local function cacheKey(senderType, senderId)
     return senderType .. ":" .. senderId
 end
 
+---@param senderType string
+---@param senderId string
+---@return BillingBusinessSettings
 function BillingBusiness.settings(senderType, senderId)
     if senderType == "city" then return { logoRejected = false, listOnly = false, customPrices = false, commission = 0, roles = {} } end
     local key = cacheKey(senderType, senderId)
@@ -42,6 +41,9 @@ function BillingBusiness.settings(senderType, senderId)
     return settings
 end
 
+---@param senderType string
+---@param senderId string
+---@param settings BillingBusinessSettings
 local function persist(senderType, senderId, settings)
     MySQL.query.await([[
         INSERT INTO tgiann_phone_billing_business (sender_type, sender_id, color, logo, logo_pending, logo_rejected, list_only, custom_prices, commission, roles, updated_at)
@@ -56,6 +58,9 @@ local function persist(senderType, senderId, settings)
 end
 
 ---tgiann-food-jobs location key of a sender: the job name itself, or the "food_job_<key>" business.
+---@param senderType string
+---@param senderId string
+---@return string?
 local function menuKey(senderType, senderId)
     if senderType == "ownable" then return senderId:match("^food_job_(.+)$") end
     if senderType == "job" then return senderId end
@@ -63,6 +68,9 @@ local function menuKey(senderType, senderId)
 end
 
 ---Full tgiann-food-jobs menu of a sender (switched off items too), nil when it is not a food business.
+---@param senderType string
+---@param senderId string
+---@return BillingMenuItem[]?
 local function foodMenu(senderType, senderId)
     local key = menuKey(senderType, senderId)
     if not key or not IsResourceStarted("tgiann-food-jobs") then return nil end
@@ -73,6 +81,9 @@ end
 
 ---The business price list. A tgiann-food-jobs business always bills its active menu items at the menu prices.
 ---Returns `prices`, `fromMenu`.
+---@param senderType string
+---@param senderId string
+---@return BillingPriceItem[], boolean
 function BillingBusiness.prices(senderType, senderId)
     local menu = foodMenu(senderType, senderId)
     if menu then
@@ -97,6 +108,9 @@ function BillingBusiness.prices(senderType, senderId)
     return priceCache[key], false
 end
 
+---@param items BillingItemInput[]
+---@param prices BillingPriceItem[]
+---@return boolean
 function BillingBusiness.itemsFromList(items, prices)
     for i = 1, #items do
         local found = false
@@ -111,6 +125,9 @@ function BillingBusiness.itemsFromList(items, prices)
     return true
 end
 
+---@param rules table<string, number>
+---@param keyName string
+---@return number?
 local function ownableRuleValue(rules, keyName)
     if rules[keyName] then return rules[keyName] end
     local panel = exports["tgiann-lib"]:GetControlPanelData(keyName)
@@ -121,6 +138,8 @@ local function ownableRuleValue(rules, keyName)
 end
 
 ---VAT percent added on top of invoices sent in this name.
+---@param sender BillingSender
+---@return number
 function BillingBusiness.vatRate(sender)
     if sender.type == "city" then return 0 end
     local tax = config.billing.tax
@@ -136,16 +155,23 @@ function BillingBusiness.vatRate(sender)
 end
 
 ---Highest commission percent the business may pay: the admin cap of a job, 100 otherwise.
+---@param sender? { type: string, id: string }
+---@return number
 local function commissionMax(sender)
     local cap = sender and sender.type == "job" and config.billing.jobCommissionMax[sender.id]
     return cap or 100
 end
 
+---@param percent number
+---@param sender? { type: string, id: string }
+---@return number
 local function clampCommission(percent, sender)
     return math.floor(math.max(0, math.min(tonumber(percent) or 0, commissionMax(sender))) + 0.5)
 end
 
 ---tgiann-food-jobs job of a business that shares its commission with the food-jobs worker cut.
+---@param sender { type: string, id: string }
+---@return string?
 local function sharedCommissionJob(sender)
     if sender.type ~= "ownable" then return nil end
     local job = sender.id:match("^food_job_(.+)$")
@@ -157,6 +183,8 @@ end
 
 ---Business-wide commission percent paid to the issuing staff member.
 ---Returns `rate`, `shared` (the value is the tgiann-food-jobs worker cut).
+---@param sender { type: string, id: string }
+---@return number, boolean
 function BillingBusiness.commissionRate(sender)
     if sender.type == "city" then return 0, false end
     local job = sharedCommissionJob(sender)
@@ -164,6 +192,9 @@ function BillingBusiness.commissionRate(sender)
     return clampCommission(BillingBusiness.settings(sender.type, sender.id).commission, sender), false
 end
 
+---@param entry BillingRoleEntry
+---@param sender BillingSender
+---@return number
 local function memberCommission(entry, sender)
     if entry.customCommission == true and entry.commission then return clampCommission(entry.commission, sender) end
     return (BillingBusiness.commissionRate(sender))
@@ -172,6 +203,10 @@ end
 ---Permissions of the player inside a business. Bosses and owners can do everything.
 ---Job grades without a saved role may bill; business employees need the owner's approval first.
 ---`grade`: job grade.
+---@param sender BillingSender
+---@param session PhoneSession
+---@param grade? number
+---@return BillingRole
 function BillingBusiness.role(sender, session, grade)
     local roles = BillingBusiness.settings(sender.type, sender.id).roles
     if sender.type == "job" then
@@ -187,6 +222,8 @@ end
 
 ---Brand printed on new invoices: the color and the approved logo.
 ---Returns `color`, `logo`.
+---@param sender BillingSender
+---@return string?, string?
 function BillingBusiness.brand(sender)
     if sender.type == "player" or sender.type == "city" then return nil, nil end
     local settings = BillingBusiness.settings(sender.type, sender.id)
@@ -194,6 +231,8 @@ function BillingBusiness.brand(sender)
 end
 
 ---Job grades or business employees the boss sets permissions for.
+---@param sender BillingSender
+---@return { key: string, label: string }[]
 function BillingBusiness.members(sender)
     local list = {}
     if sender.type == "job" then
@@ -207,21 +246,30 @@ function BillingBusiness.members(sender)
     return list
 end
 
+---@param value any
+---@return boolean
 local function isOptionalBool(value)
     return value == nil or type(value) == "boolean"
 end
 
 ---Whole percent 0..100, nil when the value is not a valid percent.
+---@param value any
+---@return number?
 local function roundPercent(value)
     local percent = tonumber(value)
     if not percent or percent ~= percent or percent < 0 or percent > 100 then return nil end
     return math.floor(percent + 0.5)
 end
 
+---@type table<BillingBusinessSection, fun(senderType: string, senderId: string, value: any):boolean, string?, number?>
 local savers = {}
 
 ---Food businesses: one menu item's price (inside its min / max) or visibility, written to tgiann-food-jobs.
 ---Returns `ok`, `errorKey`, `limit`.
+---@param senderType string
+---@param senderId string
+---@param value any
+---@return boolean, string?, number?
 function savers.menu(senderType, senderId, value)
     local key = menuKey(senderType, senderId)
     if not key or not foodMenu(senderType, senderId) or type(value) ~= "table" or type(value.name) ~= "string" then return false, "UI_BILLING_MSG_INVALID" end
@@ -237,9 +285,14 @@ function savers.menu(senderType, senderId, value)
 end
 
 ---Returns `ok`, `errorKey`.
+---@param senderType string
+---@param senderId string
+---@param value any
+---@return boolean, string?
 function savers.prices(senderType, senderId, value)
     if foodMenu(senderType, senderId) then return false, "UI_BILLING_MSG_INVALID" end
     if type(value) ~= "table" or #value > config.billing.maxPriceItems then return false, "UI_BILLING_MSG_INVALID" end
+    ---@type any[]
     local rows = value
     local list = {}
     for i = 1, #rows do
@@ -251,6 +304,7 @@ function savers.prices(senderType, senderId, value)
     end
     MySQL.query.await("DELETE FROM tgiann_phone_billing_prices WHERE sender_type = ? AND sender_id = ?", { senderType, senderId })
     if #list > 0 then
+        ---@type table<integer, string>
         local values, params = {}, {}
         for i = 1, #list do
             values[i] = "(?, ?, ?, ?, ?)"
@@ -267,6 +321,10 @@ function savers.prices(senderType, senderId, value)
 end
 
 ---Returns `ok`, `errorKey`.
+---@param senderType string
+---@param senderId string
+---@param value any
+---@return boolean, string?
 function savers.listOnly(senderType, senderId, value)
     if type(value) ~= "boolean" then return false, "UI_BILLING_MSG_INVALID" end
     local settings = BillingBusiness.settings(senderType, senderId)
@@ -276,9 +334,15 @@ function savers.listOnly(senderType, senderId, value)
 end
 
 ---Returns `ok`, `errorKey`.
+---@param senderType string
+---@param senderId string
+---@param value any
+---@return boolean, string?
 function savers.roles(senderType, senderId, value)
     if type(value) ~= "table" then return false, "UI_BILLING_MSG_INVALID" end
+    ---@type table<any, any>
     local entries = value
+    ---@type table<string, BillingRoleEntry>
     local roles, count = {}, 0
     for key, entry in pairs(entries) do
         count = count + 1
@@ -301,6 +365,10 @@ end
 
 ---Business-wide commission. Food businesses write it to the tgiann-food-jobs worker cut instead.
 ---Returns `ok`, `errorKey`.
+---@param senderType string
+---@param senderId string
+---@param value any
+---@return boolean, string?
 function savers.commission(senderType, senderId, value)
     local percent = roundPercent(value)
     if not percent then return false, "UI_BILLING_MSG_INVALID" end
@@ -318,8 +386,13 @@ function savers.commission(senderType, senderId, value)
 end
 
 ---Returns `ok`, `errorKey`.
+---@param senderType string
+---@param senderId string
+---@param value any
+---@return boolean, string?
 function savers.brand(senderType, senderId, value)
     if type(value) ~= "table" then return false, "UI_BILLING_MSG_INVALID" end
+    ---@type table<string, any>
     local brand = value
     local color = brand.color
     if color ~= nil and color ~= "" and (type(color) ~= "string" or not color:match("^#%x%x%x%x%x%x$")) then return false, "UI_BILLING_MSG_INVALID" end
@@ -345,6 +418,11 @@ function savers.brand(senderType, senderId, value)
 end
 
 ---Returns `ok`, `errorKey`, `limit` (broken min / max of a food menu price).
+---@param senderType string
+---@param senderId string
+---@param section BillingBusinessSection
+---@param value any
+---@return boolean, string?, number?
 function BillingBusiness.save(senderType, senderId, section, value)
     local saver = savers[section]
     if not saver then return false, "UI_BILLING_MSG_INVALID" end
@@ -352,6 +430,8 @@ function BillingBusiness.save(senderType, senderId, section, value)
 end
 
 ---Everything the Business tab shows for one business the player manages.
+---@param sender BillingSender
+---@return BillingBusinessOverview
 function BillingBusiness.overview(sender)
     local settings = BillingBusiness.settings(sender.type, sender.id)
     local prices, fromMenu = BillingBusiness.prices(sender.type, sender.id)
@@ -378,6 +458,9 @@ function BillingBusiness.overview(sender)
     }
 end
 
+---@param sender BillingSender
+---@param period string
+---@return table
 function BillingBusiness.stats(sender, period)
     local since = PERIODS[period] or PERIODS.week
     local from = since > 0 and (os.time() - since) * 1000 or 0
@@ -400,6 +483,7 @@ function BillingBusiness.stats(sender, period)
         FROM tgiann_phone_invoices WHERE sender_type = ? AND sender_id = ? AND created_at >= ?
         GROUP BY issuer_citizenid ORDER BY revenue DESC LIMIT 10
     ]], params) or {}
+    ---@type table<string, any>
     local out = {}
     for key, value in pairs(totals) do out[key] = tonumber(value) or 0 end
     for i = 1, #staff do
@@ -411,6 +495,9 @@ function BillingBusiness.stats(sender, period)
     return out
 end
 
+---@param senderType string
+---@param senderId string
+---@return string
 local function senderLabel(senderType, senderId)
     if senderType == "job" then
         if config.billing.jobLabels[senderId] then return config.billing.jobLabels[senderId] end
@@ -426,6 +513,7 @@ local function senderLabel(senderType, senderId)
 end
 
 ---Logos waiting for an admin (config.billing.brandApproval).
+---@return { type: string, id: string, label: string, url: string }[]
 function BillingBusiness.pendingLogos()
     local rows = MySQL.query.await("SELECT sender_type, sender_id, logo_pending FROM tgiann_phone_billing_business WHERE logo_pending IS NOT NULL ORDER BY updated_at") or {}
     local list = {}
@@ -435,14 +523,17 @@ function BillingBusiness.pendingLogos()
     return list
 end
 
+---@param senderType string
+---@param senderId string
+---@param approve boolean
+---@return boolean
 function BillingBusiness.reviewLogo(senderType, senderId, approve)
     local settings = BillingBusiness.settings(senderType, senderId)
     if not settings.logoPending then return false end
     if approve then settings.logo = settings.logoPending end
     settings.logoPending, settings.logoRejected = nil, not approve
     persist(senderType, senderId, settings)
-    __tlua['tgiann-phone/server/billing/service'].BillingService.pushBusinessSenders(senderType, senderId)
-    __tlua['tgiann-phone/server/billing/hooks'].BillingHooks.pushBusiness(senderType, senderId, approve and "BILLING_NOTIF_LOGO_APPROVED" or "BILLING_NOTIF_LOGO_REJECTED")
+    BillingService.pushBusinessSenders(senderType, senderId)
+    BillingHooks.pushBusiness(senderType, senderId, approve and "BILLING_NOTIF_LOGO_APPROVED" or "BILLING_NOTIF_LOGO_REJECTED")
     return true
 end
--- built from business.tlua by cfx-lua-ls

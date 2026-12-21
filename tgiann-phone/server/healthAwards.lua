@@ -1,25 +1,55 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/healthAwards'] = __tlua_m; ---Health awards: checked after every tracker upload. Daily ones at most once a day, streaks when a ring closes, lifetime
+---Health awards: checked after every tracker upload. Daily ones at most once a day, streaks when a ring closes, lifetime
 ---totals every few minutes. Earned awards keep a count with the first and last time, and send a notification.
-local Notifications = __tlua['tgiann-phone/server/classes/notifications'].Notifications;
 
-local PhoneHealth = __tlua['tgiann-phone/server/health'].PhoneHealth;
-
-local PhoneHealthAwards = {} __tlua_m.PhoneHealthAwards = PhoneHealthAwards;
+PhoneHealthAwards = {}
 
 local LIFETIME_EVERY_MS = 10 * 60 * 1000
 local STREAK_DAYS = 120
 
 ---Daily awards: repeatable, at most once per day. `test(day, goals)`.
 local DAILY = {
-    { id = "perfect_day", test = function(d, g) return d.kcal >= g.move and d.exercise >= g.exercise and d.stand >= g.stand end },
-    { id = "double_move", test = function(d, g) return d.kcal >= g.move * 2 end },
-    { id = "triple_move", test = function(d, g) return d.kcal >= g.move * 3 end },
-    { id = "steps_10k", test = function(d) return d.steps >= 10000 end },
-    { id = "steps_20k", test = function(d) return d.steps >= 20000 end },
-    { id = "heart_180", test = function(d) return d.hrMax >= 180 end, once = true },
-    { id = "first_move", test = function(d, g) return d.kcal >= g.move end, once = true },
-    { id = "first_exercise", test = function(d, g) return d.exercise >= g.exercise end, once = true },
-    { id = "first_stand", test = function(d, g) return d.stand >= g.stand end, once = true },
+    { id = "perfect_day", test =
+        ---@param d table
+        ---@param g table
+        ---@return boolean
+        function(d, g) return d.kcal >= g.move and d.exercise >= g.exercise and d.stand >= g.stand end },
+    { id = "double_move", test =
+        ---@param d table
+        ---@param g table
+        ---@return boolean
+        function(d, g) return d.kcal >= g.move * 2 end },
+    { id = "triple_move", test =
+        ---@param d table
+        ---@param g table
+        ---@return boolean
+        function(d, g) return d.kcal >= g.move * 3 end },
+    { id = "steps_10k", test =
+        ---@param d table
+        ---@return boolean
+        function(d) return d.steps >= 10000 end },
+    { id = "steps_20k", test =
+        ---@param d table
+        ---@return boolean
+        function(d) return d.steps >= 20000 end },
+    { id = "heart_180", test =
+        ---@param d table
+        ---@return boolean
+        function(d) return d.hrMax >= 180 end, once = true },
+    { id = "first_move", test =
+        ---@param d table
+        ---@param g table
+        ---@return boolean
+        function(d, g) return d.kcal >= g.move end, once = true },
+    { id = "first_exercise", test =
+        ---@param d table
+        ---@param g table
+        ---@return boolean
+        function(d, g) return d.exercise >= g.exercise end, once = true },
+    { id = "first_stand", test =
+        ---@param d table
+        ---@param g table
+        ---@return boolean
+        function(d, g) return d.stand >= g.stand end, once = true },
 }
 
 ---Lifetime totals (one time each).
@@ -37,10 +67,14 @@ local LIFETIME = {
 ---Move streak milestones and the perfect week (every 7 perfect days in a row).
 local MOVE_STREAKS = { [7] = "move_streak_7", [30] = "move_streak_30", [100] = "move_streak_100" }
 
+---@type table<number, { day: string, got: table<string, boolean>, best: number?, streaked: boolean? }>
 local dayState = {}
 ---last lifetime check per account.
+---@type table<number, number>
 local lifetimeAt = {}
 
+---@param mask integer
+---@return integer
 local function bitCount(mask)
     local count = 0
     for i = 0, 23 do
@@ -49,14 +83,19 @@ local function bitCount(mask)
     return count
 end
 
+---@alias HealthAwardMap table<string, { count: number, first: number, last: number }>
 
-
+---@param accountId number
+---@return HealthAwardMap
 local function loadAwards(accountId)
     local row = MySQL.single.await("SELECT `awards` FROM `tgiann_phone_health_profile` WHERE `account_id` = ?", { accountId })
     return row and type(row.awards) == "string" and json.decode(row.awards) or {}
 end
 PhoneHealthAwards.load = loadAwards
 
+---@param account PhoneAccount
+---@param awards HealthAwardMap
+---@param id string
 local function grant(account, awards, id)
     local now = os.time() * 1000
     local entry = awards[id] or { count = 0, first = now }
@@ -77,12 +116,17 @@ local function grant(account, awards, id)
 end
 
 ---`value`: oxmysql DATE (string, or ms timestamp with dateStrings off).
+---@param value any
+---@return string
 local function dayString(value)
     if type(value) == "number" then return os.date("%Y-%m-%d", math.floor(value / 1000)) end
     return tostring(value):sub(1, 10)
 end
 
 ---Days in a row (today included) the test held; a day with no row breaks the run.
+---@param accountId number
+---@param test fun(row: table):boolean
+---@return integer
 local function streakOf(accountId, test)
     local rows = MySQL.query.await(
         "SELECT `day`, `kcal`, `exercise_s`, `stand_hours` FROM `tgiann_phone_health_days` WHERE `account_id` = ? AND `day` < ? ORDER BY `day` DESC LIMIT ?",
@@ -97,6 +141,8 @@ local function streakOf(accountId, test)
 end
 
 ---`row`: today's health row.
+---@param account PhoneAccount
+---@param row table
 function PhoneHealthAwards.check(account, row)
     local accountId = account.id
     local goals = PhoneHealth.loadProfile(accountId).goals
@@ -110,7 +156,9 @@ function PhoneHealthAwards.check(account, row)
         dayState[accountId] = state
     end
 
+    ---@type HealthAwardMap?
     local awards
+    ---@return HealthAwardMap
     local function ensure()
         awards = awards or loadAwards(accountId)
         return awards
@@ -125,6 +173,7 @@ function PhoneHealthAwards.check(account, row)
 
     -- A new best Move day (only once there is an earlier day to beat)
     if state.best == nil then
+        ---@type number?
         local best = MySQL.scalar.await("SELECT MAX(`kcal`) FROM `tgiann_phone_health_days` WHERE `account_id` = ? AND `day` < ?", { accountId, row.day })
         state.best = tonumber(best) or 0
     end
@@ -158,4 +207,3 @@ function PhoneHealthAwards.check(account, row)
         end
     end
 end
--- built from healthAwards.tlua by cfx-lua-ls

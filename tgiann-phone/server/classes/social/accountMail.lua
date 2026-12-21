@@ -1,32 +1,37 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/classes/social/accountMail'] = __tlua_m; ---tgiann-phone Mail as the mailer of the shared social account flow (tgiann-phone-lib server/social/authFlow.lua):
+---tgiann-phone Mail as the mailer of the shared social account flow (tgiann-phone-lib server/social/authFlow.lua):
 ---addresses, mailbox checks and the code / notice mails in this phone's language.
-;
 
-local Accounts = __tlua['tgiann-phone/server/classes/accounts'].Accounts;
-local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
+SocialAccountMail = {}
 
-local SocialAccountMail = {} __tlua_m.SocialAccountMail = SocialAccountMail;
-
+---@param from string
+---@param to string
+---@param subject string
+---@param message string
+---@param actions? MailAction[]
+---@return boolean
 local function send(from, to, subject, message, actions)
-    local ok = __tlua['tgiann-phone/server/mail'].MailService.send({ to = to, from = from, subject = subject, message = message, actions = actions })
+    local ok = MailService.send({ to = to, from = from, subject = subject, message = message, actions = actions })
     return ok == true
 end
 
 ---`name`: brand shown as the sender and inside the texts.
+---@param app string
+---@param name string
+---@return SocialAuthMailer
 function SocialAccountMail.mailer(app, name)
     return {
         enabled = function()
             return PhoneApps.isEnabled("mail")
         end,
         normalize = function(value)
-            return __tlua['tgiann-phone/server/mail'].MailService.normalizeAddress(value)
+            return MailService.normalizeAddress(value)
         end,
         exists = function(address)
-            return __tlua['tgiann-phone/server/mail'].MailService.addressExists(address)
+            return MailService.addressExists(address)
         end,
         addressesOf = function(ctx)
             local account = Accounts.getById(ctx.accountId)
-            return account and __tlua['tgiann-phone/server/mail'].MailService.addressesOf(account) or {}
+            return account and MailService.addressesOf(account) or {}
         end,
         sendCode = function(purpose, to, code, vars, minutes)
             local ttl = tostring(minutes)
@@ -53,4 +58,3 @@ function SocialAccountMail.mailer(app, name)
         end,
     }
 end
--- built from accountMail.tlua by cfx-lua-ls

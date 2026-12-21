@@ -1,17 +1,4 @@
 ---Garage valet delivery: charge, spawn point from the client, server-side spawn, garage state, refund on failure.
-local MoneyUtility = __tlua['tgiann-phone/server/phoneLib'].MoneyUtility;
-
-local FormatMoney = __tlua['tgiann-phone/shared/main'].FormatMoney;
-
-local GarageValet = __tlua['tgiann-phone/server/garage/valet'].GarageValet;
-
-local GarageServer = __tlua['tgiann-phone/server/garage/callbacks'].GarageServer;
-local GarageData = __tlua['tgiann-phone/server/garage/data'].GarageData;
-local GarageKeys = __tlua['tgiann-phone/server/garage/keys'].GarageKeys;
-local GarageModels = __tlua['tgiann-phone/server/garage/models'].GarageModels;
-local GarageNormalize = __tlua['tgiann-phone/server/garage/normalize'].GarageNormalize;
-local GarageNotify = __tlua['tgiann-phone/server/garage/notifications'].GarageNotify;
-local GarageUtil = __tlua['tgiann-phone/server/garage/util'].GarageUtil;
 
 local SPAWN_POINT_TIMEOUT = 10000
 local SPAWN_WAIT = 5000
@@ -19,20 +6,30 @@ local SPAWN_TOLERANCE = 40.0
 local BUSY_STALE_MS = 60000
 
 ---citizenid -> game timer the lock expires.
+---@type table<string, number>
 local busyCitizens = {}
 ---plate -> game timer the lock expires.
+---@type table<string, number>
 local busyPlates = {}
 
+---@param map table<string, number>
+---@param key string
+---@return boolean
 local function isBusy(map, key)
     local expires = map[key]
     return expires ~= nil and expires > GetGameTimer()
 end
 
 ---Road point the player's client picked, checked against the player's server position.
+---@param source number
+---@return { x: number, y: number, z: number, h: number }?
 local function requestSpawnPoint(source)
     local p = promise.new()
-    lib.callback("tgiann-phone:garageSpawnPoint", source, function(point) p:resolve(point or false) end)
+    lib.callback("tgiann-phone:garageSpawnPoint", source,
+        ---@param point any
+        function(point) p:resolve(point or false) end)
     SetTimeout(SPAWN_POINT_TIMEOUT, function() p:resolve(false) end)
+    ---@type any
     local point = Citizen.Await(p)
     if type(point) ~= "table" then return nil end
     local x, y, z, h = tonumber(point.x), tonumber(point.y), tonumber(point.z), tonumber(point.h) or 0.0
@@ -49,6 +46,10 @@ local function requestSpawnPoint(source)
 end
 
 ---Returns `entity`.
+---@param source number
+---@param entry GarageEntry
+---@param point { x: number, y: number, z: number, h: number }
+---@return number?
 local function spawnVehicle(source, entry, point)
     local hash = entry.vehicle.hash
     local class = entry.modelClass
@@ -66,6 +67,10 @@ local function spawnVehicle(source, entry, point)
     return entity
 end
 
+---@param source number
+---@param session PhoneSession
+---@param plate string
+---@return { ok: boolean, error?: string, charged?: number }
 local function deliver(source, session, plate)
     local entry, price, _, err = GarageValet.validate(session, plate)
     if not entry then return { ok = false, error = err } end
@@ -76,6 +81,8 @@ local function deliver(source, session, plate)
         return { ok = false, error = "no_money" }
     end
 
+    ---@param code string
+    ---@return { ok: boolean, error: string }
     local function fail(code)
         GarageValet.refund(citizenid, price)
         if price > 0 then GarageNotify.player(source, "valet", t("GARAGE_NOTIF_VALET_REFUND", name, FormatMoney(price))) end
@@ -112,15 +119,16 @@ local function deliver(source, session, plate)
     return { ok = true, charged = price }
 end
 
-lib.callback.register("tgiann-phone:garageValet", function(source, data)
-    local session, plate = GarageServer.request(source, data)
-    if not session or not plate then return { ok = false, error = "failed" } end
-    local citizenid = session.citizenid
-    if isBusy(busyCitizens, citizenid) or isBusy(busyPlates, plate) then return { ok = false, error = "busy" } end
-    local expires = GetGameTimer() + BUSY_STALE_MS
-    busyCitizens[citizenid], busyPlates[plate] = expires, expires
-    local result = deliver(source, session, plate)
-    busyCitizens[citizenid], busyPlates[plate] = nil, nil
-    return result
-end)
--- built from valetSpawn.tlua by cfx-lua-ls
+lib.callback.register("tgiann-phone:garageValet",
+    ---@param data any
+    function(source, data)
+        local session, plate = GarageServer.request(source, data)
+        if not session or not plate then return { ok = false, error = "failed" } end
+        local citizenid = session.citizenid
+        if isBusy(busyCitizens, citizenid) or isBusy(busyPlates, plate) then return { ok = false, error = "busy" } end
+        local expires = GetGameTimer() + BUSY_STALE_MS
+        busyCitizens[citizenid], busyPlates[plate] = expires, expires
+        local result = deliver(source, session, plate)
+        busyCitizens[citizenid], busyPlates[plate] = nil, nil
+        return result
+    end)

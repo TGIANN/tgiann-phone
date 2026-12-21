@@ -1,19 +1,12 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/admin/billing'] = __tlua_m; ---Billing settings of the phone admin panel (data/billing.json) turned into config.billing, which the billing code reads
+---Billing settings of the phone admin panel (data/billing.json) turned into config.billing, which the billing code reads
 ---at every use. Built from the shipped defaults at load, so code running before the data file is read sees real values.
-local OwnableBusinesses, PhoneLib = __tlua['tgiann-phone/server/phoneLib'].OwnableBusinesses, __tlua['tgiann-phone/server/phoneLib'].PhoneLib;
-
-local FormatMoney = __tlua['tgiann-phone/shared/main'].FormatMoney;
-
-;
-local PhoneAdmin = __tlua['tgiann-phone/shared/admin/main'].PhoneAdmin;
-
-;
-;
-;
-;
 
 ---Returns `rows` (by that field).
+---@param list table<string, any>[]|nil
+---@param field string
+---@return table<string, table>
 local function byKey(list, field)
+    ---@type table<string, table>
     local map = {}
     for _, row in ipairs(list or {}) do
         if type(row[field]) == "string" and row[field] ~= "" then map[row[field]] = row end
@@ -23,27 +16,38 @@ end
 
 ---config.billing from a settings record
 ---`s`: the settings record.
+---@param s table<string, any>
+---@return PhoneBillingConfig
 local function build(s)
     local limits, tax, c = s.limits, s.tax, s.collection
+    ---@type PhoneBillingManaged['trustedCitizens']
     local trustedCitizens = {}
     for citizenid, row in pairs(byKey(s.trusted, "citizenid")) do
         trustedCitizens[citizenid] = { noAccept = row.noAccept == true, vatRate = row.vatRate }
     end
-    local jobs, jobLabels, jobAccept, jobVat, jobOverdue, jobCommissionMax = {}, {}, {}, {}, {}, {}
+    ---@type table<string, boolean>, table<string, string>, table<string, boolean>
+    local jobs, jobLabels, jobAccept = {}, {}, {}
+    ---@type table<string, number>, table<string, BillingOverdueMode>, table<string, integer>
+    local jobVat, jobOverdue, jobCommissionMax = {}, {}, {}
     for job, row in pairs(byKey(s.jobs, "job")) do
         jobs[job] = true
         if row.requireAccept then jobAccept[job] = true end
         if type(row.label) == "string" and row.label ~= "" then jobLabels[job] = row.label end
         jobVat[job], jobOverdue[job], jobCommissionMax[job] = row.vatRate, row.overdueMode, row.commissionMax
     end
-    local ownables, ownableAccept, ownableVat, ownableOverdue = {}, {}, {}, {}
+    ---@type table<string, boolean>, table<string, boolean>
+    local ownables, ownableAccept = {}, {}
+    ---@type table<string, number>, table<string, BillingOverdueMode>
+    local ownableVat, ownableOverdue = {}, {}
     for rule, row in pairs(byKey(s.ownables, "rule")) do
         ownables[rule] = true
         if row.requireAccept then ownableAccept[rule] = true end
         ownableVat[rule], ownableOverdue[rule] = row.vatRate, row.overdueMode
     end
+    ---@type table<string, { minGrade?: number }>
     local resolvers = {}
     for job, row in pairs(byKey(s.resolvers, "job")) do resolvers[job] = { minGrade = row.minGrade } end
+    ---@type PhoneBillingCity['officials'], PhoneBillingCity['taxes']
     local officials, cityTaxes = {}, {}
     for job, row in pairs(byKey(s.officials, "job")) do officials[job] = { minGrade = row.minGrade } end
     for id, row in pairs(byKey(s.cityTaxes, "id")) do
@@ -99,24 +103,30 @@ end
 
 config.billing = build(PhoneAdmin.files.billing.defaults)
 
-AdminPanel.OnApply("billing", function(_, record)
-    if not record then return end
-    config.billing = build(record)
-    -- the item names can change: the useable items follow (server/billing/items.lua, pos.lua)
-    if __tlua['tgiann-phone/server/billing/items'].BillingItems and __tlua['tgiann-phone/server/billing/items'].BillingItems.bind then __tlua['tgiann-phone/server/billing/items'].BillingItems.bind() end
-    if __tlua['tgiann-phone/server/billing/pos'].BillingPos and __tlua['tgiann-phone/server/billing/pos'].BillingPos.bind then __tlua['tgiann-phone/server/billing/pos'].BillingPos.bind() end
-end)
+AdminPanel.OnApply("billing",
+    ---@param _ string
+    ---@param record? table
+    function(_, record)
+        if not record then return end
+        config.billing = build(record)
+        -- the item names can change: the useable items follow (server/billing/items.lua, pos.lua)
+        if BillingItems and BillingItems.bind then BillingItems.bind() end
+        if BillingPos and BillingPos.bind then BillingPos.bind() end
+    end)
 
 -- The treasury and what left the economy, shown in the Treasury card
+---@param money number
+---@return string
 local function moneyText(money)
     return FormatMoney and FormatMoney(money) or tostring(money)
 end
 
 ---Returns `notice` (lines of the Treasury card).
+---@return table<string, table>
 local function treasuryNotices()
-    local totals = __tlua['tgiann-phone/server/billing/store'].BillingStore.ledgerTotals()
+    local totals = BillingStore.ledgerTotals()
     return {
-        balance = { text = "UI_ADMIN_BILLING_TREASURY_BALANCE", args = { moneyText(__tlua['tgiann-phone/server/billing/store'].BillingStore.treasuryBalance()) }, tone = "info" },
+        balance = { text = "UI_ADMIN_BILLING_TREASURY_BALANCE", args = { moneyText(BillingStore.treasuryBalance()) }, tone = "info" },
         vat = { text = "UI_ADMIN_BILLING_TREASURY_VAT_LINE", args = { moneyText(totals.vat) }, tone = "info" },
         tax = { text = "UI_ADMIN_BILLING_TREASURY_TAX_LINE", args = { moneyText(totals.tax) }, tone = "info" },
         commission = { text = "UI_ADMIN_BILLING_TREASURY_COMMISSION_LINE", args = { moneyText(totals.commission) }, tone = "info" },
@@ -127,6 +137,7 @@ AdminPanel.Lookup("billingTreasury", treasuryNotices)
 
 -- Player owned businesses for the business rule picker (a typed rule such as "@tgiann-food-jobs" works too)
 AdminPanel.Lookup("billingOwnables", function()
+    ---@type table<string, string>
     local list = {}
     -- one business by its key, or every business of a resource ("@resource")
     for _, business in ipairs(OwnableBusinesses() or {}) do
@@ -137,15 +148,20 @@ AdminPanel.Lookup("billingOwnables", function()
 end)
 
 -- Logo requests: one record per business waiting, key "<sender type>:<sender id>"
+---@return table<string, table>
 local function logoRecords()
+    ---@type table<string, { label: string, url: string }>
     local records = {}
-    for _, row in ipairs(__tlua['tgiann-phone/server/billing/business'].BillingBusiness.pendingLogos()) do
+    for _, row in ipairs(BillingBusiness.pendingLogos()) do
         records[("%s:%s"):format(row.type, row.id)] = { label = row.label, url = row.url }
     end
     return records
 end
 
+---@param records table<string, table>
+---@return integer, table<string, string>
 local function logoLookups(records)
+    ---@type integer, table<string, string>
     local count, images = 0, {}
     for key, record in pairs(records) do
         count = count + 1
@@ -160,6 +176,7 @@ AdminPanel.Lookup("billingLogoImages", function()
 end)
 
 -- Waiting work counts on the sidebar buttons (tab id -> count); other tabs add theirs in PhoneAdminBadges
+---@type table<string, fun():number>
 local PhoneAdminBadges = {
     billingLogos = function()
         local count = logoLookups(AdminPanel.All("billingLogos"))
@@ -177,13 +194,14 @@ AddEventHandler("onResourceStart", function(resource)
 end)
 
 AdminPanel.Lookup("phoneBadges", function()
+    ---@type table<string, number>
     local counts = {}
     for tab, count in pairs(PhoneAdminBadges) do counts[tab] = count() end
     return counts
 end)
 
 ---A logo request came in or was answered: open panels see the list and the count change.
-local function BillingAdminLogosChanged()
+function BillingAdminLogosChanged()
     if not AdminPanel.ready then return end
     local now, old = logoRecords(), AdminPanel.All("billingLogos")
     for key in pairs(old) do
@@ -199,7 +217,7 @@ local function BillingAdminLogosChanged()
         end
     end
     AdminPanel.SetLookup("phoneBadges", "billingLogos", PhoneAdminBadges.billingLogos())
-end __tlua_m.BillingAdminLogosChanged = BillingAdminLogosChanged;
+end
 
 AdminPanel.OnReady(function()
     AdminPanel.Load("billingLogos", logoRecords())
@@ -211,24 +229,30 @@ AdminPanel.Rule("billingLogos", function()
 end)
 
 ---Returns `result`.
+---@param src number
+---@param key any
+---@param approve boolean
+---@return table
 local function reviewLogo(src, key, approve)
     if not AdminPanel.IsAdmin(src) then return { ok = false, errKey = "ADMIN_ERR_NO_PERM" } end
     if type(key) ~= "string" then return { ok = false, errKey = "ADMIN_ERR_INVALID" } end
     local senderType, senderId = key:match("^(%a+):(.+)$")
-    if not senderType or not __tlua['tgiann-phone/server/billing/business'].BillingBusiness.reviewLogo(senderType, senderId, approve) then return { ok = false, errKey = "UI_ADMIN_BILLING_LOGO_GONE" } end
+    if not senderType or not BillingBusiness.reviewLogo(senderType, senderId, approve) then return { ok = false, errKey = "UI_ADMIN_BILLING_LOGO_GONE" } end
     BillingAdminLogosChanged()
     return { ok = true, msgKey = approve and "UI_ADMIN_BILLING_LOGO_APPROVED" or "UI_ADMIN_BILLING_LOGO_REJECTED" }
 end
 
-lib.callback.register("tgiann-phone:admin:billingLogo", function(source, key, approve)
-    return reviewLogo(source, key, approve == true)
-end)
+lib.callback.register("tgiann-phone:admin:billingLogo",
+    ---@param key any
+    ---@param approve any
+    function(source, key, approve)
+        return reviewLogo(source, key, approve == true)
+    end)
 
 lib.callback.register("tgiann-phone:admin:billingRunTaxes", function(source)
     if not AdminPanel.IsAdmin(source) then return { ok = false, errKey = "ADMIN_ERR_NO_PERM" } end
-    local sent = __tlua['tgiann-phone/server/billing/taxes'].BillingTaxes.run()
+    local sent = BillingTaxes.run()
     -- the Treasury card of open panels shows the new totals
     for key, notice in pairs(treasuryNotices()) do AdminPanel.SetLookup("billingTreasury", key, notice) end
     return { ok = true, msgKey = "UI_ADMIN_BILLING_TAX_RUN_DONE", msgArgs = { sent } }
 end)
--- built from billing.tlua by cfx-lua-ls

@@ -25,4 +25,3 @@ config.giphy = {
     searchCacheHours = 168,    -- A search answered once is reused this long (saved in the database, survives restarts)
     trendingCacheMinutes = 60, -- Trending GIFs / stickers are fetched again after this long
 }
--- built from configServer.tlua by cfx-lua-ls

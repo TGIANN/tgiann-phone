@@ -1,8 +1,10 @@
 -- Kiwitter in the phone admin panel: app limits, the Premium and verified badge sale, what every badge unlocks
 -- (data/kiwitter.json, server only, server/admin/kiwitter.lua) and the moderation tabs of tgiann-phone-lib (reports,
 -- closed reports, accounts with Premium and badges).
-local PhoneAdmin = __tlua['tgiann-phone/shared/admin/main'].PhoneAdmin;
 
+---@param min number
+---@param max number
+---@return table
 local function int(min, max) return { type = "number", min = min, max = max, integer = true } end
 
 local FEATURES = {
@@ -41,6 +43,8 @@ local PERKS = { type = "list", max = 10, of = { type = "object", fields = { text
 local HEX = { type = "name", max = 7, pattern = "^#%x%x%x%x%x%x$", err = "UI_ADMIN_ERR_HEX_COLOR" }
 local URL = { type = "text", min = 0, max = 300 }
 
+---@param on boolean
+---@return table
 local function features(on)
     return { edit = on, editMinutes = 60, longPosts = on, bodyMax = 1000, moreMedia = on, mediaMax = 4, highlight = on }
 end
@@ -94,6 +98,9 @@ PhoneAdmin.files.kiwitter = {
 }
 
 ---Extra perk lines of a plan page: a list of texts per language.
+---@param path string
+---@param label string
+---@return table
 local function perksList(path, label)
     return { widget = "list", path = path, label = label, max = 10, addLabel = "UI_ADMIN_KIWI_PERK_ADD", empty = "UI_ADMIN_KIWI_PERKS_EMPTY", newRow = { text = "New perk" },
         rows = {}, rowTitle = "{text}",
@@ -107,7 +114,11 @@ end
 local PREMIUM_COLOR = { path = "discordFeed.premiumColorActive", equals = true }
 
 ---What holding a badge unlocks, under `base` ("premium.features", "government").
+---@param base string
+---@return table[]
 local function featureFields(base)
+    ---@param name string
+    ---@return string
     local function at(name) return base .. "." .. name end
     return {
         { widget = "switch", path = at("edit"), label = "UI_ADMIN_SOCIAL_FEATURE_EDIT", hint = "UI_ADMIN_SOCIAL_FEATURE_EDIT_HINT" },
@@ -121,7 +132,12 @@ local function featureFields(base)
 end
 
 ---Sale of a plan (premium, verified): price, how it is sold and paid, then what it unlocks.
+---@param plan string
+---@param activeLabel string
+---@return table[]
 local function planFields(plan, activeLabel)
+    ---@param name string
+    ---@return string
     local function at(name) return plan .. "." .. name end
     local fields = {
         { widget = "switch", path = at("active"), label = activeLabel },
@@ -218,4 +234,3 @@ PhoneSocialAdmin.add({
           } } },
     },
 })
--- built from kiwitter.tlua by cfx-lua-ls

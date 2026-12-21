@@ -1,15 +1,15 @@
 ---Billing item picker: the player's inventory with labels, images and tgiann-food-jobs packet contents.
 ---Labels and images come from tgiann-lib (tgiLib.itemName, shared/items.lua), so every inventory works the same.
-local GetItemImage = __tlua['tgiann-phone/shared/items'].GetItemImage;
-
-;
-
-local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
 
 local BillingInventory = {}
 
+---@param cache table<string, table<string, integer>>
+---@param jobKey string
+---@param name string
+---@return integer?
 local function menuPrice(cache, jobKey, name)
     if not cache[jobKey] then
+        ---@type table<string, integer>
         local map = {}
         if IsResourceStarted("tgiann-food-jobs") then
             local list = exports["tgiann-food-jobs"]:GetMenuPrices(jobKey, false)
@@ -22,9 +22,14 @@ local function menuPrice(cache, jobKey, name)
     return cache[jobKey][name]
 end
 
+---@param name string
+---@param info table<string, any>
+---@param prices table<string, table<string, integer>>
+---@return { items: BillingInventoryPackageItem[] }
 local function packageOf(name, info, prices)
     local jobKey = name:match("^packet(.+)$")
     local items = {}
+    ---@type any[]
     local entries = info.items
     for _, entry in ipairs(entries) do
         if type(entry) == "table" and type(entry.name) == "string" then
@@ -41,14 +46,19 @@ local function packageOf(name, info, prices)
 end
 
 ---Inventory rows for the item picker: stacks merged by name, packets one row per slot.
+---@param xPlayer table
+---@return BillingInventoryItem[]
 function BillingInventory.list(xPlayer)
     local prices = {}
+    ---@type BillingInventoryItem[], table<string, BillingInventoryItem>
     local list, byName = {}, {}
+    ---@type table<any, any>
     local inventory = tgiLib.getPlayerItems(xPlayer) or {}
     for _, item in pairs(inventory) do
         local name = type(item) == "table" and item.name
         local count = name and math.floor(tonumber(item.amount or item.count) or 0) or 0
         if name and count > 0 and item.type ~= "weapon" then
+            ---@type any
             local info = item.info or item.metadata or {}
             if type(info) == "table" and info.type == "menu" and type(info.items) == "table" then
                 list[#list + 1] = {
@@ -72,8 +82,7 @@ end
 
 lib.callback.register("tgiann-phone:billingInventory", function(source)
     if not PhoneApps.isEnabled("billing") then return {} end
-    local session = __tlua['tgiann-phone/server/billing/service'].BillingService.readySession(source)
+    local session = BillingService.readySession(source)
     if not session then return {} end
     return BillingInventory.list(session.xPlayer)
 end)
--- built from inventory.tlua by cfx-lua-ls

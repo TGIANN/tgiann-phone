@@ -1,9 +1,6 @@
 -- Phone store (NPC shop): prices, phones sold, prompt distances and the blip in data/shop.json (config.shop), every
 -- store a record of data/shopLocations.json (config.shopLocations: its name and clerk ped). Read where used, the
 -- clerks and blips are rebuilt on every edit (client/shop.lua).
-local PhoneAdmin = __tlua['tgiann-phone/shared/admin/main'].PhoneAdmin;
-
-local AdminLive = __tlua['tgiann-phone/shared/admin/live'].AdminLive;
 
 local MONEY = { type = "number", min = 0, max = 10000000, integer = true }
 
@@ -62,10 +59,13 @@ PhoneAdmin.files.shopLocations = {
     },
 }
 
-config.shopLocations = {}
-AdminPanel.OnApply("shopLocations", function(key, record)
-    config.shopLocations[key] = record
-end)
+config.shopLocations = {} --@as table<string, PhoneShopLocation>
+AdminPanel.OnApply("shopLocations",
+    ---@param key string
+    ---@param record? table
+    function(key, record)
+        config.shopLocations[key] = record
+    end)
 
 local SHOP_ON = { path = "shop.active", equals = true }
 
@@ -124,4 +124,3 @@ PhoneAdmin.tab(4, {
         AdminPanel.Ped.Card({ title = "UI_ADMIN_SHOP_CLERK", desc = "UI_ADMIN_SHOP_CLERK_DESC", path = "ped" }),
     },
 })
--- built from shop.tlua by cfx-lua-ls

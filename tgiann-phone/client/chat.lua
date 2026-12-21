@@ -1,6 +1,5 @@
 ---Chat bridge shared by every messaging app: the NUI tags requests with the
 ---app id and the server routes them to the matching Messenger instance.
-local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 
 RegisterNetEvent("tgiann-phone:chatMessage")
 AddEventHandler("tgiann-phone:chatMessage", function(app, message)
@@ -55,4 +54,3 @@ for _, name in ipairs({ "smsMoneySend", "smsMoneyRequest", "smsMoneyAnswer", "gi
         cb(lib.callback.await("tgiann-phone:" .. name, false, data) or { ok = false })
     end)
 end
--- built from chat.tlua by cfx-lua-ls

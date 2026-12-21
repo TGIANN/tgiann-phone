@@ -1,28 +1,15 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/kiwitter'] = __tlua_m; ---Kiwitter social app on the social core. The snapshot is sent once per session, deltas keep it fresh.
-local PhoneLib, SocialApp, SocialAuthFlow, SocialBans, SocialBlocks, SocialDiscovery, SocialFollows, SocialLogins, SocialNotifications, SocialPlans, SocialPolls, SocialPosts, SocialProfiles, SocialReactions, SocialReports = __tlua['tgiann-phone/server/phoneLib'].PhoneLib, __tlua['tgiann-phone/server/phoneLib'].SocialApp, __tlua['tgiann-phone/server/phoneLib'].SocialAuthFlow, __tlua['tgiann-phone/server/phoneLib'].SocialBans, __tlua['tgiann-phone/server/phoneLib'].SocialBlocks, __tlua['tgiann-phone/server/phoneLib'].SocialDiscovery, __tlua['tgiann-phone/server/phoneLib'].SocialFollows, __tlua['tgiann-phone/server/phoneLib'].SocialLogins, __tlua['tgiann-phone/server/phoneLib'].SocialNotifications, __tlua['tgiann-phone/server/phoneLib'].SocialPlans, __tlua['tgiann-phone/server/phoneLib'].SocialPolls, __tlua['tgiann-phone/server/phoneLib'].SocialPosts, __tlua['tgiann-phone/server/phoneLib'].SocialProfiles, __tlua['tgiann-phone/server/phoneLib'].SocialReactions, __tlua['tgiann-phone/server/phoneLib'].SocialReports;
+---Kiwitter social app on the social core. The snapshot is sent once per session, deltas keep it fresh.
 
-;
-local IsImageUrlAllowed = __tlua['tgiann-phone/server/main'].IsImageUrlAllowed;
-local CreatePhoneMessenger = __tlua['tgiann-phone/server/phoneLib'].CreatePhoneMessenger;
-local NotificationTextOf = __tlua['tgiann-phone/server/sms'].NotificationTextOf;
-local FormatMoney = __tlua['tgiann-phone/shared/main'].FormatMoney;
-
-local BillingStore = __tlua['tgiann-phone/server/billing/store'].BillingStore;
-
-local Notifications = __tlua['tgiann-phone/server/classes/notifications'].Notifications;
-local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
-
-local Accounts = __tlua['tgiann-phone/server/classes/accounts'].Accounts;
-local SocialAccountMail = __tlua['tgiann-phone/server/classes/social/accountMail'].SocialAccountMail;
-local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
-
-local KiwitterPresence = __tlua['tgiann-phone/server/kiwitterPresence'].KiwitterPresence;
-
-local KiwitterService = {} __tlua_m.KiwitterService = KiwitterService;
+---sources that loaded the kiwitter snapshot.
+---@type table<number, boolean>
+local loaded = {}
+KiwitterService = { loaded = loaded }
 
 local APP = "kiwitter"
 local HANDLE_MIN, HANDLE_MAX = 3, 20
+---@type table<string, true>
 local FEED_MODES = { foryou = true, following = true }
+---@type table<string, true>
 local CREATE_KINDS = { post = true, reply = true, quote = true }
 -- Kinds that reach the phone as a notification, with the notification type the player can mute
 local PUSH_KINDS = { reply = "reply", quote = "reply", mention = "mention", follow = "follow" }
@@ -33,56 +20,72 @@ local REPOST_COOLDOWN = 1000
 local SEARCH_MIN = 2
 local PROFILES_MAX = 50
 local TRENDS_TTL = 60000
+---@type table<string, "accepted"|"declined">
 local DM_ACTIONS = { accept = "accepted", decline = "declined" }
 local PURGE_MAX = 500
+---@type table<SocialPlanEvent, string>
 local PLAN_NOTIFS = { renewed = "RENEWED", failed = "FAILED", expired = "EXPIRED", ended = "EXPIRED" }
 local LOGIN_FAILS_MAX = 5
 local LOGIN_COOLDOWN = 60000
 
----sources that loaded the kiwitter snapshot.
-local loaded = {}
-KiwitterService.loaded = loaded
-
 ---source -> GetGameTimer of the last kiwitterViewed call.
+---@type table<number, number>
 local lastViewed = {}
 ---profile id -> GetGameTimer of the last repost toggle.
+---@type table<number, number>
 local lastRepost = {}
 ---post ids waiting for a views counts delta.
+---@type table<number, boolean>
 local viewPending = {}
 ---post id -> GetGameTimer of the last views counts delta.
+---@type table<number, number>
 local viewSent = {}
 local viewFlushQueued = false
+---@type { at: number, list: SocialTrend[] }?
 local trendsCache = nil
 ---}> source -> wrong password attempts.
+---@type table<number, { count: number, blockedUntil: number? }>
 local loginFails = {}
 
+---@param source number
+---@param delta SocialDelta
 local function send(source, delta)
     TriggerClientEvent("tgiann-phone:kiwitterDelta", source, delta)
 end
 
+---@param delta SocialDelta
 local function broadcast(delta)
     for source in pairs(loaded) do send(source, delta) end
 end
 KiwitterService.broadcast = broadcast
 
+---@param accountId number
+---@param delta SocialDelta
+---@param exceptSource? number
 local function pushToAccount(accountId, delta, exceptSource)
     Sessions.forEachOfAccount(accountId, function(session)
         if loaded[session.source] and session.source ~= exceptSource then send(session.source, delta) end
     end)
 end
 
+---@param source number
+---@return number?
 local function accountOfSource(source)
     local session = Sessions.getReady(source)
     return session and session.account.id or nil
 end
 
 ---Profile the phone is signed into.
+---@param source number
+---@return number?
 local function profileOfSource(source)
     local accountId = accountOfSource(source)
     return accountId and SocialLogins.activeOf(APP, accountId) or nil
 end
 
 ---Every loaded phone signed into the profile.
+---@param profileId number
+---@param delta SocialDelta
 local function pushToProfile(profileId, delta)
     for source in pairs(loaded) do
         if profileOfSource(source) == profileId then send(source, delta) end
@@ -90,6 +93,8 @@ local function pushToProfile(profileId, delta)
 end
 
 ---Phone notification to every account signed into the profile.
+---@param profileId number
+---@param data PhoneNotificationData
 local function notifyProfile(profileId, data)
     for _, accountId in ipairs(SocialLogins.accountsOf(APP, profileId)) do
         local account = Accounts.getById(accountId)
@@ -98,6 +103,8 @@ local function notifyProfile(profileId, data)
 end
 
 ---Copy without the author's own viewer state, for other phones.
+---@param post SocialPost
+---@return SocialPost
 local function neutral(post)
     local copy = table.clone(post)
     copy.viewer = { liked = false, reposted = false, bookmarked = false }
@@ -109,6 +116,10 @@ local function neutral(post)
     return copy
 end
 
+---@param receiverId number
+---@param kind SocialNotificationKind
+---@param actor SocialProfileRow
+---@param post? { id: number }
 local function notify(receiverId, kind, actor, post)
     local postId = post and post.id or nil
     local id = SocialNotifications.add(APP, receiverId, kind, actor.id, postId)
@@ -129,16 +140,22 @@ local function notify(receiverId, kind, actor, post)
 end
 
 ---Player setting "posts from everyone": unset follows the panel's Kiwitter > Posting setting.
+---@param account PhoneAccount
+---@return boolean
 local function wantsAllPosts(account)
     local value = account.settings.kiwitterAllPosts
-    if value == nil then return __tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterSettings().posting.notifyAllPosts == true end
+    if value == nil then return GetKiwitterSettings().posting.notifyAllPosts == true end
     return value == true
 end
 
 ---New top-level post to the online phones signed into another profile: followers always, everyone else when their
 ---phone asked for every post. Live only: one query, one packed event, nothing stored per receiver.
 ---`skip`: profiles already notified about this post (quoted author, mentions).
+---@param author SocialProfileRow
+---@param post SocialPost
+---@param skip table<number, true>
 local function notifyNewPost(author, post, skip)
+    ---@type table<number, PhoneAccount>, table<number, number[]>, number[]
     local accounts, sources, accountIds = {}, {}, {}
     for source, session in pairs(Sessions.bySource) do
         local account = session.status == "ready" and session.account
@@ -167,6 +184,7 @@ local function notifyNewPost(author, post, skip)
         ORDER BY l.used_at DESC
     ]]):format(SocialApp.placeholders(#accountIds)), params) or {}
 
+    ---@type number[], table<number, boolean>
     local targets, seen = {}, {}
     for _, row in ipairs(rows) do
         local account = accounts[row.account_id]
@@ -192,14 +210,21 @@ local function notifyNewPost(author, post, skip)
 end
 
 ---Price the phone and notifications show: a custom currency gets its own sign, bank and cash the money format.
+---@param plan SocialPlan
+---@param amount number
+---@return string
 local function planMoney(plan, amount)
-    local settings = __tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterPlanSettings(plan)
+    local settings = GetKiwitterPlanSettings(plan)
     if settings.moneyType == "custom" and type(settings.currencySymbol) == "string" and settings.currencySymbol ~= "" then
         return ("%s%d"):format(settings.currencySymbol, math.floor(amount))
     end
     return FormatMoney(amount)
 end
 
+---@param plan SocialPlan
+---@param profileId number
+---@param event SocialPlanEvent
+---@param amount? number
 local function onPlan(plan, profileId, event, amount)
     KiwitterService.badgeChanged(profileId)
     local suffix = PLAN_NOTIFS[event]
@@ -216,9 +241,10 @@ local function onPlan(plan, profileId, event, amount)
     })
 end
 
+---@type SocialHooks
 local kiwitterHooks = {
     limits = function()
-        local limits = __tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterLimits()
+        local limits = GetKiwitterLimits()
         return {
             bodyMax = limits.bodyMax,
             mediaMax = limits.mediaMax,
@@ -231,14 +257,14 @@ local kiwitterHooks = {
         }
     end,
     badgeFeatures = function(badge)
-        return __tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterBadgeFeatures(badge)
+        return GetKiwitterBadgeFeatures(badge)
     end,
     notify = notify,
     reportReasons = function()
-        return __tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterSettings().posting.reportReasons
+        return GetKiwitterSettings().posting.reportReasons
     end,
     plan = function(plan)
-        local settings = __tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterPlanSettings(plan)
+        local settings = GetKiwitterPlanSettings(plan)
         if type(settings) ~= "table" then return nil end
         return {
             plan = plan,
@@ -278,15 +304,22 @@ PhoneLib:RegisterSocialApp(APP, kiwitterHooks)
 local Kiwitter = { hooks = kiwitterHooks }
 
 ---Phone account the session uses inside Kiwitter (nil = app unavailable).
+---@param session PhoneSession
+---@return number?
 function Kiwitter:accountOf(session)
     return session.account and session.account.id
 end
 
+---@param receiverId number
+---@param kind SocialNotificationKind
+---@param actor SocialProfileRow
+---@param post? { id: number }
 function Kiwitter:notify(receiverId, kind, actor, post)
     SocialApp.notify(APP, receiverId, kind, actor, post)
 end
 
 ---Limits the NUI needs (no server-only fields).
+---@return SocialLimits
 local function publicLimits()
     local limits = Kiwitter.hooks.limits()
     return {
@@ -302,6 +335,10 @@ end
 
 ---`profile` is the one the phone is signed into (nil while signed out). A banned profile gets
 ---UI_SOCIAL_MSG_BANNED unless allowBanned is set; cb then receives the ban row.
+---@param source number
+---@param cb fun(session: PhoneSession, accountId: number, profile: SocialProfileRow?, ban: SocialBanRow?):table
+---@param allowBanned? boolean
+---@return table
 local function withSession(source, cb, allowBanned)
     if not PhoneApps.isEnabled("kiwitter") then return { ok = false, error = "UI_SOCIAL_MSG_FAILED" } end
     local session = Sessions.getReady(source)
@@ -315,6 +352,9 @@ local function withSession(source, cb, allowBanned)
     return cb(session, accountId, profile, ban or nil)
 end
 
+---@param source number
+---@param cb fun(session: PhoneSession, profile: SocialProfileRow, accountId: number):table
+---@return table
 local function withProfile(source, cb)
     return withSession(source, function(session, accountId, profile)
         if not profile then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
@@ -323,6 +363,9 @@ local function withProfile(source, cb)
 end
 
 ---Owner-only actions (premium, password, deletion); phones logged in with the password are refused.
+---@param source number
+---@param cb fun(session: PhoneSession, profile: SocialProfileRow, accountId: number):table
+---@return table
 local function withOwner(source, cb)
     return withProfile(source, function(session, profile, accountId)
         if profile.account_id ~= accountId then return { ok = false, error = "UI_KIWITTER_ERR_OWNER_ONLY" } end
@@ -330,11 +373,16 @@ local function withOwner(source, cb)
     end)
 end
 
+---@param data any
+---@return number?
 local function idOf(data)
     return type(data) == "table" and SocialPosts.cursor(data.id) or nil
 end
 
 ---Signed-in view of the profile; the e-mail is masked unless accountId is the owner's.
+---@param row SocialProfileRow
+---@param accountId number?
+---@return SocialProfile
 local function ownProfile(row, accountId)
     local profile = SocialProfiles.toPayload(row)
     profile.mine = true
@@ -355,6 +403,10 @@ end
 
 ---Profile as one viewer sees it; a viewer blocked by the profile only gets the summary.
 ---`accountId`: viewer phone account, shows the owner the full e-mail.
+---@param row SocialProfileRow
+---@param viewerId number?
+---@param accountId? number
+---@return SocialProfile
 local function profileFor(row, viewerId, accountId)
     if viewerId == row.id then
         local profile = ownProfile(row, accountId)
@@ -363,7 +415,7 @@ local function profileFor(row, viewerId, accountId)
     end
     local blocked = viewerId ~= nil and SocialBlocks.isBlocked(APP, viewerId, row.id)
     local blockedBy = viewerId ~= nil and SocialBlocks.isBlocked(APP, row.id, viewerId)
-    local profile = (blockedBy and SocialProfiles.toSummary(row) or SocialProfiles.toPayload(row))
+    local profile = (blockedBy and SocialProfiles.toSummary(row) or SocialProfiles.toPayload(row)) --@as SocialProfile
     profile.viewer = {
         following = viewerId ~= nil and SocialFollows.isFollowing(APP, viewerId, row.id),
         followedBy = viewerId ~= nil and SocialFollows.isFollowing(APP, row.id, viewerId),
@@ -374,9 +426,11 @@ local function profileFor(row, viewerId, accountId)
 end
 
 ---Own profile delta to every loaded phone signed into it.
+---@param profileId number
 function KiwitterService.pushProfile(profileId)
     local row = SocialProfiles.getById(APP, profileId)
     if not row then return end
+    ---@type SocialDelta?, SocialDelta?
     local owner, other
     for source in pairs(loaded) do
         if profileOfSource(source) == profileId then
@@ -392,6 +446,7 @@ function KiwitterService.pushProfile(profileId)
 end
 
 ---Public profile (badges) to every other loaded phone, so author summaries refresh in feeds.
+---@param profileId number
 function KiwitterService.pushBadge(profileId)
     local row = SocialProfiles.getById(APP, profileId)
     if not row then return end
@@ -402,15 +457,19 @@ function KiwitterService.pushBadge(profileId)
 end
 
 ---Ban screen to every loaded phone signed into the banned profile.
+---@param profileId number
+---@param ban SocialBan
 function KiwitterService.pushBanned(profileId, ban)
     pushToProfile(profileId, { type = "banned", ban = ban })
 end
 
+---@param profileId number
 function KiwitterService.pushUnbanned(profileId)
     pushToProfile(profileId, { type = "unbanned" })
 end
 
 ---Accounts a new password signed out of their profile.
+---@param accountIds number[]
 function KiwitterService.pushSignedOut(accountIds)
     for _, accountId in ipairs(accountIds) do
         pushToAccount(accountId, { type = "signedOut", reason = "password" })
@@ -418,6 +477,7 @@ function KiwitterService.pushSignedOut(accountIds)
 end
 
 ---Premium, verified or badge choice changed: own profile to the owner, badge to everyone else.
+---@param profileId number
 function KiwitterService.badgeChanged(profileId)
     KiwitterService.pushBadge(profileId)
     KiwitterService.pushProfile(profileId)
@@ -425,6 +485,7 @@ end
 
 ---New post: replies go to every loaded phone; other kinds go to the author's phones and the online
 ---followers, every other signed-in phone gets a feedHint for top-level posts.
+---@param post SocialPost
 function KiwitterService.pushPost(post)
     local authorId = post.author.id
     local shared = { type = "post", post = neutral(post) }
@@ -435,6 +496,7 @@ function KiwitterService.pushPost(post)
         return
     end
 
+    ---@type table<number, boolean>, number[]
     local seen, profileIds = {}, {}
     for source in pairs(loaded) do
         local profileId = profileOfSource(source)
@@ -443,6 +505,7 @@ function KiwitterService.pushPost(post)
             profileIds[#profileIds + 1] = profileId
         end
     end
+    ---@type table<number, boolean>
     local followers = {}
     for _, id in ipairs(SocialFollows.followersAmong(APP, authorId, profileIds)) do
         followers[id] = true
@@ -461,12 +524,14 @@ function KiwitterService.pushPost(post)
 end
 
 ---Removed post to every loaded phone (it can sit in anyone's For you feed).
+---@param id number
 function KiwitterService.pushRemoved(id)
     broadcast({ type = "postRemoved", id = id })
 end
 
 ---Removed post side effects: removal, author counters and the counters of the post it pointed at.
 ---`row`: the deleted row.
+---@param row SocialPostRow
 function KiwitterService.postRemoved(row)
     KiwitterService.pushRemoved(row.id)
     KiwitterService.pushProfile(row.profile_id)
@@ -478,14 +543,18 @@ end
 ---Moderator purge of a banned profile's live posts (newest PURGE_MAX): removals, the author's counters
 ---and the counters of the posts they replied to / quoted / reposted.
 ---Returns `ids` (the removed post ids).
+---@param profileId number
+---@return number[]
 function KiwitterService.purgePosts(profileId)
     local rows = SocialProfiles.purgePosts(APP, profileId, PURGE_MAX)
+    ---@type table<integer, number>, table<number, boolean>
     local ids, purged = {}, {}
     for i, row in ipairs(rows) do
         ids[i] = row.id
         purged[row.id] = true
     end
     if #ids == 0 then return ids end
+    ---@type number[], table<number, boolean>
     local targets, seen = {}, {}
     for _, row in ipairs(rows) do
         KiwitterService.pushRemoved(row.id)
@@ -503,6 +572,8 @@ function KiwitterService.purgePosts(profileId)
 end
 
 ---Current value of one counter to every loaded phone.
+---@param id number?
+---@param key "likes"|"replies"|"reposts"|"quotes"|"views"|"bookmarks"
 function KiwitterService.pushCount(id, key)
     if not id then return end
     local counts = SocialPosts.countsOf(APP, { id })[id]
@@ -513,6 +584,7 @@ end
 local function flushViews()
     viewFlushQueued = false
     local now = GetGameTimer()
+    ---@type number[]
     local ready, wait = {}, nil
     for id in pairs(viewPending) do
         local elapsed = viewSent[id] and now - viewSent[id] or VIEW_THROTTLE
@@ -536,20 +608,25 @@ local function flushViews()
     end
 end
 
+---@param ids number[]
 local function queueViews(ids)
     for _, id in ipairs(ids) do viewPending[id] = true end
     if not viewFlushQueued then flushViews() end
 end
 
 ---Sign the phone shows next to a plan price: only a custom currency has one, bank and cash use the money format.
+---@param plan SocialPlan
+---@return string?
 local function planCurrencySymbol(plan)
-    local settings = __tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterPlanSettings(plan)
+    local settings = GetKiwitterPlanSettings(plan)
     if settings.moneyType ~= "custom" or type(settings.currencySymbol) ~= "string" or settings.currencySymbol == "" then return nil end
     return settings.currencySymbol
 end
 
+---@param plan SocialPlan
+---@return SocialPlanConfig
 local function planConfig(plan)
-    local settings = __tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterPlanSettings(plan)
+    local settings = GetKiwitterPlanSettings(plan)
     return {
         active = settings.active == true,
         price = tonumber(settings.price) or 0,
@@ -560,17 +637,19 @@ local function planConfig(plan)
     }
 end
 
+---@return table<SocialPlan, SocialPlanConfig>
 local function planConfigs()
     return { premium = planConfig("premium"), verified = planConfig("verified") }
 end
 
 ---What every badge unlocks, for the phone's editor limits, edit menu and reply highlight.
+---@return table<SocialBadge, SocialBadgeFeatures>
 local function badgeFeatures()
     return {
-        premium = __tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterBadgeFeatures("premium"),
-        verified = __tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterBadgeFeatures("verified"),
-        government = __tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterBadgeFeatures("government"),
-        business = __tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterBadgeFeatures("business"),
+        premium = GetKiwitterBadgeFeatures("premium") --[[@as SocialBadgeFeatures]],
+        verified = GetKiwitterBadgeFeatures("verified") --[[@as SocialBadgeFeatures]],
+        government = GetKiwitterBadgeFeatures("government") --[[@as SocialBadgeFeatures]],
+        business = GetKiwitterBadgeFeatures("business") --[[@as SocialBadgeFeatures]],
     }
 end
 
@@ -580,10 +659,13 @@ function KiwitterService.pushAppConfig()
 end
 
 ---Remembered profiles of the phone account (switcher and signed-out list).
+---@param accountId number
+---@return SocialLoginAccount[]
 local function accountsOf(accountId)
+    ---@type table<integer, SocialLoginAccount>
     local list = {}
     for i, row in ipairs(SocialLogins.rowsOf(APP, accountId)) do
-        local item = SocialProfiles.toSummary(row)
+        local item = SocialProfiles.toSummary(row) --@as SocialLoginAccount
         item.owned = row.account_id == accountId
         item.active = SocialApp.bool(row.active)
         list[i] = item
@@ -592,10 +674,13 @@ local function accountsOf(accountId)
 end
 
 ---Most profiles one phone account may create.
+---@return number
 local function profileLimit()
-    return math.max(math.floor(tonumber(__tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterLimits().maxProfilesPerAccount) or 1), 1)
+    return math.max(math.floor(tonumber(GetKiwitterLimits().maxProfilesPerAccount) or 1), 1)
 end
 
+---@param accountId number
+---@return boolean
 local function ownsBannedProfile(accountId)
     return MySQL.scalar.await(
         "SELECT 1 FROM tgiann_phone_social_bans b JOIN tgiann_phone_social_profiles p ON p.id = b.profile_id AND p.app = b.app WHERE b.app = ? AND p.account_id = ? AND (b.`until` IS NULL OR b.`until` > ?) LIMIT 1",
@@ -603,11 +688,18 @@ local function ownsBannedProfile(accountId)
     ) ~= nil
 end
 
+---@param accountId number
+---@return boolean
 local function canCreateFor(accountId)
     return SocialProfiles.countByAccount(APP, accountId) < profileLimit()
 end
 
 ---Session snapshot; signed out = the remembered accounts. Both carry whether another profile can be created.
+---@param source number
+---@param accountId number
+---@param profile SocialProfileRow?
+---@param ban SocialBanRow?
+---@return table
 local function snapshot(source, accountId, profile, ban)
     loaded[source] = true
     KiwitterPresence.track(source, profile and profile.id or nil)
@@ -651,12 +743,18 @@ local function snapshot(source, accountId, profile, ban)
 end
 
 ---Signs the phone into the profile and answers with its snapshot; other phones of the account reload.
+---@param source number
+---@param accountId number
+---@param row SocialProfileRow
+---@return table
 local function signInto(source, accountId, row)
     SocialLogins.activate(APP, accountId, row.id)
     pushToAccount(accountId, { type = "signedOut" }, source)
     return snapshot(source, accountId, row, nil)
 end
 
+---@param source number
+---@return boolean
 local function loginBlocked(source)
     local entry = loginFails[source]
     if not entry or not entry.blockedUntil then return false end
@@ -666,6 +764,9 @@ local function loginBlocked(source)
 end
 
 ---Counts a wrong password; the LOGIN_FAILS_MAX-th starts the cooldown.
+---@param source number
+---@param errorKey string
+---@return table
 local function loginFailed(source, errorKey)
     local entry = loginFails[source] or { count = 0 }
     entry.count = entry.count + 1
@@ -677,6 +778,8 @@ local function loginFailed(source, errorKey)
 end
 
 ---`ref`: profile id or handle (with or without @).
+---@param ref any
+---@return SocialProfileRow?
 local function profileByRef(ref)
     if type(ref) == "number" then return SocialProfiles.getById(APP, ref) end
     if type(ref) == "string" then return SocialProfiles.getByHandle(APP, (ref:gsub("^@", ""))) end
@@ -687,6 +790,9 @@ end
 ---profile and forgets it. Server API for other resources (lb-phone compat).
 ---`ref`: profile id or handle.
 ---Returns `ok`, `error` (lang key).
+---@param ref number|string
+---@param password string?
+---@return boolean, string?
 function KiwitterService.setPassword(ref, password)
     local row = profileByRef(ref)
     if not row then return false, "UI_SOCIAL_MSG_NOT_FOUND" end
@@ -703,6 +809,8 @@ function KiwitterService.setPassword(ref, password)
 end
 
 ---Handle of the profile the number's phone is signed into (nil when signed out or unknown).
+---@param phoneNumber string
+---@return string?
 function KiwitterService.getHandleByNumber(phoneNumber)
     if type(phoneNumber) ~= "string" or phoneNumber == "" then return nil end
     local account = Accounts.getByNumber(phoneNumber)
@@ -712,6 +820,8 @@ function KiwitterService.getHandleByNumber(phoneNumber)
 end
 
 ---`ref`: profile id or handle (with or without @).
+---@param ref any
+---@return SocialProfileRow?
 function KiwitterService.getProfile(ref)
     return profileByRef(ref)
 end
@@ -725,6 +835,12 @@ local MAX_GRANT_DAYS = 3650
 ---`days`: extra days for mode "days", added on top of a running period.
 ---`by`: who granted it, for the plan log (defaults to the calling resource).
 ---Returns `ok`, `error` (lang key).
+---@param ref number|string
+---@param plan SocialPlan
+---@param mode "permanent"|"days"|"revoke"
+---@param days? number
+---@param by? string
+---@return boolean, string?
 function KiwitterService.setPlan(ref, plan, mode, days, by)
     local row = profileByRef(ref)
     if not row then return false, "UI_SOCIAL_MSG_NOT_FOUND" end
@@ -749,12 +865,18 @@ end
 ---Sets or clears the verified badge for good. Server API for other resources.
 ---`ref`: profile id or handle.
 ---Returns `ok`, `error` (lang key).
+---@param ref number|string
+---@param verified boolean
+---@return boolean, string?
 function KiwitterService.setVerified(ref, verified)
     return KiwitterService.setPlan(ref, "verified", verified and "permanent" or "revoke")
 end
 
 ---Plan state of a profile, nil when the profile or plan is unknown.
 ---`ref`: profile id or handle.
+---@param ref number|string
+---@param plan SocialPlan
+---@return SocialPlanStatus?
 function KiwitterService.getPlan(ref, plan)
     local row = profileByRef(ref)
     if not row or not SocialPlans.isPlan(plan) then return nil end
@@ -764,6 +886,9 @@ end
 ---Turns the government / business badges on or off; a nil field keeps its value.
 ---`ref`: profile id or handle.
 ---Returns `ok`, `error` (lang key).
+---@param ref number|string
+---@param patch { government?: boolean, business?: boolean }
+---@return boolean, string?
 function KiwitterService.setBadges(ref, patch)
     local row = profileByRef(ref)
     if not row then return false, "UI_SOCIAL_MSG_NOT_FOUND" end
@@ -798,61 +923,71 @@ lib.callback.register("tgiann-phone:kiwitterSignOut", function(source)
     end, true)
 end)
 
-lib.callback.register("tgiann-phone:kiwitterLogin", function(source, data)
-    return withSession(source, function(_, accountId, current)
-        if loginBlocked(source) then return { ok = false, error = "UI_KIWITTER_ERR_TOO_MANY_ATTEMPTS" } end
-        local login = type(data) == "table" and (data.login or data.handle) or nil
-        local row = SocialAuthFlow.findByLogin(APP, login)
-        if not row or not SocialLogins.passwordMatches(row, data.password) then return loginFailed(source, "UI_KIWITTER_ERR_WRONG_LOGIN") end
-        loginFails[source] = nil
-        if SocialBans.isBanned(APP, row.id) then return { ok = false, error = "UI_SOCIAL_MSG_BANNED" } end
-        if current and current.id == row.id then return snapshot(source, accountId, row, nil) end
-        return signInto(source, accountId, row)
-    end, true)
-end)
-
-lib.callback.register("tgiann-phone:kiwitterSwitchAccount", function(source, data)
-    return withSession(source, function(_, accountId, current)
-        local id = idOf(data)
-        local row = id and SocialProfiles.getById(APP, id)
-        if not row or (row.account_id ~= accountId and not SocialLogins.isRemembered(APP, accountId, row.id)) then
-            if id then SocialLogins.forget(APP, accountId, id) end
-            return { ok = false, error = "UI_KIWITTER_ERR_LOGIN_EXPIRED", accounts = accountsOf(accountId) }
-        end
-        if SocialBans.isBanned(APP, row.id) then return { ok = false, error = "UI_SOCIAL_MSG_BANNED" } end
-        if current and current.id == row.id then return snapshot(source, accountId, row, nil) end
-        return signInto(source, accountId, row)
-    end, true)
-end)
-
-lib.callback.register("tgiann-phone:kiwitterForgetAccount", function(source, data)
-    return withSession(source, function(_, accountId, current)
-        local id = idOf(data)
-        if not id then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
-        local row = SocialProfiles.getById(APP, id)
-        if (row and row.account_id == accountId) or (current and current.id == id) then return { ok = false, error = "UI_SOCIAL_MSG_FAILED" } end
-        SocialLogins.forget(APP, accountId, id)
-        return { ok = true, accounts = accountsOf(accountId) }
-    end, true)
-end)
-
-lib.callback.register("tgiann-phone:kiwitterSetPassword", function(source, data)
-    return withOwner(source, function(_, profile, accountId)
-        if type(data) ~= "table" then return { ok = false, error = "UI_SOCIAL_MSG_FAILED" } end
-        if not SocialLogins.cleanPassword(data.password) then return { ok = false, error = "UI_KIWITTER_ERR_PASSWORD_INVALID" } end
-        if SocialLogins.hasPassword(profile) then
+lib.callback.register("tgiann-phone:kiwitterLogin",
+    ---@param data any
+    function(source, data)
+        return withSession(source, function(_, accountId, current)
             if loginBlocked(source) then return { ok = false, error = "UI_KIWITTER_ERR_TOO_MANY_ATTEMPTS" } end
-            if not SocialLogins.passwordMatches(profile, data.current) then return loginFailed(source, "UI_KIWITTER_ERR_WRONG_PASSWORD") end
+            local login = type(data) == "table" and (data.login or data.handle) or nil
+            local row = SocialAuthFlow.findByLogin(APP, login)
+            if not row or not SocialLogins.passwordMatches(row, data.password) then return loginFailed(source, "UI_KIWITTER_ERR_WRONG_LOGIN") end
             loginFails[source] = nil
-        end
-        KiwitterService.setPassword(profile.id, data.password)
-        local row = SocialProfiles.getById(APP, profile.id) or profile
-        return { ok = true, message = "UI_KIWITTER_PASSWORD_SAVED", profile = ownProfile(row, accountId) }
+            if SocialBans.isBanned(APP, row.id) then return { ok = false, error = "UI_SOCIAL_MSG_BANNED" } end
+            if current and current.id == row.id then return snapshot(source, accountId, row, nil) end
+            return signInto(source, accountId, row)
+        end, true)
     end)
-end)
+
+lib.callback.register("tgiann-phone:kiwitterSwitchAccount",
+    ---@param data any
+    function(source, data)
+        return withSession(source, function(_, accountId, current)
+            local id = idOf(data)
+            local row = id and SocialProfiles.getById(APP, id)
+            if not row or (row.account_id ~= accountId and not SocialLogins.isRemembered(APP, accountId, row.id)) then
+                if id then SocialLogins.forget(APP, accountId, id) end
+                return { ok = false, error = "UI_KIWITTER_ERR_LOGIN_EXPIRED", accounts = accountsOf(accountId) }
+            end
+            if SocialBans.isBanned(APP, row.id) then return { ok = false, error = "UI_SOCIAL_MSG_BANNED" } end
+            if current and current.id == row.id then return snapshot(source, accountId, row, nil) end
+            return signInto(source, accountId, row)
+        end, true)
+    end)
+
+lib.callback.register("tgiann-phone:kiwitterForgetAccount",
+    ---@param data any
+    function(source, data)
+        return withSession(source, function(_, accountId, current)
+            local id = idOf(data)
+            if not id then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
+            local row = SocialProfiles.getById(APP, id)
+            if (row and row.account_id == accountId) or (current and current.id == id) then return { ok = false, error = "UI_SOCIAL_MSG_FAILED" } end
+            SocialLogins.forget(APP, accountId, id)
+            return { ok = true, accounts = accountsOf(accountId) }
+        end, true)
+    end)
+
+lib.callback.register("tgiann-phone:kiwitterSetPassword",
+    ---@param data any
+    function(source, data)
+        return withOwner(source, function(_, profile, accountId)
+            if type(data) ~= "table" then return { ok = false, error = "UI_SOCIAL_MSG_FAILED" } end
+            if not SocialLogins.cleanPassword(data.password) then return { ok = false, error = "UI_KIWITTER_ERR_PASSWORD_INVALID" } end
+            if SocialLogins.hasPassword(profile) then
+                if loginBlocked(source) then return { ok = false, error = "UI_KIWITTER_ERR_TOO_MANY_ATTEMPTS" } end
+                if not SocialLogins.passwordMatches(profile, data.current) then return loginFailed(source, "UI_KIWITTER_ERR_WRONG_PASSWORD") end
+                loginFails[source] = nil
+            end
+            KiwitterService.setPassword(profile.id, data.password)
+            local row = SocialProfiles.getById(APP, profile.id) or profile
+            return { ok = true, message = "UI_KIWITTER_PASSWORD_SAVED", profile = ownProfile(row, accountId) }
+        end)
+    end)
 
 ---Own profile delta to every loaded phone whose profile is in `ids`.
+---@param ids number[]
 local function pushProfilesOf(ids)
+    ---@type table<number, boolean>, table<number, boolean>
     local wanted, seen = {}, {}
     for _, id in ipairs(ids) do wanted[id] = true end
     for target in pairs(loaded) do
@@ -865,6 +1000,8 @@ local function pushProfilesOf(ids)
 end
 
 ---Permanent removal with its pushes: every phone drops the profile, counters refresh.
+---@param profile SocialProfileRow
+---@return boolean
 local function removeProfile(profile)
     local ok, counterparts, affected = SocialProfiles.remove(APP, profile.id)
     if not ok then return false end
@@ -881,6 +1018,8 @@ end
 ---Deletes a profile like the in-app "Delete account". Server API for other resources (lb-phone compat).
 ---`ref`: profile id or handle.
 ---Returns `ok`, `error` (lang key).
+---@param ref number|string
+---@return boolean, string?
 function KiwitterService.deleteProfile(ref)
     local row = profileByRef(ref)
     if not row then return false, "UI_SOCIAL_MSG_NOT_FOUND" end
@@ -888,14 +1027,16 @@ function KiwitterService.deleteProfile(ref)
     return true
 end
 
-lib.callback.register("tgiann-phone:kiwitterDeleteAccount", function(source, data)
-    return withOwner(source, function(_, profile)
-        local typed = type(data) == "table" and type(data.handle) == "string" and data.handle:gsub("^@", ""):lower() or nil
-        if typed ~= profile.handle then return { ok = false, error = "UI_SOCIAL_MSG_HANDLE_MISMATCH" } end
-        if not removeProfile(profile) then return { ok = false, error = "UI_SOCIAL_MSG_FAILED" } end
-        return { ok = true, message = "UI_SOCIAL_MSG_ACCOUNT_DELETED" }
+lib.callback.register("tgiann-phone:kiwitterDeleteAccount",
+    ---@param data any
+    function(source, data)
+        return withOwner(source, function(_, profile)
+            local typed = type(data) == "table" and type(data.handle) == "string" and data.handle:gsub("^@", ""):lower() or nil
+            if typed ~= profile.handle then return { ok = false, error = "UI_SOCIAL_MSG_HANDLE_MISMATCH" } end
+            if not removeProfile(profile) then return { ok = false, error = "UI_SOCIAL_MSG_FAILED" } end
+            return { ok = true, message = "UI_SOCIAL_MSG_ACCOUNT_DELETED" }
+        end)
     end)
-end)
 
 SocialAuthFlow.register(APP, {
     name = "Kiwitter",
@@ -941,89 +1082,109 @@ SocialAuthFlow.register(APP, {
     end,
 })
 
-lib.callback.register("tgiann-phone:kiwitterUpdateProfile", function(source, data)
-    return withProfile(source, function(_, profile, accountId)
-        if type(data) ~= "table" then return { ok = false, error = "UI_SOCIAL_MSG_FAILED" } end
-        local row, err = SocialProfiles.update(APP, profile.id, {
-            displayName = data.displayName,
-            bio = data.bio,
-            avatarUrl = data.avatarUrl,
-            bannerUrl = data.bannerUrl,
-            location = data.location,
-        })
-        if not row then return { ok = false, error = err } end
-        KiwitterService.pushProfile(row.id)
-        return { ok = true, profile = ownProfile(row, accountId) }
+lib.callback.register("tgiann-phone:kiwitterUpdateProfile",
+    ---@param data any
+    function(source, data)
+        return withProfile(source, function(_, profile, accountId)
+            if type(data) ~= "table" then return { ok = false, error = "UI_SOCIAL_MSG_FAILED" } end
+            local row, err = SocialProfiles.update(APP, profile.id, {
+                displayName = data.displayName,
+                bio = data.bio,
+                avatarUrl = data.avatarUrl,
+                bannerUrl = data.bannerUrl,
+                location = data.location,
+            })
+            if not row then return { ok = false, error = err } end
+            KiwitterService.pushProfile(row.id)
+            return { ok = true, profile = ownProfile(row, accountId) }
+        end)
     end)
-end)
 
-lib.callback.register("tgiann-phone:kiwitterSetBadgePref", function(source, data)
-    return withProfile(source, function(_, profile, accountId)
-        if type(data) ~= "table" then return { ok = false, error = "UI_SOCIAL_MSG_FAILED" } end
-        local row, err = SocialProfiles.setBadgePref(APP, profile, data.badge)
-        if not row then return { ok = false, error = err } end
-        KiwitterService.badgeChanged(row.id)
-        return { ok = true, profile = ownProfile(row, accountId) }
+lib.callback.register("tgiann-phone:kiwitterSetBadgePref",
+    ---@param data any
+    function(source, data)
+        return withProfile(source, function(_, profile, accountId)
+            if type(data) ~= "table" then return { ok = false, error = "UI_SOCIAL_MSG_FAILED" } end
+            local row, err = SocialProfiles.setBadgePref(APP, profile, data.badge)
+            if not row then return { ok = false, error = err } end
+            KiwitterService.badgeChanged(row.id)
+            return { ok = true, profile = ownProfile(row, accountId) }
+        end)
     end)
-end)
 
-lib.callback.register("tgiann-phone:kiwitterProfile", function(source, data)
-    return withSession(source, function(_, accountId, viewer)
-        if type(data) ~= "table" then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
-        local id = tonumber(data.id)
-        local row = id and SocialProfiles.getById(APP, id) or SocialProfiles.getByHandle(APP, data.handle)
-        local viewerId = viewer and viewer.id or nil
-        if not row or (row.id ~= viewerId and SocialBans.isBanned(APP, row.id)) then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
-        local profile = profileFor(row, viewerId, accountId)
-        if profile.viewer.blockedBy then return { ok = true, profile = profile, posts = { items = {}, hasMore = false } } end
-        local items, hasMore = SocialPosts.listByProfile(APP, row.id, viewerId, nil)
-        return { ok = true, profile = profile, posts = { items = items, hasMore = hasMore } }
+lib.callback.register("tgiann-phone:kiwitterProfile",
+    ---@param data any
+    function(source, data)
+        return withSession(source, function(_, accountId, viewer)
+            if type(data) ~= "table" then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
+            local id = tonumber(data.id)
+            local row = id and SocialProfiles.getById(APP, id) or SocialProfiles.getByHandle(APP, data.handle)
+            local viewerId = viewer and viewer.id or nil
+            if not row or (row.id ~= viewerId and SocialBans.isBanned(APP, row.id)) then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
+            local profile = profileFor(row, viewerId, accountId)
+            if profile.viewer.blockedBy then return { ok = true, profile = profile, posts = { items = {}, hasMore = false } } end
+            local items, hasMore = SocialPosts.listByProfile(APP, row.id, viewerId, nil)
+            return { ok = true, profile = profile, posts = { items = items, hasMore = hasMore } }
+        end)
     end)
-end)
 
-lib.callback.register("tgiann-phone:kiwitterProfilePosts", function(source, data)
-    return withSession(source, function(_, _, viewer)
-        local id = idOf(data)
-        if not id then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
-        local items, hasMore = SocialPosts.listByProfile(APP, id, viewer and viewer.id or nil, data.before)
-        return { ok = true, items = items, hasMore = hasMore }
+lib.callback.register("tgiann-phone:kiwitterProfilePosts",
+    ---@param data any
+    function(source, data)
+        return withSession(source, function(_, _, viewer)
+            local id = idOf(data)
+            if not id then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
+            local items, hasMore = SocialPosts.listByProfile(APP, id, viewer and viewer.id or nil, data.before)
+            return { ok = true, items = items, hasMore = hasMore }
+        end)
     end)
-end)
 
-lib.callback.register("tgiann-phone:kiwitterFeed", function(source, data)
-    return withSession(source, function(_, _, viewer)
-        if type(data) ~= "table" then return { ok = false, error = "UI_SOCIAL_MSG_FAILED" } end
-        local mode = FEED_MODES[data.mode] and data.mode or "foryou"
-        local items, hasMore = SocialPosts.feed(APP, viewer and viewer.id or nil, mode, data.before)
-        return { ok = true, items = items, hasMore = hasMore }
+lib.callback.register("tgiann-phone:kiwitterFeed",
+    ---@param data any
+    function(source, data)
+        return withSession(source, function(_, _, viewer)
+            if type(data) ~= "table" then return { ok = false, error = "UI_SOCIAL_MSG_FAILED" } end
+            ---@type "foryou"|"following"
+            local mode = FEED_MODES[data.mode] and data.mode or "foryou"
+            local items, hasMore = SocialPosts.feed(APP, viewer and viewer.id or nil, mode, data.before)
+            return { ok = true, items = items, hasMore = hasMore }
+        end)
     end)
-end)
 
-lib.callback.register("tgiann-phone:kiwitterPost", function(source, data)
-    return withSession(source, function(_, _, viewer)
-        local id = idOf(data)
-        local viewerId = viewer and viewer.id or nil
-        local post = id and SocialPosts.get(APP, id, viewerId)
-        if not post or (post.author.id ~= viewerId and SocialBans.isBanned(APP, post.author.id)) then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
-        local items, hasMore = SocialPosts.replies(APP, post.id, viewerId, nil)
-        return { ok = true, post = post, replies = { items = items, hasMore = hasMore } }
+lib.callback.register("tgiann-phone:kiwitterPost",
+    ---@param data any
+    function(source, data)
+        return withSession(source, function(_, _, viewer)
+            local id = idOf(data)
+            local viewerId = viewer and viewer.id or nil
+            local post = id and SocialPosts.get(APP, id, viewerId)
+            if not post or (post.author.id ~= viewerId and SocialBans.isBanned(APP, post.author.id)) then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
+            local items, hasMore = SocialPosts.replies(APP, post.id, viewerId, nil)
+            return { ok = true, post = post, replies = { items = items, hasMore = hasMore } }
+        end)
     end)
-end)
 
-lib.callback.register("tgiann-phone:kiwitterReplies", function(source, data)
-    return withSession(source, function(_, _, viewer)
-        local id = idOf(data)
-        if not id then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
-        local items, hasMore = SocialPosts.replies(APP, id, viewer and viewer.id or nil, data.after)
-        return { ok = true, items = items, hasMore = hasMore }
+lib.callback.register("tgiann-phone:kiwitterReplies",
+    ---@param data any
+    function(source, data)
+        return withSession(source, function(_, _, viewer)
+            local id = idOf(data)
+            if not id then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
+            local items, hasMore = SocialPosts.replies(APP, id, viewer and viewer.id or nil, data.after)
+            return { ok = true, items = items, hasMore = hasMore }
+        end)
     end)
-end)
 
 ---Posts as the profile: hook, validation and limits, pushes and notifications.
 ---`source`: posting phone, 0 for server calls.
 ---`data`: { body?, media?, kind?, parentId?, quoteId?, poll? }.
 ---Returns `post`, `error` (lang key).
+---@param source number
+---@param profile SocialProfileRow
+---@param data table
+---@return SocialPost?, string?
 local function createPostAs(source, profile, data)
+    ---@type SocialPostKind
     local kind = CREATE_KINDS[data.kind] and data.kind or "post"
     TriggerEvent("tgiann-phone:hook:socialPostCheck", APP, source, profile.handle, data.body, data.media)
     if WasEventCanceled() then return nil, "UI_SOCIAL_MSG_FAILED" end
@@ -1050,6 +1211,7 @@ local function createPostAs(source, profile, data)
         targetId = post.quote.author.id
         Kiwitter:notify(targetId, "quote", profile, post)
     end
+    ---@type table<number, boolean>
     local skip = {}
     if targetId then skip[targetId] = true end
     for _, mention in ipairs(post.mentions) do
@@ -1067,6 +1229,9 @@ end
 ---Posts as a profile with the same rules as the app. Server API for other resources (lb-phone compat).
 ---`ref`: profile id or handle.
 ---Returns `ok`, `postIdOrError` (post id, or an error lang key).
+---@param ref number|string
+---@param data { body?: string, media?: string[], kind?: "post"|"reply"|"quote", parentId?: number, quoteId?: number, poll?: table }
+---@return boolean, number|string
 function KiwitterService.createPost(ref, data)
     if not PhoneApps.isEnabled("kiwitter") or type(data) ~= "table" then return false, "UI_SOCIAL_MSG_FAILED" end
     local profile = profileByRef(ref)
@@ -1083,144 +1248,167 @@ lib.callback.register("tgiann-phone:kiwitterNotifySettings", function(source)
     end)
 end)
 
-lib.callback.register("tgiann-phone:kiwitterSetNotifySettings", function(source, data)
-    return withSession(source, function(session)
-        if type(data) ~= "table" or type(data.allPosts) ~= "boolean" then return { ok = false, error = "UI_SOCIAL_MSG_FAILED" } end
-        local settings = session.account.settings
-        if settings.kiwitterAllPosts == data.allPosts then return { ok = true } end
-        settings.kiwitterAllPosts = data.allPosts
-        session.account:saveSettings(settings)
-        return { ok = true }
+lib.callback.register("tgiann-phone:kiwitterSetNotifySettings",
+    ---@param data any
+    function(source, data)
+        return withSession(source, function(session)
+            if type(data) ~= "table" or type(data.allPosts) ~= "boolean" then return { ok = false, error = "UI_SOCIAL_MSG_FAILED" } end
+            local settings = session.account.settings
+            if settings.kiwitterAllPosts == data.allPosts then return { ok = true } end
+            settings.kiwitterAllPosts = data.allPosts
+            session.account:saveSettings(settings)
+            return { ok = true }
+        end)
     end)
-end)
 
-lib.callback.register("tgiann-phone:kiwitterCreatePost", function(source, data)
-    return withProfile(source, function(_, profile)
-        if type(data) ~= "table" then return { ok = false, error = "UI_SOCIAL_MSG_FAILED" } end
-        local post, err = createPostAs(source, profile, data)
-        if not post then return { ok = false, error = err } end
-        return { ok = true, post = post, message = post.kind == "reply" and "UI_SOCIAL_MSG_REPLIED" or "UI_SOCIAL_MSG_POSTED" }
-    end)
-end)
-
-lib.callback.register("tgiann-phone:kiwitterDeletePost", function(source, data)
-    return withProfile(source, function(_, profile)
-        local id = idOf(data)
-        if not id then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
-        local row, err = SocialPosts.delete(APP, id, profile.id)
-        if not row then return { ok = false, error = err } end
-        KiwitterService.postRemoved(row)
-        return { ok = true }
-    end)
-end)
-
-lib.callback.register("tgiann-phone:kiwitterRepost", function(source, data)
-    return withProfile(source, function(_, profile)
-        local id = idOf(data)
-        local target = id and SocialPosts.getRow(APP, id)
-        if target and target.kind == "repost" and target.quote_id then target = SocialPosts.getRow(APP, target.quote_id) end
-        if not target then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
-        local time = GetGameTimer()
-        if lastRepost[profile.id] and time - lastRepost[profile.id] < REPOST_COOLDOWN then return { ok = false, error = "UI_SOCIAL_MSG_COOLDOWN" } end
-        lastRepost[profile.id] = time
-
-        local existing = SocialPosts.repostOf(APP, profile.id, target.id)
-        local reposted
-        if existing then
-            local row, err = SocialPosts.delete(APP, existing, profile.id)
-            if not row then return { ok = false, error = err } end
-            KiwitterService.pushRemoved(existing)
-            reposted = false
-        else
-            local post, err = SocialPosts.create(APP, profile.id, { kind = "repost", quoteId = target.id })
+lib.callback.register("tgiann-phone:kiwitterCreatePost",
+    ---@param data any
+    ---@return table
+    function(source, data)
+        return withProfile(source, function(_, profile)
+            if type(data) ~= "table" then return { ok = false, error = "UI_SOCIAL_MSG_FAILED" } end
+            local post, err = createPostAs(source, profile, data)
             if not post then return { ok = false, error = err } end
-            KiwitterService.pushPost(post)
-            if post.quote then Kiwitter:notify(target.profile_id, "repost", profile, post.quote) end
-            reposted = true
-        end
-        KiwitterService.pushProfile(profile.id)
-        KiwitterService.pushCount(target.id, "reposts")
-        local counts = SocialPosts.countsOf(APP, { target.id })[target.id]
-        return { ok = true, reposted = reposted, repostsCount = counts and counts.reposts or 0 }
+            return { ok = true, post = post, message = post.kind == "reply" and "UI_SOCIAL_MSG_REPLIED" or "UI_SOCIAL_MSG_POSTED" }
+        end)
     end)
-end)
 
-lib.callback.register("tgiann-phone:kiwitterLike", function(source, data)
-    return withProfile(source, function(_, profile)
-        local id = idOf(data)
-        local row = id and SocialPosts.getRow(APP, id)
-        if not row then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
-        local on = data.on == true
-        local liked, count, changed = SocialReactions.set(APP, profile.id, row.id, "like", on)
-        if liked == nil then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
-        if changed then
-            broadcast({ type = "counts", id = row.id, counts = { likes = count } })
-            if on then Kiwitter:notify(row.profile_id, "like", profile, { id = row.id }) end
-        end
-        return { ok = true, liked = liked, likesCount = count }
+lib.callback.register("tgiann-phone:kiwitterDeletePost",
+    ---@param data any
+    function(source, data)
+        return withProfile(source, function(_, profile)
+            local id = idOf(data)
+            if not id then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
+            local row, err = SocialPosts.delete(APP, id, profile.id)
+            if not row then return { ok = false, error = err } end
+            KiwitterService.postRemoved(row)
+            return { ok = true }
+        end)
     end)
-end)
 
-lib.callback.register("tgiann-phone:kiwitterBookmark", function(source, data)
-    return withProfile(source, function(_, profile)
-        local id = idOf(data)
-        if not id then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
-        local bookmarked = SocialReactions.set(APP, profile.id, id, "bookmark", data.on == true)
-        if bookmarked == nil then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
-        return { ok = true, bookmarked = bookmarked }
-    end)
-end)
+lib.callback.register("tgiann-phone:kiwitterRepost",
+    ---@param data any
+    function(source, data)
+        return withProfile(source, function(_, profile)
+            local id = idOf(data)
+            local target = id and SocialPosts.getRow(APP, id)
+            if target and target.kind == "repost" and target.quote_id then target = SocialPosts.getRow(APP, target.quote_id) end
+            if not target then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
+            local time = GetGameTimer()
+            if lastRepost[profile.id] and time - lastRepost[profile.id] < REPOST_COOLDOWN then return { ok = false, error = "UI_SOCIAL_MSG_COOLDOWN" } end
+            lastRepost[profile.id] = time
 
-lib.callback.register("tgiann-phone:kiwitterBookmarks", function(source, data)
-    return withProfile(source, function(_, profile)
-        local items, hasMore = SocialPosts.reacted(APP, profile.id, "bookmark", type(data) == "table" and data.before or nil)
-        return { ok = true, items = items, hasMore = hasMore }
-    end)
-end)
-
-lib.callback.register("tgiann-phone:kiwitterVote", function(source, data)
-    return withProfile(source, function(_, profile)
-        local id = idOf(data)
-        if not id then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
-        local poll, err, counted = SocialPolls.vote(APP, profile.id, id, data.choice)
-        if not poll then return { ok = false, error = err } end
-        if counted then
-            local shared = table.clone(poll)
-            shared.myVote = nil
-            broadcast({ type = "poll", id = id, poll = shared })
-        end
-        return { ok = true, poll = poll }
-    end)
-end)
-
-lib.callback.register("tgiann-phone:kiwitterViewed", function(source, data)
-    return withProfile(source, function(_, profile)
-        local time = GetGameTimer()
-        if lastViewed[source] and time - lastViewed[source] < VIEW_RATE then return { ok = false, error = "UI_SOCIAL_MSG_COOLDOWN" } end
-        if type(data) ~= "table" or type(data.ids) ~= "table" then return { ok = false, error = "UI_SOCIAL_MSG_FAILED" } end
-        lastViewed[source] = time
-        local ids, seen = {}, {}
-        local rawIds = data.ids
-        for _, value in ipairs(rawIds) do
-            local id = SocialPosts.cursor(value)
-            if id and not seen[id] then
-                seen[id] = true
-                ids[#ids + 1] = id
-                if #ids >= VIEW_IDS_MAX then break end
+            local existing = SocialPosts.repostOf(APP, profile.id, target.id)
+            local reposted
+            if existing then
+                local row, err = SocialPosts.delete(APP, existing, profile.id)
+                if not row then return { ok = false, error = err } end
+                KiwitterService.pushRemoved(existing)
+                reposted = false
+            else
+                local post, err = SocialPosts.create(APP, profile.id, { kind = "repost", quoteId = target.id })
+                if not post then return { ok = false, error = err } end
+                KiwitterService.pushPost(post)
+                if post.quote then Kiwitter:notify(target.profile_id, "repost", profile, post.quote) end
+                reposted = true
             end
-        end
-        local newIds = SocialPosts.addViews(APP, profile.id, ids)
-        if #newIds > 0 then queueViews(newIds) end
-        return { ok = true }
+            KiwitterService.pushProfile(profile.id)
+            KiwitterService.pushCount(target.id, "reposts")
+            local counts = SocialPosts.countsOf(APP, { target.id })[target.id]
+            return { ok = true, reposted = reposted, repostsCount = counts and counts.reposts or 0 }
+        end)
     end)
-end)
 
-lib.callback.register("tgiann-phone:kiwitterNotifications", function(source, data)
-    return withProfile(source, function(_, profile)
-        local items, hasMore = SocialNotifications.list(APP, profile.id, type(data) == "table" and data.before or nil)
-        return { ok = true, items = items, hasMore = hasMore, unread = SocialNotifications.unread(APP, profile.id) }
+lib.callback.register("tgiann-phone:kiwitterLike",
+    ---@param data any
+    function(source, data)
+        return withProfile(source, function(_, profile)
+            local id = idOf(data)
+            local row = id and SocialPosts.getRow(APP, id)
+            if not row then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
+            local on = data.on == true
+            local liked, count, changed = SocialReactions.set(APP, profile.id, row.id, "like", on)
+            if liked == nil then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
+            if changed then
+                broadcast({ type = "counts", id = row.id, counts = { likes = count } })
+                if on then Kiwitter:notify(row.profile_id, "like", profile, { id = row.id }) end
+            end
+            return { ok = true, liked = liked, likesCount = count }
+        end)
     end)
-end)
+
+lib.callback.register("tgiann-phone:kiwitterBookmark",
+    ---@param data any
+    function(source, data)
+        return withProfile(source, function(_, profile)
+            local id = idOf(data)
+            if not id then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
+            local bookmarked = SocialReactions.set(APP, profile.id, id, "bookmark", data.on == true)
+            if bookmarked == nil then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
+            return { ok = true, bookmarked = bookmarked }
+        end)
+    end)
+
+lib.callback.register("tgiann-phone:kiwitterBookmarks",
+    ---@param data any
+    function(source, data)
+        return withProfile(source, function(_, profile)
+            local items, hasMore = SocialPosts.reacted(APP, profile.id, "bookmark", type(data) == "table" and data.before or nil)
+            return { ok = true, items = items, hasMore = hasMore }
+        end)
+    end)
+
+lib.callback.register("tgiann-phone:kiwitterVote",
+    ---@param data any
+    function(source, data)
+        return withProfile(source, function(_, profile)
+            local id = idOf(data)
+            if not id then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
+            local poll, err, counted = SocialPolls.vote(APP, profile.id, id, data.choice)
+            if not poll then return { ok = false, error = err } end
+            if counted then
+                local shared = table.clone(poll)
+                shared.myVote = nil
+                broadcast({ type = "poll", id = id, poll = shared })
+            end
+            return { ok = true, poll = poll }
+        end)
+    end)
+
+lib.callback.register("tgiann-phone:kiwitterViewed",
+    ---@param data any
+    function(source, data)
+        return withProfile(source, function(_, profile)
+            local time = GetGameTimer()
+            if lastViewed[source] and time - lastViewed[source] < VIEW_RATE then return { ok = false, error = "UI_SOCIAL_MSG_COOLDOWN" } end
+            if type(data) ~= "table" or type(data.ids) ~= "table" then return { ok = false, error = "UI_SOCIAL_MSG_FAILED" } end
+            lastViewed[source] = time
+            ---@type integer[], table<integer, true>
+            local ids, seen = {}, {}
+            ---@type any[]
+            local rawIds = data.ids
+            for _, value in ipairs(rawIds) do
+                local id = SocialPosts.cursor(value)
+                if id and not seen[id] then
+                    seen[id] = true
+                    ids[#ids + 1] = id
+                    if #ids >= VIEW_IDS_MAX then break end
+                end
+            end
+            local newIds = SocialPosts.addViews(APP, profile.id, ids)
+            if #newIds > 0 then queueViews(newIds) end
+            return { ok = true }
+        end)
+    end)
+
+lib.callback.register("tgiann-phone:kiwitterNotifications",
+    ---@param data any
+    function(source, data)
+        return withProfile(source, function(_, profile)
+            local items, hasMore = SocialNotifications.list(APP, profile.id, type(data) == "table" and data.before or nil)
+            return { ok = true, items = items, hasMore = hasMore, unread = SocialNotifications.unread(APP, profile.id) }
+        end)
+    end)
 
 lib.callback.register("tgiann-phone:kiwitterNotificationsSeen", function(source)
     return withProfile(source, function(_, profile)
@@ -1229,77 +1417,96 @@ lib.callback.register("tgiann-phone:kiwitterNotificationsSeen", function(source)
     end)
 end)
 
-lib.callback.register("tgiann-phone:kiwitterFollow", function(source, data)
-    return withProfile(source, function(_, profile)
-        local id = idOf(data)
-        if not id then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
-        local ok, err, added
-        if data.follow == true then
-            ok, err, added = SocialFollows.follow(APP, profile.id, id)
-        else
-            ok, err = SocialFollows.unfollow(APP, profile.id, id)
-        end
-        if not ok then return { ok = false, error = err } end
-        local target = SocialProfiles.getById(APP, id)
-        if not target then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
-        KiwitterService.pushProfile(profile.id)
-        KiwitterService.pushProfile(target.id)
-        if added then Kiwitter:notify(target.id, "follow", profile, nil) end
-        return { ok = true, following = SocialFollows.isFollowing(APP, profile.id, id), followersCount = target.followers_count }
+lib.callback.register("tgiann-phone:kiwitterFollow",
+    ---@param data any
+    function(source, data)
+        return withProfile(source, function(_, profile)
+            local id = idOf(data)
+            if not id then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
+            local ok, err, added
+            if data.follow == true then
+                ok, err, added = SocialFollows.follow(APP, profile.id, id)
+            else
+                ok, err = SocialFollows.unfollow(APP, profile.id, id)
+            end
+            if not ok then return { ok = false, error = err } end
+            local target = SocialProfiles.getById(APP, id)
+            if not target then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
+            KiwitterService.pushProfile(profile.id)
+            KiwitterService.pushProfile(target.id)
+            if added then Kiwitter:notify(target.id, "follow", profile, nil) end
+            return { ok = true, following = SocialFollows.isFollowing(APP, profile.id, id), followersCount = target.followers_count }
+        end)
     end)
-end)
 
-lib.callback.register("tgiann-phone:kiwitterSearchProfiles", function(source, data)
-    return withSession(source, function()
-        local query = type(data) == "table" and data.query or nil
-        return { ok = true, items = SocialProfiles.search(APP, query) }
+lib.callback.register("tgiann-phone:kiwitterSearchProfiles",
+    ---@param data any
+    function(source, data)
+        return withSession(source, function()
+            local query = type(data) == "table" and data.query or nil
+            return { ok = true, items = SocialProfiles.search(APP, query) }
+        end)
     end)
-end)
 
+---@param data any
+---@param key string
+---@return any
 local function field(data, key)
     return type(data) == "table" and data[key] or nil
 end
 
+---@param viewerId number?
+---@param tag string
+---@param before any
+---@return table
 local function hashtagResult(viewerId, tag, before)
     local items, hasMore = SocialDiscovery.hashtag(APP, viewerId, tag, before)
     return { ok = true, items = items, hasMore = hasMore, count = SocialDiscovery.tagCount(APP, tag) }
 end
 
-lib.callback.register("tgiann-phone:kiwitterSearchPosts", function(source, data)
-    return withSession(source, function(_, _, viewer)
-        local query = SocialApp.trim(field(data, "query")) or ""
-        local length = SocialApp.length(query) or 0
-        if length < SEARCH_MIN then return { ok = false, error = "UI_SOCIAL_MSG_SEARCH_SHORT" } end
-        if length > __tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterLimits().searchMax then return { ok = false, error = "UI_SOCIAL_MSG_TOO_LONG" } end
-        local viewerId = viewer and viewer.id or nil
-        if query:sub(1, 1) == "#" then
-            local tag = SocialDiscovery.cleanTag(query)
-            if not tag then return { ok = true, items = {}, hasMore = false, count = 0 } end
-            return hashtagResult(viewerId, tag, field(data, "before"))
-        end
-        local items, hasMore = SocialDiscovery.searchPosts(APP, viewerId, query, field(data, "before"))
-        return { ok = true, items = items, hasMore = hasMore }
+lib.callback.register("tgiann-phone:kiwitterSearchPosts",
+    ---@param data any
+    function(source, data)
+        return withSession(source, function(_, _, viewer)
+            local query = SocialApp.trim(field(data, "query")) or ""
+            local length = SocialApp.length(query) or 0
+            if length < SEARCH_MIN then return { ok = false, error = "UI_SOCIAL_MSG_SEARCH_SHORT" } end
+            if length > GetKiwitterLimits().searchMax then return { ok = false, error = "UI_SOCIAL_MSG_TOO_LONG" } end
+            local viewerId = viewer and viewer.id or nil
+            if query:sub(1, 1) == "#" then
+                local tag = SocialDiscovery.cleanTag(query)
+                if not tag then return { ok = true, items = {}, hasMore = false, count = 0 } end
+                return hashtagResult(viewerId, tag, field(data, "before"))
+            end
+            local items, hasMore = SocialDiscovery.searchPosts(APP, viewerId, query, field(data, "before"))
+            return { ok = true, items = items, hasMore = hasMore }
+        end)
     end)
-end)
 
-lib.callback.register("tgiann-phone:kiwitterHashtag", function(source, data)
-    return withSession(source, function(_, _, viewer)
-        local tag = SocialDiscovery.cleanTag(field(data, "tag"))
-        if not tag then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
-        return hashtagResult(viewer and viewer.id or nil, tag, field(data, "before"))
+lib.callback.register("tgiann-phone:kiwitterHashtag",
+    ---@param data any
+    function(source, data)
+        return withSession(source, function(_, _, viewer)
+            local tag = SocialDiscovery.cleanTag(field(data, "tag"))
+            if not tag then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
+            return hashtagResult(viewer and viewer.id or nil, tag, field(data, "before"))
+        end)
     end)
-end)
 
 lib.callback.register("tgiann-phone:kiwitterExplore", function(source)
     return withSession(source, function(_, _, viewer)
         local now = GetGameTimer()
         if not trendsCache or now - trendsCache.at > TRENDS_TTL then
-            trendsCache = { at = now, list = SocialDiscovery.trends(APP, __tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterLimits().trendDays) }
+            trendsCache = { at = now, list = SocialDiscovery.trends(APP, GetKiwitterLimits().trendDays) }
         end
         return { ok = true, trends = trendsCache.list, suggestions = SocialDiscovery.suggestions(APP, viewer and viewer.id or nil) }
     end)
 end)
 
+---@param source number
+---@param data any
+---@param list fun(app: string, id: number, viewerId: number?, offset: any):SocialFollowItem[], boolean
+---@return table
 local function followList(source, data, list)
     return withSession(source, function(_, _, viewer)
         local id = idOf(data)
@@ -1309,54 +1516,65 @@ local function followList(source, data, list)
     end)
 end
 
-lib.callback.register("tgiann-phone:kiwitterFollowers", function(source, data)
-    return followList(source, data, SocialFollows.followers)
-end)
+lib.callback.register("tgiann-phone:kiwitterFollowers",
+    ---@param data any
+    function(source, data)
+        return followList(source, data, SocialFollows.followers)
+    end)
 
-lib.callback.register("tgiann-phone:kiwitterFollowing", function(source, data)
-    return followList(source, data, SocialFollows.following)
-end)
+lib.callback.register("tgiann-phone:kiwitterFollowing",
+    ---@param data any
+    function(source, data)
+        return followList(source, data, SocialFollows.following)
+    end)
 
-lib.callback.register("tgiann-phone:kiwitterProfiles", function(source, data)
-    return withSession(source, function()
-        local raw = field(data, "ids")
-        if type(raw) ~= "table" then return { ok = false, error = "UI_SOCIAL_MSG_FAILED" } end
-        local rawIds = raw
-        local ids, seen = {}, {}
-        for _, value in ipairs(rawIds) do
-            local id = SocialPosts.cursor(value)
-            if id and not seen[id] then
-                seen[id] = true
-                ids[#ids + 1] = id
-                if #ids >= PROFILES_MAX then break end
+lib.callback.register("tgiann-phone:kiwitterProfiles",
+    ---@param data any
+    function(source, data)
+        return withSession(source, function()
+            local raw = field(data, "ids")
+            if type(raw) ~= "table" then return { ok = false, error = "UI_SOCIAL_MSG_FAILED" } end
+            ---@type any[]
+            local rawIds = raw
+            ---@type integer[], table<integer, true>
+            local ids, seen = {}, {}
+            for _, value in ipairs(rawIds) do
+                local id = SocialPosts.cursor(value)
+                if id and not seen[id] then
+                    seen[id] = true
+                    ids[#ids + 1] = id
+                    if #ids >= PROFILES_MAX then break end
+                end
             end
-        end
-        local map = SocialProfiles.summariesOf(APP, ids)
-        local items = {}
-        for _, id in ipairs(ids) do
-            if map[id] then items[#items + 1] = map[id] end
-        end
-        return { ok = true, items = items }
+            local map = SocialProfiles.summariesOf(APP, ids)
+            ---@type SocialProfileSummary[]
+            local items = {}
+            for _, id in ipairs(ids) do
+                if map[id] then items[#items + 1] = map[id] end
+            end
+            return { ok = true, items = items }
+        end)
     end)
-end)
 
-lib.callback.register("tgiann-phone:kiwitterBlock", function(source, data)
-    return withProfile(source, function(_, profile)
-        local id = idOf(data)
-        if not id then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
-        local on = field(data, "on") == true
-        local ok, err = SocialBlocks.set(APP, profile.id, id, on)
-        if not ok then return { ok = false, error = err } end
-        local target = SocialProfiles.getById(APP, id)
-        local me = SocialProfiles.getById(APP, profile.id)
-        if not target or not me then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
-        pushToProfile(me.id, { type = "profile", profile = profileFor(target, me.id) })
-        pushToProfile(target.id, { type = "profile", profile = profileFor(me, target.id) })
-        KiwitterService.pushProfile(me.id)
-        KiwitterService.pushProfile(target.id)
-        return { ok = true, blocked = on, message = on and "UI_SOCIAL_MSG_BLOCKED_OK" or "UI_SOCIAL_MSG_UNBLOCKED" }
+lib.callback.register("tgiann-phone:kiwitterBlock",
+    ---@param data any
+    function(source, data)
+        return withProfile(source, function(_, profile)
+            local id = idOf(data)
+            if not id then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
+            local on = field(data, "on") == true
+            local ok, err = SocialBlocks.set(APP, profile.id, id, on)
+            if not ok then return { ok = false, error = err } end
+            local target = SocialProfiles.getById(APP, id)
+            local me = SocialProfiles.getById(APP, profile.id)
+            if not target or not me then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
+            pushToProfile(me.id, { type = "profile", profile = profileFor(target, me.id) })
+            pushToProfile(target.id, { type = "profile", profile = profileFor(me, target.id) })
+            KiwitterService.pushProfile(me.id)
+            KiwitterService.pushProfile(target.id)
+            return { ok = true, blocked = on, message = on and "UI_SOCIAL_MSG_BLOCKED_OK" or "UI_SOCIAL_MSG_UNBLOCKED" }
+        end)
     end)
-end)
 
 lib.callback.register("tgiann-phone:kiwitterBlocked", function(source)
     return withProfile(source, function(_, profile)
@@ -1364,38 +1582,47 @@ lib.callback.register("tgiann-phone:kiwitterBlocked", function(source)
     end)
 end)
 
-lib.callback.register("tgiann-phone:kiwitterReport", function(source, data)
-    return withProfile(source, function(_, profile)
-        if type(data) ~= "table" then return { ok = false, error = "UI_SOCIAL_MSG_FAILED" } end
-        local id, err, summary = SocialReports.add(APP, profile.id, data.kind, data.id, data.reason, data.note)
-        if err == "UI_SOCIAL_MSG_REPORTED_ALREADY" then return { ok = true, message = err } end
-        if not id then return { ok = false, error = err } end
-        local note = SocialApp.trim(data.note)
-        tgiLib.Log("kiwitterReports", t("LOG_KIWITTER_REPORT", id), {
-            source = source,
-            metadata = {
-                profile = ("@%s (#%d)"):format(profile.handle, profile.id),
-                reason = data.reason,
-                target = summary,
-                note = note ~= "" and note or nil,
-            },
-        })
-        return { ok = true, message = "UI_SOCIAL_MSG_REPORTED" }
+lib.callback.register("tgiann-phone:kiwitterReport",
+    ---@param data any
+    function(source, data)
+        return withProfile(source, function(_, profile)
+            if type(data) ~= "table" then return { ok = false, error = "UI_SOCIAL_MSG_FAILED" } end
+            local id, err, summary = SocialReports.add(APP, profile.id, data.kind, data.id, data.reason, data.note)
+            if err == "UI_SOCIAL_MSG_REPORTED_ALREADY" then return { ok = true, message = err } end
+            if not id then return { ok = false, error = err } end
+            local note = SocialApp.trim(data.note)
+            tgiLib.Log("kiwitterReports", t("LOG_KIWITTER_REPORT", id), {
+                source = source,
+                metadata = {
+                    profile = ("@%s (#%d)"):format(profile.handle, profile.id),
+                    reason = data.reason,
+                    target = summary,
+                    note = note ~= "" and note or nil,
+                },
+            })
+            return { ok = true, message = "UI_SOCIAL_MSG_REPORTED" }
+        end)
     end)
-end)
 
 ---Profile id inside a kiwitter address ("kiwitter:12" or "12").
+---@param address any
+---@return number?
 local function profileIdOf(address)
     if type(address) ~= "string" then return nil end
     return SocialPosts.cursor(address:match("^kiwitter:(%d+)$") or address:match("^(%d+)$"))
 end
 
+---@param id number
+---@return string
 local function addressOf(id)
     return "kiwitter:" .. id
 end
 
 ---`ownerId`: receiver of the request.
 ---`otherId`: sender.
+---@param ownerId number
+---@param otherId number
+---@return "pending"|"accepted"|"declined"|nil
 local function dmStatus(ownerId, otherId)
     return MySQL.scalar.await(
         "SELECT status FROM tgiann_phone_social_dm_requests WHERE app = ? AND owner_id = ? AND other_id = ?",
@@ -1403,6 +1630,10 @@ local function dmStatus(ownerId, otherId)
     )
 end
 
+---@param ownerId number
+---@param otherId number
+---@param conversationId number
+---@param status "pending"|"accepted"|"declined"
 local function setDmStatus(ownerId, otherId, conversationId, status)
     MySQL.update.await(
         "INSERT INTO tgiann_phone_social_dm_requests (app, owner_id, other_id, conversation_id, status, created_at) VALUES (?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE status = VALUES(status)",
@@ -1424,6 +1655,7 @@ local kiwitterMessenger = CreatePhoneMessenger(APP, {
         return addressOf(id)
     end,
     sourcesOf = function(address)
+        ---@type number[]
         local sources = {}
         local id = profileIdOf(address)
         if not id then return sources end
@@ -1450,7 +1682,7 @@ local kiwitterMessenger = CreatePhoneMessenger(APP, {
         if own and own ~= "accepted" then
             setDmStatus(fromId, toId, message.conversationId, "accepted")
         end
-        if not isFirst or not __tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterLimits().dmRequests or own then return end
+        if not isFirst or not GetKiwitterLimits().dmRequests or own then return end
         if dmStatus(toId, fromId) or SocialFollows.isFollowing(APP, toId, fromId) then return end
         MySQL.update.await(
             "INSERT IGNORE INTO tgiann_phone_social_dm_requests (app, owner_id, other_id, conversation_id, status, created_at) VALUES (?, ?, ?, ?, 'pending', ?)",
@@ -1483,68 +1715,84 @@ local kiwitterMessenger = CreatePhoneMessenger(APP, {
     end,
 })
 
-lib.callback.register("tgiann-phone:kiwitterDmRequest", function(source, data)
-    return withProfile(source, function(_, profile)
-        local conversationId = SocialPosts.cursor(field(data, "conversationId"))
-        local status = DM_ACTIONS[field(data, "action")]
-        if not conversationId or not status then return { ok = false, error = "UI_SOCIAL_MSG_FAILED" } end
-        local address = addressOf(profile.id)
-        if not kiwitterMessenger.isMember(address, conversationId) then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
-        local otherId = profileIdOf(kiwitterMessenger.getOtherMember(address, conversationId))
-        if not otherId then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
-        setDmStatus(profile.id, otherId, conversationId, status)
-        return { ok = true }
+lib.callback.register("tgiann-phone:kiwitterDmRequest",
+    ---@param data any
+    function(source, data)
+        return withProfile(source, function(_, profile)
+            local conversationId = SocialPosts.cursor(field(data, "conversationId"))
+            local status = DM_ACTIONS[field(data, "action")]
+            if not conversationId or not status then return { ok = false, error = "UI_SOCIAL_MSG_FAILED" } end
+            local address = addressOf(profile.id)
+            if not kiwitterMessenger.isMember(address, conversationId) then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
+            local otherId = profileIdOf(kiwitterMessenger.getOtherMember(address, conversationId))
+            if not otherId then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
+            setDmStatus(profile.id, otherId, conversationId, status)
+            return { ok = true }
+        end)
     end)
-end)
 
 ---Extra perk lines of a plan from the admin panel, every language kept so the phone picks its own.
+---@param plan SocialPlan
+---@return table<string, string>[]
 local function planExtraPerks(plan)
+    ---@type table<string, string>[]
     local list = {}
-    for _, entry in ipairs(__tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterSettings().extraPerks[plan] or {}) do
+    for _, entry in ipairs(GetKiwitterSettings().extraPerks[plan] or {}) do
         if type(entry.text) == "table" then list[#list + 1] = entry.text end
     end
     return list
 end
 
+---@param data any
+---@return SocialPlan?
 local function planOf(data)
     local plan = type(data) == "table" and data.plan or nil
     return SocialPlans.isPlan(plan) and plan or nil
 end
 
-lib.callback.register("tgiann-phone:kiwitterPlanInfo", function(source, data)
-    return withProfile(source, function(_, profile)
-        local plan = planOf(data)
-        if not plan then return { ok = false, error = "UI_SOCIAL_MSG_FAILED" } end
-        local offer = planConfig(plan)
-        return {
-            ok = true,
-            plan = plan,
-            active = offer.active,
-            price = offer.price,
-            mode = offer.mode,
-            periodDays = offer.periodDays,
-            graceDays = tonumber(__tlua['tgiann-phone/server/admin/kiwitter'].GetKiwitterPlanSettings(plan).graceDays) or 0,
-            features = offer.features,
-            extraPerks = planExtraPerks(plan),
-            currencySymbol = offer.currencySymbol,
-            status = SocialPlans.status(profile, plan),
-        }
+lib.callback.register("tgiann-phone:kiwitterPlanInfo",
+    ---@param data any
+    function(source, data)
+        return withProfile(source, function(_, profile)
+            local plan = planOf(data)
+            if not plan then return { ok = false, error = "UI_SOCIAL_MSG_FAILED" } end
+            local offer = planConfig(plan)
+            return {
+                ok = true,
+                plan = plan,
+                active = offer.active,
+                price = offer.price,
+                mode = offer.mode,
+                periodDays = offer.periodDays,
+                graceDays = tonumber(GetKiwitterPlanSettings(plan).graceDays) or 0,
+                features = offer.features,
+                extraPerks = planExtraPerks(plan),
+                currencySymbol = offer.currencySymbol,
+                status = SocialPlans.status(profile, plan),
+            }
+        end)
     end)
-end)
 
-lib.callback.register("tgiann-phone:kiwitterPlanBuy", function(source, data)
-    return withOwner(source, function(session, profile, accountId)
-        local plan = planOf(data)
-        if not plan or not session.citizenid then return { ok = false, error = "UI_SOCIAL_MSG_FAILED" } end
-        local ok, err = SocialPlans.buy(APP, plan, profile, session.citizenid)
-        if not ok then return { ok = false, error = err } end
-        local row = SocialProfiles.getById(APP, profile.id) or profile
-        KiwitterService.badgeChanged(row.id)
-        if plan == "verified" then TriggerEvent("tgiann-phone:hook:socialVerified", APP, row.handle, true) end
-        return { ok = true, message = ("UI_SOCIAL_MSG_%s_BOUGHT"):format(plan:upper()), status = SocialPlans.status(row, plan), profile = ownProfile(row, accountId) }
+lib.callback.register("tgiann-phone:kiwitterPlanBuy",
+    ---@param data any
+    function(source, data)
+        return withOwner(source, function(session, profile, accountId)
+            local plan = planOf(data)
+            if not plan or not session.citizenid then return { ok = false, error = "UI_SOCIAL_MSG_FAILED" } end
+            local ok, err = SocialPlans.buy(APP, plan, profile, session.citizenid)
+            if not ok then return { ok = false, error = err } end
+            local row = SocialProfiles.getById(APP, profile.id) or profile
+            KiwitterService.badgeChanged(row.id)
+            if plan == "verified" then TriggerEvent("tgiann-phone:hook:socialVerified", APP, row.handle, true) end
+            return { ok = true, message = ("UI_SOCIAL_MSG_%s_BOUGHT"):format(plan:upper()), status = SocialPlans.status(row, plan), profile = ownProfile(row, accountId) }
+        end)
     end)
-end)
 
+---@param source number
+---@param data any
+---@param action fun(app: string, plan: SocialPlan, row: SocialProfileRow):boolean, string?
+---@param message string
+---@return table
 local function toggleRenewal(source, data, action, message)
     return withOwner(source, function(_, profile)
         local plan = planOf(data)
@@ -1557,31 +1805,36 @@ local function toggleRenewal(source, data, action, message)
     end)
 end
 
-lib.callback.register("tgiann-phone:kiwitterPlanCancel", function(source, data)
-    return toggleRenewal(source, data, SocialPlans.cancel, "UI_SOCIAL_MSG_PLAN_CANCELLED")
-end)
-
-lib.callback.register("tgiann-phone:kiwitterPlanResume", function(source, data)
-    return toggleRenewal(source, data, SocialPlans.resume, "UI_SOCIAL_MSG_PLAN_RESUMED")
-end)
-
-lib.callback.register("tgiann-phone:kiwitterEditPost", function(source, data)
-    return withProfile(source, function(_, profile)
-        local id = idOf(data)
-        if not id then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
-        local post, err = SocialPosts.edit(APP, id, profile.id, data.body)
-        if not post then return { ok = false, error = err } end
-        local shared = { type = "post", post = neutral(post) }
-        for target in pairs(loaded) do
-            send(target, profileOfSource(target) == profile.id and { type = "post", post = post } or shared)
-        end
-        return { ok = true, post = post, message = "UI_SOCIAL_MSG_EDITED" }
+lib.callback.register("tgiann-phone:kiwitterPlanCancel",
+    ---@param data any
+    function(source, data)
+        return toggleRenewal(source, data, SocialPlans.cancel, "UI_SOCIAL_MSG_PLAN_CANCELLED")
     end)
-end)
+
+lib.callback.register("tgiann-phone:kiwitterPlanResume",
+    ---@param data any
+    function(source, data)
+        return toggleRenewal(source, data, SocialPlans.resume, "UI_SOCIAL_MSG_PLAN_RESUMED")
+    end)
+
+lib.callback.register("tgiann-phone:kiwitterEditPost",
+    ---@param data any
+    function(source, data)
+        return withProfile(source, function(_, profile)
+            local id = idOf(data)
+            if not id then return { ok = false, error = "UI_SOCIAL_MSG_NOT_FOUND" } end
+            local post, err = SocialPosts.edit(APP, id, profile.id, data.body)
+            if not post then return { ok = false, error = err } end
+            local shared = { type = "post", post = neutral(post) }
+            for target in pairs(loaded) do
+                send(target, profileOfSource(target) == profile.id and { type = "post", post = post } or shared)
+            end
+            return { ok = true, post = post, message = "UI_SOCIAL_MSG_EDITED" }
+        end)
+    end)
 
 AddEventHandler("playerDropped", function()
     loaded[source] = nil
     lastViewed[source] = nil
     loginFails[source] = nil
 end)
--- built from kiwitter.tlua by cfx-lua-ls

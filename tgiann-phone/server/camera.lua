@@ -1,18 +1,19 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/camera'] = __tlua_m; local Calls = __tlua['tgiann-phone/server/classes/call'].Calls;
-
-local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
-
 local MAX_GALLERY_ITEMS = 200
 local MAX_URL = 500
 
+---@return boolean
 local function voiceLibReady()
     return config.camera.voice.active and IsResourceStarted("tgiann-voice-lib")
 end
 
+---@param row table
+---@return table
 local function toGalleryItem(row)
     return { id = row.id, url = row.url, type = row.type, createdAt = row.created_at, albumId = row.album_id, orientation = row.orientation }
 end
 
+---@param value any
+---@return string
 local function sanitizeOrientation(value)
     if value == "portrait" or value == "square" then return value end
     return "landscape"
@@ -20,16 +21,22 @@ end
 
 local MEDIA_LIB = "tgiann-media-lib"
 ---Hosts of the uploads each storage gives, before this server stored anything there
+---@type table<string, string[]>
 local PROVIDER_HOSTS = {
     discord = { "cdn.discordapp.com", "media.discordapp.net" },
     fivemanage = { "fivemanage.com" },
 }
 ---hosts of the files the phone stored since the start.
+---@type table<string, true>
 local storedHosts = {}
 
 ---Stores a photo or video where tgiann-media-lib's storage config says for tgiann-phone.
 ---`name`: file name prefix.
 ---Returns `url`.
+---@param name string
+---@param base64 string
+---@param contentType "image/jpeg"|"video/webm"
+---@return string?
 local function storeMedia(name, base64, contentType)
     if not IsResourceStarted(MEDIA_LIB) then
         print("^1[tgiann-phone camera]^7 tgiann-media-lib is not started, photos and videos cannot be saved")
@@ -47,7 +54,9 @@ local function storeMedia(name, base64, contentType)
 end
 
 ---Pictures the phone stored itself are trusted, whatever the blacklist says.
-local function IsPhoneUpload(url)
+---@param url string
+---@return boolean
+function IsPhoneUpload(url)
     local host = url:match("^https?://([^/?#]+)")
     if not host then return false end
     host = host:lower()
@@ -57,24 +66,33 @@ local function IsPhoneUpload(url)
         if host == own or host:sub(-(#own + 1)) == "." .. own then return true end
     end
     return false
-end __tlua_m.IsPhoneUpload = IsPhoneUpload;
+end
 
 ---Base64 media shipped from the recording client (latent event), stored with tgiann-media-lib, result pushed back
 ---by upload id.
-RegisterNetEvent("tgiann-phone:serverUpload", function(id, kind, _, base64)
-    local src = source
-    local session = Sessions.getReady(src)
-    if not session then return end
-    if type(id) ~= "number" or type(base64) ~= "string" or #base64 > 14000000 then return end
+RegisterNetEvent("tgiann-phone:serverUpload",
+    ---@param id any
+    ---@param kind any
+    ---@param _ any
+    ---@param base64 any
+    function(id, kind, _, base64)
+        local src = source
+        local session = Sessions.getReady(src)
+        if not session then return end
+        if type(id) ~= "number" or type(base64) ~= "string" or #base64 > 14000000 then return end
 
-    local video = kind == "video"
-    local url = storeMedia(("%s_%d"):format(video and "video" or "photo", src), base64, video and "video/webm" or "image/jpeg")
-    TriggerClientEvent("tgiann-phone:serverUploadResult", src, id, url)
-end)
+        local video = kind == "video"
+        local url = storeMedia(("%s_%d"):format(video and "video" or "photo", src), base64, video and "video/webm" or "image/jpeg")
+        TriggerClientEvent("tgiann-phone:serverUploadResult", src, id, url)
+    end)
 
 ---Stores a JPEG made by another resource (base64, no data: prefix) and adds it to the player's gallery. Blocks until
 ---the upload ends.
 ---Returns `url`.
+---@param source number
+---@param base64 string
+---@param filename? string
+---@return string?
 local function saveGalleryImage(source, base64, filename)
     local session = Sessions.getReady(source)
     if not session or type(base64) ~= "string" or #base64 > 6000000 then return nil end
@@ -86,35 +104,43 @@ local function saveGalleryImage(source, base64, filename)
 end
 Export("SaveGalleryImage", saveGalleryImage)
 
-lib.callback.register("tgiann-phone:savePhoto", function(source, data)
-    local session = Sessions.getReady(source)
-    if not session or type(data) ~= "table" then return nil end
-    local url = data.url
-    if type(url) ~= "string" or not url:match("^https://") or #url > MAX_URL then return nil end
+lib.callback.register("tgiann-phone:savePhoto",
+    ---@param data any
+    ---@return PhoneGalleryItem?
+    function(source, data)
+        local session = Sessions.getReady(source)
+        if not session or type(data) ~= "table" then return nil end
+        ---@type any
+        local url = data.url
+        if type(url) ~= "string" or not url:match("^https://") or #url > MAX_URL then return nil end
 
-    local orientation = sanitizeOrientation(data.orientation)
-    local now = os.time() * 1000
-    local id = MySQL.insert.await(
-        "INSERT INTO tgiann_phone_gallery (account_id, url, type, orientation, created_at) VALUES (?, ?, 'image', ?, ?)",
-        { session.account.id, url, orientation, now }
-    )
-    return { id = id, url = url, type = "image", orientation = orientation, createdAt = now }
-end)
+        local orientation = sanitizeOrientation(data.orientation)
+        local now = os.time() * 1000
+        local id = MySQL.insert.await(
+            "INSERT INTO tgiann_phone_gallery (account_id, url, type, orientation, created_at) VALUES (?, ?, 'image', ?, ?)",
+            { session.account.id, url, orientation, now }
+        )
+        return { id = id, url = url, type = "image", orientation = orientation, createdAt = now }
+    end)
 
-lib.callback.register("tgiann-phone:saveVideo", function(source, data)
-    local session = Sessions.getReady(source)
-    if not session or type(data) ~= "table" then return nil end
-    local url = data.url
-    if type(url) ~= "string" or not url:match("^https://") or #url > MAX_URL then return nil end
+lib.callback.register("tgiann-phone:saveVideo",
+    ---@param data any
+    ---@return PhoneGalleryItem?
+    function(source, data)
+        local session = Sessions.getReady(source)
+        if not session or type(data) ~= "table" then return nil end
+        ---@type any
+        local url = data.url
+        if type(url) ~= "string" or not url:match("^https://") or #url > MAX_URL then return nil end
 
-    local orientation = sanitizeOrientation(data.orientation)
-    local now = os.time() * 1000
-    local id = MySQL.insert.await(
-        "INSERT INTO tgiann_phone_gallery (account_id, url, type, orientation, created_at) VALUES (?, ?, 'video', ?, ?)",
-        { session.account.id, url, orientation, now }
-    )
-    return { id = id, url = url, type = "video", orientation = orientation, createdAt = now }
-end)
+        local orientation = sanitizeOrientation(data.orientation)
+        local now = os.time() * 1000
+        local id = MySQL.insert.await(
+            "INSERT INTO tgiann_phone_gallery (account_id, url, type, orientation, created_at) VALUES (?, ?, 'video', ?, ?)",
+            { session.account.id, url, orientation, now }
+        )
+        return { id = id, url = url, type = "video", orientation = orientation, createdAt = now }
+    end)
 
 lib.callback.register("tgiann-phone:galleryList", function(source)
     local session = Sessions.getReady(source)
@@ -140,84 +166,93 @@ lib.callback.register("tgiann-phone:galleryList", function(source)
     return { items = items, albums = albums }
 end)
 
-lib.callback.register("tgiann-phone:albumCreate", function(source, name)
-    local session = Sessions.getReady(source)
-    if not session then return nil end
-    if type(name) ~= "string" then return nil end
-    name = name:sub(1, 40)
-    if name == "" then return nil end
+lib.callback.register("tgiann-phone:albumCreate",
+    ---@param name any
+    function(source, name)
+        local session = Sessions.getReady(source)
+        if not session then return nil end
+        if type(name) ~= "string" then return nil end
+        name = name:sub(1, 40)
+        if name == "" then return nil end
 
-    local now = os.time() * 1000
-    local id = MySQL.insert.await(
-        "INSERT INTO tgiann_phone_gallery_albums (account_id, name, created_at) VALUES (?, ?, ?)",
-        { session.account.id, name, now }
-    )
-    return { id = id, name = name, createdAt = now }
-end)
+        local now = os.time() * 1000
+        local id = MySQL.insert.await(
+            "INSERT INTO tgiann_phone_gallery_albums (account_id, name, created_at) VALUES (?, ?, ?)",
+            { session.account.id, name, now }
+        )
+        return { id = id, name = name, createdAt = now }
+    end)
 
-lib.callback.register("tgiann-phone:albumDelete", function(source, albumId)
-    local session = Sessions.getReady(source)
-    if not session or type(albumId) ~= "number" then return false end
+lib.callback.register("tgiann-phone:albumDelete",
+    ---@param albumId any
+    function(source, albumId)
+        local session = Sessions.getReady(source)
+        if not session or type(albumId) ~= "number" then return false end
 
-    MySQL.update.await("UPDATE tgiann_phone_gallery SET album_id = NULL WHERE account_id = ? AND album_id = ?", { session.account.id, albumId })
-    MySQL.update.await("DELETE FROM tgiann_phone_gallery_albums WHERE account_id = ? AND id = ?", { session.account.id, albumId })
-    return true
-end)
+        MySQL.update.await("UPDATE tgiann_phone_gallery SET album_id = NULL WHERE account_id = ? AND album_id = ?", { session.account.id, albumId })
+        MySQL.update.await("DELETE FROM tgiann_phone_gallery_albums WHERE account_id = ? AND id = ?", { session.account.id, albumId })
+        return true
+    end)
 
 ---Moves media into an album (albumId nil/false clears the assignment).
-lib.callback.register("tgiann-phone:albumAssign", function(source, data)
-    local session = Sessions.getReady(source)
-    if not session or type(data) ~= "table" or type(data.ids) ~= "table" then return false end
+lib.callback.register("tgiann-phone:albumAssign",
+    ---@param data any
+    function(source, data)
+        local session = Sessions.getReady(source)
+        if not session or type(data) ~= "table" or type(data.ids) ~= "table" then return false end
 
-    local ids = {}
-    for i = 1, math.min(#data.ids, 64) do
-        if type(data.ids[i]) == "number" then
-            ids[#ids + 1] = math.floor(data.ids[i])
+        ---@type integer[]
+        local ids = {}
+        for i = 1, math.min(#data.ids, 64) do
+            if type(data.ids[i]) == "number" then
+                ids[#ids + 1] = math.floor(data.ids[i])
+            end
         end
-    end
-    if #ids == 0 then return true end
+        if #ids == 0 then return true end
 
-    local placeholders = string.rep("?,", #ids):sub(1, -2)
-    if type(data.albumId) == "number" then
-        MySQL.update.await(
-            "UPDATE tgiann_phone_gallery SET album_id = ? WHERE account_id = ? AND id IN (" .. placeholders .. ")",
-            { math.floor(data.albumId), session.account.id, table.unpack(ids) }
-        )
-    else
-        MySQL.update.await(
-            "UPDATE tgiann_phone_gallery SET album_id = NULL WHERE account_id = ? AND id IN (" .. placeholders .. ")",
-            { session.account.id, table.unpack(ids) }
-        )
-    end
-    return true
-end)
-
-lib.callback.register("tgiann-phone:galleryDelete", function(source, ids)
-    local session = Sessions.getReady(source)
-    if not session or type(ids) ~= "table" then return false end
-
-    local params = { session.account.id }
-    for i = 1, math.min(#ids, 64) do
-        if type(ids[i]) == "number" then
-            params[#params + 1] = math.floor(ids[i])
+        local placeholders = string.rep("?,", #ids):sub(1, -2)
+        if type(data.albumId) == "number" then
+            MySQL.update.await(
+                "UPDATE tgiann_phone_gallery SET album_id = ? WHERE account_id = ? AND id IN (" .. placeholders .. ")",
+                { math.floor(data.albumId), session.account.id, table.unpack(ids) }
+            )
+        else
+            MySQL.update.await(
+                "UPDATE tgiann_phone_gallery SET album_id = NULL WHERE account_id = ? AND id IN (" .. placeholders .. ")",
+                { session.account.id, table.unpack(ids) }
+            )
         end
-    end
-    if #params == 1 then return true end
+        return true
+    end)
 
-    local placeholders = string.rep("?,", #params - 1):sub(1, -2)
-    local rows = MySQL.query.await(
-        "SELECT url FROM tgiann_phone_gallery WHERE account_id = ? AND id IN (" .. placeholders .. ")",
-        params
-    ) or {}
-    MySQL.update.await(
-        "DELETE FROM tgiann_phone_gallery WHERE account_id = ? AND id IN (" .. placeholders .. ")",
-        params
-    )
-    local links = {}
-    for i = 1, #rows do links[i] = rows[i].url end
-    TriggerEvent("tgiann-phone:hook:galleryDeleted", source, session:getNumber(), links)
-    return true
-end)
+lib.callback.register("tgiann-phone:galleryDelete",
+    ---@param ids any
+    function(source, ids)
+        local session = Sessions.getReady(source)
+        if not session or type(ids) ~= "table" then return false end
+
+        local params = { session.account.id }
+        for i = 1, math.min(#ids, 64) do
+            if type(ids[i]) == "number" then
+                params[#params + 1] = math.floor(ids[i])
+            end
+        end
+        if #params == 1 then return true end
+
+        local placeholders = string.rep("?,", #params - 1):sub(1, -2)
+        local rows = MySQL.query.await(
+            "SELECT url FROM tgiann_phone_gallery WHERE account_id = ? AND id IN (" .. placeholders .. ")",
+            params
+        ) or {}
+        MySQL.update.await(
+            "DELETE FROM tgiann_phone_gallery WHERE account_id = ? AND id IN (" .. placeholders .. ")",
+            params
+        )
+        local links = {}
+        for i = 1, #rows do links[i] = rows[i].url end
+        TriggerEvent("tgiann-phone:hook:galleryDeleted", source, session:getNumber(), links)
+        return true
+    end)
 
 ---Starts capturing nearby voices for a camera video recording.
 lib.callback.register("tgiann-phone:videoStart", function(source)
@@ -235,33 +270,40 @@ end)
 
 ---Stops the voice capture. The lib streams the captured voice straight to the
 ---recording client for the NUI merge; true = a payload is on its way.
-lib.callback.register("tgiann-phone:videoStop", function(source, discard)
-    local session = Sessions.get(source)
-    if not session then return false end
-    if not voiceLibReady() then return false end
+lib.callback.register("tgiann-phone:videoStop",
+    ---@param discard any
+    function(source, discard)
+        local session = Sessions.get(source)
+        if not session then return false end
+        if not voiceLibReady() then return false end
 
-    if discard then
-        exports["tgiann-voice-lib"]:StopVoiceCapture(source)
-        return false
-    end
-    return exports["tgiann-voice-lib"]:SendVoiceCaptureToClient(source, source, "tgiann-phone:videoVoice", config.camera.voice.transferBps) == true
-end)
+        if discard then
+            exports["tgiann-voice-lib"]:StopVoiceCapture(source)
+            return false
+        end
+        return exports["tgiann-voice-lib"]:SendVoiceCaptureToClient(source, source, "tgiann-phone:videoVoice", config.camera.voice.transferBps) == true
+    end)
 
+---@type table<number, boolean>
 local snippetBusy = {}
 
 ---Records a few seconds of the player's voice (push to talk) for another resource and sends the clip (BCV2, base64)
 ---to the player's client as `eventName`. tgiann-phone-apps' Petto learns pet names with it.
 ---Returns `started`.
-Export("RecordVoiceSnippet", function(source, ms, eventName)
-    if not IsResourceStarted("tgiann-voice-lib") or snippetBusy[source] or type(eventName) ~= "string" then return false end
-    if not Sessions.getReady(source) or Calls.bySource(source) then return false end
-    ms = math.max(500, math.min(5000, tonumber(ms) or 2000))
-    snippetBusy[source] = true
-    exports["tgiann-voice-lib"]:StartVoiceCapture(source, 1.0, 32000)
-    SetTimeout(ms, function()
-        snippetBusy[source] = nil
-        exports["tgiann-voice-lib"]:SendVoiceCaptureToClient(source, source, eventName, 200000)
+Export("RecordVoiceSnippet",
+    ---@param source number
+    ---@param ms number
+    ---@param eventName string
+    ---@return boolean
+    function(source, ms, eventName)
+        if not IsResourceStarted("tgiann-voice-lib") or snippetBusy[source] or type(eventName) ~= "string" then return false end
+        if not Sessions.getReady(source) or Calls.bySource(source) then return false end
+        ms = math.max(500, math.min(5000, tonumber(ms) or 2000))
+        snippetBusy[source] = true
+        exports["tgiann-voice-lib"]:StartVoiceCapture(source, 1.0, 32000)
+        SetTimeout(ms, function()
+            snippetBusy[source] = nil
+            exports["tgiann-voice-lib"]:SendVoiceCaptureToClient(source, source, eventName, 200000)
+        end)
+        return true
     end)
-    return true
-end)
--- built from camera.tlua by cfx-lua-ls

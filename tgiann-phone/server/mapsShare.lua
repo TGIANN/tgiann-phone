@@ -1,9 +1,4 @@
 ---Find > People: location sharing between accounts, share requests, the live people loop and last known positions.
-local Notifications = __tlua['tgiann-phone/server/classes/notifications'].Notifications;
-local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
-
-local Accounts = __tlua['tgiann-phone/server/classes/accounts'].Accounts;
-local MapsServer = __tlua['tgiann-phone/server/maps'].MapsServer;
 
 local MapsShare = {}
 
@@ -13,33 +8,45 @@ local REQUEST_RENOTIFY_MS = 60 * 1000
 local LAST_SAVE_MS = 30 * 1000
 
 ---A share pointing at a viewer: the share's row id, its owner's account id, when it ends (epoch ms).
-
+---@alias MapsActiveShare { id: number, owner: number, expiresAt?: number }
 ---A last position written to tgiann_phone_location_last.
-
+---@alias MapsLastSave { accountId: number, x: number, y: number, heading: number, updatedAt: number }
 
 ---watcher source -> viewer account id.
+---@type table<number, number>
 local watchers = {}
 ---watcher source -> signature of the last pushed list.
+---@type table<number, string>
 local lastSent = {}
 ---viewer account id -> shares pointing at it.
+---@type table<number, MapsActiveShare[]>
 local sharesByTarget = {}
 ---viewer account id -> cache generation (a load started before a change is dropped).
+---@type table<number, number>
 local cacheGen = {}
 ---}> owner account id -> last known position.
+---@type table<number, { x: number, y: number, heading: number, updatedAt: number }>
 local lastKnown = {}
 ---owner account ids already looked up in tgiann_phone_location_last.
+---@type table<number, true>
 local lastKnownLoaded = {}
 ---owner account id -> ms of the last tgiann_phone_location_last write.
+---@type table<number, number>
 local lastSaved = {}
 ---source -> account id of its ready session.
+---@type table<number, number>
 local readyAccount = {}
 local loopRunning = false
 
+---@param value number
+---@return number
 local function round(value)
     return math.floor(value * 100 + 0.5) / 100
 end
 
 ---Returns `valid`, `expiresAt` (epoch ms, nil = never).
+---@param duration any
+---@return boolean, number?
 function MapsShare.expiresFor(duration)
     local allowed = false
     for _, entry in ipairs(config.maps.shareDurations) do
@@ -51,7 +58,7 @@ function MapsShare.expiresFor(duration)
     if not allowed then return false, nil end
     if duration == "1h" then return true, (os.time() + 3600) * 1000 end
     if duration == "eod" then
-        local date = os.date("*t")
+        local date = os.date("*t") --@as osdate
         date.hour, date.min, date.sec = 23, 59, 59
         return true, os.time(date) * 1000
     end
@@ -59,17 +66,21 @@ function MapsShare.expiresFor(duration)
     return false, nil
 end
 
+---@param accountId number
 local function pushChanged(accountId)
     Sessions.forEachOfAccount(accountId, function(session)
         TriggerClientEvent("tgiann-phone:mapsSharesChanged", session.source)
     end)
 end
 
+---@param accountId number
 local function invalidate(accountId)
     sharesByTarget[accountId] = nil
     cacheGen[accountId] = (cacheGen[accountId] or 0) + 1
 end
 
+---@param ownerId number
+---@param targetId number
 local function sharesChanged(ownerId, targetId)
     invalidate(targetId)
     pushChanged(ownerId)
@@ -77,6 +88,11 @@ local function sharesChanged(ownerId, targetId)
 end
 
 ---LocationShare as seen by the viewer; nil when the other account is gone.
+---@param id number
+---@param otherId number
+---@param expiresAt number?
+---@param since number
+---@return table?
 local function toShare(id, otherId, expiresAt, since)
     local other = Accounts.getById(otherId)
     if not other then return nil end
@@ -92,6 +108,7 @@ local function toShare(id, otherId, expiresAt, since)
 end
 
 ---Deletes the account's expired shares and tells the other side.
+---@param accountId number
 local function pruneExpired(accountId)
     local rows = MySQL.query.await(
         "SELECT id, owner_account, target_account FROM tgiann_phone_location_shares WHERE (owner_account = ? OR target_account = ?) AND expires_at IS NOT NULL AND expires_at <= ?",
@@ -110,6 +127,10 @@ end
 ---Creates or refreshes the share owner -> target; the target is told about a new share.
 ---`session`: owner.
 ---Returns `share`.
+---@param session PhoneSession
+---@param target PhoneAccount
+---@param expiresAt number?
+---@return table?
 local function startShare(session, target, expiresAt)
     local ownerId = session.account.id
     local existing = MySQL.scalar.await(
@@ -148,6 +169,9 @@ end
 
 ---Target account behind a number coming from the NUI.
 ---Returns `target`, `error`.
+---@param session PhoneSession
+---@param value any
+---@return PhoneAccount?, string?
 local function targetOf(session, value)
     local number = MapsServer.number(value)
     local target = number and Accounts.getByNumber(number) or nil
@@ -199,110 +223,122 @@ lib.callback.register("tgiann-phone:mapsPeopleBoot", function(source)
     return result
 end)
 
-lib.callback.register("tgiann-phone:mapsShareStart", function(source, data)
-    if config.locationSharing == false then return { ok = false, error = "UI_LOCATION_SHARING_OFF" } end
-    local session = MapsServer.session(source)
-    if not session or type(data) ~= "table" then return { ok = false, error = "UI_MAPS_ERR_FAILED" } end
-    local target, err = targetOf(session, data.number)
-    if not target then return { ok = false, error = err } end
-    local valid, expiresAt = MapsShare.expiresFor(data.duration)
-    if not valid then return { ok = false, error = "UI_MAPS_ERR_FAILED" } end
-    local share = startShare(session, target, expiresAt)
-    if not share then return { ok = false, error = "UI_MAPS_ERR_FAILED" } end
-    return { ok = true, share = share }
-end)
+lib.callback.register("tgiann-phone:mapsShareStart",
+    ---@param data any
+    function(source, data)
+        if config.locationSharing == false then return { ok = false, error = "UI_LOCATION_SHARING_OFF" } end
+        local session = MapsServer.session(source)
+        if not session or type(data) ~= "table" then return { ok = false, error = "UI_MAPS_ERR_FAILED" } end
+        local target, err = targetOf(session, data.number)
+        if not target then return { ok = false, error = err } end
+        local valid, expiresAt = MapsShare.expiresFor(data.duration)
+        if not valid then return { ok = false, error = "UI_MAPS_ERR_FAILED" } end
+        local share = startShare(session, target, expiresAt)
+        if not share then return { ok = false, error = "UI_MAPS_ERR_FAILED" } end
+        return { ok = true, share = share }
+    end)
 
-lib.callback.register("tgiann-phone:mapsShareStop", function(source, data)
-    local session = MapsServer.session(source)
-    local id = type(data) == "table" and tonumber(data.id) or nil
-    if not session or not id then return { ok = false } end
-    local accountId = session.account.id
-    local row = MySQL.single.await(
-        "SELECT owner_account, target_account FROM tgiann_phone_location_shares WHERE id = ? AND (owner_account = ? OR target_account = ?)",
-        { id, accountId, accountId }
-    )
-    if not row then return { ok = true } end
-    MySQL.update.await("DELETE FROM tgiann_phone_location_shares WHERE id = ?", { id })
-    sharesChanged(row.owner_account, row.target_account)
-    return { ok = true }
-end)
-
-lib.callback.register("tgiann-phone:mapsShareRequest", function(source, data)
-    if config.locationSharing == false then return { ok = false, error = "UI_LOCATION_SHARING_OFF" } end
-    local session = MapsServer.session(source)
-    if not session or type(data) ~= "table" then return { ok = false, error = "UI_MAPS_ERR_FAILED" } end
-    local target, err = targetOf(session, data.number)
-    if not target then return { ok = false, error = err } end
-    local accountId = session.account.id
-    local now = MapsServer.now()
-
-    local sharing = MySQL.scalar.await(
-        "SELECT 1 FROM tgiann_phone_location_shares WHERE owner_account = ? AND target_account = ? AND (expires_at IS NULL OR expires_at > ?) LIMIT 1",
-        { target.id, accountId, now }
-    )
-    if sharing then return { ok = true } end
-
-    local existing = MySQL.single.await(
-        "SELECT id, created_at FROM tgiann_phone_location_requests WHERE from_account = ? AND to_account = ?",
-        { accountId, target.id }
-    )
-    if existing and now - existing.created_at < REQUEST_RENOTIFY_MS then return { ok = true } end
-
-    local id
-    if existing then
-        id = existing.id
-        MySQL.update.await("UPDATE tgiann_phone_location_requests SET created_at = ? WHERE id = ?", { now, id })
-    else
-        id = MySQL.insert.await(
-            "INSERT INTO tgiann_phone_location_requests (from_account, to_account, created_at) VALUES (?, ?, ?)",
-            { accountId, target.id, now }
+lib.callback.register("tgiann-phone:mapsShareStop",
+    ---@param data any
+    function(source, data)
+        local session = MapsServer.session(source)
+        local id = type(data) == "table" and tonumber(data.id) or nil
+        if not session or not id then return { ok = false } end
+        local accountId = session.account.id
+        local row = MySQL.single.await(
+            "SELECT owner_account, target_account FROM tgiann_phone_location_shares WHERE id = ? AND (owner_account = ? OR target_account = ?)",
+            { id, accountId, accountId }
         )
-    end
-    if not id then return { ok = false, error = "UI_MAPS_ERR_FAILED" } end
-
-    local _, avatarUrl = MapsServer.profileOf(session.account)
-    Notifications.add(target, {
-        app = APP,
-        category = "location",
-        title = session:getDisplayName(),
-        message = t("MAPS_NOTIF_SHARE_REQUEST"),
-        avatarUrl = avatarUrl or "",
-        clickData = { app = APP, tab = "find", request = id },
-    })
-    pushChanged(target.id)
-    return { ok = true }
-end)
-
-lib.callback.register("tgiann-phone:mapsShareRespond", function(source, data)
-    if config.locationSharing == false then return { ok = false, error = "UI_LOCATION_SHARING_OFF" } end
-    local session = MapsServer.session(source)
-    local id = type(data) == "table" and tonumber(data.id) or nil
-    if not session or not id then return { ok = false, error = "UI_MAPS_ERR_FAILED" } end
-    local accountId = session.account.id
-    local row = MySQL.single.await(
-        "SELECT id, from_account FROM tgiann_phone_location_requests WHERE id = ? AND to_account = ?",
-        { id, accountId }
-    )
-    if not row then return { ok = false, error = "UI_MAPS_ERR_FAILED" } end
-
-    if data.accept ~= true then
-        MySQL.update.await("DELETE FROM tgiann_phone_location_requests WHERE id = ?", { id })
+        if not row then return { ok = true } end
+        MySQL.update.await("DELETE FROM tgiann_phone_location_shares WHERE id = ?", { id })
+        sharesChanged(row.owner_account, row.target_account)
         return { ok = true }
-    end
+    end)
 
-    local valid, expiresAt = MapsShare.expiresFor(data.duration or config.maps.shareDurations[1])
-    if not valid then return { ok = false, error = "UI_MAPS_ERR_FAILED" } end
-    local requester = Accounts.getById(row.from_account)
-    if not requester then
-        MySQL.update.await("DELETE FROM tgiann_phone_location_requests WHERE id = ?", { id })
-        return { ok = false, error = "UI_MAPS_ERR_FAILED" }
-    end
-    if not startShare(session, requester, expiresAt) then return { ok = false, error = "UI_MAPS_ERR_FAILED" } end
-    return { ok = true }
-end)
+lib.callback.register("tgiann-phone:mapsShareRequest",
+    ---@param data any
+    function(source, data)
+        if config.locationSharing == false then return { ok = false, error = "UI_LOCATION_SHARING_OFF" } end
+        local session = MapsServer.session(source)
+        if not session or type(data) ~= "table" then return { ok = false, error = "UI_MAPS_ERR_FAILED" } end
+        local target, err = targetOf(session, data.number)
+        if not target then return { ok = false, error = err } end
+        local accountId = session.account.id
+        local now = MapsServer.now()
+
+        local sharing = MySQL.scalar.await(
+            "SELECT 1 FROM tgiann_phone_location_shares WHERE owner_account = ? AND target_account = ? AND (expires_at IS NULL OR expires_at > ?) LIMIT 1",
+            { target.id, accountId, now }
+        )
+        if sharing then return { ok = true } end
+
+        local existing = MySQL.single.await(
+            "SELECT id, created_at FROM tgiann_phone_location_requests WHERE from_account = ? AND to_account = ?",
+            { accountId, target.id }
+        )
+        if existing and now - existing.created_at < REQUEST_RENOTIFY_MS then return { ok = true } end
+
+        local id
+        if existing then
+            id = existing.id
+            MySQL.update.await("UPDATE tgiann_phone_location_requests SET created_at = ? WHERE id = ?", { now, id })
+        else
+            id = MySQL.insert.await(
+                "INSERT INTO tgiann_phone_location_requests (from_account, to_account, created_at) VALUES (?, ?, ?)",
+                { accountId, target.id, now }
+            )
+        end
+        if not id then return { ok = false, error = "UI_MAPS_ERR_FAILED" } end
+
+        local _, avatarUrl = MapsServer.profileOf(session.account)
+        Notifications.add(target, {
+            app = APP,
+            category = "location",
+            title = session:getDisplayName(),
+            message = t("MAPS_NOTIF_SHARE_REQUEST"),
+            avatarUrl = avatarUrl or "",
+            clickData = { app = APP, tab = "find", request = id },
+        })
+        pushChanged(target.id)
+        return { ok = true }
+    end)
+
+lib.callback.register("tgiann-phone:mapsShareRespond",
+    ---@param data any
+    function(source, data)
+        if config.locationSharing == false then return { ok = false, error = "UI_LOCATION_SHARING_OFF" } end
+        local session = MapsServer.session(source)
+        local id = type(data) == "table" and tonumber(data.id) or nil
+        if not session or not id then return { ok = false, error = "UI_MAPS_ERR_FAILED" } end
+        local accountId = session.account.id
+        local row = MySQL.single.await(
+            "SELECT id, from_account FROM tgiann_phone_location_requests WHERE id = ? AND to_account = ?",
+            { id, accountId }
+        )
+        if not row then return { ok = false, error = "UI_MAPS_ERR_FAILED" } end
+
+        if data.accept ~= true then
+            MySQL.update.await("DELETE FROM tgiann_phone_location_requests WHERE id = ?", { id })
+            return { ok = true }
+        end
+
+        local valid, expiresAt = MapsShare.expiresFor(data.duration or config.maps.shareDurations[1])
+        if not valid then return { ok = false, error = "UI_MAPS_ERR_FAILED" } end
+        local requester = Accounts.getById(row.from_account)
+        if not requester then
+            MySQL.update.await("DELETE FROM tgiann_phone_location_requests WHERE id = ?", { id })
+            return { ok = false, error = "UI_MAPS_ERR_FAILED" }
+        end
+        if not startShare(session, requester, expiresAt) then return { ok = false, error = "UI_MAPS_ERR_FAILED" } end
+        return { ok = true }
+    end)
 
 ---Active shares pointing at a viewer (cached); expired ones are deleted and both sides told.
+---@param accountId number
+---@param now number
+---@return MapsActiveShare[]
 local function activeShares(accountId, now)
+    ---@type MapsActiveShare[]?
     local shares = sharesByTarget[accountId]
     if not shares then
         local gen = cacheGen[accountId]
@@ -317,6 +353,7 @@ local function activeShares(accountId, now)
         if cacheGen[accountId] == gen then sharesByTarget[accountId] = shares end
     end
 
+    ---@type MapsActiveShare[], MapsActiveShare[]
     local active, expired = {}, {}
     for _, share in ipairs(shares) do
         if share.expiresAt and share.expiresAt <= now then
@@ -338,7 +375,9 @@ local function activeShares(accountId, now)
 end
 
 ---Loads the saved positions of owners not seen yet in one query.
+---@param ownerIds number[]
 local function loadLastKnown(ownerIds)
+    ---@type number[], string[]
     local missing, placeholders = {}, {}
     for _, id in ipairs(ownerIds) do
         if not lastKnownLoaded[id] then
@@ -359,8 +398,10 @@ local function loadLastKnown(ownerIds)
     end
 end
 
+---@param saves MapsLastSave[]
 local function writeLastKnown(saves)
     if #saves == 0 then return end
+    ---@type string[], number[]
     local values, params = {}, {}
     for _, save in ipairs(saves) do
         values[#values + 1] = "(?, ?, ?, ?, ?)"
@@ -377,6 +418,8 @@ local function writeLastKnown(saves)
 end
 
 ---Live position of a player's ped (OneSync), nil without a ped.
+---@param source number
+---@return { x: number, y: number, heading: number }?
 local function pedPosition(source)
     local ped = GetPlayerPed(source)
     if ped == 0 then return nil end
@@ -385,8 +428,10 @@ local function pedPosition(source)
 end
 
 ---Pushes PersonLocation[] to every watcher (or only one), skipping unchanged lists.
+---@param only? number
 local function tick(only)
     local now = MapsServer.now()
+    ---@type { source: number, accountId: number }[]
     local list = {}
     for src, accountId in pairs(watchers) do
         if not only or only == src then
@@ -412,6 +457,7 @@ local function tick(only)
         return
     end
 
+    ---@type table<number, number>
     local sourceOfAccount = {}
     for src, session in pairs(Sessions.bySource) do
         if session.status == "ready" and session.account and not sourceOfAccount[session.account.id] then
@@ -419,6 +465,7 @@ local function tick(only)
         end
     end
 
+    ---@type table<number, MapsActiveShare[]>, number[], table<number, true>
     local sharesOf, owners, ownerSeen = {}, {}, {}
     for _, watcher in ipairs(list) do
         local shares = sharesOf[watcher.accountId] or activeShares(watcher.accountId, now)
@@ -431,12 +478,14 @@ local function tick(only)
         end
     end
 
+    ---@type number[]
     local offline = {}
     for _, ownerId in ipairs(owners) do
         if not sourceOfAccount[ownerId] then offline[#offline + 1] = ownerId end
     end
     loadLastKnown(offline)
 
+    ---@type table<number, PersonLocation>, MapsLastSave[]
     local people, saves = {}, {}
     for _, ownerId in ipairs(owners) do
         local account = Accounts.getById(ownerId)
@@ -459,6 +508,7 @@ local function tick(only)
 
     for _, watcher in ipairs(list) do
         if watchers[watcher.source] == watcher.accountId then
+            ---@type PersonLocation[], string[]
             local payload, parts = {}, {}
             for _, share in ipairs(sharesOf[watcher.accountId]) do
                 local person = people[share.owner]
@@ -488,24 +538,28 @@ local function startLoop()
     end)
 end
 
-lib.callback.register("tgiann-phone:mapsPeopleWatch", function(source, data)
-    local session = MapsServer.session(source)
-    if not session or type(data) ~= "table" then return { ok = false } end
-    lastSent[source] = nil
-    if data.on ~= true then
-        watchers[source] = nil
+lib.callback.register("tgiann-phone:mapsPeopleWatch",
+    ---@param data any
+    function(source, data)
+        local session = MapsServer.session(source)
+        if not session or type(data) ~= "table" then return { ok = false } end
+        lastSent[source] = nil
+        if data.on ~= true then
+            watchers[source] = nil
+            return { ok = true }
+        end
+        watchers[source] = session.account.id
+        if loopRunning then
+            CreateThread(function() tick(source) end)
+        else
+            startLoop()
+        end
         return { ok = true }
-    end
-    watchers[source] = session.account.id
-    if loopRunning then
-        CreateThread(function() tick(source) end)
-    else
-        startLoop()
-    end
-    return { ok = true }
-end)
+    end)
 
 ---Keeps the last known position of an account that shares its location (player leaving / switching account).
+---@param accountId number
+---@param position { x: number, y: number, heading: number }
 local function saveIfSharing(accountId, position)
     local now = MapsServer.now()
     local sharing = MySQL.scalar.await(
@@ -519,6 +573,8 @@ local function saveIfSharing(accountId, position)
     writeLastKnown({ { accountId = accountId, x = position.x, y = position.y, heading = position.heading, updatedAt = now } })
 end
 
+---@param accountId number?
+---@param source number
 local function leaveAccount(accountId, source)
     if not accountId then return end
     local position = pedPosition(source)
@@ -541,4 +597,3 @@ AddEventHandler("tgiann-phone:hook:sessionDestroyed", function(playerId)
     readyAccount[playerId] = nil
     leaveAccount(previous, playerId)
 end)
--- built from mapsShare.tlua by cfx-lua-ls

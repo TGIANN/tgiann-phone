@@ -1,5 +1,3 @@
-local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
-
 RegisterNuiCallback("mailBoot", function(_, cb)
     cb(lib.callback.await("tgiann-phone:mailBoot", false))
 end)
@@ -61,4 +59,3 @@ RegisterNetEvent("tgiann-phone:mailDelta")
 AddEventHandler("tgiann-phone:mailDelta", function(delta)
     UiUtility.sendNuiMessage("mailDelta", delta)
 end)
--- built from mail.tlua by cfx-lua-ls

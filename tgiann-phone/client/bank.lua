@@ -1,5 +1,4 @@
 ---Bank app: NUI bridge to the server callbacks, live deltas and the nearest-ATM waypoint.
-local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
 
 local CALLBACKS = {
     "bankData", "bankHistory", "bankTransfer", "bankAsk", "bankNotification", "bankCreateAccount",
@@ -27,4 +26,3 @@ RegisterNuiCallback("bankMarkAtm", function(_, cb)
     local distance = #(GetEntityCoords(cache.ped) - coords)
     cb({ ok = true, distance = math.floor(distance) })
 end)
--- built from bank.tlua by cfx-lua-ls

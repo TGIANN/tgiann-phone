@@ -1,22 +1,19 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/garage/util'] = __tlua_m; ---Shared helpers of the Garage (garage) server files.
-local AddPhoneNotificationToNumber = __tlua['tgiann-phone/server/notification'].AddPhoneNotificationToNumber;
+---Shared helpers of the Garage (garage) server files.
 
-local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
-
-local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
-local PhoneExports = __tlua['tgiann-phone/server/exports/phone'].PhoneExports;
-local AddPhoneNotification = __tlua['tgiann-phone/server/notification'].AddPhoneNotification;
-
-local GarageUtil = {} __tlua_m.GarageUtil = GarageUtil;
+GarageUtil = {}
 
 local APP = "garage"
 
+---@param source number
+---@return PhoneSession?
 function GarageUtil.session(source)
     if not PhoneApps.isEnabled(APP) then return nil end
     return Sessions.getReady(source)
 end
 
 ---Returns `plate` (trimmed upper case, nil when empty).
+---@param plate any
+---@return string?
 function GarageUtil.plate(plate)
     if type(plate) ~= "string" and type(plate) ~= "number" then return nil end
     local value = tgiLib.trim(tostring(plate)):upper()
@@ -24,6 +21,10 @@ function GarageUtil.plate(plate)
     return value
 end
 
+---@param value any
+---@param min number
+---@param max number
+---@return number
 function GarageUtil.clamp(value, min, max)
     value = tonumber(value) or min
     if value ~= value then return min end
@@ -33,6 +34,9 @@ function GarageUtil.clamp(value, min, max)
 end
 
 ---0-1000 game health to a 0-100 percent.
+---@param value any
+---@param fallback number
+---@return number
 function GarageUtil.health(value, fallback)
     local number = tonumber(value)
     if not number then return fallback end
@@ -40,6 +44,8 @@ function GarageUtil.health(value, fallback)
 end
 
 ---Returns `signed` (32 bit model hash).
+---@param hash any
+---@return number?
 function GarageUtil.hash(hash)
     local number = tonumber(hash)
     if not number then return nil end
@@ -48,9 +54,10 @@ function GarageUtil.hash(hash)
     return number
 end
 
-
 ---Every vehicle entity in the world by normalised plate (OneSync).
+---@return table<string, number>
 function GarageUtil.liveVehicles()
+    ---@type table<string, integer>
     local map = {}
     local list = GetAllVehicles()
     for i = 1, #list do
@@ -65,6 +72,8 @@ end
 
 ---`plate`: normalised plate.
 ---Returns `entity`.
+---@param plate string
+---@return number?
 function GarageUtil.findLive(plate)
     local list = GetAllVehicles()
     for i = 1, #list do
@@ -76,25 +85,33 @@ function GarageUtil.findLive(plate)
     return nil
 end
 
+---@type table<string, table<string, boolean>>
 local columnCache = {}
 
 ---Columns of a database table (cached for the resource lifetime).
+---@param tableName string
+---@return table<string, boolean>
 function GarageUtil.columns(tableName)
     if columnCache[tableName] then return columnCache[tableName] end
     local rows = MySQL.query.await(
         "SELECT COLUMN_NAME AS name FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?",
         { tableName }
     ) or {}
+    ---@type table<string, boolean>
     local set = {}
     for i = 1, #rows do set[rows[i].name] = true end
     columnCache[tableName] = set
     return set
 end
 
+---@param tableName string
+---@return boolean
 function GarageUtil.tableExists(tableName)
     return next(GarageUtil.columns(tableName)) ~= nil
 end
 
+---@param value any
+---@return table?
 function GarageUtil.decode(value)
     if type(value) == "table" then return value end
     if type(value) ~= "string" or value == "" then return nil end
@@ -103,6 +120,8 @@ function GarageUtil.decode(value)
 end
 
 ---`coords`: vector or table with x/y.
+---@param coords any
+---@return { x: number, y: number, z?: number }?
 function GarageUtil.point(coords)
     if coords == nil then return nil end
     local x, y = tonumber(coords.x), tonumber(coords.y)
@@ -111,6 +130,8 @@ function GarageUtil.point(coords)
 end
 
 ---Player coords on the server.
+---@param source number
+---@return vector3?
 function GarageUtil.playerCoords(source)
     local ped = GetPlayerPed(source)
     if not ped or ped == 0 then return nil end
@@ -118,6 +139,8 @@ function GarageUtil.playerCoords(source)
 end
 
 ---Name a notification uses for a vehicle.
+---@param vehicle PhoneVehicle
+---@return string
 function GarageUtil.displayName(vehicle)
     if vehicle.nickname and vehicle.nickname ~= "" then return vehicle.nickname end
     if vehicle.label and vehicle.label ~= "" then return ("%s (%s)"):format(vehicle.label, vehicle.plate) end
@@ -125,6 +148,8 @@ function GarageUtil.displayName(vehicle)
 end
 
 ---Phone notification to a character: the live phone when online, else the phone number they hold.
+---@param citizenid string
+---@param data PhoneNotificationData
 function GarageUtil.notifyCitizen(citizenid, data)
     local source = PhoneExports.sourceOfIdentifier(citizenid)
     if source then
@@ -134,4 +159,3 @@ function GarageUtil.notifyCitizen(citizenid, data)
     local number = MySQL.scalar.await("SELECT number FROM tgiann_phone_numbers WHERE holder_citizenid = ? LIMIT 1", { citizenid })
     if number then AddPhoneNotificationToNumber(number, data) end
 end
--- built from util.tlua by cfx-lua-ls

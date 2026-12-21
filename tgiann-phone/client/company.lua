@@ -1,33 +1,42 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/company'] = __tlua_m; ---Company messages and the player's company calls switch (server/company.lua).
-local CallExports = __tlua['tgiann-phone/client/exports/calls'].CallExports;
-local MenuExports = __tlua['tgiann-phone/client/exports/menus'].MenuExports;
+---Company messages and the player's company calls switch (server/company.lua).
 
 local companyCalls = true
 
 ---Returns `messageId`.
+---@param company string
+---@param message? string
+---@param anonymous? boolean
+---@return number?
 local function sendCompanyMessage(company, message, anonymous)
     return lib.callback.await("tgiann-phone:companyMessage", false, company, message, nil, anonymous == true)
 end
 
 ---`coords`: the player's position when left out.
 ---Returns `messageId`.
+---@param company string
+---@param coords? vector3
+---@param anonymous? boolean
+---@return number?
 local function sendCompanyCoords(company, coords, anonymous)
     local point = coords or GetEntityCoords(cache.ped)
     return lib.callback.await("tgiann-phone:companyMessage", false, company, nil, { x = point.x, y = point.y }, anonymous == true)
 end
 
 ---Returns `enabled`.
+---@param enabled boolean
+---@return boolean
 local function setCompanyCalls(enabled)
     companyCalls = enabled == true
     TriggerServerEvent("tgiann-phone:companyCalls", companyCalls)
     return companyCalls
 end
 
-local CompanyExports = {} __tlua_m.CompanyExports = CompanyExports;
+CompanyExports = {}
 
 CompanyExports.sendCompanyMessage = sendCompanyMessage
 CompanyExports.sendCompanyCoords = sendCompanyCoords
 CompanyExports.setCompanyCalls = setCompanyCalls
+---@return boolean
 CompanyExports.getCompanyCallsStatus = function() return companyCalls end
 
 Export("SendCompanyMessage", sendCompanyMessage)
@@ -47,13 +56,14 @@ end)
 local baseNotificationClicked = Editable.onNotificationClicked
 
 -- A company message's buttons open as a context menu on tap
+---@param data PhoneNotificationData
 Editable.onNotificationClicked = function(data)
     baseNotificationClicked(data)
     local company = type(data) == "table" and type(data.clickData) == "table" and data.clickData.company or nil
     local buttons = type(company) == "table" and company.buttons or nil
     if type(buttons) ~= "table" or #buttons == 0 then return end
     local list = {}
-    for _, button in ipairs(buttons) do
+    for _, button in ipairs(buttons --[=[@as any[]]=]) do
         list[#list + 1] = {
             title = tostring(button.title),
             onSelect = function() TriggerEvent(button.event, button.data) end,
@@ -61,4 +71,3 @@ Editable.onNotificationClicked = function(data)
     end
     MenuExports.showPhoneContextMenu({ title = data.title, buttons = list })
 end
--- built from company.tlua by cfx-lua-ls

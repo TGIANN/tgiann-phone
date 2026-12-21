@@ -1,14 +1,7 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/signal'] = __tlua_m; ---Cell signal: clients measure their bars (client/signal.lua) and report them; calls and messages check them here.
+---Cell signal: clients measure their bars (client/signal.lua) and report them; calls and messages check them here.
 ---config.signal.active turns it on. Towers and dead zones are admin lib records (shared/admin/signal.lua) that reach
 ---every player as snapshot + deltas; the map editor in the panel writes them through the callback below, which
 ---checks the admin, clamps every value and commits one record per edit.
-local CleanText = __tlua['tgiann-phone/server/phoneLib'].CleanText;
-local Calls = __tlua['tgiann-phone/server/classes/call'].Calls;
-
-local JammerServer = __tlua['tgiann-phone/server/jammer'].JammerServer;
-local PhoneVoice = __tlua['tgiann-phone/server/voiceBridge'].PhoneVoice;
-local JammerShared = __tlua['tgiann-phone/shared/jammer'].JammerShared;
-local CallActions = __tlua['tgiann-phone/server/calls'].CallActions;
 
 local TOWERS, ZONES = "signalTowers", "signalZones"
 local LABEL_MAX = 40
@@ -20,15 +13,19 @@ local MAP_LIMIT = 20000
 local MLO_MATCH = 1.0
 
 ---source -> bars.
+---@type table<number, number>
 local barsOf = {}
 
-local SignalStore = {} __tlua_m.SignalStore = SignalStore;
+SignalStore = {}
 
+---@return boolean
 function SignalStore.active()
     return config.signal.active == true
 end
 
 ---Returns `bars` (0-4 (always 4 with the signal system off); tgiann-voice measures them while it runs, jammers included).
+---@param source number
+---@return number
 function SignalStore.bars(source)
     if PhoneVoice.running() then return PhoneVoice.bars(source) end
     -- checked at the server position: a client cannot leave a jammer out of its report
@@ -37,15 +34,19 @@ function SignalStore.bars(source)
     return barsOf[source] or 4
 end
 
+---@param source number
+---@return boolean
 function SignalStore.noService(source)
     return SignalStore.bars(source) <= 0
 end
 
-RegisterNetEvent("tgiann-phone:signal", function(bars)
-    bars = tonumber(bars)
-    if not bars then return end
-    barsOf[source] = math.max(0, math.min(4, math.floor(bars)))
-end)
+RegisterNetEvent("tgiann-phone:signal",
+    ---@param bars any
+    function(bars)
+        bars = tonumber(bars)
+        if not bars then return end
+        barsOf[source] = math.max(0, math.min(4, math.floor(bars)))
+    end)
 
 AddEventHandler("playerDropped", function()
     barsOf[source] = nil
@@ -53,9 +54,13 @@ end)
 
 -- A phone that loses its signal leaves its call here too: the hang-up its own client sends is not trusted.
 -- tgiann-voice measures the bars while it runs (its jammers included) and raises this on the server for every change.
-AddEventHandler("tgiann-voice:signalChanged", function(source, kind, bars)
-    if kind == "phone" and bars == 0 then CallActions.leave(source, true) end
-end)
+AddEventHandler("tgiann-voice:signalChanged",
+    ---@param source integer
+    ---@param kind string
+    ---@param bars integer
+    function(source, kind, bars)
+        if kind == "phone" and bars == 0 then CallActions.leave(source, true) end
+    end)
 
 -- Without tgiann-voice the phone's own jammers are checked at the players' server positions, once a second and only
 -- while a call and a jammer both exist
@@ -63,6 +68,7 @@ CreateThread(function()
     while true do
         Wait(1000)
         if next(Calls.byId) and next(JammerShared.all()) and not PhoneVoice.running() then
+            ---@type number[]
             local jammed = {}
             for _, call in pairs(Calls.byId) do
                 for _, p in pairs(call.participants) do
@@ -78,6 +84,11 @@ end)
 
 -- Map editor (admin panel)
 
+---@param value any
+---@param min number
+---@param max number
+---@param fallback number
+---@return number
 local function clampNumber(value, min, max, fallback)
     local number = tonumber(value)
     if not number or number ~= number then return fallback end
@@ -85,21 +96,34 @@ local function clampNumber(value, min, max, fallback)
 end
 
 ---Returns `fullRange`, `maxRange`.
+---@param fullRange any
+---@param maxRange any
+---@param fallbackFull number
+---@param fallbackMax number
+---@return number, number
 local function cleanRanges(fullRange, maxRange, fallbackFull, fallbackMax)
     local full = math.floor(clampNumber(fullRange, RANGE_MIN, RANGE_MAX - RANGE_GAP, fallbackFull))
     local max = math.floor(clampNumber(maxRange, RANGE_MIN, RANGE_MAX, fallbackMax))
     return full, math.max(full + RANGE_GAP, max)
 end
 
+---@param value any
+---@param fallback number
+---@return number
 local function cleanPenalty(value, fallback)
     return math.floor(clampNumber(value, 1, 4, fallback))
 end
 
 ---Trimmed, at most LABEL_MAX characters (not bytes: street names carry no accents, typed names may).
+---@param value any
+---@return string
 local function cleanLabel(value)
     return CleanText(value, LABEL_MAX)
 end
 
+---@param value any
+---@param limit number
+---@return number?
 local function coord(value, limit)
     local number = tonumber(value)
     if not number or number ~= number or math.abs(number) > limit then return nil end
@@ -109,6 +133,7 @@ end
 local nextId = 1
 
 ---A key no tower or zone has (a hand-edited data file can hold keys past nextId).
+---@return string
 local function newKey()
     while AdminPanel.Get(TOWERS, tostring(nextId)) or AdminPanel.Get(ZONES, tostring(nextId)) do nextId = nextId + 1 end
     local key = tostring(nextId)
@@ -126,10 +151,12 @@ AdminPanel.OnReady(function()
 end)
 
 -- the new tower ranges keep a gap between full signal and range, like a tower's own
-AdminPanel.Rule("signal", function(record)
-    if record and (tonumber(record.maxRange) or 0) < (tonumber(record.fullRange) or 0) + RANGE_GAP then return false, "UI_ADMIN_SIGNAL_ERR_RANGES" end
-    return true
-end)
+AdminPanel.Rule("signal",
+    ---@param record? table
+    function(record)
+        if record and (tonumber(record.maxRange) or 0) < (tonumber(record.fullRange) or 0) + RANGE_GAP then return false, "UI_ADMIN_SIGNAL_ERR_RANGES" end
+        return true
+    end)
 
 -- towers and zones change only through the map editor (callback below)
 for _, file in ipairs({ TOWERS, ZONES }) do
@@ -138,9 +165,14 @@ end
 
 ---A name nobody uses yet: "Vespucci Blvd, Pillbox Hill", then "... 2".
 ---`except`: key of the record being renamed.
+---@param base any
+---@param fallback string
+---@param except string?
+---@return string
 local function freeLabel(base, fallback, except)
     base = cleanLabel(base)
     if base == "" then base = fallback end
+    ---@type table<string, true>
     local used = {}
     for _, file in ipairs({ TOWERS, ZONES }) do
         for key, row in pairs(AdminPanel.All(file)) do
@@ -158,6 +190,9 @@ local function freeLabel(base, fallback, except)
 end
 
 ---`value`: nil deletes.
+---@param file string
+---@param key string
+---@param value table|nil
 local function commit(file, key, value)
     AdminPanel.Commit({ file = file, action = value and "create" or "delete", key = key, value = value })
     PhoneVoice.push()
@@ -165,6 +200,9 @@ end
 
 ---Where the edit puts the place: the admin's own position (here) or the map point with the ground height their game read.
 ---Returns `x`, `y`, `z`.
+---@param source number
+---@param payload table
+---@return number?, number?, number?
 local function placeOf(source, payload)
     if payload.here then
         local coords = GetEntityCoords(GetPlayerPed(source))
@@ -178,6 +216,9 @@ end
 ---The interior origin the admin's game read; refused when another MLO zone already has it.
 ---`except`: key of the zone being moved.
 ---Returns `origin`, `errKey`.
+---@param payload table
+---@param except string?
+---@return table?, string?
 local function interiorOf(payload, except)
     local origin = type(payload.interior) == "table" and payload.interior or {}
     local x, y, z = coord(origin.x, MAP_LIMIT), coord(origin.y, MAP_LIMIT), coord(origin.z, 1000)
@@ -191,12 +232,15 @@ local function interiorOf(payload, except)
 end
 
 ---Returns `file`.
+---@param kind any
+---@return string
 local function fileOf(kind)
     return kind == "zone" and ZONES or TOWERS
 end
 
 local GONE = "UI_ADMIN_SIGNAL_ERR_GONE"
 
+---@type table<string, fun(payload: table, source: number):table>
 local OPS = {
     addTower = function(payload, source)
         local x, y, z = placeOf(source, payload)
@@ -276,14 +320,17 @@ local OPS = {
 local budget = AdminPanelWriteBudget:new(30, 10)
 AddEventHandler("playerDropped", function() budget:forget(source) end)
 
-lib.callback.register("tgiann-phone:admin:signal", function(source, op, payload)
-    if not AdminPanel.IsAdmin(source) then return { ok = false, msgKey = "UI_ADMIN_SIGNAL_ERR_NO_PERM" } end
-    local handler = type(op) == "string" and OPS[op]
-    if not handler then return { ok = false } end
-    if not budget:take(source) then return { ok = false, msgKey = "UI_ADMIN_SIGNAL_ERR_RATE_LIMIT" } end
-    return handler(type(payload) == "table" and payload or {}, source)
-end)
+lib.callback.register("tgiann-phone:admin:signal",
+    ---@param op any
+    ---@param payload any
+    ---@return PhoneAdminSignalResult
+    function(source, op, payload)
+        if not AdminPanel.IsAdmin(source) then return { ok = false, msgKey = "UI_ADMIN_SIGNAL_ERR_NO_PERM" } end
+        local handler = type(op) == "string" and OPS[op]
+        if not handler then return { ok = false } end
+        if not budget:take(source) then return { ok = false, msgKey = "UI_ADMIN_SIGNAL_ERR_RATE_LIMIT" } end
+        return handler(type(payload) == "table" and payload or {}, source)
+    end)
 
 Export("GetSignalBars", SignalStore.bars)
 Export("HasNoSignal", SignalStore.noService)
--- built from signal.tlua by cfx-lua-ls

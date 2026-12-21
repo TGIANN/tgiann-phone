@@ -10,10 +10,12 @@ local EXERCISE_HR = 110
 local CYCLE_CLASS = 13
 
 ---Active MET (above resting) per activity; cycling adds per m/s.
+---@type table<string, number>
 local MET = { rest = 0, vehicle = 0.3, walk = 2.5, run = 7.0, sprint = 10.0, swim = 6.0, cycle = 3.0 }
 local CYCLE_MET_PER_MS = 0.55
 local CYCLE_MET_MAX = 11
 
+---@type PhoneHealthMinute
 local acc
 local lastPos
 local nextFlush = 0
@@ -24,6 +26,8 @@ end
 resetAcc()
 
 ---Returns `activity`, `speed` (m/s).
+---@param ped number
+---@return string, number
 local function activityOf(ped)
     local speed = GetEntitySpeed(ped)
     if IsPedSwimming(ped) or IsPedSwimmingUnderWater(ped) then return "swim", speed end
@@ -38,9 +42,13 @@ local function activityOf(ped)
     return "rest", speed
 end
 
+---@param ped number
+---@param activity string
+---@param speed number
+---@return number
 local function targetHeartRate(ped, activity, speed)
     local model = config.health.heartRate
-    local target = (model)[activity] or model.rest
+    local target = (model --[[@as table<string, number>]])[activity] or model.rest
     if activity == "cycle" then target = model.cycleBase + speed * model.cyclePerMs end
     local fatigue = GetPlayerSprintStaminaRemaining(cache.playerId) / 100
     target = target + model.fatigue * fatigue
@@ -49,12 +57,17 @@ local function targetHeartRate(ped, activity, speed)
 end
 
 ---Returns `kcal` (for one second).
+---@param activity string
+---@param speed number
+---@return number
 local function kcalOf(activity, speed)
     local met = MET[activity] or 0
     if activity == "cycle" then met = math.min(CYCLE_MET_MAX, met + speed * CYCLE_MET_PER_MS) end
     return met * config.health.bodyWeight / 3600
 end
 
+---@param hr number
+---@param resting boolean
 local function sampleHeartRate(hr, resting)
     local bpm = math.floor(hr + 0.5)
     acc.hrMin = acc.hrCount == 0 and bpm or math.min(acc.hrMin, bpm)
@@ -148,4 +161,3 @@ end)
 RegisterNuiCallback("healthLive", function(_, cb)
     cb({ heartRate = math.floor(Health.heartRate + 0.5), activity = Health.activity })
 end)
--- built from health.tlua by cfx-lua-ls

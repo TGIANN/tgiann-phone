@@ -1,33 +1,39 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/callVoice'] = __tlua_m; ---Who hears whom in a call. Every state change rebuilds the send/hear sets of
+---Who hears whom in a call. Every state change rebuilds the send/hear sets of
 ---each phone and pushes them (client/voice.lua applies them on the Mumble
 ---natives). Speaker mode turns the players standing next to that phone into
 ---extra ears of its seat (they hear the remote side) and, with
 ---speakerBidirectional, extra voices of it (the remote side hears them).
 ---Every bystander belongs to at most one speaker phone: the nearest one.
-local Calls = __tlua['tgiann-phone/server/classes/call'].Calls;
 
-local CallVoice = {} __tlua_m.CallVoice = CallVoice;
+CallVoice = {}
 
 local TICK_MS = 500
 
 ---Sources that got a voice payload from a call and must be cleared when they drop out.
 ---call id → source set.
+---@type table<number, table<number, boolean>>
 local touched = {}
 
 ---Which call sent the payload a source is currently using.
 ---source → call id.
+---@type table<number, number>
 local payloadOwner = {}
 
 ---Speaker-mode bystanders per call.
 ---call id → { [bystander source] = speaker phone source }.
+---@type table<number, table<number, number>>
 local listeners = {}
 
+---@param source number
 local function clear(source)
     TriggerClientEvent("tgiann-phone:voiceSync", source, {})
 end
 
 ---Joined, not held participants with a phone.
+---@param call PhoneCall
+---@return PhoneCallParticipant[]
 local function liveParticipants(call)
+    ---@type PhoneCallParticipant[]
     local list = {}
     for _, number in ipairs(call.order) do
         local p = call.participants[number]
@@ -37,7 +43,9 @@ local function liveParticipants(call)
 end
 
 ---Sources taking part in any call (joined or still ringing): they never become bystanders.
+---@return table<number, boolean>
 local function callSources()
+    ---@type table<number, boolean>
     local set = {}
     for _, call in pairs(Calls.byId) do
         for _, p in pairs(call.participants) do
@@ -52,6 +60,7 @@ local function callSources()
 end
 
 ---Live speaker phones of active calls.
+---@return { callId: number, source: number, coords: vector3, bucket: number }[]
 local function speakerPhones()
     local list = {}
     for id, call in pairs(Calls.byId) do
@@ -69,6 +78,9 @@ local function speakerPhones()
     return list
 end
 
+---@param a table<number, number>?
+---@param b table<number, number>?
+---@return boolean
 local function sameListeners(a, b)
     a, b = a or {}, b or {}
     for k, v in pairs(a) do
@@ -82,7 +94,10 @@ end
 
 ---Recomputes the bystanders of every speaker phone.
 ---Returns `ids` (of the calls whose bystanders changed).
+---@param phones { callId: number, source: number, coords: vector3, bucket: number }[]
+---@return table<number, boolean>
 local function assign(phones)
+    ---@type table<number, table<number, number>>
     local fresh = {}
     if #phones > 0 then
         local busy = callSources()
@@ -109,6 +124,7 @@ local function assign(phones)
             end
         end
     end
+    ---@type table<number, boolean>
     local changed = {}
     for id in pairs(listeners) do
         if not sameListeners(listeners[id], fresh[id]) then changed[id] = true end
@@ -121,6 +137,8 @@ local function assign(phones)
 end
 
 ---Ears and voices of every live seat. Ears hear the other seats, voices reach the other seats' ears.
+---@param call PhoneCall
+---@return { p: PhoneCallParticipant, ears: number[], voices: number[] }[]
 local function seatsOf(call)
     local bidirectional = config.calls.voice.speakerBidirectional ~= false
     local assigned = listeners[call.id] or {}
@@ -140,9 +158,12 @@ local function seatsOf(call)
 end
 
 ---Voice payload of every source touched by the call.
+---@param call PhoneCall
+---@return table<number, { send: number[], hear: table<number, PhoneVoiceHear> }>
 function CallVoice.payloads(call)
     local voice = config.calls.voice
     local seats = seatsOf(call)
+    ---@type table<number, { send: number[], hear: table<number, PhoneVoiceHear> }>
     local payloads = {}
     for _, seat in ipairs(seats) do
         for _, ear in ipairs(seat.ears) do payloads[ear] = { send = {}, hear = {} } end
@@ -168,7 +189,9 @@ function CallVoice.payloads(call)
 end
 
 ---Pushes the voice sets of one call and silences whoever it no longer reaches.
+---@param call PhoneCall
 local function build(call)
+    ---@type table<number, boolean>
     local reached = {}
     for source, payload in pairs(CallVoice.payloads(call)) do
         TriggerClientEvent("tgiann-phone:voiceSync", source, payload)
@@ -184,6 +207,7 @@ local function build(call)
     touched[call.id] = reached
 end
 
+---@param changed table<number, boolean>
 local function buildChanged(changed)
     for id in pairs(changed) do
         local call = Calls.byId[id]
@@ -192,6 +216,7 @@ local function buildChanged(changed)
 end
 
 ---Rebuilds and pushes the voice sets of everyone in (and around) the call.
+---@param call PhoneCall
 function CallVoice.sync(call)
     local changed = assign(speakerPhones())
     changed[call.id] = true
@@ -199,6 +224,8 @@ function CallVoice.sync(call)
 end
 
 ---A phone left the call (hang up, drop): its audio goes back to proximity.
+---@param call PhoneCall
+---@param source number
 function CallVoice.release(call, source)
     clear(source)
     if payloadOwner[source] == call.id then payloadOwner[source] = nil end
@@ -206,6 +233,7 @@ function CallVoice.release(call, source)
 end
 
 ---The call is over: everyone it reached goes back to proximity.
+---@param call PhoneCall
 function CallVoice.releaseAll(call)
     for source in pairs(touched[call.id] or {}) do
         if payloadOwner[source] == call.id then
@@ -231,4 +259,3 @@ end)
 AddEventHandler("playerDropped", function()
     payloadOwner[source] = nil
 end)
--- built from callVoice.tlua by cfx-lua-ls

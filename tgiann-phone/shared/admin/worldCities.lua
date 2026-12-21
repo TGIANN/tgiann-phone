@@ -1,6 +1,5 @@
 -- World Clock cities a new phone can start with (App settings > Clock). Same ids as the phone UI list
 -- (src/components/apps/clock/world/cities.ts): a city added there is added here too.
-local PhoneAdmin = __tlua['tgiann-phone/shared/admin/main'].PhoneAdmin;
 
 PhoneAdmin.options.worldCities = {
     { value = "abu_dhabi", label = "Abu Dhabi, United Arab Emirates" },
@@ -134,4 +133,3 @@ PhoneAdmin.options.worldCities = {
     { value = "zagreb", label = "Zagreb, Croatia" },
     { value = "zurich", label = "Zürich, Switzerland" },
 }
--- built from worldCities.tlua by cfx-lua-ls

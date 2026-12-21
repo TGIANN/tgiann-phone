@@ -1,8 +1,5 @@
 ---Clock app: alarms, world clock cities, saved timers and the running timer / stopwatch of an account.
 ---One row per account, every section a JSON column the UI replaces as a whole.
-local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
-
-local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
 
 local MAX_LABEL = 40
 local MAX_LAPS = 200
@@ -11,9 +8,12 @@ local ALL_DAYS = 127
 local MAX_TIMER_MS = 86399000
 local COLUMNS = { alarms = true, cities = true, presets = true, timer = true, stopwatch = true, prefs = true }
 
+---@type table<number, number|false>
 local pushedAccount = {}
 
+---@return table<string, boolean>
 local function soundSet()
+    ---@type table<string, boolean>
     local set = {}
     for _, sound in ipairs(config.clock.sounds or {}) do
         set[sound.id] = true
@@ -21,21 +21,30 @@ local function soundSet()
     return set
 end
 
+---@return string
 local function defaultSound()
     local first = (config.clock.sounds or {})[1]
     return first and first.id or "clock_radar"
 end
 
+---@param value any
+---@return string
 local function cleanLabel(value)
     if type(value) ~= "string" then return "" end
     return value:gsub("[%c]", ""):sub(1, MAX_LABEL)
 end
 
+---@param value any
+---@return string?
 local function cleanId(value)
     if type(value) ~= "string" or #value > MAX_ID or not value:match("^[%w_%-]+$") then return nil end
     return value
 end
 
+---@param value any
+---@param min number
+---@param max number
+---@return integer?
 local function cleanInt(value, min, max)
     value = tonumber(value)
     if not value or value ~= value then return nil end
@@ -44,11 +53,18 @@ local function cleanInt(value, min, max)
     return value
 end
 
+---@param value any
+---@param sounds table<string, boolean>
+---@return string
 local function cleanSound(value, sounds)
     if type(value) == "string" and sounds[value] then return value end
     return defaultSound()
 end
 
+---@param list any
+---@param max number
+---@param clean fun(item: any):any
+---@return table
 local function cleanList(list, max, clean)
     local out = {}
     if type(list) ~= "table" then return out end
@@ -59,54 +75,73 @@ local function cleanList(list, max, clean)
     return out
 end
 
+---@type table<string, fun(value: any):any>
 local CLEANERS = {}
 
+---@param value any
+---@return table
 function CLEANERS.alarms(value)
+    ---@type table<string, boolean>, table<string, true>
     local sounds, seen = soundSet(), {}
-    return cleanList(value, config.clock.maxAlarms or 30, function(alarm)
-        if type(alarm) ~= "table" then return nil end
-        local id = cleanId(alarm.id)
-        local hour, minute = cleanInt(alarm.hour, 0, 23), cleanInt(alarm.minute, 0, 59)
-        if not id or seen[id] or not hour or not minute then return nil end
-        seen[id] = true
-        return {
-            id = id,
-            hour = hour,
-            minute = minute,
-            days = cleanInt(alarm.days, 0, ALL_DAYS) or 0,
-            label = cleanLabel(alarm.label),
-            sound = cleanSound(alarm.sound, sounds),
-            snooze = alarm.snooze ~= false,
-            enabled = alarm.enabled == true,
-        }
-    end)
+    return cleanList(value, config.clock.maxAlarms or 30,
+        ---@return table?
+        function(alarm)
+            if type(alarm) ~= "table" then return nil end
+            local id = cleanId(alarm.id)
+            local hour, minute = cleanInt(alarm.hour, 0, 23), cleanInt(alarm.minute, 0, 59)
+            if not id or seen[id] or not hour or not minute then return nil end
+            seen[id] = true
+            return {
+                id = id,
+                hour = hour,
+                minute = minute,
+                days = cleanInt(alarm.days, 0, ALL_DAYS) or 0,
+                label = cleanLabel(alarm.label),
+                sound = cleanSound(alarm.sound, sounds),
+                snooze = alarm.snooze ~= false,
+                enabled = alarm.enabled == true,
+            }
+        end)
 end
 
+---@param value any
+---@return table
 function CLEANERS.cities(value)
+    ---@type table<string, boolean>
     local seen = {}
-    return cleanList(value, config.clock.maxCities or 20, function(city)
-        if type(city) ~= "string" or #city > 40 or not city:match("^[%l%d_]+$") or seen[city] then return nil end
-        seen[city] = true
-        return city
-    end)
+    return cleanList(value, config.clock.maxCities or 20,
+        ---@return string?
+        function(city)
+            if type(city) ~= "string" or #city > 40 or not city:match("^[%l%d_]+$") or seen[city] then return nil end
+            seen[city] = true
+            return city
+        end)
 end
 
+---@param value any
+---@return table
 function CLEANERS.presets(value)
+    ---@type table<string, boolean>
     local seen = {}
-    return cleanList(value, config.clock.maxPresets or 12, function(preset)
-        if type(preset) ~= "table" then return nil end
-        local id = cleanId(preset.id)
-        local seconds = cleanInt(preset.seconds, 1, MAX_TIMER_MS // 1000)
-        if not id or seen[id] or not seconds then return nil end
-        seen[id] = true
-        return { id = id, label = cleanLabel(preset.label), seconds = seconds }
-    end)
+    return cleanList(value, config.clock.maxPresets or 12,
+        ---@return table?
+        function(preset)
+            if type(preset) ~= "table" then return nil end
+            local id = cleanId(preset.id)
+            local seconds = cleanInt(preset.seconds, 1, MAX_TIMER_MS // 1000)
+            if not id or seen[id] or not seconds then return nil end
+            seen[id] = true
+            return { id = id, label = cleanLabel(preset.label), seconds = seconds }
+        end)
 end
 
+---@param value any
+---@return table?
 function CLEANERS.timer(value)
     if type(value) ~= "table" then return nil end
     local duration = cleanInt(value.duration, 1000, MAX_TIMER_MS)
     if not duration then return nil end
+    ---@type { duration: integer, label: string, status?: string, endsAt?: number, remaining?: integer }
     local timer = { duration = duration, label = cleanLabel(value.label) }
     if value.status == "running" then
         timer.status = "running"
@@ -122,6 +157,8 @@ function CLEANERS.timer(value)
     return timer
 end
 
+---@param value any
+---@return table?
 function CLEANERS.stopwatch(value)
     if type(value) ~= "table" then return nil end
     local elapsed = tonumber(value.elapsed)
@@ -129,10 +166,13 @@ function CLEANERS.stopwatch(value)
     local stopwatch = {
         status = value.status == "running" and "running" or "paused",
         elapsed = math.floor(elapsed),
-        laps = cleanList(value.laps, MAX_LAPS, function(lap)
-            lap = tonumber(lap)
-            return lap and lap >= 0 and math.floor(lap) or nil
-        end),
+        laps = cleanList(value.laps, MAX_LAPS,
+            ---@return integer?
+            function(lap)
+                lap = tonumber(lap)
+                return lap and lap >= 0 and math.floor(lap) or nil
+            end),
+        startedAt = nil --[[@as number?]],
     }
     if stopwatch.status == "running" then
         stopwatch.startedAt = tonumber(value.startedAt)
@@ -141,6 +181,8 @@ function CLEANERS.stopwatch(value)
     return stopwatch
 end
 
+---@param value any
+---@return { timerSound: string }
 function CLEANERS.prefs(value)
     local sounds = soundSet()
     value = type(value) == "table" and value or {}
@@ -148,10 +190,13 @@ function CLEANERS.prefs(value)
 end
 
 ---Config label: a language key, or plain text when no such key exists.
+---@param value string
+---@return string
 local function configLabel(value)
     return type(value) == "string" and (t(value) or value) or ""
 end
 
+---@return table[]
 local function defaultPresets()
     local list = {}
     for i, preset in ipairs(config.clock.defaultPresets or {}) do
@@ -160,17 +205,23 @@ local function defaultPresets()
     return list
 end
 
+---@return string[]
 local function defaultCities()
+    ---@type string[]
     local list = {}
     for _, row in ipairs(config.clock.defaultCities or {}) do list[#list + 1] = row.city end
     return list
 end
 
+---@param raw any
+---@return any
 local function decode(raw)
     if type(raw) ~= "string" or raw == "" then return nil end
     return json.decode(raw)
 end
 
+---@param accountId number
+---@return table
 local function loadState(accountId)
     local row = MySQL.single.await(
         "SELECT alarms, cities, presets, timer, stopwatch, prefs FROM tgiann_phone_clock WHERE account_id = ?",
@@ -206,19 +257,23 @@ lib.callback.register("tgiann-phone:clockGet", function(source)
     return loadState(session.account.id)
 end)
 
-lib.callback.register("tgiann-phone:clockSave", function(source, data)
-    local session = Sessions.getReady(source)
-    if not session or type(data) ~= "table" or not COLUMNS[data.section] or not PhoneApps.isEnabled("clock") then return false end
-    local value = CLEANERS[data.section](data.value)
-    local encoded = value ~= nil and json.encode(value) or nil
-    MySQL.insert.await(
-        ("INSERT INTO tgiann_phone_clock (account_id, %s) VALUES (?, ?) ON DUPLICATE KEY UPDATE %s = VALUES(%s)"):format(data.section, data.section, data.section),
-        { session.account.id, encoded }
-    )
-    return true
-end)
+lib.callback.register("tgiann-phone:clockSave",
+    ---@param source number
+    ---@param data { section: string, value: any }
+    function(source, data)
+        local session = Sessions.getReady(source)
+        if not session or type(data) ~= "table" or not COLUMNS[data.section] or not PhoneApps.isEnabled("clock") then return false end
+        local value = CLEANERS[data.section](data.value)
+        local encoded = value ~= nil and json.encode(value) or nil
+        MySQL.insert.await(
+            ("INSERT INTO tgiann_phone_clock (account_id, %s) VALUES (?, ?) ON DUPLICATE KEY UPDATE %s = VALUES(%s)"):format(data.section, data.section, data.section),
+            { session.account.id, encoded }
+        )
+        return true
+    end)
 
 ---Sends the clock of the account now on the player's phone, once per account change.
+---@param playerId number
 local function pushState(playerId)
     local session = Sessions.bySource[playerId]
     local accountId = session and session.status == "ready" and session.account and session.account.id or false
@@ -243,4 +298,3 @@ end)
 AddEventHandler("playerDropped", function()
     pushedAccount[source] = nil
 end)
--- built from clock.tlua by cfx-lua-ls

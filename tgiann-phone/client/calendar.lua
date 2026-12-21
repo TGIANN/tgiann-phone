@@ -1,5 +1,3 @@
-local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
-
 RegisterNuiCallback("calendarBoot", function(_, cb)
     cb(lib.callback.await("tgiann-phone:calendarBoot", false))
 end)
@@ -42,6 +40,10 @@ RegisterNuiCallback("calendarWaypoint", function(data, cb)
     cb({ ok = true })
 end)
 
+---@param x number
+---@param y number
+---@param fallbackZ number
+---@return number
 local function groundZ(x, y, fallbackZ)
     local found, z = GetGroundZFor_3dCoord(x, y, 1000.0, false)
     if found then return z end
@@ -68,4 +70,3 @@ RegisterNetEvent("tgiann-phone:calendarDelta")
 AddEventHandler("tgiann-phone:calendarDelta", function(delta)
     UiUtility.sendNuiMessage("calendarDelta", delta)
 end)
--- built from calendar.tlua by cfx-lua-ls

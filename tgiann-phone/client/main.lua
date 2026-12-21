@@ -1,13 +1,3 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/main'] = __tlua_m; local Phone = __tlua['tgiann-phone/client/classes/phoneController'].Phone;
-
-local OnPhoneKeybinds, SetPhoneKeybind, ShippedPhoneKey = __tlua['tgiann-phone/client/utilty/keybinds'].OnPhoneKeybinds, __tlua['tgiann-phone/client/utilty/keybinds'].SetPhoneKeybind, __tlua['tgiann-phone/client/utilty/keybinds'].ShippedPhoneKey;
-local DebugLog = __tlua['tgiann-phone/shared/main'].DebugLog;
-
-;
-
-local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
-local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
-
 OnLanguageChange(function(lang)
     UiUtility.changeUiLang({
         lang = GetLang(),
@@ -15,14 +5,15 @@ OnLanguageChange(function(lang)
     })
 end)
 
-local ClientState = {
+ClientState = {
     uiLoaded = false,
     -- an invoice paper / POS screen is open (client/billingItems.lua)
     paperOpen = false,
     posOpen = false,
-} __tlua_m.ClientState = ClientState;
+}
 
 ---Every job line (its label names the number in calls and messages); pinned ones lead the contacts list.
+---@return { number: string, label: string, pinned: boolean }[]
 local function pinnedFixedLines()
     local list = {}
     for _, line in ipairs(config.calls.fixedLines) do
@@ -33,6 +24,7 @@ end
 
 ---Job line whose messages this player answers in the Messages app's line tab, false when none (the server
 ---checks again on every request).
+---@return { number: string, label: string }|false
 local function lineInbox()
     local job = tgiLib.GetJobData()
     for _, line in ipairs(config.calls.fixedLines) do
@@ -51,7 +43,9 @@ local function resendLines()
 end
 
 ---Built-in apps turned off in the admin panel.
+---@return string[]
 local function unavailableApps()
+    ---@type string[]
     local list = {}
     for _, id in ipairs(PhoneApps.BUILTIN) do
         if not PhoneApps.isEnabled(id) then
@@ -61,7 +55,9 @@ local function unavailableApps()
     return list
 end
 
+---@return table<string, PhoneAppUiConfig>
 local function appConfig()
+    ---@type table<string, PhoneAppUiConfig>
     local list = {}
     for _, id in ipairs(PhoneApps.BUILTIN) do
         local meta = PhoneApps.META[id] or {}
@@ -92,14 +88,17 @@ local CALL_SOUND_DEFAULTS = {
 }
 
 ---config.calls.sounds with bad file names or volumes replaced by the defaults.
+---@return PhoneCallSoundsUi
 local function callSounds()
     local sounds = config.calls.sounds or {}
     local ring = sounds.ringtone or {}
+    ---@type PhoneCallSoundsUi
     local list = {
         ringtone = { active = ring.active ~= false, volume = tonumber(ring.volume) or 1.0 },
     }
     for key, default in pairs(CALL_SOUND_DEFAULTS) do
-        local entry = (sounds)[key] or {}
+        ---@type { file?: any, volume?: any, active?: boolean }
+        local entry = (sounds --[[@as table<string, any>]])[key] or {}
         local file = type(entry.file) == "string" and entry.file:match("^[%w_%-]+%.ogg$") and entry.file or default.file
         list[key] = {
             active = entry.active ~= false,
@@ -111,6 +110,8 @@ local function callSounds()
 end
 
 ---Ringtones / message tones with their names in the server language (the panel keeps one name per language)
+---@param list { id: string, label: table|string }[]
+---@return { id: string, label: string }[]
 local function toneList(list)
     local out = {}
     for i, tone in ipairs(list) do out[i] = { id = tone.id, label = AdminPanel.Text(tone.label) } end
@@ -120,10 +121,12 @@ end
 local function loadUiData()
     if ClientState.uiLoaded then return end
     ClientState.uiLoaded = true
+    ---@type string[]
     local languages = {}
     for key, _ in pairs(config.langs) do
         languages[#languages + 1] = key
     end
+    ---@type UiLoadData
     local uiData = {
         moneyLocale = config.locale and config.locale.moneyLocale or "en-US",
         moneyCurrency = config.locale and config.locale.moneyCurrency or "USD",
@@ -156,7 +159,7 @@ local function loadUiData()
         numberMinLength = config.numberMinLength,
     }
     UiUtility.sendNuiMessage("loadUiData", uiData)
-    __tlua['tgiann-phone/client/customApps'].CustomApps.sync()
+    CustomApps.sync()
     -- A character already in the game (resource restart): its phone loads now, otherwise on OnPlayerLoaded (the server
     -- answers nothing before a character is loaded). Every player starts at once on a restart: spread over 20 seconds
     SetTimeout(math.random(0, 20000), function() Phone:preload() end)
@@ -164,16 +167,24 @@ end
 
 -- Panel settings the UI got in loadUiData: an edit sends only the changed ones again (the UI keeps the rest)
 local UI_SECTIONS = {
+    ---@param out UiLoadData
     simOperator = function(out) out.simOperator = config.simOperator end,
+    ---@param out UiLoadData
     ringtones = function(out) out.ringtones = toneList(config.ringtones) end,
+    ---@param out UiLoadData
     textTones = function(out) out.textTones = toneList(config.textTones) end,
+    ---@param out UiLoadData
     avatarUrlBlacklist = function(out) out.avatarUrlBlacklist = config.avatarUrlBlacklist end,
+    ---@param out UiLoadData
     locationSharing = function(out) out.locationSharing = config.locationSharing ~= false end,
+    ---@param out UiLoadData
     numberMinLength = function(out) out.numberMinLength = config.numberMinLength end,
+    ---@param out UiLoadData
     showPhoneNearby = function(out) out.showPhoneNearby = { active = config.showPhoneNearby.active, debug = config.debug == true } end,
 }
 
 ---`section`: nil = every one.
+---@param section? string
 local function resendUiSettings(section)
     if not ClientState.uiLoaded then return end
     local out = {}
@@ -195,7 +206,10 @@ AdminPanel.OnReady(function()
     resendApps()
     resendLines()
 end)
-AdminPanel.OnChange("phone", nil, function(_, patch) resendUiSettings(patch and patch.section) end)
+AdminPanel.OnChange("phone", nil,
+    ---@param _ any
+    ---@param patch? AdminPanelPatch
+    function(_, patch) resendUiSettings(patch and patch.section) end)
 AdminPanel.OnChange("apps", nil, resendApps)
 AdminPanel.OnChange("fixedLines", nil, resendLines)
 AdminPanel.OnChange("calls", nil, function()
@@ -237,13 +251,15 @@ end)
 
 RegisterNetEvent("tgiann-phone:openFromItem")
 ---`changed`: another phone item than the one on screen was used.
-AddEventHandler("tgiann-phone:openFromItem", function(changed)
-    if Phone.isOpen then
-        if changed then Phone:reload() end
-        return
-    end
-    Phone:open()
-end)
+AddEventHandler("tgiann-phone:openFromItem",
+    ---@param changed boolean
+    function(changed)
+        if Phone.isOpen then
+            if changed then Phone:reload() end
+            return
+        end
+        Phone:open()
+    end)
 
 RegisterNetEvent("tgiann-phone:deviceLocked")
 AddEventHandler("tgiann-phone:deviceLocked", function(email, hasSim, lostMode)
@@ -317,6 +333,9 @@ RegisterNuiCallback("setupChangeLanguage", function(data, cb)
     cb("ok")
 end)
 
+---@param result any
+---@param fallbackError string
+---@return PhoneActionResult
 local function stateResult(result, fallbackError)
     if type(result) ~= "table" then return { ok = false, error = fallbackError } end
     if result.ok and type(result.state) == "table" then Phone:readSettings(result.state) end
@@ -419,4 +438,3 @@ end)
 RegisterNuiCallback("contactDelete", function(data, cb)
     cb(lib.callback.await("tgiann-phone:contactDelete", false, data))
 end)
--- built from main.tlua by cfx-lua-ls

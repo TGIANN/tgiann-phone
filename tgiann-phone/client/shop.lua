@@ -1,21 +1,19 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/client/shop'] = __tlua_m; ---Phone store: clerk peds with a press-E prompt, the store panel lives in the phone NUI.
-local Phone = __tlua['tgiann-phone/client/classes/phoneController'].Phone;
+---Phone store: clerk peds with a press-E prompt, the store panel lives in the phone NUI.
 
-local FormatPhoneNumber = __tlua['tgiann-phone/shared/number'].FormatPhoneNumber;
-
-local UiUtility = __tlua['tgiann-phone/client/utilty/ui'].UiUtility;
-
-local Shop = {
+Shop = {
     isOpen = false,
-    clerk = nil,
-} __tlua_m.Shop = Shop;
+    clerk = nil --[[@as TgiPed?]],
+}
 
 ---`key`: store record key.
+---@param key string
+---@return string
 local function clerkName(key)
     return "tgiann_phone_shop_" .. key
 end
 
 ---`fromUi`: the NUI already closed itself (ESC).
+---@param fromUi boolean
 local function closeShop(fromUi)
     if not Shop.isOpen then return end
     Shop.isOpen = false
@@ -29,6 +27,7 @@ local function closeShop(fromUi)
 end
 
 ---`key`: store record key.
+---@param key string
 local function openShop(key)
     if Shop.isOpen then return end
     if Phone.isOpen or Phone.peeking then Phone:close() end
@@ -51,6 +50,9 @@ local function openShop(key)
     Editable.shopOpened()
 end
 
+---@param result table
+---@param successKey string
+---@param ... any
 local function notifyResult(result, successKey, ...)
     if result and result.ok then
         tgiLib.notif(t(successKey, ...), "success")
@@ -61,10 +63,14 @@ end
 
 -- The HUD is hidden while the store is open: every core notification is mirrored into the store panel
 RegisterNetEvent("tgiann-lib:notifData")
-AddEventHandler("tgiann-lib:notifData", function(text, msgType, time)
-    if not Shop.isOpen then return end
-    UiUtility.sendNuiMessage("shopNotif", { text = text, type = msgType, time = time or 5000 })
-end)
+AddEventHandler("tgiann-lib:notifData",
+    ---@param text string
+    ---@param msgType? string
+    ---@param time? number
+    function(text, msgType, time)
+        if not Shop.isOpen then return end
+        UiUtility.sendNuiMessage("shopNotif", { text = text, type = msgType, time = time or 5000 })
+    end)
 
 RegisterNuiCallback("shopClose", function(_, cb)
     closeShop(true)
@@ -94,6 +100,7 @@ end)
 -- What the stores put into the world on this client (clerk, prompt, blip), rebuilt on every panel edit of the store
 -- settings or the store list (a few stores, so all of them).
 ---store key -> its blip (false = none).
+---@type table<string, integer|false>
 local built = {}
 
 local function destroyStores()
@@ -144,6 +151,7 @@ local function buildStores()
 end
 
 ---The store settings the world uses: a price or phone list edit does not rebuild the clerks.
+---@return string
 local function worldSettings()
     local cfg = config.shop
     return json.encode({ cfg.active, cfg.interact, cfg.blip })
@@ -165,4 +173,3 @@ AdminPanel.OnChange("shopLocations", nil, buildStores)
 AddEventHandler("onResourceStop", function(resource)
     if resource == cache.resource then destroyStores() end
 end)
--- built from shop.tlua by cfx-lua-ls

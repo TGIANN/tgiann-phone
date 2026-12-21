@@ -1,17 +1,18 @@
 ---Health leaderboards: today, the last 7 days or all time, by steps, Move (kcal) or distance on foot. Accounts that
 ---hid themselves are left out; names and photos come from the phone profile. Boards are cached for a minute.
-local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
-
-local PhoneHealth = __tlua['tgiann-phone/server/health'].PhoneHealth;
-local PhoneApps = __tlua['tgiann-phone/shared/apps'].PhoneApps;
 
 local CACHE_MS = 60 * 1000
+---@type table<string, true>
 local RANGES = { day = true, week = true, all = true }
+---@type table<string, string>
 local METRICS = { steps = "steps", kcal = "kcal", walk = "walk_m" }
 
+---@type table<string, { at: number, rows: table[] }>
 local cache = {}
 
 ---Returns `where`, `params`.
+---@param range string
+---@return string, any[]
 local function rangeWhere(range)
     if range == "day" then return "d.`day` = ?", { os.date("%Y-%m-%d") } end
     if range == "week" then return "d.`day` >= ?", { os.date("%Y-%m-%d", os.time() - 6 * 86400) } end
@@ -19,6 +20,9 @@ local function rangeWhere(range)
 end
 
 ---Returns `name`, `avatar`.
+---@param settings any
+---@param fallback string
+---@return string, string?
 local function profileOf(settings, fallback)
     local s = type(settings) == "string" and json.decode(settings) or {}
     if type(s) ~= "table" then s = {} end
@@ -27,6 +31,9 @@ local function profileOf(settings, fallback)
     return name, avatar
 end
 
+---@param range string
+---@param metric string
+---@return table[]
 local function board(range, metric)
     local key = range .. ":" .. metric
     local hit = cache[key]
@@ -44,6 +51,7 @@ local function board(range, metric)
         LIMIT ?]]):format(METRICS[metric], where), params) or {}
     local ids = {}
     for i, row in ipairs(rows) do ids[i] = row.account_id end
+    ---@type table<number, table<string, any>>
     local accounts = {}
     if #ids > 0 then
         local found = MySQL.query.await(("SELECT `id`, `settings`, `email` FROM `tgiann_phone_accounts` WHERE `id` IN (%s)"):format(("?,"):rep(#ids):sub(1, -2)), ids) or {}
@@ -60,6 +68,10 @@ local function board(range, metric)
 end
 
 ---The caller's own value and rank on a board (rank nil when it has no value or hides itself).
+---@param accountId number
+---@param range string
+---@param metric string
+---@return { value: number, rank?: integer }
 local function mine(accountId, range, metric)
     local where, params = rangeWhere(range)
     local column = METRICS[metric]
@@ -81,26 +93,31 @@ local function mine(accountId, range, metric)
     return { value = math.floor(value), rank = ahead + 1 }
 end
 
-lib.callback.register("tgiann-phone:healthBoard", function(source, data)
-    local session = Sessions.getReady(source)
-    if not session or type(data) ~= "table" or not PhoneApps.isEnabled("health") then return false end
-    local range = RANGES[data.range] and data.range or "day"
-    local metric = METRICS[data.metric] and data.metric or "steps"
-    local accountId = session.account.id
-    local profile = PhoneHealth.loadProfile(accountId)
-    local me = mine(accountId, range, metric)
-    if profile.hidden then me.rank = nil end
-    return { rows = board(range, metric), me = me, myId = accountId, hidden = profile.hidden }
-end)
+lib.callback.register("tgiann-phone:healthBoard",
+    ---@param data any
+    function(source, data)
+        local session = Sessions.getReady(source)
+        if not session or type(data) ~= "table" or not PhoneApps.isEnabled("health") then return false end
+        ---@type string
+        local range = RANGES[data.range] and data.range or "day"
+        ---@type string
+        local metric = METRICS[data.metric] and data.metric or "steps"
+        local accountId = session.account.id
+        local profile = PhoneHealth.loadProfile(accountId)
+        local me = mine(accountId, range, metric)
+        if profile.hidden then me.rank = nil end
+        return { rows = board(range, metric), me = me, myId = accountId, hidden = profile.hidden }
+    end)
 
-lib.callback.register("tgiann-phone:healthHidden", function(source, hidden)
-    local session = Sessions.getReady(source)
-    if not session then return false end
-    MySQL.insert.await(
-        "INSERT INTO `tgiann_phone_health_profile` (`account_id`, `hidden`) VALUES (?, ?) ON DUPLICATE KEY UPDATE `hidden` = VALUES(`hidden`)",
-        { session.account.id, hidden == true and 1 or 0 }
-    )
-    for key in pairs(cache) do cache[key] = nil end
-    return true
-end)
--- built from healthBoard.tlua by cfx-lua-ls
+lib.callback.register("tgiann-phone:healthHidden",
+    ---@param hidden any
+    function(source, hidden)
+        local session = Sessions.getReady(source)
+        if not session then return false end
+        MySQL.insert.await(
+            "INSERT INTO `tgiann_phone_health_profile` (`account_id`, `hidden`) VALUES (?, ?) ON DUPLICATE KEY UPDATE `hidden` = VALUES(`hidden`)",
+            { session.account.id, hidden == true and 1 or 0 }
+        )
+        for key in pairs(cache) do cache[key] = nil end
+        return true
+    end)

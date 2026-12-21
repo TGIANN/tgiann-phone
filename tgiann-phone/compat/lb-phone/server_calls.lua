@@ -1,12 +1,10 @@
 -- lb-phone compatibility (server): calls. CreateCall / GetCall / EndCall / IsInCall, the call events
 -- (lb-phone:newCall, lb-phone:callAnswered, lb-phone:callEnded) and the call state bags
 -- (onCallWith, callAnswered, mutedCall, otherMutedCall, speakerphone).
-local LbPhoneCompat = __tlua['tgiann-phone/compat/lb-phone/shared'].LbPhoneCompat;
-
-local LbServer = __tlua['tgiann-phone/compat/lb-phone/server'].LbServer;
-local CallExports = __tlua['tgiann-phone/server/exports/calls'].CallExports;
 
 ---tgiann-phone call info as lb-phone CallData.
+---@param info PhoneCallInfo
+---@return LbCallData
 local function toCallData(info)
     return {
         callId = info.id,
@@ -20,41 +18,58 @@ local function toCallData(info)
     }
 end
 
-LbServer.export("CreateCall", function(caller, callee, options)
-    if type(caller) ~= "table" then return nil end
-    options = type(options) == "table" and options or {}
-    local ok, callId = CallExports.startCall(caller.source, callee, {
-        callerNumber = caller.phoneNumber,
-        hideNumber = options.hideNumber == true,
-        requirePhone = options.requirePhone,
-        line = type(options.company) == "string" and options.company or nil,
-    })
-    return ok and callId or nil
-end)
+LbServer.export("CreateCall",
+    ---@param caller any
+    ---@param callee any
+    ---@param options any
+    ---@return number|string|nil
+    function(caller, callee, options)
+        if type(caller) ~= "table" then return nil end
+        options = type(options) == "table" and options or {}
+        local ok, callId = CallExports.startCall(caller.source, callee, {
+            callerNumber = caller.phoneNumber,
+            hideNumber = options.hideNumber == true,
+            requirePhone = options.requirePhone,
+            line = type(options.company) == "string" and options.company or nil,
+        })
+        return ok and callId or nil
+    end)
 
-LbServer.export("GetCall", function(callId)
-    local info = CallExports.getCall(callId)
-    return info and toCallData(info) or nil
-end)
+LbServer.export("GetCall",
+    ---@param callId any
+    ---@return LbCallData?
+    function(callId)
+        local info = CallExports.getCall(callId)
+        return info and toCallData(info) or nil
+    end)
 
-LbServer.export("EndCall", function(source, cb)
-    local ok = CallExports.endCall(source) == true
-    LbServer.callback(cb, ok)
-    return ok
-end)
+LbServer.export("EndCall",
+    ---@param source any
+    ---@param cb any
+    ---@return boolean
+    function(source, cb)
+        local ok = CallExports.endCall(source) == true
+        LbServer.callback(cb, ok)
+        return ok
+    end)
 
-LbServer.export("IsInCall", function(source)
-    local inCall, callId = CallExports.isInCall(source)
-    if not inCall or not callId then return false end
-    local info = CallExports.getCall(callId)
-    return true, callId, info and toCallData(info) or nil
-end)
+LbServer.export("IsInCall",
+    ---@param source any
+    ---@return boolean, number?, LbCallData?
+    function(source)
+        local inCall, callId = CallExports.isInCall(source)
+        if not inCall or not callId then return false end
+        local info = CallExports.getCall(callId)
+        return true, callId, info and toCallData(info) or nil
+    end)
 
 -- Call state bags
 
 ---source -> call id its call state bags belong to.
+---@type table<number, number>
 local bagCall = {}
 
+---@param source number
 local function clearCallBags(source)
     bagCall[source] = nil
     if GetPlayerName(source) == nil then return end
@@ -65,7 +80,9 @@ local function clearCallBags(source)
     LbServer.setState(source, "speakerphone", false)
 end
 
+---@param info PhoneCallInfo
 local function syncCallBags(info)
+    ---@type PhoneCallInfoParticipant[]
     local joined = {}
     for _, p in ipairs(info.participants) do
         if p.state == "joined" and p.source then joined[#joined + 1] = p end
@@ -118,11 +135,14 @@ end)
 -- Custom numbers (client_numbers.lua): the call runs on the caller's client, the server only knows it is going on
 -- so ForwardCall can turn it into a real call before it is answered
 
+---@type table<number, { number: string, answered: boolean }>
 local customCalls = {}
 
-RegisterNetEvent("tgiann-phone:lbCustomCall", function(number)
-    customCalls[source] = type(number) == "string" and { number = number, answered = false } or nil
-end)
+RegisterNetEvent("tgiann-phone:lbCustomCall",
+    ---@param number any
+    function(number)
+        customCalls[source] = type(number) == "string" and { number = number, answered = false } or nil
+    end)
 
 RegisterNetEvent("tgiann-phone:lbCustomAnswered", function()
     local call = customCalls[source]
@@ -136,35 +156,38 @@ local FORWARD_ERRORS = {
     UI_CALL_ERR_SELF = "caller_is_target",
 }
 
-LbServer.export("ForwardCall", function(source, options)
-    source = tonumber(source)
-    local call = source and customCalls[source]
-    if not source or not call then return nil, "caller_not_in_custom_call" end
-    if call.answered then return nil, "call_answered" end
-    options = type(options) == "table" and options or {}
-    local hasNumber, hasCompany = options.number ~= nil, options.company ~= nil
-    if hasNumber == hasCompany then return nil, "invalid_destination" end
+LbServer.export("ForwardCall",
+    ---@param source any
+    ---@param options any
+    ---@return number|string|nil, string?
+    function(source, options)
+        source = tonumber(source)
+        local call = source and customCalls[source]
+        if not source or not call then return nil, "caller_not_in_custom_call" end
+        if call.answered then return nil, "call_answered" end
+        options = type(options) == "table" and options or {}
+        local hasNumber, hasCompany = options.number ~= nil, options.company ~= nil
+        if hasNumber == hasCompany then return nil, "invalid_destination" end
 
-    local target, line
-    if hasCompany then
-        line = LbPhoneCompat.fixedLine(options.company)
-        if not line then return nil, "invalid_company" end
-        target = line.number
-    else
-        target = LbPhoneCompat.digits(options.number)
-        if not target then return nil, "invalid_destination" end
-    end
-    if target == LbServer.numberOfSource(source) then return nil, "caller_is_target" end
+        local target, line
+        if hasCompany then
+            line = LbPhoneCompat.fixedLine(options.company)
+            if not line then return nil, "invalid_company" end
+            target = line.number
+        else
+            target = LbPhoneCompat.digits(options.number)
+            if not target then return nil, "invalid_destination" end
+        end
+        if target == LbServer.numberOfSource(source) then return nil, "caller_is_target" end
 
-    customCalls[source] = nil
-    TriggerClientEvent("tgiann-phone:lbCustomForward", source)
-    local ok, result = CallExports.startCall(source, target, { hideNumber = options.hideNumber == true, line = line and line.label or nil })
-    if not ok then return nil, FORWARD_ERRORS[result] or "target_unavailable" end
-    return result
-end)
+        customCalls[source] = nil
+        TriggerClientEvent("tgiann-phone:lbCustomForward", source)
+        local ok, result = CallExports.startCall(source, target, { hideNumber = options.hideNumber == true, line = line and line.label or nil })
+        if not ok then return nil, FORWARD_ERRORS[result] or "target_unavailable" end
+        return result
+    end)
 
 AddEventHandler("playerDropped", function()
     bagCall[source] = nil
     customCalls[source] = nil
 end)
--- built from server_calls.tlua by cfx-lua-ls

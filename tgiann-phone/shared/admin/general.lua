@@ -1,8 +1,5 @@
 -- Phone settings in the admin panel (data/phone.json, every player reads it): each section is the config table of
 -- the same name (shared/admin/live.lua), so the code reads config.tDrop etc. as before.
-local PhoneAdmin = __tlua['tgiann-phone/shared/admin/main'].PhoneAdmin;
-
-local AdminLive = __tlua['tgiann-phone/shared/admin/live'].AdminLive;
 
 local KEY = { type = "name", max = 24, pattern = "^[%w_]+$", err = "UI_ADMIN_ERR_KEY" }
 local BOOL = { type = "bool" }
@@ -124,6 +121,10 @@ AdminLive.live("phone")
 local ring = PhoneAdmin.ring
 
 ---A key bind's key, picked from the keyboard keys FiveM knows
+---@param path string
+---@param label string
+---@param showIf? table
+---@return table
 local function key(path, label, showIf)
     return { widget = "select", source = "keys", path = path, label = label, hint = "UI_ADMIN_PHONE_KEY_HINT", showIf = showIf }
 end
@@ -133,11 +134,15 @@ local BATTERY_ON = { path = "battery.active", equals = true }
 local POWERBANK_ON = { path = "battery.powerbank.active", equals = true }
 
 ---Percent of the battery per minute
+---@param path string
+---@param label string
+---@return table
 local function percent(path, label)
     return { widget = "number", path = path, min = 0, max = 50, step = 0.05, decimals = 2, unit = "UI_ADMIN_UNIT_PERCENT_MIN", label = label, showIf = BATTERY_ON }
 end
 
 ---What the three TGI Key gestures do for a player who never changed them
+---@return table[]
 local function actionSlots()
     local actions = {
         { value = "silent", label = "UI_ACTION_SILENT" },
@@ -172,6 +177,8 @@ local function actionSlots()
 end
 
 ---Ringtones / message tones: a sound file of sounds/ and the name players pick it by
+---@param path string
+---@return table
 local function toneList(path)
     return {
         widget = "list", path = path, max = 30, unique = "id", label = "UI_ADMIN_PHONE_TONES", hint = "UI_ADMIN_PHONE_TONES_HINT", addLabel = "UI_ADMIN_PHONE_TONE_ADD",
@@ -280,4 +287,3 @@ PhoneAdmin.tab(1, {
         } },
     },
 })
--- built from general.tlua by cfx-lua-ls

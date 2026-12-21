@@ -1,35 +1,42 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/compat/lb-phone/client_numbers'] = __tlua_m; -- lb-phone custom numbers: a script answers calls to a number on this client (taxi lines, hotlines...).
+-- lb-phone custom numbers: a script answers calls to a number on this client (taxi lines, hotlines...).
 -- The call runs on this phone only with the normal call screen; the script accepts, renames or ends it,
 -- the server's ForwardCall turns it into a real call (compat/lb-phone/server_calls.lua).
-local Phone = __tlua['tgiann-phone/client/classes/phoneController'].Phone;
-
-local LbPhoneCompat = __tlua['tgiann-phone/compat/lb-phone/shared'].LbPhoneCompat;
-
-local LbPhoneClient = __tlua['tgiann-phone/compat/lb-phone/client'].LbPhoneClient;
 
 local export = LbPhoneClient.export
 local LOCAL_ID_BASE = -100000
 
+---@type table<string, { resource: string, data: table }>
 local numbers = {}
+---@type table<number, { resource: string, validator: function, data: table }>
 local dynamic = {}
 local dynamicSeq = 0
 local callSeq = 0
 
+---@type LbCompatLocalCall?
 local active = nil
 
+---@return number
 local function now()
     return GetCloudTimeAsInt() * 1000
 end
 
+---@param call LbCompatLocalCall
 local function push(call)
     TriggerEvent("tgiann-phone:callState", call.view)
 end
 
+---@param call LbCompatLocalCall
+---@param name string
+---@param ... any
 local function handler(call, name, ...)
+    ---@type any
     local fn = call.data[name]
     if fn then fn(...) end
 end
 
+---@param call LbCompatLocalCall
+---@param reason PhoneCallEndReason
+---@param runOnEnd boolean
 local function finish(call, reason, runOnEnd)
     if active ~= call then return end
     active = nil
@@ -41,6 +48,8 @@ local function finish(call, reason, runOnEnd)
     if runOnEnd then handler(call, "onEnd") end
 end
 
+---@param number string
+---@return { resource: string, data: table }?
 local function entryOf(number)
     local entry = numbers[number]
     if entry then return entry end
@@ -53,7 +62,9 @@ end
 ---A dialed number: a custom number starts its call on this client.
 ---`data`: { number, video? }.
 ---Returns `handled`.
-local function StartLocalCall(data)
+---@param data table
+---@return boolean
+function StartLocalCall(data)
     local number = LbPhoneCompat.digits(data.number) or (type(data.number) == "string" and data.number) or nil
     local entry = number and entryOf(number)
     if not number or not entry then return false end
@@ -61,6 +72,7 @@ local function StartLocalCall(data)
 
     callSeq += 1
     local me = Phone.phoneNumber or ""
+    ---@type LbCompatLocalCall
     local call = {
         id = LOCAL_ID_BASE - callSeq,
         number = number,
@@ -101,11 +113,13 @@ local function StartLocalCall(data)
         deny = function()
             finish(call, "declined", false)
         end,
+        ---@param name any
         setName = function(name)
             if active ~= call or type(name) ~= "string" then return end
             call.view.fixedLine = name
             push(call)
         end,
+        ---@return boolean
         hasEnded = function()
             return active ~= call
         end,
@@ -114,10 +128,13 @@ local function StartLocalCall(data)
         handler(call, "onCall", incoming)
     end)
     return true
-end __tlua_m.StartLocalCall = StartLocalCall;
+end
 
 ---The call screen of a local call: hang up, mute, speaker and the keypad.
-local function LocalCallAction(action, data)
+---@param action string
+---@param data any
+---@return any
+function LocalCallAction(action, data)
     local call = active
     if not call then return false end
     if action == "hangup" then
@@ -141,50 +158,66 @@ local function LocalCallAction(action, data)
         return true
     end
     return false
-end __tlua_m.LocalCallAction = LocalCallAction;
+end
 
 -- ForwardCall: the server starts the real call, the local one steps aside without onEnd
 RegisterNetEvent("tgiann-phone:lbCustomForward", function()
     active = nil
 end)
 
-export("CreateCustomNumber", function(number, data)
-    local key = LbPhoneCompat.digits(number) or (type(number) == "string" and number) or nil
-    if not key or type(data) ~= "table" or not data.onCall then return false, "invalid_data" end
-    if numbers[key] then return false, "number_taken" end
-    numbers[key] = { resource = GetInvokingResource() or cache.resource, data = data }
-    return true
-end)
+export("CreateCustomNumber",
+    ---@param number any
+    ---@param data any
+    ---@return boolean, string?
+    function(number, data)
+        local key = LbPhoneCompat.digits(number) or (type(number) == "string" and number) or nil
+        if not key or type(data) ~= "table" or not data.onCall then return false, "invalid_data" end
+        if numbers[key] then return false, "number_taken" end
+        numbers[key] = { resource = GetInvokingResource() or cache.resource, data = data }
+        return true
+    end)
 
-export("RemoveCustomNumber", function(number)
-    local key = LbPhoneCompat.digits(number) or (type(number) == "string" and number) or nil
-    local entry = key and numbers[key]
-    if not entry then return false, "not_found" end
-    if entry.resource ~= (GetInvokingResource() or cache.resource) then return false, "not_owner" end
-    numbers[key] = nil
-    return true
-end)
+export("RemoveCustomNumber",
+    ---@param number any
+    ---@return boolean, string?
+    function(number)
+        local key = LbPhoneCompat.digits(number) or (type(number) == "string" and number) or nil
+        local entry = key and numbers[key]
+        if not entry then return false, "not_found" end
+        if entry.resource ~= (GetInvokingResource() or cache.resource) then return false, "not_owner" end
+        numbers[key] = nil
+        return true
+    end)
 
-export("CreateDynamicCustomNumber", function(validator, data)
-    if not validator or type(data) ~= "table" or not data.onCall then return nil end
-    dynamicSeq += 1
-    dynamic[dynamicSeq] = { resource = GetInvokingResource() or cache.resource, validator = validator, data = data }
-    return dynamicSeq
-end)
+export("CreateDynamicCustomNumber",
+    ---@param validator any
+    ---@param data any
+    ---@return integer?
+    function(validator, data)
+        if not validator or type(data) ~= "table" or not data.onCall then return nil end
+        dynamicSeq += 1
+        dynamic[dynamicSeq] = { resource = GetInvokingResource() or cache.resource, validator = validator, data = data }
+        return dynamicSeq
+    end)
 
-export("RemoveDynamicCustomNumber", function(id)
-    local entry = dynamic[tonumber(id) or -1]
-    if not entry then return false, "not_found" end
-    if entry.resource ~= (GetInvokingResource() or cache.resource) then return false, "not_owner" end
-    dynamic[tonumber(id)] = nil
-    return true
-end)
+export("RemoveDynamicCustomNumber",
+    ---@param id any
+    ---@return boolean, string?
+    function(id)
+        local entry = dynamic[tonumber(id) or -1]
+        if not entry then return false, "not_found" end
+        if entry.resource ~= (GetInvokingResource() or cache.resource) then return false, "not_owner" end
+        dynamic[tonumber(id)] = nil
+        return true
+    end)
 
-export("EndCustomCall", function()
-    if not active then return false end
-    finish(active, "ended", true)
-    return true
-end)
+export("EndCustomCall",
+    ---@return boolean
+    function()
+        if not active then return false end
+        finish(active, "ended", true)
+        return true
+    end)
 
 AddEventHandler("onResourceStop", function(resource)
     for key, entry in pairs(numbers) do
@@ -195,4 +228,3 @@ AddEventHandler("onResourceStop", function(resource)
     end
     if active and active.resource == resource then finish(active, "ended", false) end
 end)
--- built from client_numbers.tlua by cfx-lua-ls

@@ -1,9 +1,6 @@
 ---Show phone nearby (TGI Panel): while it is on, every player standing next to the owner sees the owner's
 ---phone live. The owner's phone page records its DOM changes and this file relays them to whoever stands close
 ---enough; nobody has to ask or accept.
-local DebugLog = __tlua['tgiann-phone/shared/main'].DebugLog;
-
-local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
 
 local CHECK_MS = 1000
 ---Batches bigger than this travel as latent events (bytes per second below).
@@ -11,15 +8,19 @@ local LATENT_FROM = 8000
 local LATENT_BPS = 256000
 local BATCH_MAX = 2000000
 
+---@type table<number, { viewers: table<number, true> }>
 local shares = {}
 
+---@param owner number
 local function tellOwner(owner)
     local share = shares[owner]
+    ---@type number[]
     local viewers = {}
     for viewer in pairs(share and share.viewers or {}) do viewers[#viewers + 1] = viewer end
     TriggerClientEvent("tgiann-phone:screenShareState", owner, { on = share ~= nil, viewers = viewers })
 end
 
+---@param owner number
 local function stop(owner)
     local share = shares[owner]
     if not share then return end
@@ -32,9 +33,12 @@ local function stop(owner)
 end
 
 ---Players close to the owner right now (ready phone sessions, capped).
+---@param owner number
+---@return table<number, true>?
 local function nearbyOf(owner)
     local ped = GetPlayerPed(owner)
     if ped == 0 then return nil end
+    ---@type table<number, boolean>
     local near, count = {}, 0
     local settings = config.showPhoneNearby
     for _, player in ipairs(lib.getNearbyPlayers(GetEntityCoords(ped), settings.range)) do
@@ -47,6 +51,8 @@ local function nearbyOf(owner)
     return near
 end
 
+---@param owner number
+---@param share { viewers: table<number, true> }
 local function refresh(owner, share)
     local near = nearbyOf(owner)
     if not near then
@@ -60,6 +66,7 @@ local function refresh(owner, share)
             TriggerClientEvent("tgiann-phone:screenShareView", viewer, { owner = owner, on = false })
         end
     end
+    ---@type string?, string?
     local name, frame
     for viewer in pairs(near) do
         if not share.viewers[viewer] then
@@ -72,28 +79,34 @@ local function refresh(owner, share)
     end
     if not changed then return end
     share.viewers = near
+    ---@type number[]
     local list = {}
     for viewer in pairs(near) do list[#list + 1] = viewer end
     DebugLog(("[screenShare] server: viewers of %d now [%s]"):format(owner, table.concat(list, ", ")))
     tellOwner(owner)
 end
 
-lib.callback.register("tgiann-phone:screenShare", function(source, on)
-    if not config.showPhoneNearby.active or not Sessions.getReady(source) then
-        DebugLog(("[screenShare] server: %d refused (active %s, phone ready %s)"):format(source, tostring(config.showPhoneNearby.active), tostring(Sessions.getReady(source) ~= nil)))
-        return { ok = false }
-    end
-    DebugLog(("[screenShare] server: %d share %s"):format(source, on == true and "on" or "off"))
-    if on ~= true then
-        stop(source)
+lib.callback.register("tgiann-phone:screenShare",
+    ---@param on any
+    ---@return PhoneOkResult
+    function(source, on)
+        if not config.showPhoneNearby.active or not Sessions.getReady(source) then
+            DebugLog(("[screenShare] server: %d refused (active %s, phone ready %s)"):format(source, tostring(config.showPhoneNearby.active), tostring(Sessions.getReady(source) ~= nil)))
+            return { ok = false }
+        end
+        DebugLog(("[screenShare] server: %d share %s"):format(source, on == true and "on" or "off"))
+        if on ~= true then
+            stop(source)
+            return { ok = true }
+        end
+        if not shares[source] then shares[source] = { viewers = {} } end
+        tellOwner(source)
         return { ok = true }
-    end
-    if not shares[source] then shares[source] = { viewers = {} } end
-    tellOwner(source)
-    return { ok = true }
-end)
+    end)
 
 ---A batch of the owner's screen changes, passed on to every viewer as it came.
+---@param src number
+---@param batch any
 local function relay(src, batch)
     local share = shares[src]
     if not share or type(batch) ~= "table" or type(batch.data) ~= "string" then
@@ -116,7 +129,9 @@ local function relay(src, batch)
     end
 end
 
-RegisterNetEvent("tgiann-phone:screenEvents", function(batch) relay(source, batch) end)
+RegisterNetEvent("tgiann-phone:screenEvents",
+    ---@param batch any
+    function(batch) relay(source, batch) end)
 
 CreateThread(function()
     while true do
@@ -126,12 +141,15 @@ CreateThread(function()
 end)
 
 -- turned off in the admin panel: every running share ends
-AdminPanel.OnApplied("phone", function(patch)
-    if patch.section ~= "showPhoneNearby" or config.showPhoneNearby.active then return end
-    local owners = {}
-    for owner in pairs(shares) do owners[#owners + 1] = owner end
-    for _, owner in ipairs(owners) do stop(owner) end
-end)
+AdminPanel.OnApplied("phone",
+    ---@param patch AdminPanelPatch
+    function(patch)
+        if patch.section ~= "showPhoneNearby" or config.showPhoneNearby.active then return end
+        ---@type number[]
+        local owners = {}
+        for owner in pairs(shares) do owners[#owners + 1] = owner end
+        for _, owner in ipairs(owners) do stop(owner) end
+    end)
 
 AddEventHandler("playerDropped", function()
     local src = source
@@ -143,4 +161,3 @@ AddEventHandler("playerDropped", function()
         end
     end
 end)
--- built from screenShare.tlua by cfx-lua-ls

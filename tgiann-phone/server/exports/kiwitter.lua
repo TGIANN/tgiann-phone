@@ -1,10 +1,8 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/exports/kiwitter'] = __tlua_m; ---Kiwitter profile by id or handle ("@name" or "name").
-local SocialApp, SocialPosts, SocialProfiles = __tlua['tgiann-phone/server/phoneLib'].SocialApp, __tlua['tgiann-phone/server/phoneLib'].SocialPosts, __tlua['tgiann-phone/server/phoneLib'].SocialProfiles;
-
-local KiwitterService = __tlua['tgiann-phone/server/kiwitter'].KiwitterService;
-local PhoneExports = __tlua['tgiann-phone/server/exports/phone'].PhoneExports;
+---Kiwitter profile by id or handle ("@name" or "name").
 
 ---`profile`: profile id or handle.
+---@param profile number|string
+---@return KiwitterProfileInfo?
 local function getKiwitterProfile(profile)
     local row = KiwitterService.getProfile(profile)
     if not row then return nil end
@@ -20,7 +18,7 @@ local function getKiwitterProfile(profile)
         badge = summary.badge,
     }
 end
-local KiwitterExports = {} __tlua_m.KiwitterExports = KiwitterExports;
+KiwitterExports = {}
 
 KiwitterExports.getKiwitterProfile = getKiwitterProfile
 Export("GetKiwitterProfile", getKiwitterProfile)
@@ -28,6 +26,9 @@ Export("GetKiwitterProfile", getKiwitterProfile)
 ---Posts (or replies, with parentId) as a Kiwitter profile with the same rules as the app.
 ---`profile`: profile id or handle.
 ---Returns `ok`, `postIdOrError`.
+---@param profile number|string
+---@param data { body?: string, media?: string[], parentId?: number, quoteId?: number }
+---@return boolean, number|string
 local function createKiwitterPost(profile, data)
     if type(data) ~= "table" then return false, "UI_SOCIAL_MSG_FAILED" end
     local parentId = tonumber(data.parentId)
@@ -50,6 +51,8 @@ KiwitterExports.createKiwitterPost = createKiwitterPost
 Export("CreateKiwitterPost", createKiwitterPost)
 
 ---Kiwitter post by id.
+---@param postId number|string
+---@return SocialPost?
 local function getKiwitterPost(postId)
     return SocialPosts.get("kiwitter", tonumber(postId) or 0, nil)
 end
@@ -59,6 +62,8 @@ Export("GetKiwitterPost", getKiwitterPost)
 ---Deletes a Kiwitter profile like the in-app "Delete account".
 ---`profile`: profile id or handle.
 ---Returns `ok`, `error`.
+---@param profile number|string
+---@return boolean, string?
 local function deleteKiwitterProfile(profile)
     return KiwitterService.deleteProfile(profile)
 end
@@ -68,6 +73,9 @@ Export("DeleteKiwitterProfile", deleteKiwitterProfile)
 ---Sets or clears the verified badge of a Kiwitter profile.
 ---`profile`: profile id or handle.
 ---Returns `ok`, `error`.
+---@param profile number|string
+---@param verified boolean
+---@return boolean, string?
 local function setKiwitterVerified(profile, verified)
     return KiwitterService.setVerified(profile, verified == true)
 end
@@ -76,6 +84,8 @@ Export("SetKiwitterVerified", setKiwitterVerified)
 
 ---Whether a Kiwitter profile has the verified badge.
 ---`profile`: profile id or handle.
+---@param profile number|string
+---@return boolean
 local function isKiwitterVerified(profile)
     local row = KiwitterService.getProfile(profile)
     return row ~= nil and SocialApp.bool(row.verified)
@@ -87,6 +97,11 @@ Export("IsKiwitterVerified", isKiwitterVerified)
 ---`profile`: profile id or handle.
 ---`days`: extra days for mode "days" (1-3650), added on top of a running period.
 ---Returns `ok`, `error`.
+---@param profile number|string
+---@param plan "premium"|"verified"
+---@param mode "permanent"|"days"|"revoke"
+---@param days? number
+---@return boolean, string?
 local function setKiwitterPlan(profile, plan, mode, days)
     return KiwitterService.setPlan(profile, plan, mode, days)
 end
@@ -95,6 +110,9 @@ Export("SetKiwitterPlan", setKiwitterPlan)
 
 ---State of a Kiwitter plan: held, granted by an admin, bought for good, renewing, end date, grace. nil = unknown profile or plan.
 ---`profile`: profile id or handle.
+---@param profile number|string
+---@param plan "premium"|"verified"
+---@return SocialPlanStatus?
 local function getKiwitterPlan(profile, plan)
     return KiwitterService.getPlan(profile, plan)
 end
@@ -103,6 +121,9 @@ Export("GetKiwitterPlan", getKiwitterPlan)
 
 ---Whether a Kiwitter profile holds a plan right now (grace days included).
 ---`profile`: profile id or handle.
+---@param profile number|string
+---@param plan "premium"|"verified"
+---@return boolean
 local function hasKiwitterPlan(profile, plan)
     local status = KiwitterService.getPlan(profile, plan)
     return status ~= nil and status.on
@@ -113,6 +134,10 @@ Export("HasKiwitterPlan", hasKiwitterPlan)
 ---Grants Kiwitter Premium for good or for extra days, or takes it back. Same as SetKiwitterPlan(profile, "premium", ...).
 ---`profile`: profile id or handle.
 ---Returns `ok`, `error`.
+---@param profile number|string
+---@param mode "permanent"|"days"|"revoke"
+---@param days? number
+---@return boolean, string?
 local function setKiwitterPremium(profile, mode, days)
     return KiwitterService.setPlan(profile, "premium", mode, days)
 end
@@ -121,6 +146,8 @@ Export("SetKiwitterPremium", setKiwitterPremium)
 
 ---Whether a Kiwitter profile has Premium right now.
 ---`profile`: profile id or handle.
+---@param profile number|string
+---@return boolean
 local function isKiwitterPremium(profile)
     return hasKiwitterPlan(profile, "premium")
 end
@@ -130,6 +157,10 @@ Export("IsKiwitterPremium", isKiwitterPremium)
 ---Turns one badge on or off: "government" and "business" are plain badges, "verified" and "premium" grant or revoke that plan for good.
 ---`profile`: profile id or handle.
 ---Returns `ok`, `error`.
+---@param profile number|string
+---@param badge "government"|"business"|"verified"|"premium"
+---@param on boolean
+---@return boolean, string?
 local function setKiwitterBadge(profile, badge, on)
     on = on == true
     if badge == "government" or badge == "business" then return KiwitterService.setBadges(profile, { [badge] = on }) end
@@ -141,6 +172,8 @@ Export("SetKiwitterBadge", setKiwitterBadge)
 
 ---Badges a Kiwitter profile holds (government > business > verified > premium) and the one shown next to its name.
 ---`profile`: profile id or handle.
+---@param profile number|string
+---@return { badges: SocialBadge[], badge?: SocialBadge }?
 local function getKiwitterBadges(profile)
     local row = KiwitterService.getProfile(profile)
     if not row then return nil end
@@ -152,6 +185,9 @@ Export("GetKiwitterBadges", getKiwitterBadges)
 
 ---Whether a Kiwitter profile holds one badge.
 ---`profile`: profile id or handle.
+---@param profile number|string
+---@param badge "government"|"business"|"verified"|"premium"
+---@return boolean
 local function hasKiwitterBadge(profile, badge)
     local info = getKiwitterBadges(profile)
     if not info then return false end
@@ -166,6 +202,8 @@ Export("HasKiwitterBadge", hasKiwitterBadge)
 ---What the profile's badges unlock right now: edit window (minutes), post length and images per post (nil = the
 ---normal limit), highlighted replies.
 ---`profile`: profile id or handle.
+---@param profile number|string
+---@return SocialPerks?
 local function getKiwitterPerks(profile)
     local row = KiwitterService.getProfile(profile)
     if not row then return nil end
@@ -176,6 +214,8 @@ Export("GetKiwitterPerks", getKiwitterPerks)
 
 ---Handle of the Kiwitter profile the phone behind a number is signed into.
 ---Returns `handle`.
+---@param phoneNumber string|number
+---@return string?
 local function getKiwitterHandle(phoneNumber)
     local number = PhoneExports.digits(phoneNumber)
     if not number then return nil end
@@ -187,9 +227,11 @@ Export("GetKiwitterHandle", getKiwitterHandle)
 ---Sets or clears (nil or "") a Kiwitter profile password; every other phone is signed out of it.
 ---`profile`: profile id or handle.
 ---Returns `ok`, `error`.
+---@param profile number|string
+---@param password? string
+---@return boolean, string?
 local function setKiwitterPassword(profile, password)
     return KiwitterService.setPassword(profile, password)
 end
 KiwitterExports.setKiwitterPassword = setKiwitterPassword
 Export("SetKiwitterPassword", setKiwitterPassword)
--- built from kiwitter.tlua by cfx-lua-ls

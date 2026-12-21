@@ -1,15 +1,5 @@
-local __tlua_m = {} __tlua = __tlua or {} __tlua['tgiann-phone/server/main'] = __tlua_m; ;
-;
-
-local Notifications = __tlua['tgiann-phone/server/classes/notifications'].Notifications;
-local Sessions = __tlua['tgiann-phone/server/classes/session'].Sessions;
-;
-;
-
-local Accounts = __tlua['tgiann-phone/server/classes/accounts'].Accounts;
-
 tgiLib.VersionCheck('tgiann-lib', '5.0.0')
-tgiLib.VersionCheck('tgiann-phone-lib', '1.2.0')
+tgiLib.VersionCheck('tgiann-phone-lib', '1.2.2')
 tgiLib.VersionCheck('tgiann-phone-assets', '1.3.0')
 tgiLib.VersionCheck('tgiann-media-lib', '1.6.0')
 tgiLib.VersionCheckFromApi(cache.resource, '7698296')
@@ -26,6 +16,8 @@ local EMAIL_DOMAIN_PATTERN = config.emailDomain:lower():gsub("%p", "%%%0")
 
 ---Local part of a lowercased email on the configured domain, nil when the shape is wrong.
 ---Returns `email`, `localPart`.
+---@param email any
+---@return string?, string?
 local function splitEmail(email)
     if type(email) ~= "string" or #email > 80 then return nil end
     email = email:lower()
@@ -36,6 +28,8 @@ end
 
 ---New accounts: same rules as the setup wizard (3 to 30 of a-z 0-9 . _ -, no leading/trailing or double dot).
 ---Returns `email` (lowercased).
+---@param email any
+---@return string?
 local function normalizeNewEmail(email)
     local normalized, localPart = splitEmail(email)
     if not normalized or not localPart then return nil end
@@ -46,21 +40,29 @@ end
 
 ---Logins only need the basic shape so accounts made under older rules still sign in.
 ---Returns `email` (lowercased).
+---@param email any
+---@return string?
 local function normalizeLoginEmail(email)
     return (splitEmail(email))
 end
 
+---@param password any
+---@return boolean
 local function isValidPassword(password)
     return type(password) == "string" and #password >= MIN_PASSWORD and #password <= MAX_PASSWORD
 end
 
+---@type table<number, { count: number, blockedUntil: number }>
 local failedAttempts = {}
 
+---@param source number
+---@return boolean
 local function isThrottled(source)
     local entry = failedAttempts[source]
     return entry ~= nil and os.time() < entry.blockedUntil
 end
 
+---@param source number
 local function registerFailure(source)
     local entry = failedAttempts[source] or { count = 0, blockedUntil = 0 }
     entry.count += 1
@@ -71,6 +73,7 @@ local function registerFailure(source)
     failedAttempts[source] = entry
 end
 
+---@param source number
 local function clearFailures(source)
     failedAttempts[source] = nil
 end
@@ -92,12 +95,18 @@ local VALID_ACTION_CAMERA = { photo = true, selfie = true, video = true, square 
 local VALID_DND_CALLS = { everyone = true, favorites = true, nobody = true }
 local VALID_ACTION_CONTROL = { flight = true, tDrop = true, darkMode = true, showNearby = true }
 
+---@param value any
+---@param min number
+---@param max number
+---@return number?
 local function clampNumber(value, min, max)
     if type(value) ~= "number" then return nil end
     return math.min(max, math.max(min, value))
 end
 
 ---`and x or nil` would turn false into nil, so false could never be saved.
+---@param value any
+---@return boolean?
 local function boolOrNil(value)
     if type(value) ~= "boolean" then return nil end
     return value
@@ -106,9 +115,11 @@ end
 local STREAMER_KEYS = { "on", "photos", "numbers", "notifications", "messages", "emails", "bank", "location" }
 
 ---Streamer mode: on / off and what it hides, booleans only.
+---@param value any
+---@return PhoneStreamerMode?
 local function sanitizeStreamer(value)
     if type(value) ~= "table" then return nil end
-    local out = {}
+    local out = {} --@as PhoneStreamerMode
     for _, key in ipairs(STREAMER_KEYS) do
         out[key] = value[key] == true
     end
@@ -118,8 +129,11 @@ end
 local VALID_PETS = { ginger = true, snow = true, smoke = true, buddy = true, goldie = true, husky = true }
 
 ---Pulse pet: one of the pets (or none) and its name.
+---@param value any
+---@return PhonePulsePet?
 local function sanitizePet(value)
     if type(value) ~= "table" then return nil end
+    ---@type table<string, any>
     local pet = value
     local id = VALID_PETS[pet.id] and pet.id or ""
     local name = type(pet.name) == "string" and pet.name:gsub("[%c]", ""):sub(1, 16) or ""
@@ -127,6 +141,8 @@ local function sanitizePet(value)
 end
 
 ---TGI Avatar avatar code ("avatar:1:" and dot separated parts) that the phones draw themselves.
+---@param value string
+---@return boolean
 local function isTgiAvatarCode(value)
     return #value <= 120 and value:match("^avatar:1:[%w%.%-]+$") ~= nil
 end
@@ -134,22 +150,27 @@ end
 ---Image URL check shared by avatars and billing pictures: http(s) only (or a TGI Avatar code), and pasted links are
 ---held against config.avatarUrlBlacklist. Links produced by the phone's own upload skip the blacklist.
 ---Returns `url` ("" clears, nil means refused).
-local function IsImageUrlAllowed(url)
+---@param url any
+---@return string?
+function IsImageUrlAllowed(url)
     if type(url) ~= "string" then return nil end
     if url == "" then return "" end
     url = url:sub(1, 255)
     if isTgiAvatarCode(url) then return url end
     if not url:match("^https?://") then return nil end
-    if __tlua['tgiann-phone/server/camera'].IsPhoneUpload(url) then return url end
+    if IsPhoneUpload(url) then return url end
     local lower = url:lower()
     for _, blocked in ipairs(config.avatarUrlBlacklist) do
         if blocked ~= "" and lower:find(blocked:lower(), 1, true) then return nil end
     end
     return url
-end __tlua_m.IsImageUrlAllowed = IsImageUrlAllowed;
+end
 
+---@param volumes any
+---@return table<string, number>?
 local function sanitizeVolumes(volumes)
     if type(volumes) ~= "table" then return nil end
+    ---@type table<string, number>
     local sanitized = {}
     for _, key in ipairs(VOLUME_KEYS) do
         sanitized[key] = clampNumber(volumes[key], 0.0, 1.0) or 1.0
@@ -157,9 +178,13 @@ local function sanitizeVolumes(volumes)
     return sanitized
 end
 
+---@param prefs any
+---@return table<string, boolean>?
 local function sanitizeNotifPrefs(prefs)
     if type(prefs) ~= "table" then return nil end
+    ---@type table<any, any>
     local raw = prefs
+    ---@type table<string, boolean>
     local sanitized = {}
     local count = 0
     for appId, enabled in pairs(raw) do
@@ -173,16 +198,23 @@ local function sanitizeNotifPrefs(prefs)
 end
 
 ---Per-app notification options: sound, badge and the muted notification types.
+---@param options any
+---@return table<string, { sound: boolean, badge: boolean, muted: string[] }>?
 local function sanitizeNotifOptions(options)
     if type(options) ~= "table" then return nil end
+    ---@type table<any, any>
     local raw = options
+    ---@type table<string, { sound: boolean, badge: boolean, muted: string[] }>
     local sanitized = {}
     local count = 0
     for appId, value in pairs(raw) do
         if type(appId) == "string" and #appId <= 40 and type(value) == "table" then
+            ---@type table<string, any>
             local option = value
+            ---@type string[]
             local muted = {}
             if type(option.muted) == "table" then
+                ---@type any[]
                 local categories = option.muted
                 for _, category in ipairs(categories) do
                     if type(category) == "string" and #category <= 24 then muted[#muted + 1] = category end
@@ -197,6 +229,8 @@ local function sanitizeNotifOptions(options)
     return sanitized
 end
 
+---@param list any
+---@return string[]
 local function sanitizeAppIdList(list)
     local sanitized = {}
     if type(list) ~= "table" then return sanitized end
@@ -208,9 +242,13 @@ local function sanitizeAppIdList(list)
     return sanitized
 end
 
+---@param list any
+---@return string[]?
 local function sanitizeCategoryList(list)
     if type(list) ~= "table" then return nil end
+    ---@type any[]
     local raw = list
+    ---@type string[]
     local sanitized = {}
     for i = 1, math.min(#raw, 20) do
         local category = raw[i]
@@ -222,6 +260,9 @@ local function sanitizeCategoryList(list)
 end
 
 ---`fallback`: action when the slot is missing or broken.
+---@param value any
+---@param fallback PhoneTgiKeySlot['action']
+---@return PhoneTgiKeySlot
 local function sanitizeActionSlot(value, fallback)
     if type(value) ~= "table" then value = {} end
     return {
@@ -234,7 +275,7 @@ end
 
 ---Gesture defaults from config.tgiKeyDefaults (admin panel > Phone), each slot checked like a player's. Filled in
 ---place, so accounts that point at it see the panel's values.
-local TgiKeyDefaults = {} __tlua_m.TgiKeyDefaults = TgiKeyDefaults;
+TgiKeyDefaults = {} --@as PhoneTgiKey
 local function buildTgiKeyDefaults()
     for _, gesture in ipairs({ "press", "double", "hold" }) do
         local slot = config.tgiKeyDefaults and config.tgiKeyDefaults[gesture]
@@ -243,11 +284,15 @@ local function buildTgiKeyDefaults()
 end
 buildTgiKeyDefaults()
 AdminPanel.OnReady(buildTgiKeyDefaults)
-AdminPanel.OnApplied("phone", function(patch)
-    if patch.section == "tgiKeyDefaults" then buildTgiKeyDefaults() end
-end)
+AdminPanel.OnApplied("phone",
+    ---@param patch AdminPanelPatch
+    function(patch)
+        if patch.section == "tgiKeyDefaults" then buildTgiKeyDefaults() end
+    end)
 
 ---One action per gesture: single press, double press, hold.
+---@param value any
+---@return PhoneTgiKey?
 local function sanitizeTgiKey(value)
     if type(value) ~= "table" then return nil end
     return {
@@ -262,30 +307,45 @@ local LOCK_HOME_MODES = { same = true, color = true, gradient = true, own = true
 local MAX_LOCK_SCREENS = 8
 local LOCK_WIDGET_SLOTS = 4
 
+---@param value any
+---@param max number
+---@return string?
 local function shortText(value, max)
     return type(value) == "string" and value ~= "" and #value <= max and value or nil
 end
 
 ---A wallpaper photo: https link or a TGI Avatar code.
+---@param value any
+---@return string?
 local function wallpaperPhoto(value)
     if type(value) ~= "string" or #value > 500 then return nil end
     if value:match("^https://[^%s]+$") or isTgiAvatarCode(value) then return value end
     return nil
 end
 
+---@param value any
+---@param min number
+---@param max number
+---@param fallback number
+---@return number
 local function clampOr(value, min, max, fallback)
     local n = tonumber(value)
     if not n or n ~= n then return fallback end
     return math.min(max, math.max(min, n))
 end
 
+---@param value any
+---@return string?
 local function hexColor(value)
     return type(value) == "string" and value:match("^#%x%x%x%x%x%x$") and value or nil
 end
 
 ---Lock screens from the NUI: wallpaper, paired home screen, clock style and widget ids, nothing else.
+---@param value any
+---@return table[]?
 local function sanitizeLockScreens(value)
     if type(value) ~= "table" then return nil end
+    ---@type any[]
     local raw = value
     local list = {}
     for i = 1, math.min(#raw, MAX_LOCK_SCREENS) do
@@ -295,6 +355,7 @@ local function sanitizeLockScreens(value)
             local home = type(item.home) == "table" and item.home or {}
             local clock = type(item.clock) == "table" and item.clock or {}
             local widgets = type(item.widgets) == "table" and item.widgets or {}
+            ---@type string[]
             local slots = {}
             if type(widgets.slots) == "table" then
                 for s = 1, math.min(#widgets.slots, LOCK_WIDGET_SLOTS) do
@@ -329,8 +390,12 @@ local function sanitizeLockScreens(value)
     return #list > 0 and list or nil
 end
 
+---@param a any
+---@param b any
+---@return boolean
 local function sameValue(a, b)
     if type(a) ~= "table" or type(b) ~= "table" then return a == b end
+    ---@type table<any, any>, table<any, any>
     local ta, tb = a, b
     for k, v in pairs(ta) do if not sameValue(v, tb[k]) then return false end end
     for k in pairs(tb) do if ta[k] == nil then return false end end
@@ -339,6 +404,9 @@ end
 
 ---A display / TGI Key value the player did not change from the panel's default is stored as nil: they keep
 ---following the default when an admin changes it.
+---@param value any
+---@param default any
+---@return any
 local function unlessDefault(value, default)
     if value == nil or sameValue(value, default) then return nil end
     return value
@@ -348,6 +416,8 @@ end
 local FOLLOWS_DEFAULT = { "motionLevel", "glassQuality", "tgiKey" }
 
 ---Whitelists the settings table coming from the NUI.
+---@param data table<string, any>
+---@return PhoneSettings
 local function sanitizeSettings(data)
     return {
         pin = (type(data.pin) == "string" and data.pin:match("^%d%d%d%d$")) and data.pin or nil,
@@ -397,25 +467,35 @@ local function sanitizeSettings(data)
 end
 
 ---`silent`: true = pocket peek, no "no phone" notification.
-lib.callback.register("tgiann-phone:requestOpen", function(source, silent)
-    local session = Sessions.getOrCreate(source)
-    if not session then return nil end
+lib.callback.register("tgiann-phone:requestOpen",
+    ---@param source number
+    ---@param silent any
+    ---@return PhoneStatePayload?
+    function(source, silent)
+        local session = Sessions.getOrCreate(source)
+        if not session then return nil end
 
-    local ok, err = session:ensureItem()
-    if not ok then
-        if silent ~= true and err then Notify(source, err, "error") end
-        return nil
-    end
+        local ok, err = session:ensureItem()
+        if not ok then
+            if silent ~= true and err then Notify(source, err, "error") end
+            return nil
+        end
 
-    session:resolve()
-    if session.status == "ready" then
-        __tlua['tgiann-phone/server/contactPhotos'].ContactPhotos.sync(session)
-        __tlua['tgiann-phone/server/payments'].PhoneMoney.claim(session)
-    end
-    if __tlua['tgiann-phone/server/billing/pos'].BillingPosResend then SetTimeout(600, function() __tlua['tgiann-phone/server/billing/pos'].BillingPosResend(source) end) end
-    return session:buildUiPayload()
-end)
+        session:resolve()
+        if session.status == "ready" then
+            ContactPhotos.sync(session)
+            PhoneMoney.claim(session)
+        end
+        if BillingPosResend then SetTimeout(600, function() BillingPosResend(source) end) end
+        return session:buildUiPayload()
+    end)
 
+---@param session PhoneSession
+---@param source number
+---@param login boolean
+---@param email string
+---@param password string
+---@return PhoneActionResult
 local function setupAccount(session, source, login, email, password)
     if not session:checkItem() then return { ok = false, error = "UI_SETUP_ACCOUNT_FAILED" } end
 
@@ -438,25 +518,31 @@ local function setupAccount(session, source, login, email, password)
     return { ok = true, state = session:buildUiPayload() }
 end
 
-lib.callback.register("tgiann-phone:setupAccount", function(source, data)
-    local session = Sessions.get(source)
-    if not session or session.status ~= "setup" or type(data) ~= "table" then
-        return { ok = false, error = "UI_SETUP_ACCOUNT_FAILED" }
-    end
-    local login = data.mode == "login"
-    local email = login and normalizeLoginEmail(data.email) or normalizeNewEmail(data.email)
-    if not email then return { ok = false, error = "UI_SETUP_INVALID_EMAIL" } end
-    if not isValidPassword(data.password) then return { ok = false, error = "UI_SETUP_INVALID_PASSWORD" } end
-    if login and isThrottled(source) then return { ok = false, error = "UI_SETUP_TOO_MANY_ATTEMPTS" } end
-    if not session:beginAction() then return { ok = false, error = "UI_SETUP_BUSY" } end
+lib.callback.register("tgiann-phone:setupAccount",
+    ---@param source number
+    ---@param data PhoneSetupAccountRequest
+    function(source, data)
+        local session = Sessions.get(source)
+        if not session or session.status ~= "setup" or type(data) ~= "table" then
+            return { ok = false, error = "UI_SETUP_ACCOUNT_FAILED" }
+        end
+        local login = data.mode == "login"
+        local email = login and normalizeLoginEmail(data.email) or normalizeNewEmail(data.email)
+        if not email then return { ok = false, error = "UI_SETUP_INVALID_EMAIL" } end
+        if not isValidPassword(data.password) then return { ok = false, error = "UI_SETUP_INVALID_PASSWORD" } end
+        if login and isThrottled(source) then return { ok = false, error = "UI_SETUP_TOO_MANY_ATTEMPTS" } end
+        if not session:beginAction() then return { ok = false, error = "UI_SETUP_BUSY" } end
 
-    local result = setupAccount(session, source, login, email, data.password)
-    session:endAction()
-    return result
-end)
+        local result = setupAccount(session, source, login, email, data.password)
+        session:endAction()
+        return result
+    end)
 
 ---Password check of the locked phone's own account (Sign In Again / Erase Phone).
 ---Returns `session`, `failure`.
+---@param source number
+---@param data any
+---@return PhoneSession?, PhoneActionResult?
 local function verifyLockedDevice(source, data)
     local session = Sessions.get(source)
     if not session or session.status ~= "locked" or not session.account or type(data) ~= "table" then
@@ -472,44 +558,53 @@ local function verifyLockedDevice(source, data)
     return session
 end
 
-lib.callback.register("tgiann-phone:deviceSignIn", function(source, data)
-    local session, failure = verifyLockedDevice(source, data)
-    if not session then return failure end
+lib.callback.register("tgiann-phone:deviceSignIn",
+    ---@param source number
+    ---@param data PhoneDevicePasswordRequest
+    function(source, data)
+        local session, failure = verifyLockedDevice(source, data)
+        if not session then return failure end
 
-    local account = session.account
-    local result = { ok = false, error = "UI_DEVICE_ACTION_FAILED" }
-    if session:checkItem() then
-        account:bumpDevice()
-        if session:attachAccount(account) then
-            Sessions.lockOutdatedDevices(account, source)
-            Editable.onDeviceSignedIn(session, account)
-            result = { ok = true, state = session:buildUiPayload() }
+        local account = session.account --@as PhoneAccount
+        local result = { ok = false, error = "UI_DEVICE_ACTION_FAILED" }
+        if session:checkItem() then
+            account:bumpDevice()
+            if session:attachAccount(account) then
+                Sessions.lockOutdatedDevices(account, source)
+                Editable.onDeviceSignedIn(session, account)
+                result = { ok = true, state = session:buildUiPayload() }
+            end
         end
-    end
-    session:endAction()
-    return result
-end)
+        session:endAction()
+        return result
+    end)
 
-lib.callback.register("tgiann-phone:deviceErase", function(source, data)
-    local session, failure = verifyLockedDevice(source, data)
-    if not session then return failure end
+lib.callback.register("tgiann-phone:deviceErase",
+    ---@param source number
+    ---@param data PhoneDevicePasswordRequest
+    function(source, data)
+        local session, failure = verifyLockedDevice(source, data)
+        if not session then return failure end
 
-    local account = session.account
-    local result = { ok = false, error = "UI_DEVICE_ACTION_FAILED" }
-    local number = account:getNumber()
-    if session:eraseAccount() then
-        TriggerEvent("tgiann-phone:hook:factoryReset", source, number)
-        Editable.onDeviceErased(session, account)
-        result = { ok = true, state = { status = "setup" } }
-    end
-    session:endAction()
-    return result
-end)
+        local account = session.account --@as PhoneAccount
+        local result = { ok = false, error = "UI_DEVICE_ACTION_FAILED" }
+        local number = account:getNumber()
+        if session:eraseAccount() then
+            TriggerEvent("tgiann-phone:hook:factoryReset", source, number)
+            Editable.onDeviceErased(session, account)
+            result = { ok = true, state = { status = "setup" } }
+        end
+        session:endAction()
+        return result
+    end)
 
 ---Whitelists the home layout items (apps and folders) coming from the NUI.
+---@param layout any
+---@return table[]
 local function sanitizeHomeLayout(layout)
     local sanitized = {}
     if type(layout) ~= "table" then return sanitized end
+    ---@type any[]
     local raw = layout
     for i = 1, math.min(#raw, 120) do
         local item = raw[i]
@@ -535,57 +630,64 @@ local function sanitizeHomeLayout(layout)
     return sanitized
 end
 
-lib.callback.register("tgiann-phone:updateHomeLayout", function(source, data)
-    local session = Sessions.getReady(source)
-    if not session or type(data) ~= "table" then return false end
+lib.callback.register("tgiann-phone:updateHomeLayout",
+    ---@param data any
+    function(source, data)
+        local session = Sessions.getReady(source)
+        if not session or type(data) ~= "table" then return false end
 
-    local dock = sanitizeAppIdList(data.dock)
-    while #dock > 4 do
-        table.remove(dock)
-    end
-    session.account:saveHomeLayout(sanitizeHomeLayout(data.layout), sanitizeAppIdList(data.hidden), sanitizeAppIdList(data.hiddenWidgets), dock)
-    return true
-end)
-
-lib.callback.register("tgiann-phone:dismissNotifications", function(source, ids)
-    local session = Sessions.getReady(source)
-    if not session or type(ids) ~= "table" then return false end
-
-    local sanitized = {}
-    for i = 1, math.min(#ids, 64) do
-        if type(ids[i]) == "number" and ids[i] > 0 then
-            sanitized[#sanitized + 1] = ids[i]
+        local dock = sanitizeAppIdList(data.dock)
+        while #dock > 4 do
+            table.remove(dock)
         end
-    end
-    Notifications.removeByIds(session.account.id, sanitized)
-    return true
-end)
+        session.account:saveHomeLayout(sanitizeHomeLayout(data.layout), sanitizeAppIdList(data.hidden), sanitizeAppIdList(data.hiddenWidgets), dock)
+        return true
+    end)
 
-lib.callback.register("tgiann-phone:updateSettings", function(source, data)
-    local session = Sessions.getReady(source)
-    if not session or type(data) ~= "table" then return false end
-    local fields = data
+lib.callback.register("tgiann-phone:dismissNotifications",
+    ---@param ids any
+    function(source, ids)
+        local session = Sessions.getReady(source)
+        if not session or type(ids) ~= "table" then return false end
 
-    -- Partial update: only whitelisted fields overwrite the stored settings
-    local settings = session.account.settings
-    local sharedBefore = __tlua['tgiann-phone/server/contactPhotos'].ContactPhotos.sharedUrlOf(settings)
-    local sanitized = sanitizeSettings(fields)
-    for key, _ in pairs(fields) do
-        if sanitized[key] ~= nil then
-            settings[key] = sanitized[key]
+        local sanitized = {}
+        for i = 1, math.min(#ids, 64) do
+            if type(ids[i]) == "number" and ids[i] > 0 then
+                sanitized[#sanitized + 1] = ids[i]
+            end
         end
-    end
-    -- sent back as the panel's default: dropped, so the player follows the default again
-    for _, key in ipairs(FOLLOWS_DEFAULT) do
-        if data[key] ~= nil and sanitized[key] == nil then settings[key] = nil end
-    end
-    if data.removePin == true then
-        settings.pin = nil
-    end
-    session.account:saveSettings(settings)
-    if __tlua['tgiann-phone/server/contactPhotos'].ContactPhotos.sharedUrlOf(settings) ~= sharedBefore then __tlua['tgiann-phone/server/contactPhotos'].ContactPhotos.changed(session.account) end
-    return true
-end)
+        Notifications.removeByIds(session.account.id, sanitized)
+        return true
+    end)
+
+lib.callback.register("tgiann-phone:updateSettings",
+    ---@param data any
+    function(source, data)
+        local session = Sessions.getReady(source)
+        if not session or type(data) ~= "table" then return false end
+        ---@type table<string, any>
+        local fields = data
+
+        -- Partial update: only whitelisted fields overwrite the stored settings
+        local settings = session.account.settings
+        local sharedBefore = ContactPhotos.sharedUrlOf(settings)
+        local sanitized = sanitizeSettings(fields)
+        for key, _ in pairs(fields) do
+            if sanitized[key] ~= nil then
+                settings[key] = sanitized[key]
+            end
+        end
+        -- sent back as the panel's default: dropped, so the player follows the default again
+        for _, key in ipairs(FOLLOWS_DEFAULT) do
+            if data[key] ~= nil and sanitized[key] == nil then settings[key] = nil end
+        end
+        if data.removePin == true then
+            settings.pin = nil
+        end
+        session.account:saveSettings(settings)
+        if ContactPhotos.sharedUrlOf(settings) ~= sharedBefore then ContactPhotos.changed(session.account) end
+        return true
+    end)
 
 local MAX_TGI_FACES = 5
 
@@ -617,45 +719,50 @@ lib.callback.register("tgiann-phone:tgiFaceEnroll", function(source)
 end)
 
 ---Removes a registered face — requires the phone pin when one is set.
-lib.callback.register("tgiann-phone:tgiFaceRemove", function(source, data)
-    local session = Sessions.getReady(source)
-    if not session or type(data) ~= "table" then return { ok = false } end
+lib.callback.register("tgiann-phone:tgiFaceRemove",
+    ---@param data any
+    function(source, data)
+        local session = Sessions.getReady(source)
+        if not session or type(data) ~= "table" then return { ok = false } end
 
-    local settings = session.account.settings
-    if settings.pin and data.pin ~= settings.pin then
-        return { ok = false, error = "UI_SET_PIN_MISMATCH" }
-    end
-
-    local tgiFaces = settings.tgiFaces or {}
-    for i, face in ipairs(tgiFaces) do
-        if face.id == data.id then
-            table.remove(tgiFaces, i)
-            break
+        local settings = session.account.settings
+        if settings.pin and data.pin ~= settings.pin then
+            return { ok = false, error = "UI_SET_PIN_MISMATCH" }
         end
-    end
-    settings.tgiFaces = tgiFaces
-    session.account:saveSettings(settings)
-    return { ok = true, tgiFaces = tgiFaces }
-end)
+
+        local tgiFaces = settings.tgiFaces or {}
+        for i, face in ipairs(tgiFaces) do
+            if face.id == data.id then
+                table.remove(tgiFaces, i)
+                break
+            end
+        end
+        settings.tgiFaces = tgiFaces
+        session.account:saveSettings(settings)
+        return { ok = true, tgiFaces = tgiFaces }
+    end)
 
 ---Only for an account still in its first setup (a login to a set up account never runs it).
-lib.callback.register("tgiann-phone:setupComplete", function(source, data)
-    local session = Sessions.getReady(source)
-    if not session or type(data) ~= "table" or session.account:isSetupDone() then return { ok = false } end
+lib.callback.register("tgiann-phone:setupComplete",
+    ---@param source number
+    ---@param data PhoneSetupCompleteRequest
+    function(source, data)
+        local session = Sessions.getReady(source)
+        if not session or type(data) ~= "table" or session.account:isSetupDone() then return { ok = false } end
 
-    local account = session.account
-    local settings = account.settings
-    settings.pin = type(data.pin) == "string" and data.pin:match("^%d%d%d%d$") or nil
-    settings.theme = VALID_THEME[data.theme] and data.theme or "dark"
-    settings.lockScreens = sanitizeLockScreens(data.lockScreens)
-    settings.lockScreenId = shortText(data.lockScreenId, 16)
-    settings.hideNotifContentOnLock = data.hideNotifContentOnLock == true
-    settings.motionLevel = unlessDefault(VALID_MOTION[data.motionLevel] and data.motionLevel or nil, config.displayDefaults.motionLevel)
-    settings.setupDone = true
-    account:saveSettings(settings)
-    Editable.onSetupCompleted(session, settings)
-    return { ok = true, state = session:buildUiPayload() }
-end)
+        local account = session.account --@as PhoneAccount
+        local settings = account.settings
+        settings.pin = type(data.pin) == "string" and data.pin:match("^%d%d%d%d$") or nil
+        settings.theme = VALID_THEME[data.theme] and data.theme or "dark"
+        settings.lockScreens = sanitizeLockScreens(data.lockScreens)
+        settings.lockScreenId = shortText(data.lockScreenId, 16)
+        settings.hideNotifContentOnLock = data.hideNotifContentOnLock == true
+        settings.motionLevel = unlessDefault(VALID_MOTION[data.motionLevel] and data.motionLevel or nil, config.displayDefaults.motionLevel)
+        settings.setupDone = true
+        account:saveSettings(settings)
+        Editable.onSetupCompleted(session, settings)
+        return { ok = true, state = session:buildUiPayload() }
+    end)
 
 lib.addCommand("phoneresetstorage", {
     help = "Clears the phone UI localStorage of a player (tutorial hints etc.)",
@@ -671,18 +778,20 @@ CreateThread(function()
     if not config.usePhoneItem then return end
     local itemMetadataMode = config.usePhoneAsMetadata
     for _, itemName in ipairs(config.phoneItemNames) do
-        tgiLib.CreateUseableItem(itemName, function(source, itemData)
-            local session = Sessions.getOrCreate(source)
-            if not session or type(itemData) ~= "table" then return end
-            if itemMetadataMode and not itemData.slot then
-                Notify(source, "PHONE_ITEM_UNSUPPORTED", "error")
-                return
-            end
-            local info = itemData.info or itemData.metadata or {}
-            local changed = not session:isSameItem(itemName, itemData.slot, info)
-            session:setItem(itemName, itemData.slot, info)
-            TriggerClientEvent("tgiann-phone:openFromItem", source, changed)
-        end)
+        tgiLib.CreateUseableItem(itemName,
+            ---@param source integer
+            ---@param itemData { slot?: integer, info?: table, metadata?: table }
+            function(source, itemData)
+                local session = Sessions.getOrCreate(source)
+                if not session or type(itemData) ~= "table" then return end
+                if itemMetadataMode and not itemData.slot then
+                    Notify(source, "PHONE_ITEM_UNSUPPORTED", "error")
+                    return
+                end
+                local info = itemData.info or itemData.metadata or {}
+                local changed = not session:isSameItem(itemName, itemData.slot, info)
+                session:setItem(itemName, itemData.slot, info)
+                TriggerClientEvent("tgiann-phone:openFromItem", source, changed)
+            end)
     end
 end)
--- built from main.tlua by cfx-lua-ls
