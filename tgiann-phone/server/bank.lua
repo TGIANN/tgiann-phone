@@ -369,23 +369,16 @@ local function notifyMembers(iban, message, exceptSource)
     end)
 end
 
----@param amount number
----@return string
-local function money(amount)
-    local formatted = tostring(math.floor(tonumber(amount) or 0)):reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", "")
-    return "$" .. formatted
-end
-
 ---@type table<string, fun(h: table):string>
 local HISTORY_NOTIF = {
     ---@param h table
-    income = function(h) return t("BANK_NOTIF_INCOME", money(h.amount), h.name or h.targetIban or "") end,
+    income = function(h) return t("BANK_NOTIF_INCOME", FormatMoney(h.amount), h.name or h.targetIban or "") end,
     ---@param h table
-    outcome = function(h) return t("BANK_NOTIF_OUTCOME", money(h.amount), h.targetIban or "") end,
+    outcome = function(h) return t("BANK_NOTIF_OUTCOME", FormatMoney(h.amount), h.targetIban or "") end,
     ---@param h table
-    deposit = function(h) return t("BANK_NOTIF_DEPOSIT", money(h.amount)) end,
+    deposit = function(h) return t("BANK_NOTIF_DEPOSIT", FormatMoney(h.amount)) end,
     ---@param h table
-    withdraw = function(h) return t("BANK_NOTIF_WITHDRAW", money(h.amount)) end,
+    withdraw = function(h) return t("BANK_NOTIF_WITHDRAW", FormatMoney(h.amount)) end,
 }
 
 local hooksRegistered = false
@@ -432,7 +425,7 @@ local function registerHooks()
             pushDelta(source, { type = "notifAdded", iban = payload.iban, notification = payload.notification })
         end)
         if payload.notification.type == "wants" then
-            notifyMembers(payload.iban, t("BANK_NOTIF_REQUEST", payload.notification.targetName or payload.notification.targetIban, money(payload.notification.amount)))
+            notifyMembers(payload.iban, t("BANK_NOTIF_REQUEST", payload.notification.targetName or payload.notification.targetIban, FormatMoney(payload.notification.amount)))
         end
     end)
 
@@ -444,7 +437,7 @@ local function registerHooks()
 
     on("requestResolved", function(payload)
         if payload.action == "paid" then return end -- the income history row already notifies
-        notifyMembers(payload.iban, t(payload.action == "declined" and "BANK_NOTIF_REQUEST_DECLINED" or "BANK_NOTIF_REQUEST_CANCELLED", money(payload.amount)))
+        notifyMembers(payload.iban, t(payload.action == "declined" and "BANK_NOTIF_REQUEST_DECLINED" or "BANK_NOTIF_REQUEST_CANCELLED", FormatMoney(payload.amount)))
     end)
 
     on("accountAdded", function(payload)

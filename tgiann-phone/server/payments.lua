@@ -14,8 +14,7 @@ end
 ---@param amount number
 ---@return string
 function PhoneMoney.format(amount)
-    local formatted = tostring(math.floor(tonumber(amount) or 0)):reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", "")
-    return "$" .. formatted
+    return FormatMoney(amount)
 end
 
 -- tgiann-bank Transfer refusals the phone has a UI_BANK_MSG_ text for
