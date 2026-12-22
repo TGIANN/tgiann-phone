@@ -13,10 +13,12 @@ local CURRENCY_SYMBOLS = { USD = "$", EUR = "€", GBP = "£", TRY = "₺", JPY 
 ---@param amount number
 ---@return string
 function FormatMoney(amount)
+    -- a tgiann-lib older than 5.7 has no FormatMoney
+    if tgiLib.FormatMoney then return tgiLib.FormatMoney(amount) end
     local locale = config.locale and config.locale.moneyLocale or "en-US"
     local code = config.locale and config.locale.moneyCurrency or "USD"
     local symbol = CURRENCY_SYMBOLS[code] or code
-    local decimals = config.locale and config.locale.moneyDecimals or 2
+    local decimals = math.tointeger(config.locale and config.locale.moneyDecimals or 2) or 2
     local value = tonumber(amount) or 0
     local english = locale:sub(1, 2):lower() == "en"
     local whole, fraction = ("%." .. decimals .. "f"):format(math.abs(value)):match("^(%d+)%.?(%d*)$")
