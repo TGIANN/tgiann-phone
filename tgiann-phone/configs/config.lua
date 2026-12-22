@@ -7,8 +7,6 @@ config.langs = {}
 -- Settings live in a few topic files next to this one:
 --   config.lua           core, SIM cards
 --   configApps.lua       which apps are on and pre-installed, your own custom apps, home screen widgets
---   configShop.lua       phone store (SIM cards and phones)
---   configAnimations.lua phone prop and hand animations
 --   configServer.lua     SERVER ONLY: log webhooks, api keys, TURN relay secrets (photo and video storage: tgiann-media-lib)
 --   apps/configCalls.lua key binds of voice and video calls (registered once at start)
 -- Keys, TDrop, battery, tones, notifications, cell signal, billing and the other settings a server owner tunes are set in game:
